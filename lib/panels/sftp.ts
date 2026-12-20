@@ -4,6 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { withSsh, describeSshError } from "@/lib/ssh";
 import type { SFTPWrapper, Stats, FileEntryWithStats } from "ssh2";
 
@@ -214,7 +215,7 @@ const TMP_ROOT_KEY = "__nebula_sftp_tmp__";
 export function tempWorkDir(prefix = "nebula-sftp-"): string {
   const g = globalThis as unknown as Record<string, string | undefined>;
   if (!g[TMP_ROOT_KEY] || !fs.existsSync(g[TMP_ROOT_KEY])) {
-    const dir = fs.mkdtempSync(path.join(fs.realpathSync("/tmp"), prefix));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
     g[TMP_ROOT_KEY] = dir;
     const cleanup = () => {
       try {
