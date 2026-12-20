@@ -60,7 +60,6 @@ const STATE_META: Record<ConnectionState, { label: string; dot: string; badge: "
 
 /** 将 ANSI 转义序列粗略剥离，便于在无障碍缓冲区中阅读纯文本 */
 function stripAnsi(input: string): string {
-  // eslint-disable-next-line no-control-regex
   return input.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "");
 }
 
@@ -90,7 +89,6 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
   const [searchResults, setSearchResults] = React.useState<{ resultIndex: number; resultCount: number } | null>(null);
   const [selectionText, setSelectionText] = React.useState("");
   const [copyTip, setCopyTip] = React.useState<string | null>(null);
-  const [isReady, setIsReady] = React.useState(false);
 
   const stateMeta = STATE_META[state];
 
@@ -246,18 +244,20 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     fitRef.current = fit;
     searchRef.current = search;
 
-    // 首次布局
-    try {
-      if (el.clientWidth > 20 && el.clientHeight > 20) {
-        fit.fit();
-        const c = term.cols;
-        const r = term.rows;
-        setDims({ cols: c, rows: r });
-        client.resize(c, r);
+    // 首次布局（延迟到下一帧再同步状态，避免在 effect 内同步 setState）
+    const initialFit = window.setTimeout(() => {
+      try {
+        if (el.clientWidth > 20 && el.clientHeight > 20) {
+          fit.fit();
+          const c = term.cols;
+          const r = term.rows;
+          setDims({ cols: c, rows: r });
+          client.resize(c, r);
+        }
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
+    }, 0);
 
     const dataDisposable = term.onData((data) => {
       client.sendInput(data);
@@ -354,9 +354,9 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
 
     // 回放连接建立前收到的输出
     client.attach();
-    setIsReady(true);
 
     return () => {
+      window.clearTimeout(initialFit);
       window.removeEventListener("nebula:send-command", onSendCommand);
       window.removeEventListener("nebula:term-copy", onCopyRequest);
       window.removeEventListener("nebula:term-find", onFindRequest);
@@ -761,7 +761,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
           )}
           <span className="inline-flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-400" />
-            {isReady ? "xterm.js 已就绪" : "初始化中"}
+            xterm.js 已就绪
           </span>
         </div>
       </div>

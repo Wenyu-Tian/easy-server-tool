@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Check, Eye, EyeOff, FolderPlus, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, Terminal, X } from "lucide-react";
+import { AlertCircle, Check, Eye, EyeOff, FolderPlus, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, Terminal } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ export interface HostDialogProps {
   host: HostPublic | null;
   groups: string[];
   onSaved: (host: HostPublic, mode: "create" | "edit") => void;
+  /** 内部使用：由外层壳在关闭过渡期间保留，避免误判 */
+  saving?: boolean;
 }
 
 interface FormState {
@@ -67,7 +69,18 @@ function formFromHost(host: HostPublic | null): FormState {
   };
 }
 
-export function HostDialog({ open, onOpenChange, host, groups, onSaved }: HostDialogProps) {
+export function HostDialog(props: HostDialogProps) {
+  const { open, host } = props;
+  // 每次打开（或切换编辑目标）都重新挂载表单，天然重置所有状态
+  const formKey = open ? `${host?.id || "new"}:${host?.updatedAt || ""}` : "closed";
+  return (
+    <Dialog open={open} onOpenChange={(next) => (!props.saving ? props.onOpenChange(next) : undefined)}>
+      {open ? <HostDialogBody key={formKey} {...props} /> : null}
+    </Dialog>
+  );
+}
+
+function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps) {
   const isEdit = Boolean(host);
   const [form, setForm] = React.useState<FormState>(() => formFromHost(host));
   const [keepSecret, setKeepSecret] = React.useState(true);
@@ -77,20 +90,13 @@ export function HostDialog({ open, onOpenChange, host, groups, onSaved }: HostDi
   const [saving, setSaving] = React.useState(false);
   const nameRef = React.useRef<HTMLInputElement | null>(null);
 
-  // 打开时重置表单
+  // 挂载后自动聚焦名称输入框
   React.useEffect(() => {
-    if (!open) return;
-    setForm(formFromHost(host));
-    setKeepSecret(true);
-    setShowPassword(false);
-    setError(null);
-    setFieldErrors({});
-    setSaving(false);
     const t = window.setTimeout(() => {
       nameRef.current?.focus();
     }, 60);
     return () => window.clearTimeout(t);
-  }, [open, host]);
+  }, []);
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -174,7 +180,6 @@ export function HostDialog({ open, onOpenChange, host, groups, onSaved }: HostDi
   const secretKept = isEdit && keepSecret && host?.authType === form.authType;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (!saving ? onOpenChange(next) : undefined)}>
       <DialogContent className="max-w-2xl p-0" data-testid="host-dialog" onOpenAutoFocus={(e) => e.preventDefault()}>
         {/* 头部 */}
         <div className="relative flex items-start gap-3.5 border-b border-[rgba(148,178,255,0.1)] px-6 pb-4 pt-5">
@@ -534,6 +539,5 @@ export function HostDialog({ open, onOpenChange, host, groups, onSaved }: HostDi
           </DialogFooter>
         </form>
       </DialogContent>
-    </Dialog>
   );
 }

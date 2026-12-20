@@ -47,19 +47,27 @@ export function TopBar({
       const pad = (n: number) => String(n).padStart(2, "0");
       setNow(`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
     };
-    tick();
-    try {
-      const offsetMin = -new Date().getTimezoneOffset();
-      const sign = offsetMin >= 0 ? "+" : "-";
-      const abs = Math.abs(offsetMin);
-      const h = Math.floor(abs / 60);
-      const m = abs % 60;
-      setTzLabel(`UTC${sign}${h}${m ? `:${String(m).padStart(2, "0")}` : ""} · 本地时间`);
-    } catch {
-      setTzLabel("本地时间");
-    }
+    const computeTz = () => {
+      try {
+        const offsetMin = -new Date().getTimezoneOffset();
+        const sign = offsetMin >= 0 ? "+" : "-";
+        const abs = Math.abs(offsetMin);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        return `UTC${sign}${h}${m ? `:${String(m).padStart(2, "0")}` : ""} · 本地时间`;
+      } catch {
+        return "本地时间";
+      }
+    };
+    const first = window.setTimeout(() => {
+      tick();
+      setTzLabel(computeTz());
+    }, 0);
     const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    return () => {
+      window.clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
 
   // 轻量轮询：为顶栏提供 CPU / 内存 / 磁盘实时指标

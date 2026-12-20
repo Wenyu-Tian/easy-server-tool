@@ -28,13 +28,6 @@ export interface SidebarProps {
 
 type StatusFilter = "all" | "online" | "offline" | "unknown";
 
-const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "全部" },
-  { value: "online", label: "在线" },
-  { value: "offline", label: "离线" },
-  { value: "unknown", label: "未检测" },
-];
-
 export function Sidebar({
   hosts,
   loading,
@@ -66,10 +59,8 @@ export function Sidebar({
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], "zh-CN"));
   }, [hosts]);
 
-  // 当前选中的分组消失时回到全部
-  React.useEffect(() => {
-    if (group !== "__all__" && !groups.some(([g]) => g === group)) setGroup("__all__");
-  }, [groups, group]);
+  // 当前选中的分组消失时回退到全部（渲染期推导，避免 effect 内 setState）
+  const effectiveGroup = group !== "__all__" && !groups.some(([g]) => g === group) ? "__all__" : group;
 
   const stats = React.useMemo(() => {
     let online = 0;
@@ -86,12 +77,12 @@ export function Sidebar({
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return hosts.filter((h) => {
-      if (group !== "__all__" && (h.group || "未分组") !== group) return false;
+      if (effectiveGroup !== "__all__" && (h.group || "未分组") !== effectiveGroup) return false;
       if (statusFilter !== "all" && (h.lastStatus || "unknown") !== statusFilter) return false;
       if (!q) return true;
       return [h.name, h.host, h.username, String(h.port), h.group, h.notes].some((v) => String(v || "").toLowerCase().includes(q));
     });
-  }, [hosts, query, group, statusFilter]);
+  }, [hosts, query, effectiveGroup, statusFilter]);
 
   const visibleGroups = React.useMemo(() => {
     const map = new Map<string, HostPublic[]>();
@@ -103,7 +94,7 @@ export function Sidebar({
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], "zh-CN"));
   }, [filtered]);
 
-  const hasFilter = query.trim() !== "" || group !== "__all__" || statusFilter !== "all";
+  const hasFilter = query.trim() !== "" || effectiveGroup !== "__all__" || statusFilter !== "all";
 
   return (
     <aside className="relative z-10 flex h-full min-h-0 flex-col border-r border-[rgba(148,178,255,0.1)] bg-[#070c1a]/85 backdrop-blur-xl" data-testid="sidebar-hosts">
@@ -207,7 +198,7 @@ export function Sidebar({
             onClick={() => setGroup("__all__")}
             className={cn(
               "rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
-              group === "__all__"
+              effectiveGroup === "__all__"
                 ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100"
                 : "border-[rgba(148,178,255,0.14)] bg-transparent text-slate-400 hover:border-cyan-400/35 hover:text-cyan-200",
             )}
@@ -223,7 +214,7 @@ export function Sidebar({
               data-testid={`group-filter-${g}`}
               className={cn(
                 "inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
-                group === g
+                effectiveGroup === g
                   ? "border-violet-400/55 bg-violet-400/15 text-violet-100"
                   : "border-[rgba(148,178,255,0.14)] bg-transparent text-slate-400 hover:border-violet-400/40 hover:text-violet-200",
               )}
@@ -288,10 +279,10 @@ export function Sidebar({
         ) : (
           <div className="space-y-3">
             {visibleGroups.map(([g, list]) => {
-              const isCollapsed = Boolean(collapsed[g]) && group === "__all__" && !query;
+              const isCollapsed = Boolean(collapsed[g]) && effectiveGroup === "__all__" && !query;
               return (
                 <div key={g}>
-                  {group === "__all__" ? (
+                  {effectiveGroup === "__all__" ? (
                     <button
                       type="button"
                       onClick={() => setCollapsed((c) => ({ ...c, [g]: !c[g] }))}

@@ -3,18 +3,15 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import {
-  Activity,
   AlertTriangle,
   FolderOpen,
   LayoutDashboard,
   Loader2,
   PackageOpen,
-  RefreshCw,
   ScrollText,
   Server,
   Sparkles,
   Terminal,
-  WifiOff,
   Zap,
 } from "lucide-react";
 import { Toaster, toast } from "sonner";
@@ -23,13 +20,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/layout/TopBar";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { HostCard } from "@/components/hosts/HostCard";
 import { HostDialog } from "@/components/hosts/HostDialog";
 import { ConfirmDialog } from "@/components/hosts/ConfirmDialog";
 import { TerminalWorkspace, type TerminalTab } from "@/components/terminal/TerminalWorkspace";
 import { SessionClient, type SessionMeta } from "@/components/terminal/sessionClient";
 import { api, errorMessage } from "@/lib/api";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
 import { NEBULA_EVENTS } from "@/lib/nebula-events";
 
@@ -127,31 +123,34 @@ const AuditPanel = dynamic<AuditPanelProps>(() => import("@/components/panels/au
   ssr: false,
   loading: () => <PanelLoading label="会话记录" />,
 });
+const FILE_MANAGER_PATH = "@/components/panels/files/FileManager";
+const SOFTWARE_CENTER_PATH = "@/components/panels/software/SoftwareCenter";
+
+function MissingPanel({ label, hint }: { label: string; hint?: string }) {
+  return function Missing() {
+    return <PanelUnavailable label={label} hint={hint} />;
+  };
+}
+
 const FileManagerPanel = dynamic<FilesPanelProps>(
   () =>
-    import("@/components/panels/files/FileManager")
-      .then((m) => m.FileManager)
-      .catch(() => function Missing() {
-        return <PanelUnavailable label="文件管理" hint="SFTP 文件管理面板尚未就绪。" />;
-      }),
+    import(FILE_MANAGER_PATH)
+      .then((m) => m.FileManager as React.ComponentType<FilesPanelProps>)
+      .catch(() => MissingPanel({ label: "文件管理", hint: "SFTP 文件管理面板尚未就绪，请稍后刷新重试。" })),
   { ssr: false, loading: () => <PanelLoading label="文件管理" /> },
 );
 const SoftwareCenterPanel = dynamic<SoftwarePanelProps>(
   () =>
-    import("@/components/panels/software/SoftwareCenter")
-      .then((m) => m.SoftwareCenter)
-      .catch(() => function Missing() {
-        return <PanelUnavailable label="软件中心" hint="一键安装面板尚未就绪。" />;
-      }),
+    import(SOFTWARE_CENTER_PATH)
+      .then((m) => m.SoftwareCenter as React.ComponentType<SoftwarePanelProps>)
+      .catch(() => MissingPanel({ label: "软件中心", hint: "一键安装面板尚未就绪，请稍后刷新重试。" })),
   { ssr: false, loading: () => <PanelLoading label="软件中心" /> },
 );
 const CommandPaletteLazy = dynamic<PaletteProps>(
   () =>
     import("@/components/CommandPalette")
       .then((m) => m.CommandPalette)
-      .catch(() => function Missing() {
-        return null;
-      }),
+      .catch(() => MissingPanel({ label: "命令面板" })),
   { ssr: false },
 );
 
@@ -186,14 +185,15 @@ export function ConsoleShell() {
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [busyHint, setBusyHint] = React.useState<string | null>(null);
 
-  const hostsRef = React.useRef(hosts);
-  hostsRef.current = hosts;
-  const tabsRef = React.useRef(tabs);
-  tabsRef.current = tabs;
-  const activeTabIdRef = React.useRef(activeTabId);
-  activeTabIdRef.current = activeTabId;
-  const viewRef = React.useRef(view);
-  viewRef.current = view;
+  // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
+  const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
+    hosts: [],
+    tabs: [],
+    activeTabId: null,
+  });
+  React.useEffect(() => {
+    stateRef.current = { hosts, tabs, activeTabId };
+  }, [hosts, tabs, activeTabId]);
   const restoredRef = React.useRef(false);
 
   /* ---------------- 数据加载 ---------------- */
@@ -214,39 +214,50 @@ export function ConsoleShell() {
   }, []);
 
   React.useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as PersistedState;
-        if (saved.selectedHostId) setSelectedHostId(saved.selectedHostId);
-        if (saved.filesHostId) setFilesHostId(saved.filesHostId);
-        if (saved.softwareHostId) setSoftwareHostId(saved.softwareHostId);
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      type Saved = Record<string, string | null | undefined>;
+      let saved: Saved = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = (JSON.parse(raw) as Saved) || {};
+      } catch {
+        saved = {};
       }
-    } catch {
-      /* ignore */
-    }
-    restoredRef.current = true;
-    void fetchHosts();
+      if (saved.selectedHostId) setSelectedHostId((cur) => cur ?? saved.selectedHostId ?? null);
+      if (saved.filesHostId) setFilesHostId((cur) => cur ?? saved.filesHostId ?? null);
+      if (saved.softwareHostId) setSoftwareHostId((cur) => cur ?? saved.softwareHostId ?? null);
+      restoredRef.current = true;
+    }, 0);
+    const fetchTimer = window.setTimeout(() => {
+      void fetchHosts();
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(fetchTimer);
+    };
   }, [fetchHosts]);
 
   // 持久化少量 UI 状态
   React.useEffect(() => {
     if (!restoredRef.current) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedHostId, filesHostId, softwareHostId } satisfies PersistedState));
-    } catch {
-      /* ignore */
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedHostId, filesHostId, softwareHostId } satisfies PersistedState));
+      } catch {
+        /* ignore */
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, [selectedHostId, filesHostId, softwareHostId]);
 
-  // 主机被删除后清理相关引用
-  React.useEffect(() => {
-    if (loadingHosts) return;
-    const ids = new Set(hosts.map((h) => h.id));
-    if (selectedHostId && !ids.has(selectedHostId)) setSelectedHostId(null);
-    if (filesHostId && !ids.has(filesHostId)) setFilesHostId(null);
-    if (softwareHostId && !ids.has(softwareHostId)) setSoftwareHostId(null);
-  }, [hosts, loadingHosts, selectedHostId, filesHostId, softwareHostId]);
+  // 当前引用已删除主机时，渲染期直接推导为 null（无需 effect 内 setState）
+  const hostIds = React.useMemo(() => new Set(hosts.map((h) => h.id)), [hosts]);
+  const validSelectedHostId = selectedHostId && hostIds.has(selectedHostId) ? selectedHostId : null;
+  const validFilesHostId = filesHostId && hostIds.has(filesHostId) ? filesHostId : null;
+  const validSoftwareHostId = softwareHostId && hostIds.has(softwareHostId) ? softwareHostId : null;
 
   // 轻量心跳：判断控制台 API 是否可达
   React.useEffect(() => {
@@ -259,10 +270,11 @@ export function ConsoleShell() {
         if (alive) setWsConnected(false);
       }
     };
-    void ping();
+    const first = window.setTimeout(() => void ping(), 400);
     const id = setInterval(ping, 15000);
     return () => {
       alive = false;
+      window.clearTimeout(first);
       clearInterval(id);
     };
   }, []);
@@ -289,7 +301,7 @@ export function ConsoleShell() {
   const openTerminal = React.useCallback(
     (host: HostPublic) => {
       // 已存在该主机的会话标签且处于连接/已连接状态时，直接切换过去
-      const existing = tabsRef.current.find(
+      const existing = stateRef.current.tabs.find(
         (t) => t.hostId === host.id && (t.state === "connected" || t.state === "connecting"),
       );
       if (existing) {
@@ -320,7 +332,7 @@ export function ConsoleShell() {
       createdClient = client;
       void createdClient;
       const tab: TerminalTab = { tabId, hostId: host.id, host, client, sessionId: null, state: "connecting" };
-      tabsRef.current = [...tabsRef.current, tab];
+      stateRef.current.tabs = [...stateRef.current.tabs, tab];
       setTabs((prev) => [...prev, tab]);
       setActiveTabId(tabId);
       setSelectedHostId(host.id);
@@ -334,7 +346,7 @@ export function ConsoleShell() {
       });
       // 延迟一帧连接，确保终端就绪后再建立会话
       window.setTimeout(() => {
-        if (tabsRef.current.some((t) => t.tabId === tabId)) client.connect();
+        if (stateRef.current.tabs.some((t) => t.tabId === tabId)) client.connect();
       }, 30);
       return tabId;
     },
@@ -342,7 +354,7 @@ export function ConsoleShell() {
   );
 
   const closeTab = React.useCallback((tabId: string) => {
-    const all = tabsRef.current;
+    const all = stateRef.current.tabs;
     const idx = all.findIndex((t) => t.tabId === tabId);
     if (idx < 0) return;
     const tab = all[idx];
@@ -352,9 +364,9 @@ export function ConsoleShell() {
       /* ignore */
     }
     const remaining = all.filter((t) => t.tabId !== tabId);
-    tabsRef.current = remaining;
+    stateRef.current.tabs = remaining;
     setTabs(remaining);
-    if (activeTabIdRef.current === tabId) {
+    if (stateRef.current.activeTabId === tabId) {
       const next = remaining[idx] || remaining[idx - 1] || null;
       setActiveTabId(next ? next.tabId : null);
     }
@@ -362,9 +374,9 @@ export function ConsoleShell() {
 
   const duplicateTab = React.useCallback(
     (tabId: string) => {
-      const tab = tabsRef.current.find((t) => t.tabId === tabId);
+      const tab = stateRef.current.tabs.find((t) => t.tabId === tabId);
       if (!tab) return;
-      const host = hostsRef.current.find((h) => h.id === tab.hostId) || tab.host;
+      const host = stateRef.current.hosts.find((h) => h.id === tab.hostId) || tab.host;
       // 绕过“复用现有标签”的逻辑：直接创建一个新会话
       const tabIdNew = `tab_${Math.random().toString(36).slice(2, 10)}`;
       const client = new SessionClient(tabIdNew, host.id, {
@@ -382,14 +394,14 @@ export function ConsoleShell() {
         onLatency: () => {},
       });
       const tabNew: TerminalTab = { tabId: tabIdNew, hostId: host.id, host, client, sessionId: null, state: "connecting" };
-      tabsRef.current = [...tabsRef.current, tabNew];
+      stateRef.current.tabs = [...stateRef.current.tabs, tabNew];
       setTabs((prev) => [...prev, tabNew]);
       setActiveTabId(tabIdNew);
       client.subscribeMeta((meta) => {
         if (meta.sessionId) updateTab(tabIdNew, { sessionId: meta.sessionId, state: meta.state });
       });
       window.setTimeout(() => {
-        if (tabsRef.current.some((t) => t.tabId === tabIdNew)) client.connect();
+        if (stateRef.current.tabs.some((t) => t.tabId === tabIdNew)) client.connect();
       }, 30);
     },
     [updateTab],
@@ -398,7 +410,7 @@ export function ConsoleShell() {
   // 页面卸载时释放全部会话
   React.useEffect(() => {
     return () => {
-      for (const t of tabsRef.current) {
+      for (const t of stateRef.current.tabs) {
         try {
           t.client.dispose();
         } catch {
@@ -409,7 +421,7 @@ export function ConsoleShell() {
   }, []);
 
   /* ---------------- 事件总线（供面板 / 命令面板调用） ---------------- */
-  const findHost = React.useCallback((hostId: string) => hostsRef.current.find((h) => h.id === hostId) || null, []);
+  const findHost = React.useCallback((hostId: string) => stateRef.current.hosts.find((h) => h.id === hostId) || null, []);
 
   const handleOpenHost = React.useCallback(
     (hostId: string) => {
@@ -430,7 +442,7 @@ export function ConsoleShell() {
   }, []);
 
   const sendCommandToActive = React.useCallback((command: string) => {
-    const active = tabsRef.current.find((t) => t.tabId === activeTabIdRef.current) || null;
+    const active = stateRef.current.tabs.find((t) => t.tabId === stateRef.current.activeTabId) || null;
     if (!active) {
       toast.error("没有活动的终端会话", { description: "请先打开并连接一个终端标签，再发送命令。" });
       return;
@@ -548,7 +560,7 @@ export function ConsoleShell() {
       await api<{ ok: boolean }>(`/api/hosts/${target.id}`, { method: "DELETE" });
       setHosts((prev) => prev.filter((h) => h.id !== target.id));
       // 关闭该主机的所有会话标签
-      const toClose = tabsRef.current.filter((t) => t.hostId === target.id);
+      const toClose = stateRef.current.tabs.filter((t) => t.hostId === target.id);
       for (const t of toClose) {
         try {
           t.client.dispose();
@@ -560,8 +572,8 @@ export function ConsoleShell() {
         const ids = new Set(toClose.map((t) => t.tabId));
         setTabs((prev) => {
           const remaining = prev.filter((t) => !ids.has(t.tabId));
-          tabsRef.current = remaining;
-          if (activeTabIdRef.current && ids.has(activeTabIdRef.current)) {
+          stateRef.current.tabs = remaining;
+          if (stateRef.current.activeTabId && ids.has(stateRef.current.activeTabId)) {
             setActiveTabId(remaining[0]?.tabId ?? null);
           }
           return remaining;
@@ -589,15 +601,15 @@ export function ConsoleShell() {
   const openHostIds = React.useMemo(() => Array.from(new Set(tabs.filter((t) => t.state === "connected" || t.state === "connecting").map((t) => t.hostId))), [tabs]);
   const activeTab = tabs.find((t) => t.tabId === activeTabId) || null;
   const activeSessionForSnippets = activeTab ? { id: activeTab.sessionId || activeTab.tabId, hostName: activeTab.host.name } : null;
-  const filesHost = hosts.find((h) => h.id === filesHostId) || null;
-  const softwareHost = hosts.find((h) => h.id === softwareHostId) || null;
+  const filesHost = hosts.find((h) => h.id === validFilesHostId) || null;
+  const softwareHost = hosts.find((h) => h.id === validSoftwareHostId) || null;
   const currentViewMeta = VIEWS.find((v) => v.key === view)!;
   const hideChrome = view === "terminal" && fullscreen;
 
   // 浏览器标签关闭/刷新时尽量优雅断开远程会话
   React.useEffect(() => {
     const onBeforeUnload = () => {
-      for (const t of tabsRef.current) {
+      for (const t of stateRef.current.tabs) {
         try {
           t.client.dispose();
         } catch {
@@ -658,7 +670,7 @@ export function ConsoleShell() {
                 hosts={hosts}
                 loading={loadingHosts}
                 error={loadError}
-                selectedHostId={selectedHostId}
+                selectedHostId={validSelectedHostId}
                 openHostIds={openHostIds}
                 testingIds={testingIds}
                 onSelectHost={(h) => setSelectedHostId(h.id)}
@@ -689,7 +701,7 @@ export function ConsoleShell() {
                   hosts={hosts}
                   loading={loadingHosts}
                   error={loadError}
-                  selectedHostId={selectedHostId}
+                  selectedHostId={validSelectedHostId}
                   openHostIds={openHostIds}
                   testingIds={testingIds}
                   onSelectHost={(h) => {
@@ -806,7 +818,7 @@ export function ConsoleShell() {
                     onToggleFullscreen={() => setFullscreen((v) => !v)}
                     onActivateTab={(id) => {
                       setActiveTabId(id);
-                      const t = tabsRef.current.find((x) => x.tabId === id);
+                      const t = stateRef.current.tabs.find((x) => x.tabId === id);
                       if (t) setSelectedHostId(t.hostId);
                     }}
                     onCloseTab={closeTab}
@@ -955,4 +967,3 @@ export function ConsoleShell() {
   );
 }
 
-export { WifiOff, Activity, formatDateTime };
