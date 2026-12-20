@@ -329,7 +329,7 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="glass-subtle inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-xs text-slate-300">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300">
               <Switch
                 data-testid="audit-auto-refresh"
                 checked={auto}
@@ -369,7 +369,7 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
       ) : null}
 
       {/* ============ 筛选区 ============ */}
-      <div className="glass-panel space-y-3 rounded-xl p-3 sm:p-4">
+      <div className="space-y-3 rounded-xl border border-white/[0.07] bg-[#111318]/90 p-3 sm:p-4">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
@@ -431,7 +431,7 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
         </div>
 
         {/* 类型快捷筛选 chips */}
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-[rgba(148,178,255,0.07)] pt-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
           <button
             type="button"
             data-testid="audit-type-chip-all"
@@ -505,9 +505,9 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
       </div>
 
       {/* ============ 内容区 ============ */}
-      <div className="glass-panel overflow-hidden rounded-xl">
+      <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111318]/90">
         {loading && events.length === 0 ? (
-          <div className="space-y-0 divide-y divide-[rgba(148,178,255,0.06)]">
+          <div className="space-y-0 divide-y divide-white/[0.05]">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex items-center gap-4 px-5 py-4">
                 <div className="skeleton size-9 shrink-0 rounded-lg" />
@@ -553,15 +553,9 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
           </div>
         ) : (
           <>
-            {/* 表头（仅宽屏显示） */}
-            <div className="hidden items-center gap-4 border-b border-[rgba(148,178,255,0.08)] bg-[rgba(7,12,26,0.45)] px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider text-slate-500 md:flex">
-              <span className="w-[132px] shrink-0">时间</span>
-              <span className="w-[92px] shrink-0">类型</span>
-              <span className="w-[150px] shrink-0">主机</span>
-              <span className="min-w-0 flex-1">事件详情</span>
-            </div>
-            <ol data-testid="audit-list" className="relative divide-y divide-[rgba(148,178,255,0.06)]">
-              {events.map((e, idx) => {
+            {/* 时间线列表 */}
+            <ol data-testid="audit-list" className="relative px-4 py-1.5 sm:px-5">
+              {events.map((e) => {
                 const style = auditTypeStyle(e.type);
                 const metas = metaEntries(e.meta);
                 return (
@@ -570,21 +564,13 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
                     data-testid="audit-row"
                     data-event-id={e.id}
                     data-event-type={e.type}
-                    className="group relative flex flex-col gap-2.5 px-4 py-3.5 transition-colors hover:bg-[rgba(148,178,255,0.04)] md:flex-row md:items-start md:gap-4 md:px-5"
+                    className="group relative flex gap-3.5 rounded-lg py-3 pl-0 pr-2 transition-colors hover:bg-white/[0.025] sm:gap-4"
                   >
-                    {/* 时间 */}
-                    <div className="flex shrink-0 items-center gap-2 md:w-[132px] md:block" title={formatDateTime(e.ts)}>
-                      <div className="inline-flex items-center gap-1.5 text-xs tabular-nums text-slate-300">
-                        <Clock className="size-3 text-slate-500 md:hidden" />
-                        {formatDateTime(e.ts).slice(11)}
-                      </div>
-                      <div className="text-[11px] text-slate-500">{formatRelativeTime(e.ts)}</div>
-                    </div>
-                    {/* 类型 */}
-                    <div className="flex shrink-0 items-center gap-2 md:w-[92px]">
+                    {/* 左侧类型图标圆 + 时间线连接线 */}
+                    <div className="relative flex w-8 shrink-0 justify-center">
                       <span
                         className={cn(
-                          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border md:size-7",
+                          "relative z-10 mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full border",
                           style.bg,
                           style.border,
                           style.text,
@@ -592,30 +578,34 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
                       >
                         <TypeIcon type={e.type} className="size-3.5" />
                       </span>
-                      <Badge variant="outline" className={cn("border-transparent bg-transparent px-0 md:hidden", style.text)}>
-                        {auditTypeLabel(e.type)}
-                      </Badge>
+                      <span
+                        className="pointer-events-none absolute left-1/2 top-9 bottom-[-14px] w-px -translate-x-1/2 bg-white/[0.06] group-last:hidden"
+                        aria-hidden="true"
+                      />
                     </div>
-                    {/* 主机 */}
-                    <div className="min-w-0 md:w-[150px] md:shrink-0">
-                      {e.hostName || e.hostId ? (
-                        <span className="inline-flex max-w-full items-center gap-1.5 text-xs text-slate-300">
-                          <Server className="size-3 shrink-0 text-slate-500" />
-                          <span className="truncate">{e.hostName || e.hostId}</span>
+
+                    {/* 右侧内容 */}
+                    <div className="min-w-0 flex-1 pb-0.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className={cn("text-xs font-medium", style.text)}>{auditTypeLabel(e.type)}</span>
+                        {e.hostName || e.hostId ? (
+                          <span className="inline-flex max-w-[220px] items-center gap-1 rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-slate-300">
+                            <Server className="size-2.5 shrink-0 text-slate-500" />
+                            <span className="truncate">{e.hostName || e.hostId}</span>
+                          </span>
+                        ) : null}
+                        <span className="mono ml-auto shrink-0 text-[11px] tabular-nums text-slate-500" title={formatDateTime(e.ts)}>
+                          {formatDateTime(e.ts).slice(11)}
+                          <span className="ml-1.5 font-sans text-slate-600">{formatRelativeTime(e.ts)}</span>
                         </span>
-                      ) : (
-                        <span className="text-xs text-slate-600">—</span>
-                      )}
-                    </div>
-                    {/* 详情 */}
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-[13px] leading-relaxed text-slate-200">{e.message}</p>
+                      </div>
+                      <p className="mt-1.5 break-words text-[13px] leading-relaxed text-slate-200">{e.message}</p>
                       {metas.length > 0 ? (
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {metas.map((m) => (
                             <span
                               key={m.key}
-                              className="inline-flex max-w-full items-center gap-1 rounded-md border border-[rgba(148,178,255,0.09)] bg-[rgba(7,12,26,0.6)] px-1.5 py-0.5 text-[10.5px] text-slate-400"
+                              className="inline-flex max-w-full items-center gap-1 rounded-md border border-white/[0.06] bg-black/25 px-1.5 py-0.5 text-[10.5px] text-slate-400"
                               title={`${m.key}: ${m.value}`}
                             >
                               <span className="text-slate-500">{m.key}</span>
@@ -625,16 +615,12 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
                         </div>
                       ) : null}
                     </div>
-                    {/* 序号 / 时间线装饰 */}
-                    <span className="mono absolute right-4 top-3.5 hidden text-[10px] text-slate-700 group-hover:text-slate-500 lg:block">
-                      #{events.length - idx}
-                    </span>
                   </li>
                 );
               })}
             </ol>
             {hasMore ? (
-              <div className="flex flex-col items-center gap-1.5 border-t border-[rgba(148,178,255,0.08)] bg-[rgba(7,12,26,0.35)] px-5 py-4">
+              <div className="flex flex-col items-center gap-1.5 border-t border-white/[0.06] bg-black/20 px-5 py-4">
                 <Button
                   data-testid="audit-load-more"
                   variant="secondary"
@@ -647,7 +633,7 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
                 </Button>
               </div>
             ) : events.length > pageSize ? (
-              <div className="border-t border-[rgba(148,178,255,0.08)] py-3 text-center text-[11px] text-slate-600">
+              <div className="border-t border-white/[0.06] py-3 text-center text-[11px] text-slate-600">
                 已加载全部 {events.length} 条事件
               </div>
             ) : null}

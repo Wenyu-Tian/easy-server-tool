@@ -15,7 +15,6 @@ import {
   FileArchive,
   FolderOpen,
   FolderPlus,
-  FolderUp,
   Home,
   Loader2,
   Pencil,
@@ -187,8 +186,10 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
 
   const [activeHostId, setActiveHostId] = React.useState(hostId || "");
   React.useEffect(() => {
-    if (hostId) setActiveHostId(hostId);
-  }, [hostId]);
+    if (!hostId || hostId === activeHostId) return;
+    const t = setTimeout(() => setActiveHostId(hostId), 0);
+    return () => clearTimeout(t);
+  }, [hostId, activeHostId]);
 
   const activeHost = React.useMemo(() => {
     const found = hosts?.find((h) => h.id === activeHostId);
@@ -238,10 +239,11 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
   const mountedRef = React.useRef(true);
   React.useEffect(() => {
     mountedRef.current = true;
+    const map = abortMap.current;
     return () => {
       mountedRef.current = false;
-      abortMap.current.forEach((abort) => abort());
-      abortMap.current.clear();
+      map.forEach((abort) => abort());
+      map.clear();
     };
   }, []);
 
@@ -285,15 +287,20 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
   // 主机或初始路径变化时重新加载
   React.useEffect(() => {
     if (!activeHostId) {
-      setData(null);
-      setPath("");
-      setPathDraft("");
-      return;
+      const t = setTimeout(() => {
+        setData(null);
+        setPath("");
+        setPathDraft("");
+      }, 0);
+      return () => clearTimeout(t);
     }
-    setData(null);
-    setSelected(new Set());
-    setSearch("");
-    void loadDir(initialPath || "", { initial: true });
+    const t = setTimeout(() => {
+      setData(null);
+      setSelected(new Set());
+      setSearch("");
+      void loadDir(initialPath || "", { initial: true });
+    }, 0);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeHostId, initialPath]);
 
@@ -541,6 +548,8 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
     [updateUpload],
   );
 
+  const retryFailedRef = React.useRef<(dir: string, hid: string) => void>(() => {});
+  const currentDir = data?.path || "";
   const startUploads = React.useCallback(
     async (fileList: File[] | FileList) => {
       const files = Array.from(fileList || []);
@@ -549,11 +558,11 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
         notify("请先选择目标主机", "error");
         return;
       }
-      if (!data?.path) {
+      if (!currentDir) {
         notify("目录尚未加载完成，请稍候再上传", "error");
         return;
       }
-      const dir = data.path;
+      const dir = currentDir;
       const hid = activeHostId;
       setShowUploads(true);
       const items: UploadItem[] = files.map((file) => ({
@@ -585,14 +594,13 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
           description: "请检查网络连接、目录权限或磁盘空间后重试",
           action: {
             label: "重试失败项",
-            onClick: () => retryFailed(dir, hid),
+            onClick: () => retryFailedRef.current(dir, hid),
           },
         });
       }
       if (okCount > 0) await loadDir(dir, { silent: true });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeHostId, data?.path, notify, runUpload, loadDir],
+    [activeHostId, currentDir, notify, runUpload, loadDir],
   );
 
   const retryFailed = React.useCallback(
@@ -607,6 +615,10 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
     },
     [runUpload],
   );
+
+  React.useEffect(() => {
+    retryFailedRef.current = retryFailed;
+  }, [retryFailed]);
 
   const retryOne = (item: UploadItem) => {
     if (!data?.path || !activeHostId) return;
