@@ -1,0 +1,770 @@
+"use client";
+
+import * as React from "react";
+import { Terminal as XTerm } from "@xterm/xterm";
+import { FitAddon } from "@xterm/addon-fit";
+import { SearchAddon } from "@xterm/addon-search";
+import { WebLinksAddon } from "@xterm/addon-web-links";
+import { AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, Loader2, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn, copyToClipboard, formatDuration } from "@/lib/utils";
+import type { ConnectionState, HostLite, SessionClient, SessionClientEvents } from "./sessionClient";
+
+export interface TerminalPaneProps {
+  client: SessionClient;
+  host: HostLite;
+  active: boolean;
+  onActivate: () => void;
+  onClose: () => void;
+  onDuplicate?: () => void;
+}
+
+const TERMINAL_THEME = {
+  background: "#050914",
+  foreground: "#dbe7f7",
+  cursor: "#22d3ee",
+  cursorAccent: "#050914",
+  selectionBackground: "rgba(34, 211, 238, 0.28)",
+  selectionForeground: "#f0fdff",
+  selectionInactiveBackground: "rgba(34, 211, 238, 0.16)",
+  scrollbarSliderBackground: "rgba(34, 211, 238, 0.22)",
+  scrollbarSliderHoverBackground: "rgba(34, 211, 238, 0.4)",
+  scrollbarSliderActiveBackground: "rgba(34, 211, 238, 0.55)",
+  black: "#1b2236",
+  red: "#fb7185",
+  green: "#34d399",
+  yellow: "#fbbf24",
+  blue: "#60a5fa",
+  magenta: "#c084fc",
+  cyan: "#22d3ee",
+  white: "#d7e2f2",
+  brightBlack: "#5b6b8c",
+  brightRed: "#fda4af",
+  brightGreen: "#6ee7b7",
+  brightYellow: "#fde68a",
+  brightBlue: "#93c5fd",
+  brightMagenta: "#d8b4fe",
+  brightCyan: "#67e8f9",
+  brightWhite: "#f4f8ff",
+};
+
+const STATE_META: Record<ConnectionState, { label: string; dot: string; badge: "default" | "success" | "warning" | "destructive" | "secondary" }> = {
+  idle: { label: "待机", dot: "status-unknown", badge: "secondary" },
+  connecting: { label: "连接中", dot: "status-connecting", badge: "warning" },
+  connected: { label: "已连接", dot: "status-online", badge: "success" },
+  disconnected: { label: "已断开", dot: "status-offline", badge: "secondary" },
+  error: { label: "连接失败", dot: "status-offline", badge: "destructive" },
+};
+
+/** 将 ANSI 转义序列粗略剥离，便于在无障碍缓冲区中阅读纯文本 */
+function stripAnsi(input: string): string {
+  // eslint-disable-next-line no-control-regex
+  return input.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "");
+}
+
+const LIVE_BUFFER_LIMIT = 8192;
+
+export function TerminalPane({ client, host, active, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const liveBufferRef = React.useRef<HTMLPreElement | null>(null);
+  const liveTextRef = React.useRef<string>("");
+  const termRef = React.useRef<XTerm | null>(null);
+  const fitRef = React.useRef<FitAddon | null>(null);
+  const searchRef = React.useRef<SearchAddon | null>(null);
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+  const activeRef = React.useRef(active);
+  const searchOpenRef = React.useRef(false);
+  const copyTipTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [state, setState] = React.useState<ConnectionState>(client.state);
+  const [error, setError] = React.useState<string | null>(client.lastError);
+  const [message, setMessage] = React.useState<string | null>(client.lastMessage);
+  const [latency, setLatency] = React.useState<number | null>(client.latencyMs);
+  const [connectedAt, setConnectedAt] = React.useState<number | null>(client.connectedAt);
+  const [elapsed, setElapsed] = React.useState(0);
+  const [dims, setDims] = React.useState({ cols: client.cols, rows: client.rows });
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [searchResults, setSearchResults] = React.useState<{ resultIndex: number; resultCount: number } | null>(null);
+  const [selectionText, setSelectionText] = React.useState("");
+  const [copyTip, setCopyTip] = React.useState<string | null>(null);
+  const [isReady, setIsReady] = React.useState(false);
+
+  const stateMeta = STATE_META[state];
+
+  /* ---------------- 辅助函数 ---------------- */
+  const showCopyTip = React.useCallback((text: string) => {
+    setCopyTip(text);
+    if (copyTipTimerRef.current) clearTimeout(copyTipTimerRef.current);
+    copyTipTimerRef.current = setTimeout(() => setCopyTip(null), 2400);
+  }, []);
+
+  const appendLiveText = React.useCallback((data: string) => {
+    const clean = stripAnsi(data).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    let next = liveTextRef.current + clean;
+    if (next.length > LIVE_BUFFER_LIMIT) next = next.slice(next.length - LIVE_BUFFER_LIMIT);
+    liveTextRef.current = next;
+    if (liveBufferRef.current) liveBufferRef.current.textContent = next;
+  }, []);
+
+  const openSearch = React.useCallback(() => {
+    setSearchOpen(true);
+    window.setTimeout(() => {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    }, 30);
+  }, []);
+
+  const closeSearch = React.useCallback(() => {
+    setSearchOpen(false);
+    setSearchTerm("");
+    setSearchResults(null);
+    searchRef.current?.clearDecorations();
+    termRef.current?.focus();
+  }, []);
+
+  const runSearch = React.useCallback((term: string, direction: "next" | "prev" = "next") => {
+    const search = searchRef.current;
+    if (!search) return;
+    if (!term) {
+      search.clearDecorations();
+      setSearchResults(null);
+      return;
+    }
+    const options = { caseSensitive: false, wholeWord: false, regex: false, incremental: direction === "next" };
+    const found = direction === "next" ? search.findNext(term, options) : search.findPrevious(term, options);
+    if (!found) setSearchResults((prev) => prev ?? { resultIndex: -1, resultCount: 0 });
+  }, []);
+
+  const fitAndSync = React.useCallback(() => {
+    const term = termRef.current;
+    const fit = fitRef.current;
+    if (!term || !fit) return;
+    const el = containerRef.current;
+    if (!el || el.clientWidth < 20 || el.clientHeight < 20) return;
+    try {
+      fit.fit();
+      const cols = term.cols;
+      const rows = term.rows;
+      setDims((d) => (d.cols === cols && d.rows === rows ? d : { cols, rows }));
+      client.resize(cols, rows);
+    } catch {
+      /* ignore */
+    }
+  }, [client]);
+
+  const handleReconnect = React.useCallback(() => {
+    termRef.current?.reset();
+    liveTextRef.current = "";
+    if (liveBufferRef.current) liveBufferRef.current.textContent = "";
+    client.reconnect();
+    toast.info("正在重新连接…");
+  }, [client]);
+
+  /* ---------------- 同步 ref（在 effect 中更新，避免渲染期写 ref） ---------------- */
+  React.useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+  React.useEffect(() => {
+    searchOpenRef.current = searchOpen;
+  }, [searchOpen]);
+
+  /* ---------------- 绑定 SessionClient 事件 ---------------- */
+  React.useEffect(() => {
+    const handlers: SessionClientEvents = {
+      onState: (s: ConnectionState, msg?: string, err?: string) => {
+        setState(s);
+        setMessage(msg ?? null);
+        if (err) setError(err);
+        if (s === "connected") setError(null);
+      },
+      onReady: () => {
+        setConnectedAt(Date.now());
+        setError(null);
+        setMessage(null);
+        setDims({ cols: client.cols, rows: client.rows });
+      },
+      onData: (data: string) => {
+        appendLiveText(data);
+        termRef.current?.write(data);
+      },
+      onExit: (info: { reason?: string }) => {
+        const term = termRef.current;
+        if (term && info?.reason) {
+          term.write(`\r\n\x1b[38;5;244m── ${info.reason} ──\x1b[0m\r\n`);
+        }
+      },
+      onLatency: (ms: number) => setLatency(ms),
+    };
+    client.setHandlers(handlers);
+    return () => {
+      client.setHandlers({
+        onState: () => {},
+        onData: () => {},
+        onReady: () => {},
+        onExit: () => {},
+        onLatency: () => {},
+      });
+    };
+  }, [client, appendLiveText]);
+
+  /* ---------------- 初始化 xterm（仅挂载一次） ---------------- */
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const term = new XTerm({
+      cursorBlink: true,
+      cursorStyle: "bar",
+      cursorInactiveStyle: "outline",
+      fontFamily: '"JetBrains Mono Variable", "Geist Mono", ui-monospace, "Noto Sans Mono CJK SC", "WenQuanYi Zen Hei Mono", monospace',
+      fontSize: 14,
+      lineHeight: 1.25,
+      letterSpacing: 0,
+      scrollback: 10000,
+      allowTransparency: false,
+      theme: TERMINAL_THEME,
+      macOptionIsMeta: true,
+      rightClickSelectsWord: false,
+      smoothScrollDuration: 80,
+      drawBoldTextInBrightColors: true,
+      minimumContrastRatio: 1,
+      rescaleOverlappingGlyphs: true,
+    });
+    const fit = new FitAddon();
+    const search = new SearchAddon();
+    const links = new WebLinksAddon((_event, uri) => {
+      window.open(uri, "_blank", "noopener,noreferrer");
+    });
+    term.loadAddon(fit);
+    term.loadAddon(search);
+    term.loadAddon(links);
+    term.open(el);
+    termRef.current = term;
+    fitRef.current = fit;
+    searchRef.current = search;
+
+    // 首次布局
+    try {
+      if (el.clientWidth > 20 && el.clientHeight > 20) {
+        fit.fit();
+        const c = term.cols;
+        const r = term.rows;
+        setDims({ cols: c, rows: r });
+        client.resize(c, r);
+      }
+    } catch {
+      /* ignore */
+    }
+
+    const dataDisposable = term.onData((data) => {
+      client.sendInput(data);
+    });
+
+    const selDisposable = term.onSelectionChange(() => {
+      const sel = term.hasSelection() ? term.getSelection() : "";
+      setSelectionText(sel);
+      if (sel) term.focus();
+    });
+
+    const searchDisposable = search.onDidChangeResults((e) => {
+      setSearchResults(e ? { resultIndex: e.resultIndex, resultCount: e.resultCount } : null);
+    });
+
+    // 键盘快捷键
+    term.attachCustomKeyEventHandler((ev: KeyboardEvent) => {
+      if (ev.type !== "keydown") return true;
+      const ctrlShift = (ev.ctrlKey || ev.metaKey) && ev.shiftKey;
+      if (ctrlShift && (ev.key === "F" || ev.key === "f")) {
+        ev.preventDefault();
+        openSearch();
+        return false;
+      }
+      if (ctrlShift && (ev.key === "C" || ev.key === "c")) {
+        if (term.hasSelection()) {
+          ev.preventDefault();
+          const sel = term.getSelection();
+          void copyToClipboard(sel).then((ok) => {
+            showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败，请手动复制");
+            term.clearSelection();
+          });
+          return false;
+        }
+        return true;
+      }
+      if (ctrlShift && (ev.key === "V" || ev.key === "v")) {
+        ev.preventDefault();
+        void navigator.clipboard
+          ?.readText()
+          .then((text) => {
+            if (text) {
+              client.sendInput(text);
+              showCopyTip(`已粘贴 ${text.length} 个字符`);
+            }
+          })
+          .catch(() => {
+            toast.error("无法读取剪贴板，请使用 Ctrl+V 或右键粘贴");
+          });
+        return false;
+      }
+      if (ctrlShift && (ev.key === "K" || ev.key === "k")) {
+        ev.preventDefault();
+        term.clear();
+        showCopyTip("屏幕已清空");
+        return false;
+      }
+      return true;
+    });
+
+    // 右键：有选区时复制
+    const onContextMenu = (ev: MouseEvent) => {
+      if (!term.hasSelection()) return;
+      ev.preventDefault();
+      const sel = term.getSelection();
+      void copyToClipboard(sel).then((ok) => {
+        showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败");
+        term.clearSelection();
+      });
+    };
+    el.addEventListener("contextmenu", onContextMenu);
+
+    // 只读调试句柄（供端到端自动化读取终端缓冲区文本）
+    (el as HTMLElement & { __nebulaTerm?: XTerm }).__nebulaTerm = term;
+
+    const onSendCommand = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      const command = typeof detail === "string" ? detail : detail && typeof detail === "object" ? (detail as { command?: string }).command : "";
+      if (!command) return;
+      if (activeRef.current) client.sendCommand(command);
+    };
+    const onCopyRequest = () => {
+      if (term.hasSelection()) {
+        const sel = term.getSelection();
+        void copyToClipboard(sel).then((ok) => showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败"));
+      } else {
+        showCopyTip("请先选中要复制的文本");
+      }
+    };
+    const onFindRequest = () => openSearch();
+    window.addEventListener("nebula:send-command", onSendCommand);
+    window.addEventListener("nebula:term-copy", onCopyRequest);
+    window.addEventListener("nebula:term-find", onFindRequest);
+
+    // 回放连接建立前收到的输出
+    client.attach();
+    setIsReady(true);
+
+    return () => {
+      window.removeEventListener("nebula:send-command", onSendCommand);
+      window.removeEventListener("nebula:term-copy", onCopyRequest);
+      window.removeEventListener("nebula:term-find", onFindRequest);
+      client.detach();
+      el.removeEventListener("contextmenu", onContextMenu);
+      dataDisposable.dispose();
+      selDisposable.dispose();
+      searchDisposable.dispose();
+      delete (el as HTMLElement & { __nebulaTerm?: XTerm }).__nebulaTerm;
+      term.dispose();
+      termRef.current = null;
+      fitRef.current = null;
+      searchRef.current = null;
+    };
+  }, [client, openSearch, showCopyTip]);
+
+  /* ---------------- 尺寸监听 ---------------- */
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    let raf = 0;
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (activeRef.current) {
+          fitAndSync();
+          termRef.current?.refresh(0, (termRef.current?.rows ?? 1) - 1);
+        }
+      });
+    };
+    const ro = new ResizeObserver(schedule);
+    ro.observe(el);
+    const onWinResize = () => {
+      if (activeRef.current) schedule();
+    };
+    window.addEventListener("resize", onWinResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", onWinResize);
+    };
+  }, [fitAndSync]);
+
+  // 标签激活时：重新 fit + 刷新 + 聚焦
+  React.useEffect(() => {
+    if (!active) return;
+    const t = window.setTimeout(() => {
+      fitAndSync();
+      const term = termRef.current;
+      if (term) {
+        term.refresh(0, term.rows - 1);
+        if (!searchOpenRef.current) term.focus();
+      }
+      if (searchOpenRef.current) searchInputRef.current?.focus();
+    }, 30);
+    return () => window.clearTimeout(t);
+  }, [active, fitAndSync]);
+
+  /* ---------------- 计时器 ---------------- */
+  React.useEffect(() => {
+    if (state !== "connected" || !connectedAt) return;
+    const tick = () => setElapsed(Math.floor((Date.now() - connectedAt) / 1000));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [state, connectedAt]);
+
+  /* ---------------- 搜索 ---------------- */
+  React.useEffect(() => {
+    if (!searchOpen) return;
+    const id = window.setTimeout(() => runSearch(searchTerm, "next"), 80);
+    return () => window.clearTimeout(id);
+  }, [searchTerm, searchOpen, runSearch]);
+
+  const handleCopy = React.useCallback(async () => {
+    const term = termRef.current;
+    if (!term) return;
+    if (term.hasSelection()) {
+      const sel = term.getSelection();
+      const ok = await copyToClipboard(sel);
+      showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败，请手动复制");
+      if (ok) {
+        term.clearSelection();
+        toast.success("已复制选中内容到剪贴板", { description: `${sel.length} 个字符` });
+      } else {
+        toast.error("复制失败，请手动复制");
+      }
+    } else {
+      showCopyTip("请先在终端中拖选要复制的文本（或按 Ctrl+Shift+C）");
+      toast.info("尚未选中任何文本", { description: "拖动鼠标选中终端文本后，按 Ctrl+Shift+C、右键或点击复制按钮。" });
+    }
+  }, [showCopyTip]);
+
+  const handlePaste = React.useCallback(async () => {
+    if (state !== "connected") {
+      toast.warning("会话未连接，无法粘贴");
+      return;
+    }
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) {
+        toast.info("剪贴板为空");
+        return;
+      }
+      client.sendInput(text);
+      showCopyTip(`已粘贴 ${text.length} 个字符`);
+      termRef.current?.focus();
+    } catch {
+      toast.error("浏览器未授权读取剪贴板，请使用 Ctrl+V 或右键菜单粘贴");
+    }
+  }, [client, state, showCopyTip]);
+
+  const handleClear = React.useCallback(() => {
+    termRef.current?.clear();
+    termRef.current?.focus();
+    showCopyTip("屏幕已清空");
+  }, [showCopyTip]);
+
+  const handleDisconnect = React.useCallback(() => {
+    client.disconnect();
+    toast.info("已断开终端连接");
+  }, [client]);
+
+  const liveDot =
+    state === "connected" ? "status-online" : state === "connecting" ? "status-connecting" : state === "error" || state === "disconnected" ? "status-offline" : "status-unknown";
+
+  return (
+    <div
+      className={cn("flex h-full min-h-0 flex-col gap-3", active ? "flex" : "hidden")}
+      data-testid={`terminal-pane-${client.tabId}`}
+      data-active={active ? "true" : "false"}
+      onMouseDown={() => {
+        if (!active) onActivate();
+      }}
+    >
+      {/* 会话信息条 */}
+      <div className="glass-panel flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className={cn("status-dot", liveDot)} data-static={state === "connected" ? "false" : "true"} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-sm font-semibold text-slate-50">{host.name}</span>
+              <span className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-tight",
+                stateMeta.badge === "success" && "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+                stateMeta.badge === "warning" && "border-amber-400/30 bg-amber-400/10 text-amber-300",
+                stateMeta.badge === "destructive" && "border-rose-400/30 bg-rose-400/10 text-rose-300",
+                stateMeta.badge === "secondary" && "border-[rgba(148,178,255,0.16)] bg-[rgba(148,178,255,0.08)] text-slate-300",
+              )}>
+                {state === "connecting" && <Loader2 className="size-3 animate-spin" />}
+                {stateMeta.label}
+              </span>
+            </div>
+            <div className="mono mt-0.5 truncate text-[11px] text-slate-400">
+              {host.username}@{host.host}:{host.port}
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden h-8 w-px bg-[rgba(148,178,255,0.14)] lg:block" />
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+          <span className="inline-flex items-center gap-1.5" title="会话持续时间">
+            <Radio className="size-3.5 text-cyan-300/80" />
+            <span>时长</span>
+            <span className="mono tabular-nums text-slate-200" data-testid={`session-duration-${client.tabId}`}>
+              {formatDuration(elapsed)}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5" title="终端尺寸（列 × 行）">
+            <Square className="size-3.5 text-violet-300/80" />
+            <span>尺寸</span>
+            <span className="mono tabular-nums text-slate-200" data-testid={`session-dims-${client.tabId}`}>
+              {dims.cols} × {dims.rows}
+            </span>
+          </span>
+          {latency !== null && (
+            <span className="inline-flex items-center gap-1.5" title="WebSocket 往返延迟">
+              <span className={cn("size-1.5 rounded-full", latency < 80 ? "bg-emerald-400" : latency < 200 ? "bg-amber-400" : "bg-rose-400")} />
+              <span>延迟</span>
+              <span className="mono tabular-nums text-slate-200">{latency} ms</span>
+            </span>
+          )}
+        </div>
+
+        <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={openSearch} data-testid="btn-term-search" title="在终端中搜索 (Ctrl+Shift+F)" className="h-8 px-2.5 text-slate-300">
+            <Search className="size-3.5" />
+            <span className="hidden 2xl:inline">搜索</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleCopy} data-testid="btn-term-copy" title="复制选中文本 (Ctrl+Shift+C / 右键)" className="h-8 px-2.5 text-slate-300">
+            <Copy className="size-3.5" />
+            <span className="hidden 2xl:inline">复制</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handlePaste} data-testid="btn-term-paste" title="粘贴剪贴板内容" className="h-8 px-2.5 text-slate-300">
+            <ClipboardPaste className="size-3.5" />
+            <span className="hidden 2xl:inline">粘贴</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleClear} data-testid="btn-term-clear" title="清屏 (Ctrl+Shift+K)" className="h-8 px-2.5 text-slate-300">
+            <Eraser className="size-3.5" />
+            <span className="hidden 2xl:inline">清屏</span>
+          </Button>
+          <div className="mx-1 h-5 w-px bg-[rgba(148,178,255,0.14)]" />
+          {state === "connected" || state === "connecting" ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDisconnect}
+              data-testid="btn-term-disconnect"
+              title="断开当前会话"
+              className="h-8 border-rose-400/30 px-2.5 text-rose-200 hover:border-rose-400/60 hover:bg-rose-500/15 hover:text-rose-100"
+            >
+              <Plug className="size-3.5" />
+              断开
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleReconnect}
+              data-testid="btn-term-reconnect"
+              title="重新连接该主机"
+              className="h-8 border-cyan-400/35 px-2.5 text-cyan-200 hover:border-cyan-300/70 hover:bg-cyan-400/15 hover:text-cyan-100"
+            >
+              <RefreshCw className="size-3.5" />
+              重连
+            </Button>
+          )}
+          {onDuplicate && (
+            <Button variant="ghost" size="icon-sm" onClick={onDuplicate} title="再开一个同主机会话标签" aria-label="再开一个会话" className="size-8 text-slate-400 hover:text-cyan-200">
+              <PlugZap className="size-3.5" />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            title="关闭标签"
+            aria-label="关闭标签"
+            data-testid={`btn-term-close-${client.tabId}`}
+            className="size-8 text-slate-400 hover:bg-rose-500/15 hover:text-rose-200"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* 终端主体 */}
+      <div className="terminal-shell relative min-h-0 flex-1">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex h-7 items-center justify-between px-3 text-[10px] uppercase tracking-[0.2em] text-slate-500">
+          <span className="flex items-center gap-2">
+            <span className={cn("status-dot", liveDot)} data-static="true" />
+            <span className="mono">{host.username}@{host.host}</span>
+          </span>
+          <span className="mono hidden sm:inline">xterm-256color · truecolor</span>
+        </div>
+        <div
+          ref={containerRef}
+          className="terminal-host absolute inset-x-0 bottom-0 top-7"
+          data-testid={`terminal-container-${client.tabId}`}
+          onClick={() => {
+            if (!searchOpenRef.current) termRef.current?.focus();
+          }}
+        />
+        {/* 无障碍 / 自动化：隐藏的纯文本终端缓冲区（最近 8KB） */}
+        <pre
+          ref={liveBufferRef}
+          className="sr-only"
+          data-testid="terminal-live-buffer"
+          data-tab-id={client.tabId}
+          aria-label={`${host.name} 终端文本输出`}
+          role="log"
+          aria-live="off"
+        />
+
+        {/* 搜索栏 */}
+        {searchOpen && (
+          <div
+            className="glass-strong absolute right-3 top-9 z-10 flex items-center gap-1.5 rounded-xl p-1.5 pl-3 shadow-2xl animate-fade-in"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <Search className="size-3.5 text-cyan-300" />
+            <Input
+              ref={searchInputRef}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  runSearch(searchTerm, e.shiftKey ? "prev" : "next");
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  closeSearch();
+                }
+              }}
+              placeholder="在终端中搜索…"
+              data-testid="terminal-search-input"
+              aria-label="在终端中搜索"
+              className="h-7 w-52 border-transparent bg-transparent px-1 text-xs focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0"
+            />
+            <span className="mono min-w-[3.75rem] text-center text-[11px] text-slate-400" data-testid="terminal-search-count">
+              {searchTerm ? (searchResults && searchResults.resultCount > 0 ? `${searchResults.resultIndex + 1}/${searchResults.resultCount}` : "无结果") : "输入关键词"}
+            </span>
+            <Button variant="ghost" size="icon-sm" onClick={() => runSearch(searchTerm, "prev")} title="上一个 (Shift+Enter)" aria-label="上一个匹配" data-testid="terminal-search-prev" className="size-7">
+              <ArrowUp className="size-3.5" />
+            </Button>
+            <Button variant="ghost" size="icon-sm" onClick={() => runSearch(searchTerm, "next")} title="下一个 (Enter)" aria-label="下一个匹配" data-testid="terminal-search-next" className="size-7">
+              <ArrowDown className="size-3.5" />
+            </Button>
+            <Button variant="ghost" size="icon-sm" onClick={closeSearch} title="关闭搜索 (Esc)" aria-label="关闭搜索" data-testid="terminal-search-close" className="size-7">
+              <X className="size-3.5" />
+            </Button>
+          </div>
+        )}
+
+        {/* 连接中遮罩 */}
+        {state === "connecting" && (
+          <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 bg-[#040812]/70 backdrop-blur-[2px]" data-testid="terminal-connecting">
+            <div className="relative flex size-14 items-center justify-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-cyan-400/20" />
+              <span className="icon-tile size-14 rounded-2xl">
+                <Loader2 className="size-6 animate-spin text-cyan-300" />
+              </span>
+            </div>
+            <div className="text-sm font-medium text-slate-100">正在建立 SSH 安全隧道…</div>
+            <div className="mono text-xs text-slate-400">{message || `${host.username}@${host.host}:${host.port}`}</div>
+          </div>
+        )}
+
+        {/* 错误 / 断开遮罩 */}
+        {(state === "error" || state === "disconnected") && (
+          <div
+            className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 bg-[#040812]/85 px-6 text-center backdrop-blur-[3px] animate-fade-in"
+            data-testid={state === "error" ? "terminal-error" : "terminal-disconnected"}
+          >
+            <div className={cn("icon-tile size-14 rounded-2xl", state === "error" ? "text-rose-300" : "text-slate-300")}>
+              {state === "error" ? <AlertTriangle className="size-6" /> : <Plug className="size-6" />}
+            </div>
+            <div className="text-base font-semibold text-slate-50">{state === "error" ? "连接失败" : "会话已断开"}</div>
+            <div className="max-w-md text-sm leading-relaxed text-slate-300" data-testid="terminal-error-message">
+              {state === "error" ? error || "无法连接到目标主机" : message || "当前终端会话已结束"}
+            </div>
+            {state === "error" && (
+              <div className="mono max-w-md break-all rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200">
+                {host.username}@{host.host}:{host.port}
+              </div>
+            )}
+            <div className="mt-1 flex items-center gap-2">
+              <Button onClick={handleReconnect} data-testid="btn-term-reconnect-overlay" size="sm">
+                <RefreshCw className="size-3.5" />
+                重新连接
+              </Button>
+              {state === "error" && (
+                <Button variant="outline" size="sm" onClick={onClose}>
+                  <X className="size-3.5" />
+                  关闭标签
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 复制提示 */}
+        {copyTip && (
+          <div
+            className="glass-strong absolute bottom-4 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-full px-4 py-1.5 text-center text-xs text-cyan-100 shadow-[0_0_24px_-6px_rgba(34,211,238,0.6)] animate-fade-up"
+            data-testid="terminal-copy-tip"
+          >
+            {copyTip}
+          </div>
+        )}
+      </div>
+
+      {/* 底部状态栏 */}
+      <div
+        className="glass-panel flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2 text-[11px] text-slate-400"
+        data-testid={`terminal-status-${client.tabId}`}
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="inline-flex items-center gap-1.5">
+            <span className={cn("status-dot", liveDot)} data-static="true" />
+            <span className="text-slate-300">{stateMeta.label}</span>
+          </span>
+          <span className="mono text-slate-300">
+            {host.username}@{host.host}:{host.port}
+          </span>
+          <span className="mono tabular-nums">
+            {dims.cols} 列 × {dims.rows} 行
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {selectionText && (
+            <span className="inline-flex items-center gap-1.5 text-cyan-300">
+              <Copy className="size-3" />
+              已选中 {selectionText.replace(/\s+/g, " ").length} 字符 · Ctrl+Shift+C 复制
+            </span>
+          )}
+          {!selectionText && state === "connected" && (
+            <span className="hidden md:inline">
+              <span className="kbd">Ctrl+Shift+F</span> 搜索 · <span className="kbd">Ctrl+Shift+C</span> 复制
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-emerald-400" />
+            {isReady ? "xterm.js 已就绪" : "初始化中"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

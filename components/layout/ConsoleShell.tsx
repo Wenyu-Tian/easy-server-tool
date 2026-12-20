@@ -1,0 +1,958 @@
+"use client";
+
+import * as React from "react";
+import dynamic from "next/dynamic";
+import {
+  Activity,
+  AlertTriangle,
+  FolderOpen,
+  LayoutDashboard,
+  Loader2,
+  PackageOpen,
+  RefreshCw,
+  ScrollText,
+  Server,
+  Sparkles,
+  Terminal,
+  WifiOff,
+  Zap,
+} from "lucide-react";
+import { Toaster, toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { TopBar } from "@/components/layout/TopBar";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { HostCard } from "@/components/hosts/HostCard";
+import { HostDialog } from "@/components/hosts/HostDialog";
+import { ConfirmDialog } from "@/components/hosts/ConfirmDialog";
+import { TerminalWorkspace, type TerminalTab } from "@/components/terminal/TerminalWorkspace";
+import { SessionClient, type SessionMeta } from "@/components/terminal/sessionClient";
+import { api, errorMessage } from "@/lib/api";
+import { cn, formatDateTime } from "@/lib/utils";
+import type { HostPublic } from "@/lib/types";
+import { NEBULA_EVENTS } from "@/lib/nebula-events";
+
+export type ViewKey = "dashboard" | "terminal" | "files" | "software" | "snippets" | "audit";
+
+const VIEWS: { key: ViewKey; label: string; short: string; icon: React.ComponentType<{ className?: string }>; desc: string; testId: string }[] = [
+  { key: "dashboard", label: "仪表盘", short: "仪表盘", icon: LayoutDashboard, desc: "全局态势与系统指标", testId: "nav-dashboard" },
+  { key: "terminal", label: "终端", short: "终端", icon: Terminal, desc: "交互式 SSH 会话", testId: "nav-terminal" },
+  { key: "files", label: "文件管理", short: "文件", icon: FolderOpen, desc: "SFTP 上传下载", testId: "nav-files" },
+  { key: "software", label: "软件中心", short: "软件", icon: PackageOpen, desc: "一键安装开发工具", testId: "nav-software" },
+  { key: "snippets", label: "快捷命令", short: "命令", icon: Zap, desc: "常用命令一键发送", testId: "nav-snippets" },
+  { key: "audit", label: "会话记录", short: "记录", icon: ScrollText, desc: "操作审计与终端录制", testId: "nav-audit" },
+];
+
+const VIEW_KEYS = VIEWS.map((v) => v.key);
+
+function isViewKey(v: unknown): v is ViewKey {
+  return typeof v === "string" && (VIEW_KEYS as string[]).includes(v);
+}
+
+/* ---------------- 懒加载面板（由 Worker B / C 提供，文件缺失时不会导致构建失败） ---------------- */
+
+interface FilesPanelProps {
+  hostId: string;
+  hostName?: string;
+  hosts?: HostPublic[];
+  initialPath?: string;
+  onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
+}
+
+interface SoftwarePanelProps {
+  hosts?: HostPublic[];
+  hostId?: string;
+  defaultHostId?: string;
+  onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
+}
+
+interface DashboardPanelProps {
+  onNavigate?: (view: ViewKey) => void;
+  onOpenHost?: (hostId: string) => void;
+  onNewHost?: () => void;
+}
+
+interface SnippetsPanelProps {
+  onSendCommand?: (cmd: string) => void;
+  activeSession?: { id: string; hostName: string } | null;
+}
+
+interface AuditPanelProps {
+  showHeader?: boolean;
+}
+
+interface PaletteProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onNavigate?: (view: ViewKey) => void;
+  onOpenHost?: (hostId: string) => void;
+  onNewHost?: () => void;
+  onSendCommand?: (cmd: string) => void;
+}
+
+function PanelLoading({ label }: { label: string }) {
+  return (
+    <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 text-slate-400">
+      <div className="relative flex size-12 items-center justify-center">
+        <span className="absolute inset-0 animate-ping rounded-full bg-cyan-400/15" />
+        <Loader2 className="size-6 animate-spin text-cyan-300" />
+      </div>
+      <span className="text-sm">正在加载{label}…</span>
+    </div>
+  );
+}
+
+function PanelUnavailable({ label, hint }: { label: string; hint?: string }) {
+  return (
+    <div className="glass-panel flex h-full min-h-[320px] items-center justify-center rounded-2xl">
+      <EmptyState
+        icon={<AlertTriangle className="size-7" />}
+        title={`${label}模块暂不可用`}
+        description={hint || "该功能面板尚未就绪，请稍后重试或检查服务端日志。"}
+      />
+    </div>
+  );
+}
+
+const DashboardPanel = dynamic<DashboardPanelProps>(() => import("@/components/panels/dashboard/Dashboard").then((m) => m.Dashboard), {
+  ssr: false,
+  loading: () => <PanelLoading label="仪表盘" />,
+});
+const SnippetsPanel = dynamic<SnippetsPanelProps>(() => import("@/components/panels/snippets/Snippets").then((m) => m.Snippets), {
+  ssr: false,
+  loading: () => <PanelLoading label="快捷命令" />,
+});
+const AuditPanel = dynamic<AuditPanelProps>(() => import("@/components/panels/audit/AuditLog").then((m) => m.AuditLog), {
+  ssr: false,
+  loading: () => <PanelLoading label="会话记录" />,
+});
+const FileManagerPanel = dynamic<FilesPanelProps>(
+  () =>
+    import("@/components/panels/files/FileManager")
+      .then((m) => m.FileManager)
+      .catch(() => function Missing() {
+        return <PanelUnavailable label="文件管理" hint="SFTP 文件管理面板尚未就绪。" />;
+      }),
+  { ssr: false, loading: () => <PanelLoading label="文件管理" /> },
+);
+const SoftwareCenterPanel = dynamic<SoftwarePanelProps>(
+  () =>
+    import("@/components/panels/software/SoftwareCenter")
+      .then((m) => m.SoftwareCenter)
+      .catch(() => function Missing() {
+        return <PanelUnavailable label="软件中心" hint="一键安装面板尚未就绪。" />;
+      }),
+  { ssr: false, loading: () => <PanelLoading label="软件中心" /> },
+);
+const CommandPaletteLazy = dynamic<PaletteProps>(
+  () =>
+    import("@/components/CommandPalette")
+      .then((m) => m.CommandPalette)
+      .catch(() => function Missing() {
+        return null;
+      }),
+  { ssr: false },
+);
+
+/* ---------------- 外壳 ---------------- */
+
+const STORAGE_KEY = "nebula:console-state:v1";
+
+interface PersistedState {
+  selectedHostId?: string | null;
+  filesHostId?: string | null;
+  softwareHostId?: string | null;
+}
+
+export function ConsoleShell() {
+  const [hosts, setHosts] = React.useState<HostPublic[]>([]);
+  const [loadingHosts, setLoadingHosts] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
+  const [view, setView] = React.useState<ViewKey>("dashboard");
+  const [selectedHostId, setSelectedHostId] = React.useState<string | null>(null);
+  const [filesHostId, setFilesHostId] = React.useState<string | null>(null);
+  const [softwareHostId, setSoftwareHostId] = React.useState<string | null>(null);
+  const [testingIds, setTestingIds] = React.useState<Set<string>>(new Set());
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editingHost, setEditingHost] = React.useState<HostPublic | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<HostPublic | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
+  const [tabs, setTabs] = React.useState<TerminalTab[]>([]);
+  const [activeTabId, setActiveTabId] = React.useState<string | null>(null);
+  const [fullscreen, setFullscreen] = React.useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
+  const [wsConnected, setWsConnected] = React.useState(true);
+  const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [busyHint, setBusyHint] = React.useState<string | null>(null);
+
+  const hostsRef = React.useRef(hosts);
+  hostsRef.current = hosts;
+  const tabsRef = React.useRef(tabs);
+  tabsRef.current = tabs;
+  const activeTabIdRef = React.useRef(activeTabId);
+  activeTabIdRef.current = activeTabId;
+  const viewRef = React.useRef(view);
+  viewRef.current = view;
+  const restoredRef = React.useRef(false);
+
+  /* ---------------- 数据加载 ---------------- */
+  const fetchHosts = React.useCallback(async (silent = false) => {
+    if (!silent) setLoadingHosts(true);
+    try {
+      const res = await api<{ hosts: HostPublic[] }>("/api/hosts");
+      const list = Array.isArray(res.hosts) ? res.hosts : [];
+      setHosts(list);
+      setLoadError(null);
+      return list;
+    } catch (err) {
+      setLoadError(errorMessage(err));
+      return null;
+    } finally {
+      setLoadingHosts(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as PersistedState;
+        if (saved.selectedHostId) setSelectedHostId(saved.selectedHostId);
+        if (saved.filesHostId) setFilesHostId(saved.filesHostId);
+        if (saved.softwareHostId) setSoftwareHostId(saved.softwareHostId);
+      }
+    } catch {
+      /* ignore */
+    }
+    restoredRef.current = true;
+    void fetchHosts();
+  }, [fetchHosts]);
+
+  // 持久化少量 UI 状态
+  React.useEffect(() => {
+    if (!restoredRef.current) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedHostId, filesHostId, softwareHostId } satisfies PersistedState));
+    } catch {
+      /* ignore */
+    }
+  }, [selectedHostId, filesHostId, softwareHostId]);
+
+  // 主机被删除后清理相关引用
+  React.useEffect(() => {
+    if (loadingHosts) return;
+    const ids = new Set(hosts.map((h) => h.id));
+    if (selectedHostId && !ids.has(selectedHostId)) setSelectedHostId(null);
+    if (filesHostId && !ids.has(filesHostId)) setFilesHostId(null);
+    if (softwareHostId && !ids.has(softwareHostId)) setSoftwareHostId(null);
+  }, [hosts, loadingHosts, selectedHostId, filesHostId, softwareHostId]);
+
+  // 轻量心跳：判断控制台 API 是否可达
+  React.useEffect(() => {
+    let alive = true;
+    const ping = async () => {
+      try {
+        const res = await fetch("/api/hosts", { method: "GET", cache: "no-store" });
+        if (alive) setWsConnected(res.ok);
+      } catch {
+        if (alive) setWsConnected(false);
+      }
+    };
+    void ping();
+    const id = setInterval(ping, 15000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  /* ---------------- 导航 ---------------- */
+  const navigate = React.useCallback((next: ViewKey) => {
+    setView(next);
+    setMobileNavOpen(false);
+    if (next !== "terminal") setFullscreen(false);
+  }, []);
+
+  const openFilesForHost = React.useCallback((hostId: string) => {
+    setFilesHostId(hostId);
+    setSelectedHostId(hostId);
+    setView("files");
+    setMobileNavOpen(false);
+  }, []);
+
+  /* ---------------- 终端标签管理 ---------------- */
+  const updateTab = React.useCallback((tabId: string, patch: Partial<TerminalTab>) => {
+    setTabs((prev) => prev.map((t) => (t.tabId === tabId ? { ...t, ...patch } : t)));
+  }, []);
+
+  const openTerminal = React.useCallback(
+    (host: HostPublic) => {
+      // 已存在该主机的会话标签且处于连接/已连接状态时，直接切换过去
+      const existing = tabsRef.current.find(
+        (t) => t.hostId === host.id && (t.state === "connected" || t.state === "connecting"),
+      );
+      if (existing) {
+        setActiveTabId(existing.tabId);
+        setView("terminal");
+        setSelectedHostId(host.id);
+        setMobileNavOpen(false);
+        return existing.tabId;
+      }
+      const tabId = `tab_${Math.random().toString(36).slice(2, 10)}`;
+      let createdClient: SessionClient | null = null;
+      const client = new SessionClient(tabId, host.id, {
+        onState: (state, _message, error) => {
+          updateTab(tabId, { state });
+          if (state === "error" && error) {
+            toast.error(`无法连接「${host.name}」`, { id: `conn-${tabId}`, description: error, duration: 6000 });
+          } else if (state === "connected") {
+            toast.dismiss(`conn-${tabId}`);
+          }
+        },
+        onReady: (info) => {
+          updateTab(tabId, { sessionId: info.sessionId, state: "connected" });
+        },
+        onData: () => {},
+        onExit: () => {},
+        onLatency: () => {},
+      });
+      createdClient = client;
+      void createdClient;
+      const tab: TerminalTab = { tabId, hostId: host.id, host, client, sessionId: null, state: "connecting" };
+      tabsRef.current = [...tabsRef.current, tab];
+      setTabs((prev) => [...prev, tab]);
+      setActiveTabId(tabId);
+      setSelectedHostId(host.id);
+      setView("terminal");
+      setMobileNavOpen(false);
+      // 订阅服务端会话 ID，便于测试选择器与后续清理
+      client.subscribeMeta((meta: SessionMeta) => {
+        if (meta.sessionId) {
+          updateTab(tabId, { sessionId: meta.sessionId, state: meta.state });
+        }
+      });
+      // 延迟一帧连接，确保终端就绪后再建立会话
+      window.setTimeout(() => {
+        if (tabsRef.current.some((t) => t.tabId === tabId)) client.connect();
+      }, 30);
+      return tabId;
+    },
+    [updateTab],
+  );
+
+  const closeTab = React.useCallback((tabId: string) => {
+    const all = tabsRef.current;
+    const idx = all.findIndex((t) => t.tabId === tabId);
+    if (idx < 0) return;
+    const tab = all[idx];
+    try {
+      tab.client.dispose();
+    } catch {
+      /* ignore */
+    }
+    const remaining = all.filter((t) => t.tabId !== tabId);
+    tabsRef.current = remaining;
+    setTabs(remaining);
+    if (activeTabIdRef.current === tabId) {
+      const next = remaining[idx] || remaining[idx - 1] || null;
+      setActiveTabId(next ? next.tabId : null);
+    }
+  }, []);
+
+  const duplicateTab = React.useCallback(
+    (tabId: string) => {
+      const tab = tabsRef.current.find((t) => t.tabId === tabId);
+      if (!tab) return;
+      const host = hostsRef.current.find((h) => h.id === tab.hostId) || tab.host;
+      // 绕过“复用现有标签”的逻辑：直接创建一个新会话
+      const tabIdNew = `tab_${Math.random().toString(36).slice(2, 10)}`;
+      const client = new SessionClient(tabIdNew, host.id, {
+        onState: (state, _message, error) => {
+          updateTab(tabIdNew, { state });
+          if (state === "error" && error) {
+            toast.error(`无法连接「${host.name}」`, { id: `conn-${tabIdNew}`, description: error, duration: 6000 });
+          } else if (state === "connected") {
+            toast.dismiss(`conn-${tabIdNew}`);
+          }
+        },
+        onReady: (info) => updateTab(tabIdNew, { sessionId: info.sessionId, state: "connected" }),
+        onData: () => {},
+        onExit: () => {},
+        onLatency: () => {},
+      });
+      const tabNew: TerminalTab = { tabId: tabIdNew, hostId: host.id, host, client, sessionId: null, state: "connecting" };
+      tabsRef.current = [...tabsRef.current, tabNew];
+      setTabs((prev) => [...prev, tabNew]);
+      setActiveTabId(tabIdNew);
+      client.subscribeMeta((meta) => {
+        if (meta.sessionId) updateTab(tabIdNew, { sessionId: meta.sessionId, state: meta.state });
+      });
+      window.setTimeout(() => {
+        if (tabsRef.current.some((t) => t.tabId === tabIdNew)) client.connect();
+      }, 30);
+    },
+    [updateTab],
+  );
+
+  // 页面卸载时释放全部会话
+  React.useEffect(() => {
+    return () => {
+      for (const t of tabsRef.current) {
+        try {
+          t.client.dispose();
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+  }, []);
+
+  /* ---------------- 事件总线（供面板 / 命令面板调用） ---------------- */
+  const findHost = React.useCallback((hostId: string) => hostsRef.current.find((h) => h.id === hostId) || null, []);
+
+  const handleOpenHost = React.useCallback(
+    (hostId: string) => {
+      const host = findHost(hostId);
+      if (!host) {
+        toast.error("主机不存在或已被删除");
+        void fetchHosts(true);
+        return;
+      }
+      openTerminal(host);
+    },
+    [findHost, fetchHosts, openTerminal],
+  );
+
+  const openNewHostDialog = React.useCallback(() => {
+    setEditingHost(null);
+    setDialogOpen(true);
+  }, []);
+
+  const sendCommandToActive = React.useCallback((command: string) => {
+    const active = tabsRef.current.find((t) => t.tabId === activeTabIdRef.current) || null;
+    if (!active) {
+      toast.error("没有活动的终端会话", { description: "请先打开并连接一个终端标签，再发送命令。" });
+      return;
+    }
+    if (active.client.state !== "connected") {
+      toast.warning("当前终端会话尚未连接", { description: "请等待连接成功后再发送命令。" });
+      return;
+    }
+    active.client.sendCommand(command);
+    toast.success("命令已发送到终端", { description: `${active.host.name} · ${command.length > 48 ? `${command.slice(0, 48)}…` : command}` });
+  }, []);
+
+  React.useEffect(() => {
+    const onNavigateEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      const next = typeof detail === "string" ? detail : detail && typeof detail === "object" ? (detail as { view?: unknown }).view : undefined;
+      if (isViewKey(next)) navigate(next);
+    };
+    const onOpenHostEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      const hostId = typeof detail === "string" ? detail : detail && typeof detail === "object" ? (detail as { hostId?: string }).hostId : undefined;
+      if (hostId) handleOpenHost(hostId);
+    };
+    const onNewHostEvent = () => openNewHostDialog();
+    const onTogglePalette = () => setPaletteOpen((v) => !v);
+    const onOpenPalette = () => setPaletteOpen(true);
+    window.addEventListener(NEBULA_EVENTS.navigate, onNavigateEvent);
+    window.addEventListener(NEBULA_EVENTS.openHost, onOpenHostEvent);
+    window.addEventListener(NEBULA_EVENTS.newHost, onNewHostEvent);
+    window.addEventListener(NEBULA_EVENTS.toggleCommandPalette, onTogglePalette);
+    window.addEventListener(NEBULA_EVENTS.openCommandPalette, onOpenPalette);
+    return () => {
+      window.removeEventListener(NEBULA_EVENTS.navigate, onNavigateEvent);
+      window.removeEventListener(NEBULA_EVENTS.openHost, onOpenHostEvent);
+      window.removeEventListener(NEBULA_EVENTS.newHost, onNewHostEvent);
+      window.removeEventListener(NEBULA_EVENTS.toggleCommandPalette, onTogglePalette);
+      window.removeEventListener(NEBULA_EVENTS.openCommandPalette, onOpenPalette);
+    };
+  }, [navigate, handleOpenHost, openNewHostDialog]);
+
+  /* ---------------- 主机操作 ---------------- */
+  const groups = React.useMemo(() => Array.from(new Set(hosts.map((h) => h.group || "未分组"))).sort((a, b) => a.localeCompare(b, "zh-CN")), [hosts]);
+
+  const patchHostInList = React.useCallback((host: HostPublic) => {
+    setHosts((prev) => {
+      if (!prev.some((h) => h.id === host.id)) return prev;
+      return prev
+        .map((h) => (h.id === host.id ? host : h))
+        .sort((a, b) => {
+          if (a.group !== b.group) return String(a.group).localeCompare(String(b.group), "zh-CN");
+          return String(a.name).localeCompare(String(b.name), "zh-CN");
+        });
+    });
+  }, []);
+
+  const testHost = React.useCallback(
+    async (host: HostPublic) => {
+      setTestingIds((prev) => new Set(prev).add(host.id));
+      const toastId = toast.loading(`正在测试连接「${host.name}」…`, { description: `${host.username}@${host.host}:${host.port}` });
+      setBusyHint(`正在测试 ${host.name}`);
+      try {
+        const res = await api<{ ok: boolean; latencyMs: number; error?: string; serverInfo?: string; host?: HostPublic }>(`/api/hosts/${host.id}/test`, {
+          method: "POST",
+        });
+        if (res.host) patchHostInList(res.host);
+        if (res.ok) {
+          toast.success(`「${host.name}」连接成功`, {
+            id: toastId,
+            description: `延迟 ${res.latencyMs} ms${res.serverInfo ? ` · ${res.serverInfo}` : ""}`,
+            duration: 4000,
+          });
+        } else {
+          toast.error(`「${host.name}」连接失败`, { id: toastId, description: res.error || "未知错误", duration: 6000 });
+          void fetchHosts(true);
+        }
+        return res;
+      } catch (err) {
+        toast.error(`「${host.name}」连接测试失败`, { id: toastId, description: errorMessage(err), duration: 6000 });
+        return null;
+      } finally {
+        setTestingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(host.id);
+          return next;
+        });
+        setBusyHint(null);
+      }
+    },
+    [patchHostInList, fetchHosts],
+  );
+
+  const handleSaved = React.useCallback(
+    (host: HostPublic, mode: "create" | "edit") => {
+      if (mode === "create") {
+        setHosts((prev) =>
+          [...prev, host].sort((a, b) => {
+            if (a.group !== b.group) return String(a.group).localeCompare(String(b.group), "zh-CN");
+            return String(a.name).localeCompare(String(b.name), "zh-CN");
+          }),
+        );
+        setSelectedHostId(host.id);
+      } else {
+        patchHostInList(host);
+        setTabs((prev) => prev.map((t) => (t.hostId === host.id ? { ...t, host } : t)));
+      }
+    },
+    [patchHostInList],
+  );
+
+  const confirmDeleteHost = React.useCallback(async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setDeleting(true);
+    try {
+      await api<{ ok: boolean }>(`/api/hosts/${target.id}`, { method: "DELETE" });
+      setHosts((prev) => prev.filter((h) => h.id !== target.id));
+      // 关闭该主机的所有会话标签
+      const toClose = tabsRef.current.filter((t) => t.hostId === target.id);
+      for (const t of toClose) {
+        try {
+          t.client.dispose();
+        } catch {
+          /* ignore */
+        }
+      }
+      if (toClose.length) {
+        const ids = new Set(toClose.map((t) => t.tabId));
+        setTabs((prev) => {
+          const remaining = prev.filter((t) => !ids.has(t.tabId));
+          tabsRef.current = remaining;
+          if (activeTabIdRef.current && ids.has(activeTabIdRef.current)) {
+            setActiveTabId(remaining[0]?.tabId ?? null);
+          }
+          return remaining;
+        });
+      }
+      toast.success(`主机「${target.name}」已删除`);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error("删除失败", { description: errorMessage(err) });
+    } finally {
+      setDeleting(false);
+    }
+  }, [deleteTarget]);
+
+  const notifyFromPanel = React.useCallback((msg: string, type: "info" | "success" | "error" = "info") => {
+    if (type === "success") toast.success(msg);
+    else if (type === "error") toast.error(msg);
+    else toast.info(msg);
+  }, []);
+
+  /* ---------------- 派生数据 ---------------- */
+  const onlineCount = hosts.filter((h) => h.lastStatus === "online").length;
+  const offlineCount = hosts.filter((h) => h.lastStatus === "offline").length;
+  const activeSessionCount = tabs.filter((t) => t.state === "connected" || t.state === "connecting").length;
+  const openHostIds = React.useMemo(() => Array.from(new Set(tabs.filter((t) => t.state === "connected" || t.state === "connecting").map((t) => t.hostId))), [tabs]);
+  const activeTab = tabs.find((t) => t.tabId === activeTabId) || null;
+  const activeSessionForSnippets = activeTab ? { id: activeTab.sessionId || activeTab.tabId, hostName: activeTab.host.name } : null;
+  const filesHost = hosts.find((h) => h.id === filesHostId) || null;
+  const softwareHost = hosts.find((h) => h.id === softwareHostId) || null;
+  const currentViewMeta = VIEWS.find((v) => v.key === view)!;
+  const hideChrome = view === "terminal" && fullscreen;
+
+  // 浏览器标签关闭/刷新时尽量优雅断开远程会话
+  React.useEffect(() => {
+    const onBeforeUnload = () => {
+      for (const t of tabsRef.current) {
+        try {
+          t.client.dispose();
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
+
+  // 全局快捷键：Ctrl/Cmd+K 打开命令面板，Alt+1..6 切换视图
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < VIEWS.length) {
+        e.preventDefault();
+        navigate(VIEWS[idx].key);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [navigate]);
+
+  /* ---------------- 渲染 ---------------- */
+  return (
+    <TooltipProvider delayDuration={300}>
+      <div className="relative flex h-screen w-full flex-col overflow-hidden" data-testid="shell-root" data-view={view}>
+        {/* 氛围背景 */}
+        <div className="app-backdrop" aria-hidden />
+        <div className="grid-bg pointer-events-none fixed inset-0 z-0" aria-hidden />
+        <div className="noise-overlay pointer-events-none fixed inset-0 z-0" aria-hidden />
+        {busyHint && <div className="loading-bar" aria-hidden />}
+
+        <TopBar
+          hostCount={hosts.length}
+          onlineCount={onlineCount}
+          offlineCount={offlineCount}
+          activeSessionCount={activeSessionCount}
+          wsConnected={wsConnected}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
+          mobileNavOpen={mobileNavOpen}
+        />
+
+        <div className="relative z-10 flex min-h-0 flex-1">
+          {/* 侧栏（桌面常驻） */}
+          {!hideChrome && (
+            <div className="hidden w-[300px] shrink-0 lg:block">
+              <Sidebar
+                hosts={hosts}
+                loading={loadingHosts}
+                error={loadError}
+                selectedHostId={selectedHostId}
+                openHostIds={openHostIds}
+                testingIds={testingIds}
+                onSelectHost={(h) => setSelectedHostId(h.id)}
+                onConnect={openTerminal}
+                onFiles={(h) => openFilesForHost(h.id)}
+                onTest={(h) => void testHost(h)}
+                onEdit={(h) => {
+                  setEditingHost(h);
+                  setDialogOpen(true);
+                }}
+                onDelete={(h) => setDeleteTarget(h)}
+                onAdd={openNewHostDialog}
+                onRetry={() => void fetchHosts()}
+                onRefresh={() => {
+                  void fetchHosts(true);
+                  toast.success("主机列表已刷新");
+                }}
+              />
+            </div>
+          )}
+
+          {/* 移动端抽屉侧栏 */}
+          {mobileNavOpen && !hideChrome && (
+            <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
+              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setMobileNavOpen(false)} />
+              <div className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] animate-slide-in-right">
+                <Sidebar
+                  hosts={hosts}
+                  loading={loadingHosts}
+                  error={loadError}
+                  selectedHostId={selectedHostId}
+                  openHostIds={openHostIds}
+                  testingIds={testingIds}
+                  onSelectHost={(h) => {
+                    setSelectedHostId(h.id);
+                    setMobileNavOpen(false);
+                  }}
+                  onConnect={(h) => {
+                    setMobileNavOpen(false);
+                    openTerminal(h);
+                  }}
+                  onFiles={(h) => openFilesForHost(h.id)}
+                  onTest={(h) => void testHost(h)}
+                  onEdit={(h) => {
+                    setMobileNavOpen(false);
+                    setEditingHost(h);
+                    setDialogOpen(true);
+                  }}
+                  onDelete={(h) => {
+                    setMobileNavOpen(false);
+                    setDeleteTarget(h);
+                  }}
+                  onAdd={() => {
+                    setMobileNavOpen(false);
+                    openNewHostDialog();
+                  }}
+                  onRetry={() => void fetchHosts()}
+                  onRefresh={() => void fetchHosts(true)}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* 主工作区 */}
+          <main className="flex min-w-0 flex-1 flex-col">
+            {/* 视图标签栏 */}
+            {!hideChrome && (
+              <nav
+                className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[rgba(148,178,255,0.09)] bg-[#070c1a]/55 px-3 py-2 backdrop-blur-md scrollbar-thin sm:px-4"
+                aria-label="主导航"
+                data-testid="view-tabs"
+              >
+                {VIEWS.map((v, i) => {
+                  const Icon = v.icon;
+                  const active = view === v.key;
+                  const badge =
+                    v.key === "terminal" && tabs.length > 0
+                      ? tabs.length
+                      : v.key === "files" && filesHost
+                        ? 1
+                        : null;
+                  return (
+                    <Tooltip key={v.key}>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          onClick={() => navigate(v.key)}
+                          data-testid={v.testId}
+                          data-active={active ? "true" : "false"}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "group relative inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all duration-200",
+                            active
+                              ? "bg-gradient-to-r from-cyan-400/16 to-violet-400/10 text-cyan-50 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.32)]"
+                              : "text-slate-400 hover:bg-[rgba(148,178,255,0.06)] hover:text-slate-100",
+                          )}
+                        >
+                          <Icon className={cn("size-4 transition-colors", active ? "text-cyan-300" : "text-slate-500 group-hover:text-cyan-300/80")} />
+                          <span>{v.label}</span>
+                          {badge !== null && (
+                            <span
+                              className={cn(
+                                "mono rounded-full px-1.5 py-px text-[10px] tabular-nums",
+                                active ? "bg-cyan-400/20 text-cyan-100" : "bg-[rgba(148,178,255,0.1)] text-slate-400",
+                              )}
+                            >
+                              {badge}
+                            </span>
+                          )}
+                          {active && (
+                            <span className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
+                          )}
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" className="flex items-center gap-2">
+                        <span>{v.desc}</span>
+                        <span className="kbd">Alt+{i + 1}</span>
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+                <div className="ml-auto hidden shrink-0 items-center gap-2 pl-3 text-[11px] text-slate-500 xl:flex">
+                  <Sparkles className="size-3 text-violet-300/80" />
+                  <span>{currentViewMeta.desc}</span>
+                </div>
+              </nav>
+            )}
+
+            <div className={cn("min-h-0 flex-1", hideChrome ? "p-2" : "p-3 sm:p-4")} data-testid="workspace">
+              {/* 仪表盘 */}
+              {view === "dashboard" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-dashboard">
+                  <DashboardPanel onNavigate={(v) => navigate(v)} onOpenHost={handleOpenHost} onNewHost={openNewHostDialog} />
+                </div>
+              )}
+
+              {/* 终端 */}
+              {view === "terminal" && (
+                <div className="h-full" data-testid="view-terminal">
+                  <TerminalWorkspace
+                    tabs={tabs}
+                    activeTabId={activeTabId}
+                    hosts={hosts}
+                    fullscreen={fullscreen}
+                    onToggleFullscreen={() => setFullscreen((v) => !v)}
+                    onActivateTab={(id) => {
+                      setActiveTabId(id);
+                      const t = tabsRef.current.find((x) => x.tabId === id);
+                      if (t) setSelectedHostId(t.hostId);
+                    }}
+                    onCloseTab={closeTab}
+                    onNewTab={openTerminal}
+                    onDuplicateTab={duplicateTab}
+                    onAddHost={openNewHostDialog}
+                    onOpenFilesForTab={(tab) => openFilesForHost(tab.hostId)}
+                  />
+                </div>
+              )}
+
+              {/* 文件管理 */}
+              {view === "files" && (
+                <div className="h-full" data-testid="view-files">
+                  {hosts.length === 0 && !loadingHosts ? (
+                    <div className="glass-panel flex h-full min-h-[360px] items-center justify-center rounded-2xl">
+                      <EmptyState
+                        icon={<FolderOpen className="size-8" />}
+                        title="还没有可管理文件的主机"
+                        description="SFTP 文件管理需要连接一台已保存的 SSH 主机。请先添加主机，然后即可上传、下载和管理远程文件。"
+                        action={
+                          <Button onClick={openNewHostDialog} className="gap-1.5" data-testid="files-add-host">
+                            <Server className="size-4" />
+                            添加主机
+                          </Button>
+                        }
+                      />
+                    </div>
+                  ) : filesHost ? (
+                    <FileManagerPanel hostId={filesHost.id} hostName={filesHost.name} hosts={hosts} onNotify={notifyFromPanel} />
+                  ) : (
+                    <div className="glass-panel flex h-full min-h-[360px] items-center justify-center rounded-2xl">
+                      <EmptyState
+                        icon={<FolderOpen className="size-8" />}
+                        title="选择一台主机开始管理文件"
+                        description="从下方选择目标主机，通过 SFTP 浏览远程目录，支持多文件上传、下载、新建文件夹、重命名与删除。"
+                        action={
+                          <div className="flex max-w-xl flex-wrap items-center justify-center gap-2">
+                            {hosts.map((h) => (
+                              <button
+                                key={h.id}
+                                type="button"
+                                onClick={() => {
+                                  setFilesHostId(h.id);
+                                  setSelectedHostId(h.id);
+                                }}
+                                data-testid={`files-pick-host-${h.id}`}
+                                className="glass-subtle inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-slate-200 transition-all hover:border-cyan-400/40 hover:text-cyan-100"
+                              >
+                                <span className="size-2 rounded-full" style={{ backgroundColor: h.color, boxShadow: `0 0 8px ${h.color}` }} />
+                                {h.name}
+                                <span className="mono text-slate-500">{h.host}</span>
+                              </button>
+                            ))}
+                          </div>
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 软件中心 */}
+              {view === "software" && (
+                <div className="h-full" data-testid="view-software">
+                  <SoftwareCenterPanel
+                    hosts={hosts}
+                    hostId={softwareHost?.id}
+                    defaultHostId={softwareHost?.id || hosts[0]?.id}
+                    onNotify={notifyFromPanel}
+                  />
+                </div>
+              )}
+
+              {/* 快捷命令 */}
+              {view === "snippets" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-snippets">
+                  <SnippetsPanel onSendCommand={sendCommandToActive} activeSession={activeSessionForSnippets} />
+                </div>
+              )}
+
+              {/* 会话记录 */}
+              {view === "audit" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-audit">
+                  <AuditPanel />
+                </div>
+              )}
+            </div>
+          </main>
+        </div>
+
+        {/* 主机表单对话框 */}
+        <HostDialog open={dialogOpen} onOpenChange={setDialogOpen} host={editingHost} groups={groups} onSaved={handleSaved} />
+
+        {/* 删除确认 */}
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null);
+          }}
+          title="删除主机"
+          description={
+            <>
+              确定要删除主机 <span className="font-semibold text-slate-100">「{deleteTarget?.name}」</span> 吗？该主机的加密凭据将被永久移除，关联的终端会话会立即断开。此操作不可撤销。
+            </>
+          }
+          confirmText="删除主机"
+          loading={deleting}
+          onConfirm={confirmDeleteHost}
+        />
+
+        {/* 全局命令面板（Ctrl+K） */}
+        <CommandPaletteLazy
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          onNavigate={(v) => navigate(v)}
+          onOpenHost={handleOpenHost}
+          onNewHost={openNewHostDialog}
+          onSendCommand={sendCommandToActive}
+        />
+
+        {/* Toast 通知 */}
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          richColors={false}
+          closeButton
+          toastOptions={{
+            style: {
+              background: "linear-gradient(180deg, rgba(15,23,46,0.96) 0%, rgba(8,13,28,0.97) 100%)",
+              border: "1px solid rgba(148,178,255,0.18)",
+              color: "#e6edf7",
+              boxShadow: "0 20px 50px -18px rgba(0,0,0,0.8), 0 0 0 1px rgba(34,211,238,0.06)",
+              backdropFilter: "blur(18px)",
+            },
+            classNames: {
+              success: "[&_[data-icon]]:text-emerald-400",
+              error: "[&_[data-icon]]:text-rose-400",
+              warning: "[&_[data-icon]]:text-amber-400",
+              info: "[&_[data-icon]]:text-cyan-300",
+            },
+          }}
+        />
+      </div>
+    </TooltipProvider>
+  );
+}
+
+export { WifiOff, Activity, formatDateTime };

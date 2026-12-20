@@ -22,9 +22,10 @@ const hostname = process.env.HOST || "0.0.0.0";
 
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
-const upgradeHandler = app.getUpgradeHandler();
 
 await app.prepare();
+// getUpgradeHandler 必须在 prepare() 之后获取
+const upgradeHandler = app.getUpgradeHandler();
 
 const httpServer = http.createServer((req, res) => {
   // 为所有响应补充基础安全头
