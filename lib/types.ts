@@ -112,6 +112,7 @@ export interface Snippet {
   command: string;
   description: string;
   category: string;
+  tags: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -121,6 +122,7 @@ export interface SnippetInput {
   command: string;
   description?: string;
   category?: string;
+  tags?: string[] | string;
 }
 
 export type InstallStatus = "installed" | "missing" | "partial" | "unknown";
