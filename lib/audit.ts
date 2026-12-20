@@ -9,6 +9,7 @@
  */
 import crypto from "node:crypto";
 import { dataFile, readJsonFile, writeFileAtomic } from "./server/paths.mjs";
+import { bindAuditSink } from "./server/auditBus.mjs";
 
 import {
   AUDIT_TYPES,
@@ -183,4 +184,11 @@ export function auditTypeCounts(hostId?: string): Record<string, number> {
 /** 最近 N 条事件（仪表盘使用） */
 export function recentAudit(limit = 6): AuditEvent[] {
   return load().slice(0, Math.max(0, Math.min(limit, 50)));
+}
+
+/* 绑定审计总线：终端网关 / 主机测试等模块通过 auditBus.emitAudit 上报的事件会自动写入审计日志 */
+try {
+  bindAuditSink((ev) => auditLog(ev as AuditEventInput));
+} catch (err) {
+  console.warn("[audit] 绑定 auditBus 失败：", err instanceof Error ? err.message : err);
 }
