@@ -1,0 +1,25 @@
+{
+  "FixedFileInfo": {
+    "FileVersion": { "Major": 0, "Minor": 0, "Patch": 1, "Build": 0 },
+    "ProductVersion": { "Major": 0, "Minor": 0, "Patch": 1, "Build": 0 },
+    "FileFlagsMask": "3f",
+    "FileFlags": "00",
+    "FileOS": "040004",
+    "FileType": "01",
+    "FileSubType": "00"
+  },
+  "StringFileInfo": {
+    "Comments": "NEBULA Console - Web SSH terminal and operations console",
+    "CompanyName": "NEBULA Console",
+    "FileDescription": "NEBULA Console SSH Terminal Console",
+    "FileVersion": "0.0.1.0",
+    "InternalName": "nebula-console",
+    "LegalCopyright": "Copyright (c) NEBULA Console",
+    "OriginalFilename": "nebula-console.exe",
+    "ProductName": "NEBULA Console",
+    "ProductVersion": "0.0.1.0"
+  },
+  "VarFileInfo": {
+    "Translation": { "LangID": "0409", "CharsetID": "04B0" }
+  }
+}

@@ -1,0 +1,315 @@
+name: desktop-release
+
+# Builds the NEBULA Console Go binaries for Linux / Windows / macOS, packages
+# installers and uploads them as workflow artifacts. Pushing a tag `v*` also
+# creates a GitHub Release with all artifacts attached.
+#
+#   git tag v0.0.1 && git push origin v0.0.1
+#
+# Local equivalent on Linux: `scripts/build-desktop.sh` (deb + tar.gz + cross bins).
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches:
+      - main
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "src/**"
+      - "public/**"
+      - "packaging/**"
+      - "scripts/**"
+      - "go.mod"
+      - "go.sum"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".github/workflows/desktop-release.yml"
+  pull_request:
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "src/**"
+      - "public/**"
+      - "packaging/**"
+      - "scripts/**"
+      - "go.mod"
+      - "go.sum"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".github/workflows/desktop-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_NAME: nebula-console
+
+jobs:
+  web:
+    name: Build web UI (Vite SPA)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build web UI and sync into Go embed dirs
+        run: |
+          npm run build:web
+          node scripts/sync-desktop-web.mjs
+          test -f cmd/nebula/webui_dist/index.html
+          test -f cmd/nebula-desktop/webui_dist/index.html
+      - name: Upload embedded web UI
+        uses: actions/upload-artifact@v4
+        with:
+          name: webui_dist
+          path: |
+            cmd/nebula/webui_dist
+            cmd/nebula-desktop/webui_dist
+          retention-days: 3
+
+  linux:
+    name: Linux (deb + tar.gz)
+    runs-on: ubuntu-22.04
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Download embedded web UI
+        uses: actions/download-artifact@v4
+        with:
+          name: webui_dist
+      - name: Restore web UI into embed dirs
+        run: |
+          mkdir -p cmd/nebula/webui_dist cmd/nebula-desktop/webui_dist
+          cp -r webui_dist/cmd/nebula/webui_dist/. cmd/nebula/webui_dist/
+          cp -r webui_dist/cmd/nebula-desktop/webui_dist/. cmd/nebula-desktop/webui_dist/
+          rm -rf webui_dist
+      - name: Install native webview dependencies (optional, for -tags desktop)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libwebkit2gtk-4.0-dev pkg-config || \
+            sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev pkg-config
+      - name: Build binaries and packages
+        run: |
+          chmod +x scripts/build-desktop.sh
+          scripts/build-desktop.sh --skip-web --arches amd64
+      - name: Verify packages
+        run: |
+          set -e
+          ls -lh dist/desktop dist/bin
+          deb="$(ls dist/desktop/nebula-console_*_amd64.deb | head -1)"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+          tar -tzf dist/desktop/nebula-console_*_linux_amd64.tar.gz
+          file dist/bin/*
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-console-linux-amd64
+          path: |
+            dist/desktop/*.deb
+            dist/desktop/*.tar.gz
+            dist/bin/nebula-linux-amd64
+            dist/bin/nebula-console-linux-amd64
+            dist/bin/nebula-console-linux-amd64-webview
+          if-no-files-found: error
+
+  windows:
+    name: Windows (Inno Setup installer)
+    runs-on: windows-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Download embedded web UI
+        uses: actions/download-artifact@v4
+        with:
+          name: webui_dist
+      - name: Restore web UI into embed dirs
+        shell: bash
+        run: |
+          mkdir -p cmd/nebula/webui_dist cmd/nebula-desktop/webui_dist
+          cp -r webui_dist/cmd/nebula/webui_dist/. cmd/nebula/webui_dist/
+          cp -r webui_dist/cmd/nebula-desktop/webui_dist/. cmd/nebula-desktop/webui_dist/
+          rm -rf webui_dist
+      - name: Build pure-Go Windows binaries (CGO_ENABLED=0)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist/bin dist/desktop
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then VERSION="$(node -p "require('./package.json').version")"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/bin/nebula-windows-amd64.exe ./cmd/nebula
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/bin/nebula-console-windows-amd64.exe ./cmd/nebula-desktop
+      - name: Optional native WebView2 launcher (CGO + MinGW)
+        continue-on-error: true
+        shell: bash
+        run: |
+          if command -v gcc >/dev/null 2>&1 || [ -d /c/msys64/mingw64/bin ]; then
+            export PATH="/c/msys64/mingw64/bin:$PATH"
+            CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -trimpath -tags desktop \
+              -ldflags "-s -w -X main.version=$VERSION" \
+              -o dist/bin/nebula-console-windows-amd64-webview.exe ./cmd/nebula-desktop
+            if [ -f dist/bin/nebula-console-windows-amd64-webview.exe ]; then
+              cp dist/bin/nebula-console-windows-amd64-webview.exe dist/bin/nebula-console-windows-amd64.exe
+            fi
+          else
+            echo "MinGW gcc not found; using pure-Go Edge --app launcher"
+          fi
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Build installer with ISCC
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          New-Item -ItemType Directory -Force -Path dist\desktop | Out-Null
+          & $iscc "/DAppVersion=$env:VERSION" "/DAppArch=amd64" "/DSourceExe=dist\bin\nebula-console-windows-amd64.exe" "packaging\windows\nebula.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Get-ChildItem dist\desktop
+      - name: Create portable zip
+        shell: pwsh
+        run: |
+          $dir = "dist\portable\nebula-console-windows-amd64"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item dist\bin\nebula-console-windows-amd64.exe "$dir\nebula-console.exe"
+          Copy-Item dist\bin\nebula-windows-amd64.exe "$dir\nebula-server.exe"
+          Copy-Item packaging\windows\README-WINDOWS.txt "$dir\README.txt"
+          Copy-Item packaging\icons\nebula.ico "$dir\nebula.ico"
+          Compress-Archive -Path "$dir\*" -DestinationPath "dist\desktop\nebula-console_$($env:VERSION)_windows_amd64.zip" -Force
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-console-windows-amd64
+          path: |
+            dist/desktop/*.exe
+            dist/desktop/*.zip
+            dist/bin/nebula-windows-amd64.exe
+            dist/bin/nebula-console-windows-amd64.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS (NEBULA Console.app + dmg)
+    runs-on: macos-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Download embedded web UI
+        uses: actions/download-artifact@v4
+        with:
+          name: webui_dist
+      - name: Restore web UI into embed dirs
+        run: |
+          mkdir -p cmd/nebula/webui_dist cmd/nebula-desktop/webui_dist
+          cp -r webui_dist/cmd/nebula/webui_dist/. cmd/nebula/webui_dist/
+          cp -r webui_dist/cmd/nebula-desktop/webui_dist/. cmd/nebula-desktop/webui_dist/
+          rm -rf webui_dist
+      - name: "Build binaries (universal: amd64 + arm64)"
+        run: |
+          set -e
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="$(node -p "require('./package.json').version")"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p dist/bin dist/desktop
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w" -o dist/bin/nebula-darwin-$arch ./cmd/nebula
+            # Native WKWebView window: uses only the system WebKit framework, no extra deps.
+            CGO_ENABLED=1 GOOS=darwin GOARCH=$arch go build -trimpath -tags desktop \
+              -ldflags "-s -w -X main.version=$VERSION" \
+              -o dist/bin/nebula-console-darwin-$arch ./cmd/nebula-desktop
+          done
+      - name: Assemble NEBULA Console.app (universal binary)
+        run: |
+          set -e
+          APP="dist/app/NEBULA Console.app"
+          rm -rf dist/app && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          lipo -create -output "$APP/Contents/MacOS/nebula-console" \
+            dist/bin/nebula-console-darwin-amd64 dist/bin/nebula-console-darwin-arm64
+          lipo -create -output "$APP/Contents/MacOS/nebula-server" \
+            dist/bin/nebula-darwin-amd64 dist/bin/nebula-darwin-arm64
+          chmod +x "$APP/Contents/MacOS/"*
+          sed "s/@VERSION@/${VERSION}/g" packaging/macos/Info.plist > "$APP/Contents/Info.plist"
+          cp packaging/icons/nebula.icns "$APP/Contents/Resources/nebula.icns"
+          cp packaging/macos/README-MACOS.txt "$APP/Contents/Resources/README.txt"
+          printf 'APPL????' > "$APP/Contents/PkgInfo"
+          codesign --force --deep --sign - "$APP" || true
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/desktop/nebula-console_${VERSION}_macos_universal.zip"
+          ls -la "$APP/Contents/MacOS"
+      - name: Create DMG
+        run: |
+          set -e
+          if ! command -v create-dmg >/dev/null 2>&1; then brew install create-dmg; fi
+          mkdir -p dist/dmg
+          create-dmg \
+            --volname "NEBULA Console" \
+            --volicon "packaging/icons/nebula.icns" \
+            --window-pos 200 120 --window-size 640 400 \
+            --icon "NEBULA Console.app" 160 180 \
+            --hide-extension "NEBULA Console.app" \
+            --app-drop-link 480 180 \
+            "dist/dmg/NEBULA-Console-${VERSION}-universal.dmg" "dist/app/NEBULA Console.app" || \
+            (cd dist/app && zip -qry "../../desktop/nebula-console_${VERSION}_macos_universal.zip" "NEBULA Console.app")
+          [ -f "dist/dmg/NEBULA-Console-${VERSION}-universal.dmg" ] && cp dist/dmg/*.dmg dist/desktop/
+          ls -lh dist/desktop
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-console-macos-universal
+          path: |
+            dist/desktop/*.dmg
+            dist/desktop/*.zip
+            dist/bin/nebula-darwin-*
+            dist/bin/nebula-console-darwin-*
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release (tags v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    needs: [linux, windows, macos]
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name '*.deb' -o -name '*.tar.gz' -o -name '*.zip' -o -name '*.exe' -o -name '*.dmg' \) -exec cp {} release/ \;
+          ls -lh release
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NEBULA Console ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release/*
+          fail_on_unmatched_files: false

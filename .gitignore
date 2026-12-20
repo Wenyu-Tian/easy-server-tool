@@ -11,6 +11,9 @@ build/
 cmd/nebula/webui_dist/assets/
 cmd/nebula/webui_dist/index.html
 cmd/nebula/webui_dist/icon.svg
+cmd/nebula-desktop/webui_dist/assets/
+cmd/nebula-desktop/webui_dist/index.html
+cmd/nebula-desktop/webui_dist/icon.svg
 
 # runtime data (hosts, encrypted secrets, logs, auto-generated key)
 data/

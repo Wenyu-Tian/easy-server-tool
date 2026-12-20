@@ -1,7 +1,16 @@
 # NEBULA Console · 星云 SSH 终端管理控制台
 
-> 一个「赛博朋克 / 任务控制中心」风格的高科技 Web SSH 终端管理与运维控制台。  
-> Next.js 16（App Router）+ React 19 + TypeScript + Tailwind CSS v4 + xterm.js + ssh2 + ws，本地 SQLite 风格的 JSON 持久化（`data/`），主机凭据使用 **AES-256-GCM** 加密存储。
+> **架构说明（Go 版）**：后端已重写为 **Go 单二进制**（`cmd/nebula`：HTTP/WebSocket API + `//go:embed` 内嵌前端 + SQLite 单文件 `nebula.db`），前端为 **Vite + React 19 + TypeScript + Tailwind CSS v4 + xterm.js** 静态 SPA（`dist/web/` → `cmd/nebula/webui_dist/`），**不再需要 Node.js 运行时**。主机凭据使用 **AES-256-GCM** 加密存储。
+>
+> **桌面端与跨平台打包**：`cmd/nebula-desktop` 可在 Windows / macOS / Linux 上作为本地桌面应用运行（原生 WebView 窗口，或 Chrome/Edge `--app` 浏览器应用模式），并提供 `.deb` / `.tar.gz` / Inno Setup `.exe` / `.app`+`.dmg` 打包脚本与 GitHub Actions 三平台发布工作流 —— 详见 **[docs/DESKTOP.md](docs/DESKTOP.md)**。
+>
+> ```bash
+> # 桌面端快速构建（Linux/macOS）
+> npm ci && scripts/build-desktop.sh      # → dist/bin/*、dist/desktop/*.deb、*.tar.gz、*.zip
+> node scripts/verify-desktop.mjs         # 交叉编译 + 无头/webview 运行 + 打包产物校验
+> ```
+>
+> 下文「快速开始 / 技术栈 / 目录结构 / 自动化验证」等章节部分仍保留旧 Node 版描述，Go 版运行方式以 `docs/DESKTOP.md` 与 `docs/GO-frontend.md` 为准。
 
 ![仪表盘](docs/screenshots/02-dashboard.png)
 

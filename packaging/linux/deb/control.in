@@ -1,0 +1,17 @@
+Package: nebula-console
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: @ARCH@
+Maintainer: NEBULA Console <noreply@nebula-console.local>
+Installed-Size: @INSTALL_SIZE@
+Depends: libc6, libgtk-3-0, libwebkit2gtk-4.0-37 | libwebkit2gtk-4.1-0
+Recommends: xdg-utils
+Homepage: https://github.com/nebula-console/nebula
+Description: NEBULA Console - Web SSH terminal, SFTP and operations console
+ A cyberpunk-styled local SSH terminal manager with multi-tab xterm.js
+ terminal, SFTP file browser, one-click software center, port forwarding,
+ batch execution, object storage (S3) management and audit logging.
+ .
+ Single Go binary with embedded web UI and SQLite storage, packaged as a
+ desktop application (WebKitGTK window, browser fallback).

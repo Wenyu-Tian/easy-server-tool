@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NEBULA Console
+Name[zh_CN]=NEBULA 星云终端控制台
+GenericName=SSH Terminal Console
+GenericName[zh_CN]=SSH 终端管理控制台
+Comment=Web SSH terminal, SFTP, port forwarding and ops console
+Comment[zh_CN]=高科技风格的 SSH 终端管理、SFTP、端口转发与运维控制台
+Exec=nebula-console
+Icon=nebula-console
+Terminal=false
+Categories=Development;Network;RemoteAccess;
+Keywords=ssh;terminal;sftp;console;nebula;
+StartupNotify=true
+StartupWMClass=NebulaConsole
