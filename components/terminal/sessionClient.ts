@@ -25,6 +25,7 @@ export interface SessionClientEvents {
   onData: (data: string) => void;
   onExit: (info: { reason?: string; code?: number; signal?: string }) => void;
   onLatency: (ms: number) => void;
+  onHeartbeat?: (info: HeartbeatInfo | null, lastAt: number, count: number) => void;
 }
 
 type WsOutgoing =
@@ -33,8 +34,17 @@ type WsOutgoing =
   | { type: "ping"; ts: number }
   | { type: "disconnect" };
 
+export interface HeartbeatInfo {
+  sshKeepaliveMs: number;
+  shellIntervalMs: number;
+  wsPingMs: number;
+  lastAt?: number;
+  count?: number;
+}
+
 type WsIncoming =
-  | { type: "ready"; sessionId: string; startedAt: string; host: HostLite }
+  | { type: "ready"; sessionId: string; startedAt: string; host: HostLite; heartbeat?: HeartbeatInfo }
+  | { type: "heartbeat"; ts: number; count: number; intervalMs: number }
   | { type: "status"; status: string; message?: string }
   | { type: "data"; data: string }
   | { type: "exit"; reason?: string; code?: number; signal?: string }
@@ -55,6 +65,9 @@ export class SessionClient {
   rows = 32;
   latencyMs: number | null = null;
   connectedAt: number | null = null;
+  heartbeat: HeartbeatInfo | null = null;
+  lastHeartbeatAt: number | null = null;
+  heartbeatCount = 0;
   private ws: WebSocket | null = null;
   private events: SessionClientEvents;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -168,6 +181,10 @@ export class SessionClient {
           this.serverSessionId = msg.sessionId;
           this.host = msg.host;
           this.connectedAt = Date.now();
+          this.heartbeat = msg.heartbeat || null;
+          this.lastHeartbeatAt = this.connectedAt;
+          this.heartbeatCount = 0;
+          this.events.onHeartbeat?.(this.heartbeat, this.lastHeartbeatAt, 0);
           this.lastMessage = null;
           this.lastError = null;
           this.setState("connected");
@@ -183,6 +200,12 @@ export class SessionClient {
           const rtt = Math.max(0, Math.round(Date.now() - msg.ts));
           this.latencyMs = rtt;
           this.events.onLatency(rtt);
+          break;
+        }
+        case "heartbeat": {
+          this.lastHeartbeatAt = msg.ts || Date.now();
+          this.heartbeatCount = msg.count || this.heartbeatCount + 1;
+          this.events.onHeartbeat?.(this.heartbeat, this.lastHeartbeatAt, this.heartbeatCount);
           break;
         }
         case "status": {
@@ -273,8 +296,12 @@ export class SessionClient {
     }
   }
 
-  /** 发送一行命令（自动追加回车） */
-  sendCommand(command: string) {
+  /** 发送一行命令（appendEnter 为 false 时只写入不回车） */
+  sendCommand(command: string, appendEnter = true) {
+    if (!appendEnter) {
+      this.sendInput(command);
+      return;
+    }
     const clean = command.replace(/\r?\n$/, "");
     this.sendInput(`${clean}\r`);
   }

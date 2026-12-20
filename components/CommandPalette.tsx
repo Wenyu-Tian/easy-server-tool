@@ -15,9 +15,11 @@
  */
 import * as React from "react";
 import {
+  ArrowDownToLine,
   ArrowRight,
   Check,
   Command as CommandIcon,
+  Copy,
   CornerDownLeft,
   FolderTree,
   History,
@@ -42,8 +44,11 @@ import {
   NEBULA_EVENTS,
   type NebulaView,
 } from "@/lib/nebula-events";
-import type { HostPublic, Snippet } from "@/lib/types";
+import type { HostPublic } from "@/lib/types";
+import type { SnippetView } from "@/lib/snippet-types";
 import { cn, copyToClipboard } from "@/lib/utils";
+
+type Snippet = SnippetView;
 
 export interface CommandPaletteProps {
   /** 受控打开状态；不传则为非受控（自动监听 Ctrl/Cmd+K） */
@@ -52,7 +57,7 @@ export interface CommandPaletteProps {
   onNavigate?: (view: NebulaView) => void;
   onOpenHost?: (hostId: string) => void;
   onNewHost?: () => void;
-  onSendCommand?: (cmd: string) => void;
+  onSendCommand?: (cmd: string, options?: { appendEnter?: boolean; mode?: "send" | "insert" }) => void;
 }
 
 type ItemKind = "nav" | "host" | "snippet" | "action";
@@ -71,7 +76,12 @@ interface PaletteItem {
   run: () => void;
   /** snippet 的次级动作（Ctrl/Cmd+Enter） */
   runAlt?: () => void;
-  altHint?: string;
+  /** 右侧快捷键提示文本 */
+  hint?: string;
+  /** 主动作的简短描述（底部提示栏用） */
+  actionLabel?: string;
+  /** 副动作的简短描述（底部提示栏用） */
+  altLabel?: string;
 }
 
 interface PaletteGroup {
@@ -303,9 +313,9 @@ export function CommandPalette({
     else emitNewHost();
   }, [onNewHost]);
   const sendCommand = React.useCallback(
-    (cmd: string) => {
-      if (onSendCommand) onSendCommand(cmd);
-      else emitSendCommand(cmd);
+    (cmd: string, options?: { appendEnter?: boolean; mode?: "send" | "insert" }) => {
+      if (onSendCommand) onSendCommand(cmd, options);
+      else emitSendCommand(cmd, options);
     },
     [onSendCommand],
   );
@@ -362,29 +372,52 @@ export function CommandPalette({
     }));
 
     const snippetItems: PaletteItem[] = snippets.slice(0, 60).map((s) => {
+      const isCopy = s.actionMode === "copy";
+      const appendEnter = s.appendEnter !== false;
+      const runSend = (withEnter: boolean) => {
+        sendCommand(s.command, { appendEnter: withEnter, mode: withEnter ? "send" : "insert" });
+      };
       const item: PaletteItem = {
         key: `snippet:${s.id}`,
         kind: "snippet",
         group: "快捷命令",
         label: s.name,
         sublabel: s.command,
-        keywords: `${s.description || ""} ${(s.tags || []).join(" ")} ${s.category || ""} 命令 快捷 发送`,
+        keywords: `${s.description || ""} ${(s.tags || []).join(" ")} ${s.category || ""} 命令 快捷 发送 复制`,
         icon: <Zap className="size-4" />,
-        accent: "#fbbf24",
-        badge: copiedKey === `snippet:${s.id}` ? (
-          <span className="inline-flex items-center gap-1 text-[10.5px] text-emerald-300">
-            <Check className="size-3" />
-            已复制
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-500">
-            <Send className="size-3" />
-            发送到终端
-          </span>
-        ),
-        run: () => sendCommand(s.command),
-        runAlt: () => void copyCommand(item, s.command),
-        altHint: "复制命令",
+        accent: isCopy ? "#a78bfa" : "#fbbf24",
+        badge:
+          copiedKey === `snippet:${s.id}` ? (
+            <span className="inline-flex items-center gap-1 text-[10.5px] text-emerald-300">
+              <Check className="size-3" />
+              已复制
+            </span>
+          ) : isCopy ? (
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10.5px] text-slate-400">
+              <Copy className="size-3" />
+              仅复制
+            </span>
+          ) : appendEnter ? (
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10.5px] text-slate-400">
+              <Send className="size-3" />
+              发送并回车
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10.5px] text-slate-400">
+              <ArrowDownToLine className="size-3" />
+              仅插入
+            </span>
+          ),
+        run: () => {
+          if (isCopy) void copyCommand(item, s.command);
+          else runSend(appendEnter);
+        },
+        runAlt: () => {
+          if (isCopy) runSend(true);
+          else void copyCommand(item, s.command);
+        },
+        actionLabel: isCopy ? "复制" : appendEnter ? "发送" : "插入",
+        altLabel: isCopy ? "发送到终端" : "复制",
       };
       return item;
     });
@@ -547,7 +580,7 @@ export function CommandPalette({
     <div
       data-testid="command-palette"
       className={cn(
-        "fixed inset-0 z-[90] flex items-start justify-center px-3 pt-[10vh] sm:pt-[14vh]",
+        "fixed inset-0 z-[90] flex items-start justify-center px-3 pt-[10vh] sm:pt-[13vh]",
         closing ? "animate-out fade-out-0 duration-100" : "animate-in fade-in-0 duration-150",
       )}
       role="presentation"
@@ -555,13 +588,8 @@ export function CommandPalette({
         if (e.target === e.currentTarget) close();
       }}
     >
-      {/* 背景遮罩 */}
-      <div className="absolute inset-0 bg-[#02040a]/70 backdrop-blur-md" aria-hidden="true" />
-      {/* 顶部氛围光 */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-[6vh] h-56 w-[680px] max-w-[92vw] -translate-x-1/2 rounded-full bg-cyan-500/15 blur-3xl"
-        aria-hidden="true"
-      />
+      {/* 背景遮罩（暗色低噪点，模糊背后内容） */}
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-[6px]" aria-hidden="true" />
 
       <div
         role="dialog"
@@ -569,17 +597,16 @@ export function CommandPalette({
         aria-label="命令面板"
         onKeyDown={onKeyDown}
         className={cn(
-          "glass-strong relative w-full max-w-[640px] overflow-hidden rounded-2xl shadow-2xl transition-all",
-          closing ? "scale-[0.98] opacity-0 duration-100" : "scale-100 opacity-100 duration-150",
+          "relative w-full max-w-[640px] overflow-hidden rounded-[14px] border border-white/[0.12] bg-[#171719]/96 shadow-[0_24px_80px_-16px_rgba(0,0,0,0.85),0_0_0_1px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl transition-all",
+          closing ? "scale-[0.985] opacity-0 duration-100" : "scale-100 opacity-100 duration-150",
         )}
       >
-        {/* 顶部渐变发光线 */}
-        <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/90 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-20 top-0 h-16 bg-gradient-to-b from-cyan-400/10 to-transparent" />
+        {/* 顶部细高光线（克制的霓虹青） */}
+        <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
 
         {/* 搜索输入区 */}
-        <div className="relative flex items-center gap-3 border-b border-[rgba(148,178,255,0.10)] px-4 py-3.5">
-          <Search className="size-[18px] shrink-0 text-cyan-300" aria-hidden="true" />
+        <div className="relative flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5">
+          <Search className="size-[18px] shrink-0 text-slate-400" aria-hidden="true" />
           <input
             ref={inputRef}
             data-testid="command-palette-input"
@@ -596,7 +623,7 @@ export function CommandPalette({
             autoComplete="off"
             spellCheck={false}
           />
-          {loading ? <Loader2 className="size-4 shrink-0 animate-spin text-cyan-300/80" aria-label="加载中" /> : null}
+          {loading ? <Loader2 className="size-4 shrink-0 animate-spin text-slate-500" aria-label="加载中" /> : null}
           {query ? (
             <button
               type="button"
@@ -605,13 +632,25 @@ export function CommandPalette({
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-100"
+              className="shrink-0 rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[11px] text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white"
               aria-label="清除搜索"
             >
               清除
             </button>
           ) : null}
-          <kbd className="kbd hidden shrink-0 sm:inline-flex">ESC</kbd>
+          <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
+            {isMac ? (
+              <>
+                <kbd className="kbd">⌘</kbd>
+                <kbd className="kbd">K</kbd>
+              </>
+            ) : (
+              <>
+                <kbd className="kbd">Ctrl</kbd>
+                <kbd className="kbd">K</kbd>
+              </>
+            )}
+          </span>
         </div>
 
         {/* 结果列表 */}
@@ -621,7 +660,7 @@ export function CommandPalette({
           role="listbox"
           aria-label="命令面板结果"
           data-testid="command-palette-list"
-          className="scrollbar-thin max-h-[min(56vh,460px)] overflow-y-auto overscroll-contain p-2"
+          className="scrollbar-thin max-h-[min(54vh,440px)] overflow-y-auto overscroll-contain p-1.5"
         >
           {loadError ? (
             <div className="mx-2 my-1.5 flex items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
@@ -639,11 +678,11 @@ export function CommandPalette({
 
           {flatItems.length === 0 ? (
             <div data-testid="command-palette-empty" className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="icon-tile mb-3 size-12 rounded-xl text-slate-400">
+              <div className="mb-3 flex size-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-slate-400">
                 <Search className="size-5" />
               </div>
               <p className="text-sm font-medium text-slate-200">没有找到匹配结果</p>
-              <p className="mt-1 max-w-xs text-xs text-slate-500">
+              <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
                 {query.trim() ? (
                   <>
                     没有与「<span className="text-slate-300">{query.trim()}</span>」匹配的页面、主机或命令。试试其他关键字，或按 Esc 关闭。
@@ -661,7 +700,7 @@ export function CommandPalette({
                     close();
                     window.setTimeout(() => newHost(), 0);
                   }}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100 hover:bg-cyan-400/20"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-white/[0.1]"
                 >
                   <Plus className="size-3.5" />
                   新建主机
@@ -670,13 +709,13 @@ export function CommandPalette({
             </div>
           ) : (
             groups.map((group) => (
-              <div key={group.id} role="group" aria-labelledby={`cp-group-${group.id}`} className="mb-1 last:mb-0">
+              <div key={group.id} role="group" aria-labelledby={`cp-group-${group.id}`} className="mb-0.5 last:mb-0">
                 <div
                   id={`cp-group-${group.id}`}
-                  className="flex items-center justify-between px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-500"
+                  className="flex items-center justify-between px-2.5 pb-1 pt-2 text-[11px] font-medium text-slate-500"
                 >
                   <span>{group.title}</span>
-                  <span className="font-normal normal-case tracking-normal text-slate-600">{group.items.length}</span>
+                  <span className="tabular-nums text-slate-600">{group.items.length}</span>
                 </div>
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
@@ -701,26 +740,22 @@ export function CommandPalette({
                           else execute(item);
                         }}
                         className={cn(
-                          "group relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors",
-                          active
-                            ? "bg-[rgba(34,211,238,0.12)] text-slate-50 ring-1 ring-inset ring-cyan-400/30"
-                            : "text-slate-300 hover:bg-[rgba(148,178,255,0.06)]",
+                          "group relative flex cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-2 transition-colors duration-100",
+                          active ? "bg-white/[0.08] text-slate-50" : "text-slate-300 hover:bg-white/[0.04]",
                         )}
                       >
                         {active ? (
                           <span
-                            className="absolute inset-y-1.5 left-0 w-[3px] rounded-full"
-                            style={{ background: item.accent, boxShadow: `0 0 10px ${item.accent}` }}
+                            className="absolute inset-y-2 left-0 w-[2px] rounded-full"
+                            style={{ background: item.accent, boxShadow: `0 0 8px ${item.accent}aa` }}
                             aria-hidden="true"
                           />
                         ) : null}
                         <span
-                          className="flex size-9 shrink-0 items-center justify-center rounded-lg border transition-shadow"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] transition-colors"
                           style={{
                             color: item.accent,
-                            background: `${item.accent}1a`,
-                            borderColor: active ? `${item.accent}66` : "rgba(148,178,255,0.12)",
-                            boxShadow: active ? `0 0 20px -8px ${item.accent}` : undefined,
+                            background: `${item.accent}14`,
                           }}
                           aria-hidden="true"
                         >
@@ -728,26 +763,21 @@ export function CommandPalette({
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className={cn("truncate text-sm font-medium", item.kind === "snippet" ? "mono text-[13px]" : "")}>
+                            <span className={cn("truncate text-[13.5px] font-medium", item.kind === "snippet" ? "mono text-[12.5px]" : "")}>
                               <Highlight text={item.label} query={query} />
                             </span>
-                            {item.kind === "snippet" ? (
-                              <span className="shrink-0 rounded bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300/90">
-                                快捷命令
-                              </span>
-                            ) : null}
                           </div>
                           {item.sublabel ? (
                             <p
                               className={cn(
-                                "mt-0.5 truncate text-xs",
-                                item.kind === "snippet" ? "mono text-cyan-200/75" : "text-slate-500",
+                                "mt-0.5 truncate text-[11.5px]",
+                                item.kind === "snippet" ? "mono text-cyan-200/65" : "text-slate-500",
                               )}
                               title={item.sublabel}
                             >
                               {item.kind === "snippet" ? (
                                 <>
-                                  <span className="mr-1 select-none text-emerald-400/70">$</span>
+                                  <span className="mr-1 select-none text-emerald-400/60">$</span>
                                   <Highlight text={item.sublabel} query={query} />
                                 </>
                               ) : (
@@ -759,7 +789,9 @@ export function CommandPalette({
                         <div className="flex shrink-0 items-center gap-2">
                           {item.badge}
                           {active ? (
-                            <ArrowRight className="size-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                            <span className="hidden items-center gap-1 sm:inline-flex" aria-hidden="true">
+                              <kbd className="kbd">↵</kbd>
+                            </span>
                           ) : null}
                         </div>
                       </div>
@@ -771,70 +803,43 @@ export function CommandPalette({
           )}
         </div>
 
-        {/* 底部快捷键提示栏 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(148,178,255,0.10)] bg-[rgba(5,9,20,0.65)] px-4 py-2.5 text-[11px] text-slate-500">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {/* 底部快捷键提示栏（cmdk 风格） */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/25 px-4 py-2.5 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
             <span className="inline-flex items-center gap-1">
-              <kbd className="kbd">
-                <ArrowUpIcon />
-              </kbd>
-              <kbd className="kbd">
-                <ArrowDownIcon />
-              </kbd>
+              <kbd className="kbd">↑</kbd>
+              <kbd className="kbd">↓</kbd>
               选择
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="kbd">
-                <CornerDownLeft className="size-3" />
-              </kbd>
-              {activeItem?.kind === "snippet" ? "发送到终端" : activeItem?.kind === "host" ? "打开终端" : "执行"}
+              <kbd className="kbd">↵</kbd>
+              {activeItem?.actionLabel || "打开"}
             </span>
-            {showSnippetsHint ? (
+            {activeItem?.altLabel ? (
               <span className="inline-flex items-center gap-1">
                 <kbd className="kbd">{modKey}</kbd>
-                <kbd className="kbd">
-                  <CornerDownLeft className="size-3" />
-                </kbd>
+                <kbd className="kbd">↵</kbd>
+                {activeItem.altLabel}
+              </span>
+            ) : showSnippetsHint ? (
+              <span className="inline-flex items-center gap-1">
+                <kbd className="kbd">{modKey}</kbd>
+                <kbd className="kbd">↵</kbd>
                 复制命令
               </span>
             ) : null}
+            <span className="inline-flex items-center gap-1">
+              <kbd className="kbd">Esc</kbd>
+              关闭
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-slate-600">
             <CommandIcon className="size-3" />
             <span className="hidden sm:inline">NEBULA 命令面板</span>
-            <span className="inline-flex items-center gap-1">
-              {isMac ? (
-                <>
-                  <kbd className="kbd">⌘</kbd>
-                  <kbd className="kbd">K</kbd>
-                </>
-              ) : (
-                <>
-                  <kbd className="kbd">Ctrl</kbd>
-                  <kbd className="kbd">K</kbd>
-                </>
-              )}
-            </span>
           </span>
         </div>
       </div>
     </div>
-  );
-}
-
-function ArrowUpIcon() {
-  return (
-    <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
-    </svg>
-  );
-}
-
-function ArrowDownIcon() {
-  return (
-    <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" />
-    </svg>
   );
 }
 

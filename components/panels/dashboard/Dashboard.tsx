@@ -125,12 +125,12 @@ function MiniAreaChart({ points, color, gradientId, height = 96, unit = "%" }: M
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.38" />
-            <stop offset="65%" stopColor={color} stopOpacity="0.08" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.24" />
+            <stop offset="65%" stopColor={color} stopOpacity="0.05" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
           <filter id={`${gradientId}-glow`} x="-20%" y="-40%" width="140%" height="180%">
-            <feGaussianBlur stdDeviation="2.4" result="blur" />
+            <feGaussianBlur stdDeviation="1.4" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -148,9 +148,9 @@ function MiniAreaChart({ points, color, gradientId, height = 96, unit = "%" }: M
               x2={width - padX}
               y1={y}
               y2={y}
-              stroke="rgba(148,178,255,0.10)"
+              stroke="rgba(255,255,255,0.055)"
               strokeWidth="1"
-              strokeDasharray={g === 0 || g === 100 ? undefined : "3 5"}
+              strokeDasharray={g === 0 || g === 100 ? undefined : "2 5"}
               vectorEffect="non-scaling-stroke"
             />
           );
@@ -162,7 +162,7 @@ function MiniAreaChart({ points, color, gradientId, height = 96, unit = "%" }: M
             d={linePath}
             fill="none"
             stroke={color}
-            strokeWidth="2.2"
+            strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
@@ -171,19 +171,16 @@ function MiniAreaChart({ points, color, gradientId, height = 96, unit = "%" }: M
           />
         ) : null}
 
-        {coords.length === 1 && last ? (
-          <circle cx={last.x} cy={last.y} r="5" fill={color} opacity="0.25" />
-        ) : null}
         {last ? (
           <>
-            <circle cx={last.x} cy={last.y} r="6" fill={color} opacity="0.22" className="animate-pulse" />
+            <circle cx={last.x} cy={last.y} r="4.5" fill={color} opacity="0.18" />
             <circle
               cx={last.x}
               cy={last.y}
-              r="3"
-              fill="#0b1122"
+              r="2.6"
+              fill="#111318"
               stroke={color}
-              strokeWidth="2"
+              strokeWidth="1.6"
               vectorEffect="non-scaling-stroke"
             />
           </>
@@ -234,7 +231,7 @@ function ProgressRing({
           strokeDashoffset={offset}
           style={{
             transition: "stroke-dashoffset 0.8s cubic-bezier(0.22,1,0.36,1)",
-            filter: `drop-shadow(0 0 5px ${color}88)`,
+            filter: `drop-shadow(0 0 3px ${color}66)`,
           }}
         />
       </svg>
@@ -265,17 +262,17 @@ function StatCard({ testId, label, value, unit, sub, icon, accent, glow, progres
   return (
     <div
       data-testid={testId}
-      className="glass-panel glow-border group relative overflow-hidden rounded-xl p-4 transition-transform duration-300 hover:-translate-y-0.5"
+      className="group relative overflow-hidden rounded-xl border border-white/[0.07] bg-[#111318]/90 p-4 transition-all duration-200 hover:border-white/[0.13] hover:bg-[#14171d]"
     >
       <div
-        className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full opacity-60 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full opacity-40 blur-2xl transition-opacity duration-300 group-hover:opacity-70"
         style={{ background: glow }}
       />
       <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">{label}</p>
+          <p className="text-xs font-medium text-slate-400">{label}</p>
           {loading ? (
-            <div className="skeleton mt-2 h-8 w-20 rounded-md" />
+            <div className="skeleton mt-2 h-7 w-20 rounded-md" />
           ) : (
             <div className="mt-1.5 flex items-baseline gap-1">
               <span className="text-[26px] font-semibold leading-none tracking-tight text-slate-50 tabular-nums">{value}</span>
@@ -284,24 +281,29 @@ function StatCard({ testId, label, value, unit, sub, icon, accent, glow, progres
           )}
         </div>
         {ring && typeof progress === "number" ? (
-          <ProgressRing value={progress} color={accent} size={50} stroke={4.5}>
-            <span style={{ color: accent }}>{Math.round(progress)}%</span>
+          <ProgressRing value={progress} color={accent} size={46} stroke={4}>
+            <span className="text-[10.5px]" style={{ color: accent }}>
+              {Math.round(progress)}%
+            </span>
           </ProgressRing>
         ) : (
-          <div className="icon-tile size-10 shrink-0" style={{ color: accent, boxShadow: `0 0 22px -8px ${accent}` }}>
+          <div
+            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border"
+            style={{ color: accent, background: `${accent}14`, borderColor: `${accent}26` }}
+          >
             {icon}
           </div>
         )}
       </div>
-      <div className="relative mt-3 min-h-[18px] text-[11.5px] leading-snug text-slate-400">{sub}</div>
+      <div className="relative mt-2.5 min-h-[17px] text-[11.5px] leading-snug text-slate-400">{sub}</div>
       {typeof progress === "number" && !ring ? (
-        <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(148,178,255,0.12)]">
+        <div className="relative mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
           <div
             className="h-full rounded-full transition-[width] duration-700 ease-out"
             style={{
               width: `${Math.max(0, Math.min(100, progress))}%`,
-              background: `linear-gradient(90deg, ${accent}99, ${accent})`,
-              boxShadow: `0 0 10px ${accent}aa`,
+              background: accent,
+              boxShadow: `0 0 8px ${accent}88`,
             }}
           />
         </div>
@@ -487,7 +489,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="glass-panel h-[128px] rounded-xl p-4">
+            <div key={i} className="rounded-xl border border-white/[0.07] bg-[#111318]/90 p-4">
               <div className="skeleton h-3 w-16 rounded" />
               <div className="skeleton mt-4 h-7 w-20 rounded-md" />
               <div className="skeleton mt-5 h-1.5 w-full rounded" />
@@ -496,7 +498,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="glass-panel h-[210px] rounded-xl p-5">
+            <div key={i} className="rounded-xl border border-white/[0.07] bg-[#111318]/90 p-5">
               <div className="skeleton h-4 w-24 rounded" />
               <div className="skeleton mt-4 h-8 w-28 rounded-md" />
               <div className="skeleton mt-6 h-24 w-full rounded-lg" />
@@ -514,7 +516,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
   if (error && !data) {
     return (
       <div data-testid="dashboard-root" className="mx-auto flex h-full w-full max-w-[1400px] items-center justify-center p-6">
-        <div data-testid="dashboard-error" className="glass-panel w-full max-w-md rounded-2xl">
+        <div data-testid="dashboard-error" className="w-full max-w-md rounded-2xl border border-white/[0.07] bg-[#111318]/90">
           <EmptyState
             icon={<CircleAlert />}
             title="仪表盘数据加载失败"
@@ -542,13 +544,12 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
       {/* ============ 顶部标题区 ============ */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300/90">
-            <LayoutDashboard className="size-3.5" />
+          <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+            <LayoutDashboard className="size-3.5 text-cyan-300" />
             Mission Control
-            <span className="hidden h-px w-8 bg-gradient-to-r from-cyan-400/60 to-transparent sm:inline-block" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-[28px]">
-            {greeting}，<span className="text-gradient">NEBULA 控制台</span>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-[26px]">
+            {greeting}，<span className="bg-gradient-to-r from-cyan-200 via-sky-200 to-violet-300 bg-clip-text text-transparent">NEBULA 控制台</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             实时掌握主机健康、资源负载与会话动态
@@ -557,7 +558,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="glass-subtle flex items-center gap-2 rounded-full px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs">
             <span className={cn("status-dot", hosts.online > 0 ? "status-online" : hosts.total > 0 ? "status-offline" : "status-unknown")} data-static="true" />
             <span className="text-slate-300">
               在线 <b className="text-emerald-300 tabular-nums">{hosts.online}</b>
@@ -565,7 +566,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
               离线 <b className="text-rose-300 tabular-nums">{hosts.offline}</b>
             </span>
           </div>
-          <div className="glass-subtle hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs text-slate-300 md:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 md:flex">
             <Clock className="size-3.5 text-cyan-300" />
             <span className="mono tabular-nums">{clockText}</span>
           </div>
@@ -730,10 +731,10 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
 
       {/* ============ 最近会话 + 快捷入口 ============ */}
       <section className="grid gap-4 lg:grid-cols-3">
-        <Card data-testid="dashboard-recent-sessions" className="glow-border overflow-hidden lg:col-span-2">
-          <div className="flex items-center justify-between gap-2 border-b border-[rgba(148,178,255,0.08)] px-5 py-3.5">
+        <Card data-testid="dashboard-recent-sessions" className="overflow-hidden rounded-xl border-white/[0.07] bg-[#111318]/90 lg:col-span-2">
+          <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <span className="icon-tile size-7 rounded-lg text-cyan-300">
+              <span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.07] bg-cyan-400/10 text-cyan-300">
                 <History className="size-3.5" />
               </span>
               <h2 className="text-sm font-semibold text-slate-100">最近会话</h2>
@@ -763,12 +764,12 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
               }
             />
           ) : (
-            <ul className="divide-y divide-[rgba(148,178,255,0.06)]">
+            <ul className="divide-y divide-white/[0.05]">
               {recentSessions.slice(0, 6).map((s) => {
                 const st = SESSION_STATUS_STYLE[s.status] || SESSION_STATUS_STYLE.closed;
                 return (
                   <li key={s.id} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-[rgba(148,178,255,0.04)]">
-                    <span className="icon-tile size-8 shrink-0 rounded-lg text-cyan-300">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03] text-slate-400">
                       <Terminal className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -806,10 +807,10 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
           )}
         </Card>
 
-        <Card data-testid="dashboard-quick-actions" className="glow-border overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[rgba(148,178,255,0.08)] px-5 py-3.5">
+        <Card data-testid="dashboard-quick-actions" className="overflow-hidden rounded-xl border-white/[0.07] bg-[#111318]/90">
+          <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <span className="icon-tile size-7 rounded-lg text-amber-300">
+              <span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.07] bg-amber-400/10 text-amber-300">
                 <Sparkles className="size-3.5" />
               </span>
               <h2 className="text-sm font-semibold text-slate-100">快捷入口</h2>
@@ -820,10 +821,10 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
               type="button"
               data-testid="quick-action-new-host"
               onClick={newHost}
-              className="group relative flex flex-col items-start gap-2 overflow-hidden rounded-xl border border-[rgba(148,178,255,0.10)] bg-[rgba(15,23,44,0.5)] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-cyan-400/[0.06]"
+              className="group relative flex flex-col items-start gap-2 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-white/[0.05]"
             >
-              <span className="icon-tile size-9 text-cyan-300" style={{ boxShadow: "0 0 20px -8px #22d3ee" }}>
-                <Plus className="size-4.5" />
+              <span className="flex size-9 items-center justify-center rounded-[10px] border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
+                <Plus className="size-4" />
               </span>
               <span>
                 <span className="block text-[13px] font-medium text-slate-100">新建主机</span>
@@ -836,9 +837,12 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
                 type="button"
                 data-testid={a.testId}
                 onClick={() => navigate(a.view)}
-                className="group relative flex flex-col items-start gap-2 overflow-hidden rounded-xl border border-[rgba(148,178,255,0.10)] bg-[rgba(15,23,44,0.5)] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(148,178,255,0.32)] hover:bg-[rgba(148,178,255,0.06)]"
+                className="group relative flex flex-col items-start gap-2 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-white/[0.05]"
               >
-                <span className="icon-tile size-9" style={{ color: a.color, boxShadow: `0 0 20px -8px ${a.color}` }}>
+                <span
+                  className="flex size-9 items-center justify-center rounded-[10px] border"
+                  style={{ color: a.color, background: `${a.color}14`, borderColor: `${a.color}26` }}
+                >
                   {a.icon}
                 </span>
                 <span>
@@ -849,7 +853,7 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
             ))}
           </div>
           {/* 控制台所在服务器摘要 */}
-          <div className="mx-4 mb-4 rounded-xl border border-[rgba(148,178,255,0.09)] bg-[rgba(7,12,26,0.55)] p-3">
+          <div className="mx-4 mb-4 rounded-xl border border-white/[0.06] bg-black/20 p-3">
             <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-slate-500">
               <Activity className="size-3.5 text-cyan-300" />
               控制台服务器
@@ -877,8 +881,8 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
       </section>
 
       {/* ============ 主机健康状态 ============ */}
-      <Card data-testid="dashboard-host-health" className="glow-border overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(148,178,255,0.08)] px-5 py-3.5">
+      <Card data-testid="dashboard-host-health" className="overflow-hidden rounded-xl border-white/[0.07] bg-[#111318]/90">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-5 py-3.5">
           <div className="flex items-center gap-2">
             <span className="icon-tile size-7 rounded-lg text-emerald-300">
               <Gauge className="size-3.5" />
@@ -921,13 +925,13 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
             />
           </div>
         ) : (
-          <ul className="divide-y divide-[rgba(148,178,255,0.06)]">
+          <ul className="divide-y divide-white/[0.05]">
             {hostList.map((h) => {
               const expanded = expandedHost === h.id;
               const statsEntry = hostStats[h.id];
               return (
                 <li key={h.id} data-testid={`dashboard-host-row-${h.id}`} className="transition-colors hover:bg-[rgba(148,178,255,0.035)]">
-                  <div className="flex flex-wrap items-center gap-3 px-5 py-3">
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
                     <button
                       type="button"
                       onClick={() => openHost(h.id)}
@@ -935,8 +939,8 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
                       aria-label={`打开 ${h.name} 终端`}
                     >
                       <span
-                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[rgba(148,178,255,0.14)] text-sm font-semibold"
-                        style={{ color: h.color || "#22d3ee", background: `${h.color || "#22d3ee"}1a`, boxShadow: `0 0 18px -8px ${h.color || "#22d3ee"}` }}
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold"
+                        style={{ color: h.color || "#22d3ee", background: `${h.color || "#22d3ee"}14`, borderColor: `${h.color || "#22d3ee"}33` }}
                       >
                         {h.name.slice(0, 1).toUpperCase()}
                       </span>
@@ -1104,22 +1108,22 @@ function ResourceChartCard({
   footer?: React.ReactNode;
 }) {
   return (
-    <Card data-testid={testId} className="glow-border overflow-hidden p-4 sm:p-5">
+    <Card data-testid={testId} className="overflow-hidden rounded-xl border-white/[0.07] bg-[#111318]/90 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <span className="inline-flex size-6 items-center justify-center rounded-md" style={{ color: accent, background: `${accent}1a` }}>
+            <span className="inline-flex size-6 items-center justify-center rounded-md border border-white/[0.06]" style={{ color: accent, background: `${accent}14` }}>
               {icon}
             </span>
             {title}
           </div>
-          <p className="mt-2 text-2xl font-semibold leading-none tracking-tight tabular-nums text-slate-50" style={{ textShadow: `0 0 22px ${accent}66` }}>
+          <p className="mt-2 text-[24px] font-semibold leading-none tracking-tight tabular-nums text-slate-50">
             {value}
           </p>
           <p className="mt-1.5 truncate text-[11.5px] text-slate-500">{detail}</p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.05)] px-2 py-0.5 text-[10px] font-medium text-slate-400">
-          <span className="size-1.5 rounded-full" style={{ background: accent, boxShadow: `0 0 6px ${accent}` }} />
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-slate-400">
+          <span className="size-1.5 rounded-full" style={{ background: accent }} />
           LIVE
         </span>
       </div>

@@ -219,7 +219,16 @@ async function startServer() {
   const fd = fs.openSync(logFile, "w");
   serverProc = spawn("node", ["server.mjs"], {
     cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", PORT: String(opts.port), HOST: "127.0.0.1" },
+    env: {
+      ...process.env,
+      NODE_ENV: "production",
+      PORT: String(opts.port),
+      HOST: "127.0.0.1",
+      // 验证时缩短心跳间隔，以便在数秒内观察到保活行为（生产默认 60s / 15s / 30s）
+      SHELL_HEARTBEAT_INTERVAL_MS: process.env.SHELL_HEARTBEAT_INTERVAL_MS || "1500",
+      SSH_KEEPALIVE_INTERVAL_MS: process.env.SSH_KEEPALIVE_INTERVAL_MS || "3000",
+      WS_PING_INTERVAL_MS: process.env.WS_PING_INTERVAL_MS || "2000",
+    },
     stdio: ["ignore", fd, fd],
     detached: true,
   });
@@ -545,6 +554,30 @@ async function main() {
       return "远程输出 NEBULA_42 已捕获";
     });
 
+    await step("心跳保活：空闲等待两个心跳周期后会话仍存活，且终端无杂散输出", async () => {
+      // 服务端以 SHELL_HEARTBEAT_INTERVAL_MS（验证时通过环境变量缩短为 1500ms）向远端通道发送 NUL 保活
+      const before = termState.output.length;
+      const hbBefore = termState.messages.filter((m) => m.type === "heartbeat").length;
+      const interval = Number(process.env.SHELL_HEARTBEAT_INTERVAL_MS || 1500);
+      await sleep(interval * 2 + 2200);
+      const hbAfter = termState.messages.filter((m) => m.type === "heartbeat").length;
+      assert(termState.ws.readyState === WebSocket.OPEN, "空闲后 WebSocket 已关闭");
+      assert(hbAfter >= hbBefore + 2, `未收到足够的 heartbeat 帧（${hbBefore} → ${hbAfter}）`);
+      const active = await http("GET", "/api/sessions");
+      const sid = termState.ready.sessionId;
+      assert(active.data.active.some((s) => s.id === sid), "心跳后活动会话列表中没有该会话");
+      // 输出增量应当只有不可见的 NUL / 控制序列，不包含可见字符
+      const delta = termState.output.slice(before);
+      // eslint-disable-next-line no-control-regex
+      const visible = delta.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/[\x00\r\n\x07]/g, "");
+      assert(visible.length === 0, `心跳期间出现可见输出：${JSON.stringify(visible.slice(0, 80))}`);
+      // 心跳后执行命令仍正常
+      termState.ws.send(JSON.stringify({ type: "input", data: "echo HB_OK_$((1+1))\r" }));
+      const ok = await waitForOutput(termState, /HB_OK_2/);
+      assert(ok, "心跳后终端命令无响应");
+      return `心跳帧 ${hbAfter - hbBefore} 次（间隔 ${interval}ms），终端无杂散输出，命令仍可执行`;
+    });
+
     await step("活动会话出现在 /api/sessions 中", async () => {
       const r = await http("GET", "/api/sessions");
       assert(r.status === 200, `HTTP ${r.status}`);
@@ -697,31 +730,79 @@ async function main() {
     const tools = r.data.tools || r.data.items || (Array.isArray(r.data) ? r.data : []);
     assert(Array.isArray(tools) && tools.length >= 8, `工具数量不足：${tools?.length}`);
     const ids = tools.map((t) => t.id || t.key);
-    for (const need of ["claude-code", "codex"]) {
-      assert(ids.some((id) => String(id).includes(need) || (need === "claude-code" && /claude/i.test(String(id)))), `缺少工具 ${need}`);
+    for (const need of ["claude-code", "codex", "nodejs", "npm"]) {
+      assert(ids.includes(need), `缺少工具 ${need}`);
     }
-    return `${tools.length} 个工具：${ids.slice(0, 8).join(", ")}…`;
+    assert(ids.length >= 12, `工具数量不足：${ids.length}`);
+    return `${tools.length} 个工具：${ids.slice(0, 12).join(", ")}…`;
   });
   if (sshHostId) {
-    await step("检测本地主机已安装工具（node / git 等）", async () => {
-      const r = await http("GET", `/api/install/check?hostId=${sshHostId}`);
-      if (r.status === 405 || r.status === 404) {
-        const p = await http("POST", "/api/install/check", { hostId: sshHostId, tools: ["node", "git", "curl"] });
-        assert(p.status === 200, `POST check HTTP ${p.status}: ${p.text.slice(0, 200)}`);
-        return summarizeCheck(p.data);
-      }
+    await step("检测本地主机已安装工具（node / git / curl 等）并返回版本", async () => {
+      const r = await http("GET", `/api/install/check?hostId=${sshHostId}&toolIds=nodejs,git,curl,jq`);
       assert(r.status === 200, `HTTP ${r.status}: ${r.text.slice(0, 200)}`);
-      return summarizeCheck(r.data);
+      const checks = r.data.checks || r.data.results || [];
+      assert(Array.isArray(checks) && checks.length === 4, `检测结果数量异常：${checks?.length}`);
+      const installed = checks.filter((c) => c.installed === true);
+      const byId = Object.fromEntries(checks.map((c) => [c.id, c]));
+      for (const id of ["nodejs", "git", "curl"]) {
+        assert(byId[id]?.installed === true, `${id} 应检测为已安装：${JSON.stringify(byId[id])}`);
+      }
+      toolId = installed[0].id;
+      return `已安装：${installed.map((c) => `${c.id}${c.version ? ` ${c.version}` : ""}`).join(", ")}；平台 ${r.data.platform?.id || r.data.platform?.distro || "linux"}`;
     });
-  }
-  function summarizeCheck(data) {
-    const results = data.results || data.tools || data.checks || (Array.isArray(data) ? data : []);
-    const arr = Array.isArray(results) ? results : Object.values(results || {});
-    assert(arr.length > 0, "检测结果为空");
-    const installed = arr.filter((t) => (t.status || t.installStatus || "").includes("installed") && !String(t.status || "").includes("not")).map((t) => `${t.id || t.toolId}${t.version ? `@${t.version}` : ""}`);
-    assert(installed.length > 0, `未检测到任何已安装工具：${JSON.stringify(arr.slice(0, 3))}`);
-    toolId = arr[0]?.id || arr[0]?.toolId;
-    return `${arr.length} 项检测，已安装：${installed.slice(0, 6).join(", ")}`;
+
+    await step("流式安装执行：对已安装工具运行检测/安装流程并收到 NDJSON 实时日志", async () => {
+      // 选用已安装的 jq：安装脚本会检测到已安装并输出日志（幂等，不会真正改动系统）
+      const res = await fetch(`${opts.baseUrl}/api/install/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hostId: sshHostId, toolId: "jq" }),
+      });
+      assert(res.status === 200, `HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const ct = res.headers.get("content-type") || "";
+      assert(/ndjson|json|event-stream|text/i.test(ct), `Content-Type 异常：${ct}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      let events = [];
+      const consume = () => {
+        let idx;
+        while ((idx = text.indexOf("\n")) >= 0) {
+          const line = text.slice(0, idx).trim();
+          text = text.slice(idx + 1);
+          if (!line) continue;
+          try {
+            events.push(JSON.parse(line));
+          } catch {
+            /* 非 JSON 行忽略 */
+          }
+        }
+      };
+      const deadline = Date.now() + 60000;
+      let doneEvent = null;
+      while (Date.now() < deadline) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        consume();
+        doneEvent = events.find((e) => e.type === "done");
+        if (doneEvent) break;
+      }
+      if (!doneEvent) consume();
+      doneEvent = doneEvent || events.find((e) => e.type === "done");
+      const logs = events.filter((e) => e.type === "log");
+      const statuses = events.filter((e) => e.type === "status");
+      assert(logs.length + statuses.length >= 2, `实时事件过少（log=${logs.length}, status=${statuses.length}）`);
+      assert(doneEvent, "未收到 done 完成事件");
+      assert(doneEvent.ok === true, `安装/检测未成功：${doneEvent.error || JSON.stringify(doneEvent)}`);
+      return `收到 ${events.length} 个流事件（${logs.length} 条日志、${statuses.length} 条状态），version=${doneEvent.version || "-"}，耗时 ${doneEvent.durationMs}ms`;
+    });
+
+    await step("未知工具 ID 被白名单拒绝（400）", async () => {
+      const r = await http("POST", "/api/install/run", { hostId: sshHostId, toolId: "not-a-real-tool" });
+      assert(r.status === 400, `HTTP ${r.status}`);
+      return r.data?.error || "HTTP 400";
+    });
   }
 
   /* ---------- 5. 快捷命令 / 审计 ---------- */
@@ -772,6 +853,14 @@ async function main() {
     for (const id of [...cleanup.hosts]) {
       const r = await http("DELETE", `/api/hosts/${id}`);
       if (r.status === 200) removed++;
+    }
+    // 兜底清理可能残留的远端临时文件
+    for (const f of fs.readdirSync("/tmp").filter((n) => /^nebula-(verify|ui-verify)/.test(n))) {
+      try {
+        fs.rmSync(path.join("/tmp", f), { recursive: true, force: true });
+      } catch {
+        /* ignore */
+      }
     }
     cleanup.hosts = [];
     for (const id of [...cleanup.snippets]) await http("DELETE", `/api/snippets/${id}`);

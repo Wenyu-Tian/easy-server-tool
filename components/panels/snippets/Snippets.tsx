@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import {
+  ArrowDownToLine,
   Check,
+  CornerDownLeft,
+  Keyboard,
   CircleAlert,
   Copy,
   Loader2,
@@ -34,14 +37,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { api, errorMessage } from "@/lib/api";
-import type { Snippet } from "@/lib/types";
-import { emitSendCommand } from "@/lib/nebula-events";
+import type { SnippetActionMode, SnippetView } from "@/lib/snippet-types";
+import { emitSendCommand, type SendCommandOptions } from "@/lib/nebula-events";
 import { cn, copyToClipboard, formatRelativeTime } from "@/lib/utils";
 
+type Snippet = SnippetView;
+
 export interface SnippetsProps {
-  /** 发送命令到活动终端；不传则分发 nebula:send-command 事件 */
-  onSendCommand?: (cmd: string) => void;
+  /** 发送命令到活动终端；不传则分发 nebula:send-command 事件。
+   * 第二个可选参数携带 Orca 风格的执行选项（appendEnter / mode）。 */
+  onSendCommand?: (cmd: string, options?: SendCommandOptions) => void;
   /** 当前活动终端会话（用于提示发送目标） */
   activeSession?: { id: string; hostName: string } | null;
   /** 是否显示面板标题区（嵌入外壳时保持默认 true） */
@@ -54,9 +61,19 @@ interface SnippetFormState {
   description: string;
   category: string;
   tags: string;
+  appendEnter: boolean;
+  actionMode: SnippetActionMode;
 }
 
-const EMPTY_FORM: SnippetFormState = { name: "", command: "", description: "", category: "通用", tags: "" };
+const EMPTY_FORM: SnippetFormState = {
+  name: "",
+  command: "",
+  description: "",
+  category: "通用",
+  tags: "",
+  appendEnter: true,
+  actionMode: "send",
+};
 
 const CATEGORY_SUGGESTIONS = ["通用", "系统", "监控", "网络", "容器", "服务", "日志", "审计", "数据库", "部署"];
 
@@ -67,6 +84,8 @@ function formFromSnippet(s: Snippet): SnippetFormState {
     description: s.description || "",
     category: s.category || "通用",
     tags: Array.isArray(s.tags) ? s.tags.join(", ") : "",
+    appendEnter: s.appendEnter !== false,
+    actionMode: s.actionMode === "copy" ? "copy" : "send",
   };
 }
 
@@ -208,6 +227,8 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
       description: form.description.trim(),
       category: form.category.trim() || "通用",
       tags: parseTags(form.tags),
+      appendEnter: form.appendEnter,
+      actionMode: form.actionMode,
     };
     try {
       if (editing) {
@@ -286,9 +307,34 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
     toast.success("已复制到剪贴板", { description: s.command.length > 60 ? `${s.command.slice(0, 60)}…` : s.command });
   };
 
+  const doSend = (s: Snippet) => {
+    const appendEnter = s.appendEnter !== false && s.actionMode !== "copy";
+    const options: SendCommandOptions = { appendEnter, mode: appendEnter ? "send" : "insert" };
+    if (onSendCommand) onSendCommand(s.command, options);
+    else emitSendCommand(s.command, options);
+    setSentId(s.id);
+    window.setTimeout(() => {
+      if (aliveRef.current) setSentId((cur) => (cur === s.id ? null : cur));
+    }, 1800);
+    toast.success(appendEnter ? "已发送到活动终端" : "已插入到活动终端（未回车）", {
+      description: activeSession?.hostName ? `目标会话：${activeSession.hostName}` : s.name,
+    });
+  };
+
+  /** 卡片主按钮：遵循 actionMode（复制/插入 或 发送+回车） */
   const handleSend = (s: Snippet) => {
-    if (onSendCommand) onSendCommand(s.command);
-    else emitSendCommand(s.command);
+    if (s.actionMode === "copy") {
+      void handleCopy(s);
+      return;
+    }
+    doSend(s);
+  };
+
+  /** 次级动作：强制发送到终端（actionMode=copy 时仍可用快捷键/次级按钮直接执行） */
+  const handleForceSend = (s: Snippet) => {
+    const options: SendCommandOptions = { appendEnter: true, mode: "send" };
+    if (onSendCommand) onSendCommand(s.command, options);
+    else emitSendCommand(s.command, options);
     setSentId(s.id);
     window.setTimeout(() => {
       if (aliveRef.current) setSentId((cur) => (cur === s.id ? null : cur));
@@ -297,7 +343,6 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
       description: activeSession?.hostName ? `目标会话：${activeSession.hostName}` : s.name,
     });
   };
-
   const hasFilters = Boolean(query.trim()) || category !== "全部" || Boolean(tagFilter);
 
   return (
@@ -551,37 +596,71 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
               <article
                 key={s.id}
                 data-testid={`snippet-card-${s.id}`}
-                className="glass-panel glow-border group flex flex-col overflow-hidden rounded-xl p-4 transition-transform duration-200 hover:-translate-y-0.5"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.07] bg-[#111318]/90 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-[#15181f]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="icon-tile size-9 shrink-0 rounded-lg text-amber-300">
-                      <Terminal className="size-4" />
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-300">
+                      <Terminal className="size-3.5" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-slate-100" title={s.name}>
                         {s.name}
                       </h3>
-                      <p className="mt-0.5 text-[11px] text-slate-500">更新于 {formatRelativeTime(s.updatedAt)}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                        {s.category || "通用"} · 更新于 {formatRelativeTime(s.updatedAt)}
+                      </p>
                     </div>
                   </div>
-                  <Badge variant="secondary" className="shrink-0">
-                    {s.category || "通用"}
-                  </Badge>
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium",
+                      s.actionMode === "copy"
+                        ? "border-violet-400/25 bg-violet-400/10 text-violet-200"
+                        : s.appendEnter === false
+                          ? "border-sky-400/25 bg-sky-400/10 text-sky-200"
+                          : "border-emerald-400/25 bg-emerald-400/10 text-emerald-200",
+                    )}
+                    title={
+                      s.actionMode === "copy"
+                        ? "默认动作：仅复制到剪贴板；仍可按 Ctrl/⌘+Enter 发送到终端"
+                        : s.appendEnter === false
+                          ? "默认动作：插入到终端输入行但不自动回车"
+                          : "默认动作：发送到活动终端并自动回车"
+                    }
+                  >
+                    {s.actionMode === "copy" ? (
+                      <>
+                        <Copy className="size-2.5" />
+                        仅复制
+                      </>
+                    ) : s.appendEnter === false ? (
+                      <>
+                        <ArrowDownToLine className="size-2.5" />
+                        仅插入
+                      </>
+                    ) : (
+                      <>
+                        <CornerDownLeft className="size-2.5" />
+                        发送并回车
+                      </>
+                    )}
+                  </span>
                 </div>
 
-                <div className="relative mt-3 overflow-hidden rounded-lg border border-[rgba(34,211,238,0.16)] bg-[#050a16]">
-                  <div className="flex items-center gap-1.5 border-b border-[rgba(148,178,255,0.07)] px-2.5 py-1.5">
-                    <span className="size-2 rounded-full bg-rose-400/70" />
-                    <span className="size-2 rounded-full bg-amber-400/70" />
-                    <span className="size-2 rounded-full bg-emerald-400/70" />
-                    <span className="mono ml-1.5 text-[10px] text-slate-600">shell</span>
+                <div className="relative mt-3 overflow-hidden rounded-lg border border-white/[0.07] bg-[#0a0b0e]">
+                  <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-2.5 py-1.5">
+                    <span className="size-2 rounded-full bg-rose-400/60" />
+                    <span className="size-2 rounded-full bg-amber-400/60" />
+                    <span className="size-2 rounded-full bg-emerald-400/60" />
+                    <span className="mono ml-1.5 text-[10px] text-slate-600">bash</span>
+                    {s.category ? <span className="ml-auto rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-slate-400">{s.category}</span> : null}
                   </div>
                   <pre
                     data-testid={`snippet-command-${s.id}`}
-                    className="mono scrollbar-thin max-h-[4.6rem] overflow-auto whitespace-pre-wrap break-all px-3 py-2 text-[12px] leading-relaxed text-cyan-100"
+                    className="mono scrollbar-thin max-h-[4.6rem] overflow-auto whitespace-pre-wrap break-all px-3 py-2 text-[12px] leading-relaxed text-cyan-100/95"
                   >
-                    <span className="mr-1.5 select-none text-emerald-400/80">$</span>
+                    <span className="mr-1.5 select-none text-emerald-400/70">$</span>
                     {s.command}
                   </pre>
                 </div>
@@ -595,36 +674,88 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                 {Array.isArray(s.tags) && s.tags.length > 0 ? (
                   <div className="mt-2.5 flex flex-wrap gap-1">
                     {s.tags.map((t) => (
-                      <span key={t} className="rounded bg-[rgba(148,178,255,0.07)] px-1.5 py-0.5 text-[10.5px] text-slate-400">
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTagFilter(t)}
+                        className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10.5px] text-slate-400 transition-colors hover:bg-white/[0.1] hover:text-slate-200"
+                        title={`筛选标签 #${t}`}
+                      >
                         #{t}
-                      </span>
+                      </button>
                     ))}
                   </div>
                 ) : null}
 
                 <div className="mt-auto flex items-center gap-1.5 pt-3.5">
-                  <Button
-                    data-testid={`snippet-send-${s.id}`}
-                    size="sm"
-                    className="h-8 flex-1"
-                    onClick={() => handleSend(s)}
-                    title="发送到活动终端并回车"
-                  >
-                    {sentId === s.id ? <Check className="size-3.5" /> : <Send className="size-3.5" />}
-                    {sentId === s.id ? "已发送" : "发送到终端"}
-                  </Button>
-                  <Button
-                    data-testid={`snippet-copy-${s.id}`}
-                    variant="secondary"
-                    size="sm"
-                    className="h-8 px-2.5"
-                    onClick={() => void handleCopy(s)}
-                    title="复制命令"
-                    aria-label={`复制命令 ${s.name}`}
-                  >
-                    {copiedId === s.id ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />}
-                    <span className="hidden sm:inline">{copiedId === s.id ? "已复制" : "复制"}</span>
-                  </Button>
+                  {s.actionMode === "copy" ? (
+                    <>
+                      <Button
+                        data-testid={`snippet-send-${s.id}`}
+                        variant="secondary"
+                        size="sm"
+                        className="h-8 flex-1"
+                        onClick={() => handleSend(s)}
+                        title="复制命令到剪贴板"
+                      >
+                        {copiedId === s.id ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />}
+                        {copiedId === s.id ? "已复制" : "复制命令"}
+                      </Button>
+                      <Button
+                        data-testid={`snippet-force-send-${s.id}`}
+                        size="sm"
+                        className="h-8 px-2.5"
+                        onClick={() => handleForceSend(s)}
+                        title="发送到活动终端并回车（Ctrl/⌘+Enter）"
+                        aria-label={`发送 ${s.name} 到终端`}
+                      >
+                        {sentId === s.id ? <Check className="size-3.5" /> : <Send className="size-3.5" />}
+                        <span className="hidden sm:inline">发送</span>
+                      </Button>
+                      <Button
+                        data-testid={`snippet-copy-${s.id}`}
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 text-slate-400 hover:text-cyan-300"
+                        onClick={() => void handleCopy(s)}
+                        title="复制命令"
+                        aria-label={`复制命令 ${s.name}`}
+                      >
+                        <Copy className="size-3.5" />
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        data-testid={`snippet-send-${s.id}`}
+                        size="sm"
+                        className="h-8 flex-1"
+                        onClick={() => handleSend(s)}
+                        title={s.appendEnter === false ? "插入到活动终端（不回车）" : "发送到活动终端并回车"}
+                      >
+                        {sentId === s.id ? (
+                          <Check className="size-3.5" />
+                        ) : s.appendEnter === false ? (
+                          <ArrowDownToLine className="size-3.5" />
+                        ) : (
+                          <Send className="size-3.5" />
+                        )}
+                        {sentId === s.id ? (s.appendEnter === false ? "已插入" : "已发送") : s.appendEnter === false ? "插入终端" : "发送到终端"}
+                      </Button>
+                      <Button
+                        data-testid={`snippet-copy-${s.id}`}
+                        variant="secondary"
+                        size="sm"
+                        className="h-8 px-2.5"
+                        onClick={() => void handleCopy(s)}
+                        title="复制命令"
+                        aria-label={`复制命令 ${s.name}`}
+                      >
+                        {copiedId === s.id ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />}
+                        <span className="hidden sm:inline">{copiedId === s.id ? "已复制" : "复制"}</span>
+                      </Button>
+                    </>
+                  )}
                   <Button
                     data-testid={`snippet-edit-${s.id}`}
                     variant="ghost"
@@ -669,13 +800,13 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
         <DialogContent data-testid="snippet-dialog" className="max-h-[92vh] max-w-xl overflow-y-auto scrollbar-thin">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <span className="icon-tile size-8 rounded-lg text-amber-300">
+              <span className="flex size-8 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-300">
                 {editing ? <Pencil className="size-4" /> : <Plus className="size-4" />}
               </span>
               {editing ? "编辑快捷命令" : "新建快捷命令"}
             </DialogTitle>
             <DialogDescription>
-              {editing ? "修改命令内容、分类与标签，保存后立即生效。" : "保存一条常用的 Shell 命令，之后可以一键复制或发送到活动终端。"}
+              {editing ? "修改命令正文、默认动作与标签，保存后立即生效。" : "保存一条常用 Shell 命令，设置默认动作（发送到终端 / 仅复制）与是否自动回车。"}
             </DialogDescription>
           </DialogHeader>
 
@@ -726,6 +857,94 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                 className="mono min-h-[104px] resize-y border-cyan-400/20 bg-[#050a16] text-[13px] leading-relaxed text-cyan-100 focus-visible:border-cyan-400/60"
               />
               <p className="text-[11px] text-slate-500">支持多行命令；发送到终端时会按行写入并逐行执行。</p>
+            </div>
+
+            {/* Orca 风格：动作类型 + 执行时自动回车 */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1">默认动作</Label>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="默认动作">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={form.actionMode === "send"}
+                    data-testid="btn-snippet-mode-send"
+                    onClick={() => setForm((f) => ({ ...f, actionMode: "send" }))}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-all",
+                      form.actionMode === "send"
+                        ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-100 shadow-[0_0_18px_-10px_rgba(34,211,238,0.8)]"
+                        : "border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/[0.16] hover:text-slate-200",
+                    )}
+                  >
+                    <Send className="size-3.5 shrink-0" />
+                    <span>
+                      <span className="block font-medium">发送到终端</span>
+                      <span className="mt-0.5 block text-[10.5px] text-slate-500">写入活动终端会话</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={form.actionMode === "copy"}
+                    data-testid="btn-snippet-mode-copy"
+                    onClick={() => setForm((f) => ({ ...f, actionMode: "copy" }))}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-all",
+                      form.actionMode === "copy"
+                        ? "border-violet-400/50 bg-violet-400/10 text-violet-100 shadow-[0_0_18px_-10px_rgba(167,139,250,0.8)]"
+                        : "border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/[0.16] hover:text-slate-200",
+                    )}
+                  >
+                    <Copy className="size-3.5 shrink-0" />
+                    <span>
+                      <span className="block font-medium">仅复制</span>
+                      <span className="mt-0.5 block text-[10.5px] text-slate-500">复制到剪贴板不发送</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1">执行选项</Label>
+                <label
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors",
+                    form.actionMode === "copy"
+                      ? "border-white/[0.06] bg-white/[0.015] opacity-55"
+                      : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]",
+                  )}
+                  title="开启后在发送到终端时自动追加回车立即执行；关闭则只插入到终端输入行"
+                >
+                  <span className="flex items-center gap-2 text-xs text-slate-200">
+                    <CornerDownLeft className="size-3.5 text-emerald-300" />
+                    <span>
+                      <span className="block font-medium">执行时自动回车</span>
+                      <span className="mt-0.5 block text-[10.5px] text-slate-500">
+                        {form.appendEnter ? "发送后立即执行" : "仅插入命令，不自动执行"}
+                      </span>
+                    </span>
+                  </span>
+                  <Switch
+                    data-testid="switch-snippet-append-enter"
+                    checked={form.appendEnter}
+                    disabled={form.actionMode === "copy"}
+                    onCheckedChange={(v) => setForm((f) => ({ ...f, appendEnter: v }))}
+                    aria-label="执行时自动回车"
+                    className="scale-90"
+                  />
+                </label>
+                <p className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10.5px] text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="kbd">Enter</kbd>
+                    发送{"/"}复制
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="kbd">Ctrl</kbd>
+                    <kbd className="kbd">Enter</kbd>
+                    反向动作
+                  </span>
+                </p>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

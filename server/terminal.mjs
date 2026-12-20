@@ -20,8 +20,26 @@ import {
 import { registerActiveSession, unregisterActiveSession } from "../lib/server/sessions.mjs";
 import { emitAudit } from "../lib/server/auditBus.mjs";
 
-const IDLE_TIMEOUT_MS = Number(process.env.SESSION_IDLE_TIMEOUT_MS || 30 * 60 * 1000);
-const RECORD_LIMIT = Number(process.env.SESSION_RECORD_LIMIT || 200000);
+function envMs(name, fallback, min = 0) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= min ? n : fallback;
+}
+
+/** SSH 传输层 keepalive（OpenSSH keepalive@openssh.com 全局请求）间隔，默认 15s */
+const SSH_KEEPALIVE_INTERVAL_MS = envMs("SSH_KEEPALIVE_INTERVAL_MS", 15000);
+/** 判定 SSH 连接已死的连续 keepalive 无响应次数 */
+const SSH_KEEPALIVE_COUNT_MAX = envMs("SSH_KEEPALIVE_COUNT_MAX", 5, 1);
+/** 会话层心跳：无用户输入达到该时长后向远端 Shell 通道发送 NUL(0x00) 保活，默认 60s；设 0 关闭 */
+const SHELL_HEARTBEAT_INTERVAL_MS = envMs("SHELL_HEARTBEAT_INTERVAL_MS", 60000);
+/** WebSocket 协议层 ping 间隔（服务端主动 ping，浏览器自动回 pong），默认 30000；设 0 关闭 */
+const WS_PING_INTERVAL_MS = envMs("WS_PING_INTERVAL_MS", 30000);
+/** WebSocket 连续多少个 ping 周期未收到任何 pong/消息则判定客户端失联并终止 */
+const WS_PONG_TIMEOUT_MS = envMs("WS_PONG_TIMEOUT_MS", Math.max(WS_PING_INTERVAL_MS * 2 + 5000, 15000));
+/** 会话空闲上限（仅当没有任何流量与心跳时；有心跳保活后不会误杀） */
+const IDLE_TIMEOUT_MS = envMs("SESSION_IDLE_TIMEOUT_MS", 30 * 60 * 1000);
+const RECORD_LIMIT = envMs("SESSION_RECORD_LIMIT", 200000);
 const MAX_INPUT_FRAME = 1024 * 1024;
 
 function nowIso() {
@@ -63,6 +81,41 @@ export function attachTerminalGateway(httpServer) {
   });
 
   wss.on("connection", (ws, req) => {
+    // WebSocket 协议层保活：定期发送 ping 帧，浏览器/客户端自动回复 pong；
+    // 超过 WS_PONG_TIMEOUT_MS 未收到任何 pong 或消息则终止死连接。
+    /** @type {NodeJS.Timeout | undefined} */
+    let pingTimer;
+    let lastSeen = Date.now();
+    if (WS_PING_INTERVAL_MS > 0) {
+      pingTimer = setInterval(() => {
+        if (Date.now() - lastSeen > WS_PONG_TIMEOUT_MS) {
+          clearInterval(pingTimer);
+          try {
+            ws.terminate();
+          } catch {
+            /* ignore */
+          }
+          return;
+        }
+        if (ws.readyState === ws.OPEN) {
+          try {
+            ws.ping();
+          } catch {
+            /* ignore */
+          }
+        }
+      }, WS_PING_INTERVAL_MS);
+      if (typeof pingTimer.unref === "function") pingTimer.unref();
+    }
+    ws.on("pong", () => {
+      lastSeen = Date.now();
+    });
+    ws.on("message", () => {
+      lastSeen = Date.now();
+    });
+    ws.on("close", () => {
+      if (pingTimer) clearInterval(pingTimer);
+    });
     handleConnection(ws, req).catch((err) => {
       safeSend(ws, { type: "error", message: describeSshError(err) });
       try {
@@ -144,13 +197,42 @@ async function handleConnection(ws, req) {
   let truncated = false;
   const recordingEnabled = getSettings().recordingEnabled !== false;
   let idleTimer = null;
+  /** @type {NodeJS.Timeout | undefined} */
+  let shellHeartbeatTimer;
+  let lastUserInputAt = Date.now();
+  let heartbeatCount = 0;
 
   const state = {
     ...baseSession,
     status: "connected",
     connectedAt: undefined,
+    heartbeat: {
+      sshKeepaliveMs: SSH_KEEPALIVE_INTERVAL_MS,
+      sshKeepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
+      shellIntervalMs: SHELL_HEARTBEAT_INTERVAL_MS,
+      wsPingMs: WS_PING_INTERVAL_MS,
+      lastAt: 0,
+      count: 0,
+    },
     close: (/** @type {string} */ reason) => shutdown(reason, true),
   };
+
+  /** 向远端 Shell 通道发送 NUL 字节保活：bash/readline 与大多数行规程会忽略它，不产生可见输出 */
+  function sendShellHeartbeat() {
+    if (closed || !stream || !sshClient) return;
+    const now = Date.now();
+    if (now - lastUserInputAt < SHELL_HEARTBEAT_INTERVAL_MS) return; // 用户刚有输入，无需额外保活
+    try {
+      sshClient._protocol?.channelData?.(stream.outgoing.id, Buffer.from([0]));
+      heartbeatCount += 1;
+      state.heartbeat.lastAt = now;
+      state.heartbeat.count = heartbeatCount;
+      // 心跳本身不会重置服务端空闲计时器（由客户端/网络层活动决定），此处仅记录
+      safeSend(ws, { type: "heartbeat", ts: now, count: heartbeatCount, intervalMs: SHELL_HEARTBEAT_INTERVAL_MS });
+    } catch {
+      /* 通道可能正在关闭 */
+    }
+  }
 
   function armIdleTimer() {
     if (idleTimer) clearTimeout(idleTimer);
@@ -185,6 +267,7 @@ async function handleConnection(ws, req) {
     if (closed) return;
     closed = true;
     if (idleTimer) clearTimeout(idleTimer);
+    if (shellHeartbeatTimer) clearInterval(shellHeartbeatTimer);
     unregisterActiveSession(sessionId);
     const endedAt = nowIso();
     const finalStatus = state.status === "error" ? "error" : "closed";
@@ -239,6 +322,7 @@ async function handleConnection(ws, req) {
     if (msg.type === "input") {
       if (typeof msg.data !== "string" || !stream) return;
       const data = msg.data;
+      lastUserInputAt = Date.now();
       state.bytesIn += Buffer.byteLength(data, "utf8");
       try {
         stream.write(data);
@@ -314,7 +398,10 @@ async function handleConnection(ws, req) {
     if (!closed) shutdown("远端主机已关闭连接");
   });
   client.on("error", (err) => {
-    safeSend(ws, { type: "error", message: describeSshError(err) });
+    // keepalive 超时（传输层 15s × N 次无响应）视为链路中断
+    const isTimeout = err && (err.level === "client-timeout" || /Keepalive timeout/i.test(String(err.message || "")));
+    safeSend(ws, { type: "error", message: isTimeout ? "心跳超时：与远端主机的连接已失去响应" : describeSshError(err) });
+    if (isTimeout && !closed) shutdown("心跳超时，连接已断开", true);
   });
 
   client.shell(
@@ -378,10 +465,22 @@ async function handleConnection(ws, req) {
         /* close 事件会处理 */
       });
 
+      // 会话层心跳定时器
+      if (SHELL_HEARTBEAT_INTERVAL_MS > 0) {
+        shellHeartbeatTimer = setInterval(sendShellHeartbeat, SHELL_HEARTBEAT_INTERVAL_MS);
+        if (typeof shellHeartbeatTimer.unref === "function") shellHeartbeatTimer.unref();
+      }
+
       safeSend(ws, {
         type: "ready",
         sessionId,
         startedAt: state.connectedAt,
+        heartbeat: {
+          sshKeepaliveMs: SSH_KEEPALIVE_INTERVAL_MS,
+          sshKeepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
+          shellIntervalMs: SHELL_HEARTBEAT_INTERVAL_MS,
+          wsPingMs: WS_PING_INTERVAL_MS,
+        },
         host: {
           id: creds.id,
           name: creds.name,

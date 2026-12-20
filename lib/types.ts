@@ -113,6 +113,10 @@ export interface Snippet {
   description: string;
   category: string;
   tags: string[];
+  /** 发送到终端时是否自动追加回车（默认 true） */
+  appendEnter: boolean;
+  /** send = 发送到终端执行；copy = 仅复制到剪贴板 */
+  actionMode: "send" | "copy";
   createdAt: string;
   updatedAt: string;
 }
@@ -123,6 +127,8 @@ export interface SnippetInput {
   description?: string;
   category?: string;
   tags?: string[] | string;
+  appendEnter?: boolean;
+  actionMode?: "send" | "copy";
 }
 
 export type InstallStatus = "installed" | "missing" | "partial" | "unknown";

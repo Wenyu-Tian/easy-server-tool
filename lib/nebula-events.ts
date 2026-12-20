@@ -12,7 +12,7 @@ export const NEBULA_EVENTS = {
   openHost: "nebula:open-host",
   /** detail: {} — 打开“新建主机”对话框 */
   newHost: "nebula:new-host",
-  /** detail: { command: string }（监听方也应兼容字符串 detail）— 发送到活动终端 */
+  /** detail: { command: string; appendEnter?: boolean; mode?: "send" | "insert" }（监听方也应兼容字符串 detail）— 发送到活动终端 */
   sendCommand: "nebula:send-command",
   /** 切换命令面板开关 */
   toggleCommandPalette: "nebula:toggle-command-palette",
@@ -48,9 +48,18 @@ export function emitNewHost(): void {
   window.dispatchEvent(new CustomEvent(NEBULA_EVENTS.newHost, { detail: {} }));
 }
 
-export function emitSendCommand(command: string): void {
+export interface SendCommandOptions {
+  /** 是否在末尾追加回车，默认 true；false 表示仅插入到终端输入行不执行 */
+  appendEnter?: boolean;
+  mode?: "send" | "insert";
+}
+
+export function emitSendCommand(command: string, options: SendCommandOptions = {}): void {
   if (!canDispatch() || !command) return;
-  window.dispatchEvent(new CustomEvent(NEBULA_EVENTS.sendCommand, { detail: { command } }));
+  const appendEnter = options.appendEnter !== false && options.mode !== "insert";
+  window.dispatchEvent(
+    new CustomEvent(NEBULA_EVENTS.sendCommand, { detail: { command, appendEnter, mode: options.mode || (appendEnter ? "send" : "insert") } }),
+  );
 }
 
 export function emitToggleCommandPalette(): void {

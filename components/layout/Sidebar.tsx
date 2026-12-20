@@ -371,6 +371,7 @@ export function Sidebar({
                                 type="button"
                                 title="文件管理"
                                 aria-label={`打开 ${h.name} 文件管理`}
+                                data-testid={`host-item-files-${h.id}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onFiles(h);
@@ -383,6 +384,7 @@ export function Sidebar({
                                 type="button"
                                 title="测试连接"
                                 aria-label={`测试 ${h.name}`}
+                                data-testid={`host-item-test-${h.id}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onTest(h);
@@ -395,6 +397,7 @@ export function Sidebar({
                                 type="button"
                                 title="编辑"
                                 aria-label={`编辑 ${h.name}`}
+                                data-testid={`host-item-edit-${h.id}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onEdit(h);
@@ -407,6 +410,7 @@ export function Sidebar({
                                 type="button"
                                 title="删除"
                                 aria-label={`删除 ${h.name}`}
+                                data-testid={`host-item-delete-${h.id}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onDelete(h);

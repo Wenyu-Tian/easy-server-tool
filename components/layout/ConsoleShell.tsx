@@ -70,7 +70,7 @@ interface DashboardPanelProps {
 }
 
 interface SnippetsPanelProps {
-  onSendCommand?: (cmd: string) => void;
+  onSendCommand?: (cmd: string, options?: { appendEnter?: boolean; mode?: "insert" | "send" }) => void;
   activeSession?: { id: string; hostName: string } | null;
 }
 
@@ -84,7 +84,7 @@ interface PaletteProps {
   onNavigate?: (view: ViewKey) => void;
   onOpenHost?: (hostId: string) => void;
   onNewHost?: () => void;
-  onSendCommand?: (cmd: string) => void;
+  onSendCommand?: (cmd: string, options?: { appendEnter?: boolean; mode?: "insert" | "send" }) => void;
 }
 
 function PanelLoading({ label }: { label: string }) {
@@ -428,7 +428,7 @@ export function ConsoleShell() {
     setDialogOpen(true);
   }, []);
 
-  const sendCommandToActive = React.useCallback((command: string) => {
+  const sendCommandToActive = React.useCallback((command: string, options?: { appendEnter?: boolean; mode?: "insert" | "send" }) => {
     const active = stateRef.current.tabs.find((t) => t.tabId === stateRef.current.activeTabId) || null;
     if (!active) {
       toast.error("没有活动的终端会话", { description: "请先打开并连接一个终端标签，再发送命令。" });
@@ -438,8 +438,12 @@ export function ConsoleShell() {
       toast.warning("当前终端会话尚未连接", { description: "请等待连接成功后再发送命令。" });
       return;
     }
-    active.client.sendCommand(command);
-    toast.success("命令已发送到终端", { description: `${active.host.name} · ${command.length > 48 ? `${command.slice(0, 48)}…` : command}` });
+    const appendEnter = options?.appendEnter !== false && options?.mode !== "insert";
+    active.client.sendCommand(command, appendEnter);
+    const preview = command.length > 48 ? `${command.slice(0, 48)}…` : command;
+    toast.success(appendEnter ? "命令已发送到终端" : "命令已写入终端（未回车）", {
+      description: `${active.host.name} · ${preview.replace(/\n/g, " ⏎ ")}`,
+    });
   }, []);
 
   React.useEffect(() => {

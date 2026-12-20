@@ -5,7 +5,7 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import { AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, Loader2, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
+import { Activity, AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, HeartPulse, Loader2, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,6 +89,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
   const [searchResults, setSearchResults] = React.useState<{ resultIndex: number; resultCount: number } | null>(null);
   const [selectionText, setSelectionText] = React.useState("");
   const [copyTip, setCopyTip] = React.useState<string | null>(null);
+  const [heartbeat, setHeartbeat] = React.useState<{ intervalMs: number; sshMs: number; wsMs: number; lastAt: number; count: number } | null>(null);
 
   const stateMeta = STATE_META[state];
 
@@ -183,6 +184,14 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
         setError(null);
         setMessage(null);
         setDims({ cols: client.cols, rows: client.rows });
+        const hb = client.heartbeat;
+        if (hb) {
+          setHeartbeat({ intervalMs: hb.shellIntervalMs, sshMs: hb.sshKeepaliveMs, wsMs: hb.wsPingMs, lastAt: Date.now(), count: 0 });
+        }
+      },
+      onHeartbeat: (info, lastAt, count) => {
+        if (!info) return;
+        setHeartbeat({ intervalMs: info.shellIntervalMs, sshMs: info.sshKeepaliveMs, wsMs: info.wsPingMs, lastAt, count });
       },
       onData: (data: string) => {
         appendLiveText(data);
@@ -337,7 +346,9 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
       const detail = (ev as CustomEvent).detail;
       const command = typeof detail === "string" ? detail : detail && typeof detail === "object" ? (detail as { command?: string }).command : "";
       if (!command) return;
-      if (activeRef.current) client.sendCommand(command);
+      const opts = detail && typeof detail === "object" ? (detail as { appendEnter?: boolean; mode?: string }) : {};
+      const appendEnter = opts.appendEnter !== false && opts.mode !== "insert";
+      if (activeRef.current) client.sendCommand(command, appendEnter);
     };
     const onCopyRequest = () => {
       if (term.hasSelection()) {
@@ -759,8 +770,23 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
               <span className="kbd">Ctrl+Shift+F</span> 搜索 · <span className="kbd">Ctrl+Shift+C</span> 复制
             </span>
           )}
+          {state === "connected" && heartbeat && heartbeat.intervalMs > 0 && (
+            <span
+              className="inline-flex items-center gap-1.5 text-emerald-300/90"
+              data-testid={`terminal-heartbeat-${client.tabId}`}
+              title={`心跳保活已启用：SSH 传输层每 ${Math.round(heartbeat.sshMs / 1000)}s 发送 keepalive；空闲时每 ${Math.round(heartbeat.intervalMs / 1000)}s 向远端 Shell 发送一次无感心跳（NUL）；WebSocket 每 ${Math.round(heartbeat.wsMs / 1000)}s ping。上次心跳：${new Date(heartbeat.lastAt).toLocaleTimeString("zh-CN", { hour12: false })}，累计 ${heartbeat.count} 次`}
+            >
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+              </span>
+              <HeartPulse className="size-3" />
+              心跳保活 · 每 {Math.round(heartbeat.intervalMs / 1000)}s
+              <span className="mono text-slate-500">({heartbeat.count})</span>
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-emerald-400" />
+            <Activity className="size-3 text-cyan-300/70" />
             xterm.js 已就绪
           </span>
         </div>
