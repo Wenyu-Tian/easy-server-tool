@@ -1,22 +1,14 @@
 {
   "baseUrl": "http://127.0.0.1:3193",
-  "ts": "2026-12-20T15:51:19.338Z",
+  "ts": "2026-12-20T17:27:45.337Z",
   "passed": 22,
   "total": 22,
   "failed": [],
   "consoleErrors": [],
-  "pendingConsoleErrors": [
-    "[nav] Failed to load resource: the server responded with a status of 501 (Not Implemented)",
-    "[nav] Failed to load resource: the server responded with a status of 501 (Not Implemented)",
-    "[nav] Failed to load resource: the server responded with a status of 501 (Not Implemented)"
-  ],
+  "pendingConsoleErrors": [],
   "pageErrors": [],
   "badResponses": [],
-  "apiNotReady": [
-    "GET /api/install/tools",
-    "GET /api/storage/connections",
-    "GET /api/forward/rules"
-  ],
+  "apiNotReady": [],
   "results": [
     {
       "name": "首页返回 200",
@@ -41,7 +33,7 @@
     {
       "name": "仪表盘渲染（主机/系统指标）",
       "status": "passed",
-      "detail": "view-dashboard 文本长度 862"
+      "detail": "view-dashboard 文本长度 865"
     },
     {
       "name": "9 个导航项均可见",
@@ -111,7 +103,7 @@
     {
       "name": "无 console error（不含后端未就绪 501 引发的网络错误）",
       "status": "passed",
-      "detail": "0 条（另有 3 条 501 网络错误属后端 API 未就绪，已记录）"
+      "detail": "0 条"
     },
     {
       "name": "无 pageerror",
