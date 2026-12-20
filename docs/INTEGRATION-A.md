@@ -70,7 +70,16 @@ SFTP 请用 `client.sftp((err, sftp) => ...)`；上传/下载路由对浏览器�
 
 ## 4. 审计
 
-`auditLog({ type, message, hostId?, hostName?, meta? })`（`@/lib/audit`，Worker C 提供）。Worker A 在终端连接/断开/错误时会 `await import("@/lib/audit")` 动态调用，若模块不存在则跳过（不会崩溃）。
+`auditLog({ type, message, hostId?, hostName?, meta? })`（`@/lib/audit`，Worker C 提供）。
+
+Worker A 通过 `lib/server/auditBus.mjs` 的 `emitAudit(event)` 上报终端连接/断开/错误及主机测试事件（`event = { type, message, hostId?, hostName?, meta? }`，`type` 取 `connect | disconnect | test | error | session`）。**Worker C 只需在 `lib/audit.ts` 模块顶层调用一次：**
+
+```ts
+import { bindAuditSink } from "@/lib/server/auditBus.mjs";
+bindAuditSink((ev) => auditLog(ev));   // 未绑定时事件暂存在内存 + data/pending-audit.json，绑定后自动回放
+```
+
+C 自己的路由也可以直接 `import { emitAudit } from "@/lib/server/auditBus.mjs"` 来上报事件，或继续直接调用 `auditLog`（两者等价；用 `emitAudit` 可避免与 store 循环依赖）。
 
 ## 5. 设计 Token 与 UI 组件
 
