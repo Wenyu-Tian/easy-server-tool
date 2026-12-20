@@ -73,6 +73,27 @@ httpServer.listen(port, hostname, () => {
   console.log(`  ➜  本地访问:   http://${shown}:${port}`);
   console.log(`  ➜  WebSocket:  ws://${shown}:${port}/ws/terminal`);
   console.log(`  ➜  进程 PID:   ${process.pid}\n`);
+  // 可选扩展模块（Worker D 网盘定时备份 / Worker E 端口转发自动启动）：文件存在才调用，不存在或出错均不影响主服务
+  void (async () => {
+    if (process.env.NEBULA_DISABLE_EXTENSIONS === "1") return;
+    for (const [modPath, fnName, label] of [
+      ["./lib/forward/manager.mjs", "ensureAutoStartForwards", "端口转发自动启动"],
+      ["./lib/storage/scheduler.mjs", "ensureStorageScheduler", "网盘定时备份调度"],
+    ]) {
+      try {
+        const mod = await import(modPath);
+        const fn = mod && mod[fnName];
+        if (typeof fn === "function") {
+          const r = fn();
+          if (r && typeof r.catch === "function") r.catch((err) => console.warn(`[nebula] ${label}失败：`, err?.message || err));
+          else console.log(`  ➜  ${label}: 已启用`);
+        }
+      } catch (err) {
+        const code = err && err.code;
+        if (code !== "ERR_MODULE_NOT_FOUND") console.warn(`[nebula] ${label}未启用：`, err?.message || err);
+      }
+    }
+  })();
 });
 
 let shuttingDown = false;

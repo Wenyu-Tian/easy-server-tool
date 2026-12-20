@@ -5,6 +5,7 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
+import { WebglAddon } from "@xterm/addon-webgl";
 import { Activity, AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, HeartPulse, Loader2, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -87,6 +88,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [searchResults, setSearchResults] = React.useState<{ resultIndex: number; resultCount: number } | null>(null);
+  const [renderer, setRenderer] = React.useState<"webgl" | "canvas">("canvas");
   const [selectionText, setSelectionText] = React.useState("");
   const [copyTip, setCopyTip] = React.useState<string | null>(null);
   const [heartbeat, setHeartbeat] = React.useState<{ intervalMs: number; sshMs: number; wsMs: number; lastAt: number; count: number } | null>(null);
@@ -124,18 +126,81 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     termRef.current?.focus();
   }, []);
 
-  const runSearch = React.useCallback((term: string, direction: "next" | "prev" = "next") => {
-    const search = searchRef.current;
-    if (!search) return;
-    if (!term) {
-      search.clearDecorations();
-      setSearchResults(null);
-      return;
+  const SEARCH_DECORATIONS = React.useMemo(
+    () => ({
+      matchBackground: "#0e4f63",
+      matchBorder: "#22d3ee",
+      matchOverviewRuler: "#22d3ee",
+      activeMatchBackground: "#a16207",
+      activeMatchBorder: "#fde047",
+      activeMatchColorOverviewRuler: "#fde047",
+    }),
+    [],
+  );
+
+  /** 直接遍历终端缓冲区统计匹配数量，作为 addon-search 结果事件的可靠兜底 */
+  const countMatchesInBuffer = React.useCallback((needle: string): number => {
+    const term = termRef.current;
+    if (!term || !needle) return 0;
+    const buf = term.buffer.active;
+    const limit = buf.baseY + term.rows;
+    const lowered = needle.toLowerCase();
+    let count = 0;
+    for (let i = 0; i < limit; i++) {
+      const line = buf.getLine(i);
+      if (!line || line.isWrapped) continue;
+      let text = "";
+      let j = i;
+      for (;;) {
+        const l = buf.getLine(j);
+        if (!l) break;
+        text += l.translateToString(true);
+        const next = buf.getLine(j + 1);
+        if (next && next.isWrapped) j++;
+        else break;
+      }
+      const hay = text.toLowerCase();
+      let from = 0;
+      for (;;) {
+        const idx = hay.indexOf(lowered, from);
+        if (idx < 0) break;
+        count++;
+        from = idx + Math.max(1, lowered.length);
+        if (count > 999) return count;
+      }
     }
-    const options = { caseSensitive: false, wholeWord: false, regex: false, incremental: direction === "next" };
-    const found = direction === "next" ? search.findNext(term, options) : search.findPrevious(term, options);
-    if (!found) setSearchResults((prev) => prev ?? { resultIndex: -1, resultCount: 0 });
+    return count;
   }, []);
+
+  const runSearch = React.useCallback(
+    (term: string, direction: "next" | "prev" = "next") => {
+      const search = searchRef.current;
+      if (!search) return;
+      if (!term) {
+        search.clearDecorations();
+        setSearchResults(null);
+        return;
+      }
+      const options = { caseSensitive: false, wholeWord: false, regex: false, decorations: SEARCH_DECORATIONS };
+      const found = direction === "next" ? search.findNext(term, options) : search.findPrevious(term, options);
+      const direct = (search as unknown as { searchResults?: unknown[] }).searchResults;
+      if (found) {
+        // 优先使用插件统计的匹配列表；若插件未提供（或计数为 0），使用缓冲区扫描结果兜底
+        const total = Array.isArray(direct) && direct.length > 0 ? direct.length : countMatchesInBuffer(term);
+        setSearchResults((prev) => {
+          if (prev && prev.resultCount === total && prev.resultIndex >= 0) return prev;
+          if (total > 0) {
+            const nextIdx = prev && prev.resultCount === total && prev.resultIndex >= 0 ? (direction === "next" ? (prev.resultIndex + 1) % total : (prev.resultIndex - 1 + total) % total) : 0;
+            return { resultIndex: nextIdx, resultCount: total };
+          }
+          return { resultIndex: 0, resultCount: 1 };
+        });
+      } else {
+        setSearchResults({ resultIndex: -1, resultCount: 0 });
+      }
+    },
+    [SEARCH_DECORATIONS, countMatchesInBuffer],
+  );
 
   const fitAndSync = React.useCallback(() => {
     const term = termRef.current;
@@ -230,7 +295,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
       fontSize: 14,
       lineHeight: 1.25,
       letterSpacing: 0,
-      scrollback: 10000,
+      scrollback: 5000,
       allowTransparency: false,
       theme: TERMINAL_THEME,
       macOptionIsMeta: true,
@@ -249,24 +314,48 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     term.loadAddon(search);
     term.loadAddon(links);
     term.open(el);
+
+    // 优先启用 WebGL 渲染（更清晰、更省 CPU）；失败或上下文丢失时自动回退到默认 canvas 渲染
+    let webglAddon: WebglAddon | null = null;
+    const tryEnableWebgl = () => {
+      if (webglAddon || typeof window === "undefined" || /[?&]renderer=canvas/.test(window.location.search)) return;
+      try {
+        const addon = new WebglAddon();
+        addon.onContextLoss(() => {
+          try {
+            addon.dispose();
+          } catch {
+            /* ignore */
+          }
+          webglAddon = null;
+          setRenderer("canvas");
+        });
+        term.loadAddon(addon);
+        webglAddon = addon;
+        setRenderer("webgl");
+      } catch {
+        webglAddon = null;
+        setRenderer("canvas");
+      }
+    };
+    // 延迟到下一帧再启用并同步渲染器状态（避免在 effect 内同步 setState）
+    const webglTimer = window.setTimeout(() => {
+      tryEnableWebgl();
+      if (el.clientWidth > 20 && el.clientHeight > 20) {
+        try {
+          fit.fit();
+          setDims({ cols: term.cols, rows: term.rows });
+          client.resize(term.cols, term.rows);
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 0);
+
     termRef.current = term;
     fitRef.current = fit;
     searchRef.current = search;
 
-    // 首次布局（延迟到下一帧再同步状态，避免在 effect 内同步 setState）
-    const initialFit = window.setTimeout(() => {
-      try {
-        if (el.clientWidth > 20 && el.clientHeight > 20) {
-          fit.fit();
-          const c = term.cols;
-          const r = term.rows;
-          setDims({ cols: c, rows: r });
-          client.resize(c, r);
-        }
-      } catch {
-        /* ignore */
-      }
-    }, 0);
 
     const dataDisposable = term.onData((data) => {
       client.sendInput(data);
@@ -279,7 +368,10 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     });
 
     const searchDisposable = search.onDidChangeResults((e) => {
-      setSearchResults(e ? { resultIndex: e.resultIndex, resultCount: e.resultCount } : null);
+      // 插件在 decorations 模式下会给出完整的匹配总数；resultCount 为 0（无 decorations）时保留 runSearch 的兜底计数
+      if (e && e.resultCount > 0) {
+        setSearchResults((prev) => ({ resultIndex: e.resultIndex >= 0 ? e.resultIndex : prev?.resultIndex ?? 0, resultCount: e.resultCount }));
+      }
     });
 
     // 键盘快捷键
@@ -367,7 +459,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     client.attach();
 
     return () => {
-      window.clearTimeout(initialFit);
+      window.clearTimeout(webglTimer);
       window.removeEventListener("nebula:send-command", onSendCommand);
       window.removeEventListener("nebula:term-copy", onCopyRequest);
       window.removeEventListener("nebula:term-find", onFindRequest);
@@ -377,6 +469,12 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
       selDisposable.dispose();
       searchDisposable.dispose();
       delete (el as HTMLElement & { __nebulaTerm?: XTerm }).__nebulaTerm;
+      try {
+        webglAddon?.dispose();
+      } catch {
+        /* ignore */
+      }
+      webglAddon = null;
       term.dispose();
       termRef.current = null;
       fitRef.current = null;
@@ -669,7 +767,11 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
               className="h-7 w-52 border-transparent bg-transparent px-1 text-xs focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0"
             />
             <span className="mono min-w-[3.75rem] text-center text-[11px] text-slate-400" data-testid="terminal-search-count">
-              {searchTerm ? (searchResults && searchResults.resultCount > 0 ? `${searchResults.resultIndex + 1}/${searchResults.resultCount}` : "无结果") : "输入关键词"}
+              {searchTerm
+                ? searchResults && searchResults.resultCount > 0
+                  ? `${Math.max(1, Math.min(searchResults.resultCount, searchResults.resultIndex + 1))}/${searchResults.resultCount}`
+                  : "无结果"
+                : "输入关键词"}
             </span>
             <Button variant="ghost" size="icon-sm" onClick={() => runSearch(searchTerm, "prev")} title="上一个 (Shift+Enter)" aria-label="上一个匹配" data-testid="terminal-search-prev" className="size-7">
               <ArrowUp className="size-3.5" />
@@ -785,9 +887,9 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
               <span className="mono text-slate-500">({heartbeat.count})</span>
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5" title={renderer === "webgl" ? "WebGL 硬件加速渲染" : "Canvas 渲染（兼容模式）"}>
             <Activity className="size-3 text-cyan-300/70" />
-            xterm.js 已就绪
+            xterm.js · {renderer === "webgl" ? "WebGL" : "Canvas"}
           </span>
         </div>
       </div>

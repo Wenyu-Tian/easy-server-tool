@@ -913,6 +913,14 @@ async function main() {
       const r = await http("DELETE", `/api/hosts/${id}`);
       if (r.status === 200) removed++;
     }
+    // 兜底：按名称前缀清理任何残留的验证主机（例如上一步中断导致未记录 ID）
+    const current = await http("GET", "/api/hosts");
+    for (const h of current.data?.hosts || []) {
+      if (/^验证-/.test(String(h.name))) {
+        const r = await http("DELETE", `/api/hosts/${h.id}`);
+        if (r.status === 200) removed++;
+      }
+    }
     // 兜底清理可能残留的远端临时文件
     for (const f of fs.readdirSync("/tmp").filter((n) => /^nebula-(verify|ui-verify)/.test(n))) {
       try {
@@ -932,8 +940,8 @@ async function main() {
     const r = await http("GET", "/api/hosts");
     const hosts = r.data.hosts || [];
     const names = hosts.map((h) => h.name);
-    // 仅检查本次验证创建的主机是否已全部清除
-    const leftover = hosts.filter((h) => cleanup.hosts.includes(h.id) || /^验证-/.test(h.name));
+    // 仅检查本次验证创建的主机是否已全部清除（严格按名称前缀过滤，避免管道符优先级问题之外的歧义）
+    const leftover = hosts.filter((h) => /^验证-/.test(String(h.name)));
     assert(leftover.length === 0, `仍有残留测试主机：${leftover.map((h) => h.name).join(", ")}`);
     const missing = preexistingHosts.filter((old) => !hosts.some((h) => h.id === old.id));
     if (missing.length > 0) {

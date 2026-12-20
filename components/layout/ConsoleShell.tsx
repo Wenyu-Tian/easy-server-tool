@@ -4,9 +4,12 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import {
   AlertTriangle,
+  Cloud,
   FolderOpen,
   LayoutDashboard,
+  ListChecks,
   Loader2,
+  Network,
   PackageOpen,
   ScrollText,
   Server,
@@ -29,13 +32,16 @@ import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
 import { NEBULA_EVENTS } from "@/lib/nebula-events";
 
-export type ViewKey = "dashboard" | "terminal" | "files" | "software" | "snippets" | "audit";
+export type ViewKey = "dashboard" | "terminal" | "files" | "software" | "storage" | "forwards" | "batch" | "snippets" | "audit";
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: React.ComponentType<{ className?: string }>; desc: string; testId: string }[] = [
   { key: "dashboard", label: "仪表盘", short: "仪表盘", icon: LayoutDashboard, desc: "全局态势与系统指标", testId: "nav-dashboard" },
   { key: "terminal", label: "终端", short: "终端", icon: Terminal, desc: "交互式 SSH 会话", testId: "nav-terminal" },
   { key: "files", label: "文件管理", short: "文件", icon: FolderOpen, desc: "SFTP 上传下载", testId: "nav-files" },
   { key: "software", label: "软件中心", short: "软件", icon: PackageOpen, desc: "一键安装开发工具", testId: "nav-software" },
+  { key: "storage", label: "网盘", short: "网盘", icon: Cloud, desc: "对象存储与远程备份", testId: "nav-storage" },
+  { key: "forwards", label: "端口转发", short: "转发", icon: Network, desc: "本地 / 远程 / 动态隧道", testId: "nav-forwards" },
+  { key: "batch", label: "批量执行", short: "批量", icon: ListChecks, desc: "多主机并发命令", testId: "nav-batch" },
   { key: "snippets", label: "快捷命令", short: "命令", icon: Zap, desc: "常用命令一键发送", testId: "nav-snippets" },
   { key: "audit", label: "会话记录", short: "记录", icon: ScrollText, desc: "操作审计与终端录制", testId: "nav-audit" },
 ];
@@ -76,6 +82,15 @@ interface SnippetsPanelProps {
 
 interface AuditPanelProps {
   showHeader?: boolean;
+}
+
+interface StoragePanelProps {
+  onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
+}
+
+interface OpsPanelProps {
+  hosts?: HostPublic[];
+  onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
 }
 
 interface PaletteProps {
@@ -125,6 +140,9 @@ const AuditPanel = dynamic<AuditPanelProps>(() => import("@/components/panels/au
 });
 const FILE_MANAGER_PATH = "@/components/panels/files/FileManager";
 const SOFTWARE_CENTER_PATH = "@/components/panels/software/SoftwareCenter";
+const STORAGE_PANEL_PATH = "@/components/panels/storage/StoragePanel";
+const FORWARDS_PANEL_PATH = "@/components/panels/forward/ForwardsPanel";
+const BATCH_PANEL_PATH = "@/components/panels/batch/BatchPanel";
 
 function MissingPanel({ label, hint }: { label: string; hint?: string }) {
   return function Missing() {
@@ -145,6 +163,27 @@ const SoftwareCenterPanel = dynamic<SoftwarePanelProps>(
       .then((m) => m.SoftwareCenter as React.ComponentType<SoftwarePanelProps>)
       .catch(() => MissingPanel({ label: "软件中心", hint: "一键安装面板尚未就绪，请稍后刷新重试。" })),
   { ssr: false, loading: () => <PanelLoading label="软件中心" /> },
+);
+const StoragePanel = dynamic<StoragePanelProps>(
+  () =>
+    import(STORAGE_PANEL_PATH)
+      .then((m) => (m.StoragePanel || m.default) as React.ComponentType<StoragePanelProps>)
+      .catch(() => MissingPanel({ label: "网盘", hint: "对象存储面板尚未就绪，请稍后刷新重试。" })),
+  { ssr: false, loading: () => <PanelLoading label="网盘" /> },
+);
+const ForwardsPanel = dynamic<OpsPanelProps>(
+  () =>
+    import(FORWARDS_PANEL_PATH)
+      .then((m) => (m.ForwardsPanel || m.default) as React.ComponentType<OpsPanelProps>)
+      .catch(() => MissingPanel({ label: "端口转发", hint: "端口转发面板尚未就绪，请稍后刷新重试。" })),
+  { ssr: false, loading: () => <PanelLoading label="端口转发" /> },
+);
+const BatchPanel = dynamic<OpsPanelProps>(
+  () =>
+    import(BATCH_PANEL_PATH)
+      .then((m) => (m.BatchPanel || m.default) as React.ComponentType<OpsPanelProps>)
+      .catch(() => MissingPanel({ label: "批量执行", hint: "批量执行面板尚未就绪，请稍后刷新重试。" })),
+  { ssr: false, loading: () => <PanelLoading label="批量执行" /> },
 );
 const CommandPaletteLazy = dynamic<PaletteProps>(
   () =>
@@ -753,7 +792,7 @@ export function ConsoleShell() {
                           data-active={active ? "true" : "false"}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "group relative inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all duration-200",
+                            "group relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200 xl:gap-2 xl:px-3",
                             active
                               ? "bg-gradient-to-r from-cyan-400/16 to-violet-400/10 text-cyan-50 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.32)]"
                               : "text-slate-400 hover:bg-[rgba(148,178,255,0.06)] hover:text-slate-100",
@@ -783,7 +822,7 @@ export function ConsoleShell() {
                     </Tooltip>
                   );
                 })}
-                <div className="ml-auto hidden shrink-0 items-center gap-2 pl-3 text-[11px] text-slate-500 xl:flex">
+                <div className="ml-auto hidden shrink-0 items-center gap-2 pl-3 text-[11px] text-slate-500 2xl:flex">
                   <Sparkles className="size-3 text-violet-300/80" />
                   <span>{currentViewMeta.desc}</span>
                 </div>
@@ -881,6 +920,27 @@ export function ConsoleShell() {
                     defaultHostId={softwareHost?.id || hosts[0]?.id}
                     onNotify={notifyFromPanel}
                   />
+                </div>
+              )}
+
+              {/* 网盘 / 对象存储 */}
+              {view === "storage" && (
+                <div className="h-full" data-testid="view-storage">
+                  <StoragePanel onNotify={notifyFromPanel} />
+                </div>
+              )}
+
+              {/* 端口转发 */}
+              {view === "forwards" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-forwards">
+                  <ForwardsPanel hosts={hosts} onNotify={notifyFromPanel} />
+                </div>
+              )}
+
+              {/* 批量执行 */}
+              {view === "batch" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-batch">
+                  <BatchPanel hosts={hosts} onNotify={notifyFromPanel} />
                 </div>
               )}
 
