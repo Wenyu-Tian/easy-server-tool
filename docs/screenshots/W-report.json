@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://127.0.0.1:3193",
-  "ts": "2026-12-20T17:27:45.337Z",
+  "ts": "2026-12-20T17:59:56.793Z",
   "passed": 22,
   "total": 22,
   "failed": [],
@@ -33,7 +33,7 @@
     {
       "name": "仪表盘渲染（主机/系统指标）",
       "status": "passed",
-      "detail": "view-dashboard 文本长度 865"
+      "detail": "view-dashboard 文本长度 864"
     },
     {
       "name": "9 个导航项均可见",
