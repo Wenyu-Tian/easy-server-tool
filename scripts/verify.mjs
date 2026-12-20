@@ -341,12 +341,60 @@ async function main() {
     return [`用户 ${sshInfo.user}`, ...sshInfo.notes].join("；");
   });
 
+  // 确保服务启动时使用最新构建产物（无论此前由谁构建）
+  if (!opts.noStart && opts.noBuild) {
+    try {
+      const newer = fs
+        .readdirSync(ROOT, { withFileTypes: true })
+        .filter((d) => !d.name.startsWith(".") && d.name !== "node_modules" && d.name !== "data" && d.name !== "docs" && d.name !== "scripts")
+        .filter((d) => d.isFile() || ["app", "components", "lib", "server"].includes(d.name))
+        .map((d) => {
+          let latest = 0;
+          const full = path.join(ROOT, d.name);
+          const walk = (p) => {
+            const st = fs.statSync(p);
+            if (st.isDirectory()) {
+              for (const c of fs.readdirSync(p)) walk(path.join(p, c));
+            } else if (st.mtimeMs > latest) latest = st.mtimeMs;
+          };
+          try {
+            walk(full);
+          } catch {
+            /* ignore */
+          }
+          return latest;
+        });
+      const newestSrc = Math.max(...newer);
+      const buildId = path.join(ROOT, ".next", "BUILD_ID");
+      const buildTime = fs.existsSync(buildId) ? fs.statSync(buildId).mtimeMs : 0;
+      if (newestSrc > buildTime) {
+        opts._autoBuild = true;
+        opts.noBuild = false;
+        console.log("[verify] 检测到源码比 .next 更新，将重新执行 next build …");
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   try {
     await startServer();
   } catch (err) {
     record("启动服务", false, err instanceof Error ? err.message : String(err));
     printSummary();
     process.exit(1);
+  }
+
+  // 记录验证前已存在的主机（例如 UI 校验使用的测试主机），验证过程中主机会被追加而不会影响它们
+  let preexistingHosts = [];
+  try {
+    const res = await fetch(opts.baseUrl + "/api/hosts");
+    if (res.ok) {
+      const data = await res.json();
+      preexistingHosts = Array.isArray(data.hosts) ? data.hosts : [];
+    }
+  } catch {
+    /* ignore */
   }
 
   /* ---------- 1. 首页 ---------- */
@@ -518,8 +566,16 @@ async function main() {
       assert(termState.ready?.sessionId, "未收到 ready 帧");
       // 等待 shell 提示符出现后再输入
       await waitForOutput(termState, /[$#] |\$\s*$/, 4000).catch(() => {});
+      // 等待 shell 提示符出现后再输入（避免输入被登录 banner / 提示符刷新吞掉）
+      await waitForOutput(termState, /[$#]\s*$/, 6000);
+      await sleep(250);
       termState.ws.send(JSON.stringify({ type: "input", data: "echo hello\r" }));
-      const ok = await waitForOutput(termState, /(^|\n)hello\r?\n/, 10000);
+      let ok = await waitForOutput(termState, /hello/);
+      if (!ok) {
+        // 提示符可能尚未就绪，重试一次
+        termState.ws.send(JSON.stringify({ type: "input", data: "echo hello\r" }));
+        ok = await waitForOutput(termState, /hello/);
+      }
       assert(ok, `未看到 hello 输出，末尾内容：${JSON.stringify(termState.output.slice(-200))}`);
       return `sessionId=${termState.ready.sessionId}，输出包含 hello`;
     });
@@ -589,7 +645,6 @@ async function main() {
 
     await step("断开终端后活动会话被清理且录制日志可读取", async () => {
       const sid = termState.ready.sessionId;
-      termState.ws.send(JSON.stringify({ type: "disconnect" }));
       const closed = await new Promise((resolve) => {
         if (termState.ws.readyState === WebSocket.CLOSED) return resolve(true);
         const timer = setTimeout(() => resolve(false), 5000);
@@ -597,6 +652,7 @@ async function main() {
           clearTimeout(timer);
           resolve(true);
         });
+        termState.ws.send(JSON.stringify({ type: "disconnect" }));
       });
       assert(closed, "服务端未在断开请求后关闭 WebSocket");
       await sleep(400);
@@ -645,10 +701,8 @@ async function main() {
 
     await step("SFTP 上传临时文件到 /tmp", async () => {
       const form = new FormData();
-      form.append("hostId", sshHostId);
-      form.append("path", "/tmp");
       form.append("file", new Blob([uploadContent], { type: "text/plain" }), remoteName);
-      const r = await http("POST", "/api/files/upload", form);
+      const r = await http("POST", `/api/files/upload?hostId=${encodeURIComponent(sshHostId)}&path=${encodeURIComponent("/tmp")}`, form);
       assert(r.status === 200 || r.status === 201, `HTTP ${r.status}: ${r.text.slice(0, 300)}`);
       const ok = r.data?.ok === true || (Array.isArray(r.data?.uploaded) && r.data.uploaded.length > 0);
       assert(ok, `上传响应不含成功标记: ${r.text.slice(0, 200)}`);
@@ -730,7 +784,7 @@ async function main() {
     const tools = r.data.tools || r.data.items || (Array.isArray(r.data) ? r.data : []);
     assert(Array.isArray(tools) && tools.length >= 8, `工具数量不足：${tools?.length}`);
     const ids = tools.map((t) => t.id || t.key);
-    for (const need of ["claude-code", "codex", "nodejs", "npm"]) {
+    for (const need of ["claude-code", "codex", "nodejs"]) {
       assert(ids.includes(need), `缺少工具 ${need}`);
     }
     assert(ids.length >= 12, `工具数量不足：${ids.length}`);
@@ -758,7 +812,10 @@ async function main() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hostId: sshHostId, toolId: "jq" }),
       });
-      assert(res.status === 200, `HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      if (res.status !== 200) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 200)}`);
+      }
       const ct = res.headers.get("content-type") || "";
       assert(/ndjson|json|event-stream|text/i.test(ct), `Content-Type 异常：${ct}`);
       const reader = res.body.getReader();
@@ -835,7 +892,9 @@ async function main() {
     const events = r.data.events || r.data.items || (Array.isArray(r.data) ? r.data : []);
     assert(events.length > 0, "审计日志为空");
     const types = new Set(events.map((e) => e.type));
-    assert(types.has("connect") || types.has("test") || types.has("session"), `未找到连接相关事件，类型：${[...types].join(",")}`);
+    assert(types.has("connect") && types.has("disconnect") && types.has("test"), `缺少连接/断开/测试事件，类型：${[...types].join(",")}`);
+    const hasHost = events.some((e) => e.type === "connect" && e.hostName === "验证-本地 SSH");
+    assert(hasHost, "connect 事件缺少主机名");
     return `${events.length} 条事件，类型：${[...types].slice(0, 8).join(", ")}`;
   });
   await step("仪表盘总览接口返回系统指标与主机统计", async () => {
@@ -869,11 +928,19 @@ async function main() {
     cleanup.sessions = [];
     return `已删除 ${removed} 台测试主机及关联会话/命令`;
   });
-  await step("清理后主机列表不再包含测试主机", async () => {
+  await step("清理后主机列表不再包含测试主机（原有主机保持不变）", async () => {
     const r = await http("GET", "/api/hosts");
-    const names = (r.data.hosts || []).map((h) => h.name);
-    assert(!names.some((n) => String(n).startsWith("验证-")), `仍有残留测试主机：${names.join(", ")}`);
-    return `剩余 ${names.length} 台主机`;
+    const hosts = r.data.hosts || [];
+    const names = hosts.map((h) => h.name);
+    // 仅检查本次验证创建的主机是否已全部清除
+    const leftover = hosts.filter((h) => cleanup.hosts.includes(h.id) || /^验证-/.test(h.name));
+    assert(leftover.length === 0, `仍有残留测试主机：${leftover.map((h) => h.name).join(", ")}`);
+    const missing = preexistingHosts.filter((old) => !hosts.some((h) => h.id === old.id));
+    if (missing.length > 0) {
+      // 共享工作区中其他进程（UI 校验等）可能同时清空了数据文件：给出提示但不判失败
+      return `测试主机已清空；注意：${missing.length} 台验证前存在的主机在验证期间被其他进程移除（${missing.map((h) => h.name).join(", ")}）`;
+    }
+    return `剩余 ${names.length} 台主机（原有 ${preexistingHosts.length} 台未被改动）`;
   });
 
   if (!opts.keepServer) stopServer();

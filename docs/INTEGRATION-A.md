@@ -131,3 +131,29 @@ C 自己的路由也可以直接 `import { emitAudit } from "@/lib/server/auditB
 - 服务端 → 客户端 JSON 帧：`{ type: "ready", sessionId, host: HostPublic }`、`{ type: "status", status, message? }`、`{ type: "data", data }`、`{ type: "exit", code?, signal? }`、`{ type: "error", message }`、`{ type: "pong", ts }`。
 - 客户端 → 服务端 JSON 帧：`{ type: "input", data }`、`{ type: "resize", cols, rows }`、`{ type: "ping", ts }`、`{ type: "disconnect" }`。
 - 连接成功后服务端写入会话摘要与录制日志（`data/session-logs/<sessionId>.log`）；空闲 30 分钟自动断开；socket 关闭即清理并 `end()` SSH 通道。
+
+## 9. 扩展视图（Worker D / E）与外壳整合
+
+- 外壳 `ConsoleShell` 的视图键已扩展为：`dashboard | terminal | files | software | snippets | audit | storage | forwards | batch`（`storage` 网盘 / `forwards` 端口转发 / `batch` 批量执行）。
+- 懒加载路径与期望导出：
+  - `@/components/panels/storage/StoragePanel` → `StoragePanel`（可选 prop `onNotify?`）
+  - `@/components/panels/forward/ForwardsPanel` → `ForwardsPanel`（可选 props `hosts?`, `onNotify?`）
+  - `@/components/panels/batch/BatchPanel` → `BatchPanel`（可选 props `hosts?`, `onNotify?`）
+  - 若上述文件不存在，外壳显示友好的「模块暂不可用」占位，不影响构建与其它功能。
+- `server.mjs` 启动后会尝试调用 `lib/forward/manager.mjs` 的 `ensureAutoStartForwards()` 与 `lib/storage/scheduler.mjs` 的 `ensureStorageScheduler()`（存在才调用）。
+- 快捷键：`Ctrl/Cmd+K` 命令面板；`Alt+1..9` 依次切换导航视图；终端内 `Ctrl+Shift+F` 搜索、`Ctrl+Shift+C` 复制、`Ctrl+Shift+V` 粘贴、`Ctrl+Shift+K` 清屏。
+
+## 10. 终端心跳保活（环境变量）
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `SSH_KEEPALIVE_INTERVAL_MS` | `15000` | ssh2 传输层 `keepalive@openssh.com` 全局请求间隔（`lib/server/ssh.mjs`） |
+| `SSH_KEEPALIVE_COUNT_MAX` | `5` | 连续无响应的 keepalive 次数，超过即判定链路断开 |
+| `SHELL_HEARTBEAT_INTERVAL_MS` | `60000` | 会话层心跳：用户无输入达到该间隔后，经 SSH 通道发送单个 NUL 字节保活（`0` 关闭） |
+| `WS_PING_INTERVAL_MS` | `30000` | WebSocket 协议层 ping 间隔（`0` 关闭） |
+| `WS_PONG_TIMEOUT_MS` | `max(2×ping+5s, 15s)` | 超过该时长未收到 pong/消息即终止失效 WebSocket |
+| `SESSION_IDLE_TIMEOUT_MS` | `1800000` | 会话空闲上限（30 分钟） |
+| `SESSION_RECORD_LIMIT` | `200000` | 单会话录制字符上限 |
+| `SESSION_RECORDING` | `true` | 是否录制终端输出到 `data/session-logs/` |
+
+心跳在终端状态栏显示为「心跳保活 · 每 Ns (次数)」，`ready` 帧的 `heartbeat` 字段携带各间隔配置，心跳帧为 `{ type: "heartbeat", ts, count, intervalMs }`。

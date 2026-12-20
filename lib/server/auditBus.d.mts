@@ -6,7 +6,8 @@ export interface AuditBusEvent {
   meta?: Record<string, unknown>;
   ts?: string;
 }
-export function bindAuditSink(sink: (event: AuditBusEvent) => unknown): void;
+export function bindAuditSink(sink: ((event: AuditBusEvent) => unknown) | null): void;
 export function isAuditSinkBound(): boolean;
 export function flushPendingAudit(): number;
-export function emitAudit(event: AuditBusEvent): void;
+export function emitAudit(event: AuditBusEvent): Record<string, unknown> | null;
+export function invalidateAuditCache(): void;

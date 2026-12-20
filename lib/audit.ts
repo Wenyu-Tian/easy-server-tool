@@ -7,12 +7,15 @@
  *
  * 存储位置：data/audit.json（只保留最近 MAX_EVENTS 条）。auditLog 永不抛错。
  */
-import crypto from "node:crypto";
-import { dataFile, readJsonFile, writeFileAtomic } from "./server/paths.mjs";
-import { bindAuditSink } from "./server/auditBus.mjs";
+import {
+  AUDIT_TYPES as SHARED_AUDIT_TYPES,
+  loadAuditEvents,
+  persistAuditEvents,
+  appendAuditEvent,
+  clearAuditEvents,
+} from "./server/auditStore.mjs";
 
 import {
-  AUDIT_TYPES,
   AUDIT_TYPE_LABELS,
   AUDIT_TYPE_STYLES,
   auditTypeLabel,
@@ -26,98 +29,26 @@ import {
 } from "./audit-shared";
 
 export {
-  AUDIT_TYPES,
   AUDIT_TYPE_LABELS,
   AUDIT_TYPE_STYLES,
   auditTypeLabel,
   auditTypeStyle,
 };
 export type { AuditEvent, AuditEventInput, AuditQuery, AuditQueryResult, AuditType, AuditTypeInput };
+export const AUDIT_TYPES = SHARED_AUDIT_TYPES;
 
-const MAX_EVENTS = 2000;
-const GLOBAL_KEY = "__nebula_audit_store__";
-
-interface AuditCache {
-  events: AuditEvent[] | null;
-}
-
-function cache(): AuditCache {
-  const g = globalThis as unknown as Record<string, AuditCache | undefined>;
-  if (!g[GLOBAL_KEY]) g[GLOBAL_KEY] = { events: null };
-  return g[GLOBAL_KEY] as AuditCache;
-}
-
-function auditFile(): string {
-  return dataFile("audit.json");
-}
-
+const g0 = globalThis as unknown as { __nebula_audit_store__?: { events: AuditEvent[] | null } };
 function load(): AuditEvent[] {
-  const c = cache();
-  if (c.events) return c.events;
-  const raw = readJsonFile<{ events?: unknown } | unknown[]>(auditFile(), { events: [] });
-  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.events) ? raw.events : [];
-  c.events = (list as AuditEvent[]).filter((e) => e && typeof e === "object" && typeof e.id === "string");
-  return c.events;
-}
-
-function persist(events: AuditEvent[]) {
-  const c = cache();
-  c.events = events;
-  try {
-    writeFileAtomic(auditFile(), JSON.stringify({ version: 1, events }, null, 2));
-  } catch (err) {
-    console.warn("[audit] 写入审计日志失败：", err instanceof Error ? err.message : err);
-  }
-}
-
-function normalizeType(type: unknown): AuditTypeInput {
-  const value = String(type || "").trim().toLowerCase();
-  if (!value) return "session";
-  return value.slice(0, 32);
-}
-
-/** 外部进入的字符串做长度限制，避免审计文件被超长内容撑爆 */
-function clip(value: unknown, max: number): string | undefined {
-  if (value === undefined || value === null) return undefined;
-  const s = String(value).trim();
-  if (!s) return undefined;
-  return s.length > max ? `${s.slice(0, max)}…` : s;
-}
-
-function sanitizeMeta(meta: unknown): Record<string, unknown> | undefined {
-  if (!meta || typeof meta !== "object" || Array.isArray(meta)) return undefined;
-  try {
-    const json = JSON.stringify(meta);
-    if (json.length > 4000) return { summary: `${json.slice(0, 3900)}…` };
-    return JSON.parse(json) as Record<string, unknown>;
-  } catch {
-    return undefined;
-  }
+  if (!g0.__nebula_audit_store__) g0.__nebula_audit_store__ = { events: null };
+  return loadAuditEvents() as unknown as AuditEvent[];
 }
 
 /**
  * 写入一条审计事件。永不抛错；返回写入后的事件对象（写入失败时仍返回对象但不落盘）。
+ * 与 lib/server/auditBus.mjs（终端网关 / 主机测试等）共享同一份存储与缓存。
  */
 export async function auditLog(event: AuditEventInput): Promise<AuditEvent> {
-  const tsDate = event?.ts !== undefined ? new Date(event.ts) : new Date();
-  const ts = Number.isNaN(tsDate.getTime()) ? new Date().toISOString() : tsDate.toISOString();
-  const entry: AuditEvent = {
-    id: `aud_${crypto.randomBytes(8).toString("hex")}`,
-    ts,
-    type: normalizeType(event?.type),
-    message: clip(event?.message, 600) || "（无描述）",
-    ...(clip(event?.hostId, 80) ? { hostId: clip(event?.hostId, 80) } : {}),
-    ...(clip(event?.hostName, 120) ? { hostName: clip(event?.hostName, 120) } : {}),
-    ...(sanitizeMeta(event?.meta) ? { meta: sanitizeMeta(event?.meta) } : {}),
-  };
-  try {
-    const list = load();
-    list.unshift(entry);
-    if (list.length > MAX_EVENTS) list.length = MAX_EVENTS;
-    persist(list);
-  } catch (err) {
-    console.warn("[audit] auditLog 失败：", err instanceof Error ? err.message : err);
-  }
+  const entry = appendAuditEvent((event || {}) as unknown as Record<string, unknown>) as unknown as AuditEvent;
   return entry;
 }
 
@@ -161,10 +92,10 @@ export function clearAudit(hostId?: string): number {
   if (hostId) {
     const next = list.filter((e) => e.hostId !== hostId);
     removed = list.length - next.length;
-    persist(next);
+    persistAuditEvents(next as unknown as Array<Record<string, unknown>>);
   } else {
     removed = list.length;
-    persist([]);
+    clearAuditEvents();
   }
   return removed;
 }
@@ -186,9 +117,5 @@ export function recentAudit(limit = 6): AuditEvent[] {
   return load().slice(0, Math.max(0, Math.min(limit, 50)));
 }
 
-/* 绑定审计总线：终端网关 / 主机测试等模块通过 auditBus.emitAudit 上报的事件会自动写入审计日志 */
-try {
-  bindAuditSink((ev) => auditLog(ev as AuditEventInput));
-} catch (err) {
-  console.warn("[audit] 绑定 auditBus 失败：", err instanceof Error ? err.message : err);
-}
+/* 说明：终端网关 / 主机测试等模块通过 auditBus.emitAudit 上报的事件直接写入共享的 data/audit.json（lib/server/auditStore.mjs），本模块的读取函数与其共享同一份缓存，无需额外绑定。 */
+

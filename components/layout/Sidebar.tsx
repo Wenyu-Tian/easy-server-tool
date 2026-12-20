@@ -341,9 +341,12 @@ export function Sidebar({
                               <div className="flex items-center gap-1.5">
                                 <span className="truncate text-[13px] font-medium text-slate-100">{h.name}</span>
                                 {isOpen && (
-                                  <span className="inline-flex items-center gap-0.5 rounded bg-cyan-400/15 px-1 text-[9px] font-medium uppercase tracking-wide text-cyan-300">
-                                    <Terminal className="size-2.5" />
-                                    活动
+                                  <span
+                                    className="inline-flex shrink-0 items-center gap-0.5 rounded bg-cyan-400/15 px-1 py-px text-[9px] font-medium leading-tight text-cyan-300"
+                                    title="该主机有活动中的终端会话"
+                                  >
+                                    <Terminal className="size-2.5 shrink-0" />
+                                    <span className="whitespace-nowrap">活动</span>
                                   </span>
                                 )}
                               </div>
@@ -352,8 +355,8 @@ export function Sidebar({
                                 <span className="text-slate-600">:{h.port}</span>
                               </div>
                             </div>
-                            {/* 悬停操作 */}
-                            <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                            {/* 悬停操作：默认收起不占位，悬停/聚焦时以浮层展开，保证主机名完整可见 */}
+                            <div className="pointer-events-none absolute right-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-[rgba(148,178,255,0.16)] bg-[#0b1226]/95 px-0.5 py-0.5 opacity-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
                               <button
                                 type="button"
                                 title="打开终端"
