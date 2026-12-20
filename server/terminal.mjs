@@ -324,7 +324,8 @@ async function handleConnection(ws, req) {
       rows,
       width: 0,
       height: 0,
-      env: { TERM: "xterm-256color", COLORTERM: "truecolor", LANG: process.env.LC_ALL || "en_US.UTF-8" },
+      // 注意：ssh2 的 env 选项需要数组形式；使用 SendEnv 通常会被 sshd 拒绝，因此不发送 env
+
     },
     (err, s) => {
       if (err) {

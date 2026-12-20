@@ -298,21 +298,9 @@ export function ConsoleShell() {
     setTabs((prev) => prev.map((t) => (t.tabId === tabId ? { ...t, ...patch } : t)));
   }, []);
 
-  const openTerminal = React.useCallback(
+  const createTerminalTab = React.useCallback(
     (host: HostPublic) => {
-      // 已存在该主机的会话标签且处于连接/已连接状态时，直接切换过去
-      const existing = stateRef.current.tabs.find(
-        (t) => t.hostId === host.id && (t.state === "connected" || t.state === "connecting"),
-      );
-      if (existing) {
-        setActiveTabId(existing.tabId);
-        setView("terminal");
-        setSelectedHostId(host.id);
-        setMobileNavOpen(false);
-        return existing.tabId;
-      }
       const tabId = `tab_${Math.random().toString(36).slice(2, 10)}`;
-      let createdClient: SessionClient | null = null;
       const client = new SessionClient(tabId, host.id, {
         onState: (state, _message, error) => {
           updateTab(tabId, { state });
@@ -329,8 +317,6 @@ export function ConsoleShell() {
         onExit: () => {},
         onLatency: () => {},
       });
-      createdClient = client;
-      void createdClient;
       const tab: TerminalTab = { tabId, hostId: host.id, host, client, sessionId: null, state: "connecting" };
       stateRef.current.tabs = [...stateRef.current.tabs, tab];
       setTabs((prev) => [...prev, tab]);
@@ -338,19 +324,45 @@ export function ConsoleShell() {
       setSelectedHostId(host.id);
       setView("terminal");
       setMobileNavOpen(false);
-      // 订阅服务端会话 ID，便于测试选择器与后续清理
+      // 订阅服务端会话 ID，便于标签定位与测试选择器
       client.subscribeMeta((meta: SessionMeta) => {
         if (meta.sessionId) {
           updateTab(tabId, { sessionId: meta.sessionId, state: meta.state });
         }
       });
-      // 延迟一帧连接，确保终端就绪后再建立会话
+      // 延迟一帧连接，确保终端组件挂载后再建立会话
       window.setTimeout(() => {
         if (stateRef.current.tabs.some((t) => t.tabId === tabId)) client.connect();
       }, 30);
       return tabId;
     },
     [updateTab],
+  );
+
+  /** 从侧栏 / 仪表盘 / 命令面板连接主机：已有活动会话时复用其标签，否则新建 */
+  const openTerminal = React.useCallback(
+    (host: HostPublic) => {
+      const existing = stateRef.current.tabs.find(
+        (t) => t.hostId === host.id && (t.state === "connected" || t.state === "connecting"),
+      );
+      if (existing) {
+        setActiveTabId(existing.tabId);
+        setView("terminal");
+        setSelectedHostId(host.id);
+        setMobileNavOpen(false);
+        return existing.tabId;
+      }
+      return createTerminalTab(host);
+    },
+    [createTerminalTab],
+  );
+
+  /** 始终新建一个会话标签（“新建终端会话”菜单 / 复制标签） */
+  const openNewTerminalTab = React.useCallback(
+    (host: HostPublic) => {
+      return createTerminalTab(host);
+    },
+    [createTerminalTab],
   );
 
   const closeTab = React.useCallback((tabId: string) => {
@@ -377,34 +389,9 @@ export function ConsoleShell() {
       const tab = stateRef.current.tabs.find((t) => t.tabId === tabId);
       if (!tab) return;
       const host = stateRef.current.hosts.find((h) => h.id === tab.hostId) || tab.host;
-      // 绕过“复用现有标签”的逻辑：直接创建一个新会话
-      const tabIdNew = `tab_${Math.random().toString(36).slice(2, 10)}`;
-      const client = new SessionClient(tabIdNew, host.id, {
-        onState: (state, _message, error) => {
-          updateTab(tabIdNew, { state });
-          if (state === "error" && error) {
-            toast.error(`无法连接「${host.name}」`, { id: `conn-${tabIdNew}`, description: error, duration: 6000 });
-          } else if (state === "connected") {
-            toast.dismiss(`conn-${tabIdNew}`);
-          }
-        },
-        onReady: (info) => updateTab(tabIdNew, { sessionId: info.sessionId, state: "connected" }),
-        onData: () => {},
-        onExit: () => {},
-        onLatency: () => {},
-      });
-      const tabNew: TerminalTab = { tabId: tabIdNew, hostId: host.id, host, client, sessionId: null, state: "connecting" };
-      stateRef.current.tabs = [...stateRef.current.tabs, tabNew];
-      setTabs((prev) => [...prev, tabNew]);
-      setActiveTabId(tabIdNew);
-      client.subscribeMeta((meta) => {
-        if (meta.sessionId) updateTab(tabIdNew, { sessionId: meta.sessionId, state: meta.state });
-      });
-      window.setTimeout(() => {
-        if (stateRef.current.tabs.some((t) => t.tabId === tabIdNew)) client.connect();
-      }, 30);
+      openNewTerminalTab(host);
     },
-    [updateTab],
+    [openNewTerminalTab],
   );
 
   // 页面卸载时释放全部会话
@@ -822,7 +809,7 @@ export function ConsoleShell() {
                       if (t) setSelectedHostId(t.hostId);
                     }}
                     onCloseTab={closeTab}
-                    onNewTab={openTerminal}
+                    onNewTab={openNewTerminalTab}
                     onDuplicateTab={duplicateTab}
                     onAddHost={openNewHostDialog}
                     onOpenFilesForTab={(tab) => openFilesForHost(tab.hostId)}
