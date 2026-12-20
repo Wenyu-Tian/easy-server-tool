@@ -11,8 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"syscall"
-
 	"github.com/nebula-console/nebula/internal/models"
 )
 
@@ -105,23 +103,7 @@ func systemMetrics() map[string]any {
 	if swapTotal > swapFree {
 		swapUsed = swapTotal - swapFree
 	}
-	var st syscall.Statfs_t
-	var diskTotal, diskUsed, diskAvail uint64
-	diskPct := 0.0
-	if syscall.Statfs("/", &st) == nil {
-		diskTotal = st.Blocks * uint64(st.Bsize)
-		bfree := st.Bfree * uint64(st.Bsize)
-		bavail := st.Bavail * uint64(st.Bsize)
-		diskUsed = diskTotal - bfree
-		diskAvail = bavail
-		denom := diskUsed + diskAvail
-		if denom == 0 {
-			denom = diskTotal
-		}
-		if denom > 0 {
-			diskPct = round1(float64(diskUsed) / float64(denom) * 100)
-		}
-	}
+	diskTotal, diskUsed, diskAvail, diskPct := diskUsage()
 	hn, _ := os.Hostname()
 	cpuModel := "Unknown CPU"
 	if data, err := os.ReadFile("/proc/cpuinfo"); err == nil {
@@ -155,30 +137,30 @@ func systemMetrics() map[string]any {
 		release = strings.TrimSpace(string(b))
 	}
 	out := map[string]any{
-		"timestamp":        now.UnixMilli(),
-		"hostname":         hn,
-		"platform":         osName,
-		"release":          release,
-		"arch":             runtime.GOARCH,
-		"uptimeSec":        int64(upSec),
-		"loadAvg":          []float64{load[0], load[1], load[2]},
-		"cpuCount":         runtime.NumCPU(),
-		"cpuModel":         cpuModel,
-		"cpuUsagePercent":  dashPct,
-		"memTotal":         total,
-		"memUsed":          used,
-		"memFree":          mem["MemFree"],
-		"memAvailable":     avail,
-		"memPercent":       memPct,
-		"swapTotal":        swapTotal,
-		"swapUsed":         swapUsed,
-		"diskMount":        "/",
-		"diskTotal":        diskTotal,
-		"diskUsed":         diskUsed,
-		"diskAvailable":    diskAvail,
-		"diskPercent":      diskPct,
-		"nodeVersion":      "Go " + runtime.Version(),
-		"currentTime":      now.UTC().Format(time.RFC3339),
+		"timestamp":       now.UnixMilli(),
+		"hostname":        hn,
+		"platform":        osName,
+		"release":         release,
+		"arch":            runtime.GOARCH,
+		"uptimeSec":       int64(upSec),
+		"loadAvg":         []float64{load[0], load[1], load[2]},
+		"cpuCount":        runtime.NumCPU(),
+		"cpuModel":        cpuModel,
+		"cpuUsagePercent": dashPct,
+		"memTotal":        total,
+		"memUsed":         used,
+		"memFree":         mem["MemFree"],
+		"memAvailable":    avail,
+		"memPercent":      memPct,
+		"swapTotal":       swapTotal,
+		"swapUsed":        swapUsed,
+		"diskMount":       "/",
+		"diskTotal":       diskTotal,
+		"diskUsed":        diskUsed,
+		"diskAvailable":   diskAvail,
+		"diskPercent":     diskPct,
+		"nodeVersion":     "Go " + runtime.Version(),
+		"currentTime":     now.UTC().Format(time.RFC3339),
 	}
 	dashLast = now
 	dashLastData = out

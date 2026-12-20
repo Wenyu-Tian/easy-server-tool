@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   Cloud,
@@ -126,71 +125,80 @@ function PanelUnavailable({ label, hint }: { label: string; hint?: string }) {
   );
 }
 
-const DashboardPanel = dynamic<DashboardPanelProps>(() => import("@/components/panels/dashboard/Dashboard").then((m) => m.Dashboard), {
-  ssr: false,
-  loading: () => <PanelLoading label="仪表盘" />,
-});
-const SnippetsPanel = dynamic<SnippetsPanelProps>(() => import("@/components/panels/snippets/Snippets").then((m) => m.Snippets), {
-  ssr: false,
-  loading: () => <PanelLoading label="快捷命令" />,
-});
-const AuditPanel = dynamic<AuditPanelProps>(() => import("@/components/panels/audit/AuditLog").then((m) => m.AuditLog), {
-  ssr: false,
-  loading: () => <PanelLoading label="会话记录" />,
-});
-const FILE_MANAGER_PATH = "@/components/panels/files/FileManager";
-const SOFTWARE_CENTER_PATH = "@/components/panels/software/SoftwareCenter";
-const STORAGE_PANEL_PATH = "@/components/panels/storage/StoragePanel";
-const FORWARDS_PANEL_PATH = "@/components/panels/forward/ForwardsPanel";
-const BATCH_PANEL_PATH = "@/components/panels/batch/BatchPanel";
+function lazyPanel<P extends object>(
+  loader: () => Promise<{ default: React.ComponentType<P> }>,
+  fallback: React.ReactNode,
+): React.ComponentType<P> {
+  const Comp = React.lazy(loader);
+  return function LazyPanel(props: P) {
+    return (
+      <React.Suspense fallback={fallback}>
+        <Comp {...props} />
+      </React.Suspense>
+    );
+  };
+}
 
-function MissingPanel({ label, hint }: { label: string; hint?: string }) {
+const DashboardPanel = lazyPanel<DashboardPanelProps>(
+  () => import("@/components/panels/dashboard/Dashboard").then((m) => ({ default: m.Dashboard })),
+  <PanelLoading label="仪表盘" />,
+);
+const SnippetsPanel = lazyPanel<SnippetsPanelProps>(
+  () => import("@/components/panels/snippets/Snippets").then((m) => ({ default: m.Snippets })),
+  <PanelLoading label="快捷命令" />,
+);
+const AuditPanel = lazyPanel<AuditPanelProps>(
+  () => import("@/components/panels/audit/AuditLog").then((m) => ({ default: m.AuditLog })),
+  <PanelLoading label="会话记录" />,
+);
+
+function MissingPanel<P extends object>({ label, hint }: { label: string; hint?: string }): React.ComponentType<P> {
   return function Missing() {
     return <PanelUnavailable label={label} hint={hint} />;
   };
 }
 
-const FileManagerPanel = dynamic<FilesPanelProps>(
+const FileManagerPanel = lazyPanel<FilesPanelProps>(
   () =>
-    import(FILE_MANAGER_PATH)
-      .then((m) => m.FileManager as React.ComponentType<FilesPanelProps>)
-      .catch(() => MissingPanel({ label: "文件管理", hint: "SFTP 文件管理面板尚未就绪，请稍后刷新重试。" })),
-  { ssr: false, loading: () => <PanelLoading label="文件管理" /> },
+    import("@/components/panels/files/FileManager")
+      .then((m) => ({ default: m.FileManager as React.ComponentType<FilesPanelProps> }))
+      .catch(() => ({ default: MissingPanel<FilesPanelProps>({ label: "文件管理", hint: "SFTP 文件管理面板尚未就绪，请稍后刷新重试。" }) })),
+  <PanelLoading label="文件管理" />,
 );
-const SoftwareCenterPanel = dynamic<SoftwarePanelProps>(
+const SoftwareCenterPanel = lazyPanel<SoftwarePanelProps>(
   () =>
-    import(SOFTWARE_CENTER_PATH)
-      .then((m) => m.SoftwareCenter as React.ComponentType<SoftwarePanelProps>)
-      .catch(() => MissingPanel({ label: "软件中心", hint: "一键安装面板尚未就绪，请稍后刷新重试。" })),
-  { ssr: false, loading: () => <PanelLoading label="软件中心" /> },
+    import("@/components/panels/software/SoftwareCenter")
+      .then((m) => ({ default: m.SoftwareCenter as React.ComponentType<SoftwarePanelProps> }))
+      .catch(() => ({ default: MissingPanel<SoftwarePanelProps>({ label: "软件中心", hint: "一键安装面板尚未就绪，请稍后刷新重试。" }) })),
+  <PanelLoading label="软件中心" />,
 );
-const StoragePanel = dynamic<StoragePanelProps>(
+const StoragePanel = lazyPanel<StoragePanelProps>(
   () =>
-    import(STORAGE_PANEL_PATH)
-      .then((m) => (m.StoragePanel || m.default) as React.ComponentType<StoragePanelProps>)
-      .catch(() => MissingPanel({ label: "网盘", hint: "对象存储面板尚未就绪，请稍后刷新重试。" })),
-  { ssr: false, loading: () => <PanelLoading label="网盘" /> },
+    import("@/components/panels/storage/StoragePanel")
+      .then((m) => ({ default: (m.StoragePanel || m.default) as React.ComponentType<StoragePanelProps> }))
+      .catch(() => ({ default: MissingPanel<StoragePanelProps>({ label: "网盘", hint: "对象存储面板尚未就绪，请稍后刷新重试。" }) })),
+  <PanelLoading label="网盘" />,
 );
-const ForwardsPanel = dynamic<OpsPanelProps>(
+const ForwardsPanel = lazyPanel<OpsPanelProps>(
   () =>
-    import(FORWARDS_PANEL_PATH)
-      .then((m) => (m.ForwardsPanel || m.default) as React.ComponentType<OpsPanelProps>)
-      .catch(() => MissingPanel({ label: "端口转发", hint: "端口转发面板尚未就绪，请稍后刷新重试。" })),
-  { ssr: false, loading: () => <PanelLoading label="端口转发" /> },
+    import("@/components/panels/forward/ForwardsPanel")
+      .then((m) => ({ default: (m.ForwardsPanel || m.default) as React.ComponentType<OpsPanelProps> }))
+      .catch(() => ({ default: MissingPanel<OpsPanelProps>({ label: "端口转发", hint: "端口转发面板尚未就绪，请稍后刷新重试。" }) })),
+  <PanelLoading label="端口转发" />,
 );
-const BatchPanel = dynamic<OpsPanelProps>(
+const BatchPanel = lazyPanel<OpsPanelProps>(
   () =>
-    import(BATCH_PANEL_PATH)
-      .then((m) => (m.BatchPanel || m.default) as React.ComponentType<OpsPanelProps>)
-      .catch(() => MissingPanel({ label: "批量执行", hint: "批量执行面板尚未就绪，请稍后刷新重试。" })),
-  { ssr: false, loading: () => <PanelLoading label="批量执行" /> },
+    import("@/components/panels/batch/BatchPanel")
+      .then((m) => ({ default: (m.BatchPanel || m.default) as React.ComponentType<OpsPanelProps> }))
+      .catch(() => ({ default: MissingPanel<OpsPanelProps>({ label: "批量执行", hint: "批量执行面板尚未就绪，请稍后刷新重试。" }) })),
+  <PanelLoading label="批量执行" />,
 );
-const CommandPaletteLazy = dynamic<PaletteProps>(
+const CommandPaletteLazy = lazyPanel<PaletteProps>(
   () =>
     import("@/components/CommandPalette")
-      .then((m) => m.CommandPalette)
-      .catch(() => MissingPanel({ label: "命令面板" })),
-  { ssr: false },
+      .then((m) => ({ default: m.CommandPalette }))
+      .catch(() => ({ default: MissingPanel<PaletteProps>({ label: "命令面板" }) })),
+  null,
 );
 
 /* ---------------- 外壳 ---------------- */
