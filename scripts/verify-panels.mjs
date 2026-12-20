@@ -347,7 +347,7 @@ async function main() {
     return r.data?.error;
   });
 
-  await step("POST /api/install/run 流式安装 jq（apt-get 重装）并验证版本", async () => {
+  await step("POST /api/install/run 流式执行 jq（已安装则校验版本）", async () => {
     const res = await fetch(`${BASE}/api/install/run`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -365,10 +365,14 @@ async function main() {
     assert(logs.length >= 3, `日志行太少: ${logs.length}`);
     assert(events.some((e) => e.type === "status" && e.phase === "verify"), "缺少 verify 阶段");
     assert(events.some((e) => e.type === "status" && e.phase === "done"), "缺少 done 阶段状态");
+    assert(logs.some((l) => /SSH 连接已建立/.test(l.line)), "缺少连接日志");
+    assert(logs.some((l) => /NEBULA_OK|→/.test(l.line)), "缺少版本验证日志");
     return `${events.length} 个事件 / ${logs.length} 行日志 / 版本 ${done.version} / ${done.durationMs}ms`;
   }, 180000);
 
-  await step("POST /api/install/run 取消安装（AbortController）", async () => {
+  await step("POST /api/install/run 取消安装（安装进行中 AbortController，远端进程被终止）", async () => {
+    const pre = await jsonReq("POST", "/api/install/check", { hostId, toolIds: ["pnpm"] });
+    if (pre.data?.checks?.[0]?.installed) return "pnpm 已安装，跳过取消测试";
     const controller = new AbortController();
     const res = await fetch(`${BASE}/api/install/run`, {
       method: "POST",
@@ -380,31 +384,27 @@ async function main() {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let sawLog = false;
-    let cancelledAt = 0;
-    // 等到开始输出日志后取消
-    while (true) {
+    let startedInstall = false;
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      if (!sawLog && /"type":"log"/.test(buffer)) {
-        sawLog = true;
-      }
-      if (sawLog && !cancelledAt) {
-        cancelledAt = Date.now();
+      if (!startedInstall && /npm install -g|安装命令|install -g/.test(buffer) && /"phase":"(install|prep)"/.test(buffer)) {
+        startedInstall = true;
+        await new Promise((r) => setTimeout(r, 600));
         controller.abort();
         break;
       }
-      if (Date.now() - (cancelledAt || Date.now()) > 45000) break;
     }
     try {
       await reader.cancel();
     } catch {
       /* ignore */
     }
-    // 给服务端一点时间终止远端进程
-    await new Promise((r) => setTimeout(r, 2500));
-    // 验证远端没有遗留 npm 安装进程写锁（pnpm 安装被中断，若已完成则跳过判定）
+    assert(startedInstall, "未进入安装阶段即结束");
+    // 给服务端时间发送 SIGTERM/SIGKILL 并关闭通道
+    await new Promise((r) => setTimeout(r, 3500));
     const { execFileSync } = await import("node:child_process");
     let leftover = "";
     try {
@@ -412,8 +412,34 @@ async function main() {
     } catch {
       leftover = "";
     }
-    return `收到日志后取消（${cancelledAt ? "已触发 abort" : "未触发"}），遗留进程: ${leftover || "无"}`;
-  }, 90000);
+    assert(!leftover, `取消后仍有遗留进程: ${leftover}`);
+    return "安装阶段取消成功，无遗留进程";
+  }, 60000);
+
+  await step("POST /api/install/run 真实安装未安装工具 pnpm（npm 流式输出 + 版本验证）", async () => {
+    const pre = await jsonReq("POST", "/api/install/check", { hostId, toolIds: ["pnpm"] });
+    const already = Boolean(pre.data?.checks?.[0]?.installed);
+    const res = await fetch(`${BASE}/api/install/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hostId, toolId: "pnpm" }),
+    });
+    assert(res.status === 200, `HTTP ${res.status}`);
+    const events = await readNdjson(res);
+    const done = events.find((e) => e.type === "done");
+    assert(done && done.ok === true && done.installed === true, `pnpm 安装未成功: ${JSON.stringify(done)}`);
+    assert(done.version && /^\d+\.\d+\.\d+/.test(done.version), `pnpm 版本格式异常: ${done.version}`);
+    const logs = events.filter((e) => e.type === "log");
+    const hasInstallPhase = events.some((e) => e.type === "status" && (e.phase === "install" || e.phase === "prep"));
+    if (!already) {
+      assert(hasInstallPhase, "缺少 install 阶段");
+      assert(logs.some((l) => /npm install|added \d+ package/i.test(l.line)), `缺少 npm 安装输出日志（共 ${logs.length} 行）`);
+    }
+    assert(logs.some((l) => /NEBULA_OK|→/.test(l.line)), "缺少版本验证日志");
+    const post = await jsonReq("POST", "/api/install/check", { hostId, toolIds: ["pnpm"] });
+    assert(post.data?.checks?.[0]?.installed === true, "安装后检测 pnpm 未安装");
+    return `${already ? "已安装校验" : "全新安装"} · 版本 ${done.version} · ${logs.length} 行日志 · ${done.durationMs}ms`;
+  }, 300000);
 
   await step("POST /api/install/run 完成后 /api/install/check 仍正确", async () => {
     const r = await jsonReq("POST", "/api/install/check", { hostId, toolIds: ["jq"] });
