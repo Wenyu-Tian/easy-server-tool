@@ -125,24 +125,59 @@ export async function POST(request: NextRequest) {
             const before = await checkTool(client, toolId, 12000);
             if (before.installed) {
               log(`当前已安装：${tool.name} ${before.version || ""}${before.path ? `（${before.path}）` : ""}`, "system");
-              // 已安装且版本可用：幂等跳过安装步骤，直接进入验证
-              status("verify", `检测到 ${tool.name} 已安装，跳过安装并验证版本…`);
-              const verifyExec0 = execStreaming(client, buildVerifyCommand(toolId), {
-                timeoutMs: 15000,
-                signal: abortController.signal,
-                onEvent: (ev) => send({ type: "log", stream: ev.stream, line: ev.line, ts: now() }),
-              });
-              const verify0 = await verifyExec0.done;
-              if (verify0.cancelled) {
-                finish(false, { cancelled: true, error: "用户已取消安装" });
-                return;
-              }
-              const ok0 = verify0.code === 0;
-              log(`✔ ${tool.name} 已是最新可用状态（${before.version || "版本未知"}），无需重复安装`, "system");
-              finish(ok0, ok0 ? { installed: true, version: before.version } : { installed: true, version: before.version, error: "版本验证命令未通过" });
-              return;
             } else {
               log(`当前未安装：${tool.name}${before.detail ? `（${before.detail}）` : ""}`, "system");
+            }
+
+            const liveClient = client;
+            const doVerify = async (): Promise<{ ok: boolean; version?: string; detail?: string }> => {
+              status("verify", `验证 ${tool.name} 是否可用…`);
+              const verifyCmd = buildVerifyCommand(toolId);
+              let verifyResult;
+              try {
+                const verifyExec = execStreaming(liveClient, verifyCmd, {
+                  timeoutMs: 20000,
+                  signal: abortController.signal,
+                  onEvent: (ev) => {
+                    if (ev.stream === "stdout") {
+                      if (ev.line.startsWith("NEBULA_OK ")) {
+                        const rest = ev.line.slice("NEBULA_OK ".length);
+                        const [bin, p, ...ver] = rest.split("\t");
+                        log(`  ${bin} → ${p}${ver.join("\t").trim() ? `（${ver.join("\t").trim()}）` : ""}`, "stdout");
+                      } else if (ev.line.startsWith("NEBULA_MISS ")) {
+                        log(`  ${ev.line.slice("NEBULA_MISS ".length)} 未找到`, "stderr");
+                      } else {
+                        log(ev.line, "stdout");
+                      }
+                    } else {
+                      send({ type: "log", stream: "stderr", line: ev.line, ts: now() });
+                    }
+                  },
+                });
+                verifyResult = await verifyExec.done;
+              } catch (err) {
+                return { ok: false, detail: `版本验证执行失败：${err instanceof Error ? err.message : String(err)}` };
+              }
+              if (verifyResult.cancelled) throw Object.assign(new Error("cancelled"), { code: "CANCELLED" });
+              const after = await checkTool(liveClient, toolId, 12000);
+              if (after.installed && verifyResult.code === 0) return { ok: true, version: after.version };
+              const hint = after.detail || verifyResult.stderrTail.split("\n").slice(-2).join("；") || "安装后未能检测到可执行文件";
+              return { ok: false, version: after.version, detail: hint };
+            };
+
+            // 已安装且版本可读：无需重复执行安装，直接验证（“重新安装”请在主机上移除后重试）
+            if (before.installed && before.version) {
+              const v = await doVerify();
+              if (!v.ok) {
+                finish(false, { installed: false, error: `当前安装状态异常：${v.detail || "版本验证未通过"}` });
+                return;
+              }
+              log("✔ 已是最新可用状态，无需重复安装", "system");
+              if (tool.method === "nvm" || tool.needsNode) {
+                log("提示：通过 nvm 安装的 Node 在新交互式终端中会自动加载；如未生效请执行 `source ~/.nvm/nvm.sh`。", "system");
+              }
+              finish(true, { installed: true, version: v.version });
+              return;
             }
 
             let plan;
@@ -164,7 +199,7 @@ export async function POST(request: NextRequest) {
               status(phase, step.label);
               log(`▶ ${step.label}`, "system");
               log(`$ ${step.command.replace(/\s+/g, " ").slice(0, 600)}`, "system");
-              const exec = execStreaming(client, step.command, {
+              const exec = execStreaming(liveClient, step.command, {
                 timeoutMs: step.timeoutMs,
                 signal: abortController.signal,
                 onEvent: (ev) => send({ type: "log", stream: ev.stream, line: ev.line, ts: now() }),
@@ -198,50 +233,24 @@ export async function POST(request: NextRequest) {
             }
 
             // 验证
-            status("verify", `验证 ${tool.name} 是否可用…`);
-            const verifyCmd = buildVerifyCommand(toolId);
-            const verifyExec = execStreaming(client, verifyCmd, {
-              timeoutMs: 20000,
-              signal: abortController.signal,
-              onEvent: (ev) => {
-                if (ev.stream === "stdout") {
-                  if (ev.line.startsWith("NEBULA_OK ")) {
-                    const rest = ev.line.slice("NEBULA_OK ".length);
-                    const [bin, p, ...ver] = rest.split("\t");
-                    log(`  ${bin} → ${p}${ver.join("\t").trim() ? `（${ver.join("\t").trim()}）` : ""}`, "stdout");
-                  } else if (ev.line.startsWith("NEBULA_MISS ")) {
-                    log(`  ${ev.line.slice("NEBULA_MISS ".length)} 未找到`, "stderr");
-                  } else {
-                    log(ev.line, "stdout");
-                  }
-                } else {
-                  send({ type: "log", stream: "stderr", line: ev.line, ts: now() });
-                }
-              },
-            });
-            let verifyResult;
+            let verified: { ok: boolean; version?: string; detail?: string };
             try {
-              verifyResult = await verifyExec.done;
+              verified = await doVerify();
             } catch (err) {
-              finish(false, { installed: false, error: `版本验证执行失败：${err instanceof Error ? err.message : String(err)}` });
-              return;
+              if ((err as { code?: string })?.code === "CANCELLED") {
+                finish(false, { cancelled: true, error: "用户已取消安装" });
+                return;
+              }
+              throw err;
             }
-            if (verifyResult.cancelled) {
-              finish(false, { cancelled: true, error: "用户已取消安装" });
-              return;
-            }
-            // 用 checkTool 获取结构化版本（无副作用）
-            const after = await checkTool(client, toolId, 12000);
-            const ok = after.installed && verifyResult.code === 0;
-            if (!ok) {
-              const hint = after.detail || verifyResult.stderrTail.split("\n").slice(-2).join("；") || "安装后未能检测到可执行文件";
-              finish(false, { installed: after.installed, version: after.version, error: `安装命令已执行，但版本验证未通过：${hint}` });
+            if (!verified.ok) {
+              finish(false, { installed: false, version: verified.version, error: `安装命令已执行，但版本验证未通过：${verified.detail || "未知原因"}` });
               return;
             }
             if (tool.method === "nvm" || tool.needsNode) {
               log("提示：通过 nvm 安装的 Node 在新交互式终端中会自动加载；如未生效请执行 `source ~/.nvm/nvm.sh`。", "system");
             }
-            finish(true, { installed: true, version: after.version });
+            finish(true, { installed: true, version: verified.version });
           } catch (err) {
             finish(false, { error: err instanceof Error ? err.message : "安装过程中发生未知错误" });
           } finally {

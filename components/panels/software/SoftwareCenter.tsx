@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   Activity,
+  ShieldCheck,
   AlertCircle,
   ArrowDown,
   Bot,
@@ -429,7 +430,8 @@ function ToolCard({
           onClick={onInstall}
           disabled={running}
           data-testid={`tool-install-${tool.id}`}
-          aria-label={installed ? `重新安装 ${tool.name}` : `一键安装 ${tool.name}`}
+          title={installed ? "重新验证安装状态与版本（已安装则不会重复下载）" : "通过 SSH 在目标主机上安装"}
+          aria-label={installed ? `校验 ${tool.name} 安装状态` : `一键安装 ${tool.name}`}
         >
           {running ? (
             <>
@@ -438,8 +440,8 @@ function ToolCard({
             </>
           ) : installed ? (
             <>
-              <RotateCcw className="size-3.5" />
-              重新安装
+              <ShieldCheck className="size-3.5" />
+              校验安装
             </>
           ) : (
             <>
@@ -764,7 +766,6 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
       })());
 
       if (result.ok) {
-        appendLine(id, { kind: "success", text: `✔ 安装成功：${tool.name}${result.version ? ` 版本 ${result.version}` : ""}` });
         toast.success(`${tool.name} 安装成功${result.version ? ` · ${result.version}` : ""}`, {
           description: `目标主机：${activeHost.name}`,
           action: {
@@ -778,10 +779,11 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
         }));
         void runCheck(activeHostId, { silent: true });
       } else if (result.cancelled) {
-        appendLine(id, { kind: "phase", text: "— 安装已取消 —" });
         toast.info(`已取消安装 ${tool.name}`);
       } else {
-        appendLine(id, { kind: "error", text: `✖ 安装失败：${result.error || "未知错误"}` });
+        if (!result.error || result.error === "安装流意外结束，未收到完成事件" || result.error === "无法连接控制台服务") {
+          appendLine(id, { kind: "error", text: `✖ 安装失败：${result.error || "未知错误"}` });
+        }
         toast.error(`${tool.name} 安装失败`, {
           description: result.error || "请查看实时日志了解详情",
           action: {
@@ -1130,7 +1132,13 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
               />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="software-grid">
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-3 sm:grid-cols-2",
+                logOpen && activeRun ? "2xl:grid-cols-3" : "lg:grid-cols-3 2xl:grid-cols-4",
+              )}
+              data-testid="software-grid"
+            >
               {filteredTools.map((tool) => (
                 <ToolCard
                   key={tool.id}
@@ -1322,7 +1330,7 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
                 </div>
                 <Button size="sm" variant="secondary" className="h-7 px-2.5 text-xs" onClick={() => retryRun(activeRun)} disabled={Boolean(runningRun)}>
                   <RotateCcw className="size-3.5" />
-                  重新安装
+                  重试
                 </Button>
               </div>
             ) : (
