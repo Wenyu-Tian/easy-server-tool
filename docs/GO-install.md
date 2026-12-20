@@ -83,7 +83,8 @@ BASE_URL=http://127.0.0.1:3197 node scripts/verify-install.mjs
 | run claude-code（已安装 → 校验安装流）：meta/status(connect,check,verify,done)/log 9 行/done ok=true installed=true version 非空；无 install 阶段；status(done) 早于 done | PASS |
 | run nodejs（已安装 → 校验流 + npm extraBin + nvm 提示）v24.24.0 · npm 11.21.3 | PASS |
 | run htop（check 中 missing，apt 真实安装 ~17s）：status(install,verify,done)、apt 流式日志 42 行、版本 htop 3.0.5、安装后 check 一致、本地 `htop --version` 一致 | PASS |
-| 取消测试（对未安装的 yarn 发起 run，进入 install 后 500ms AbortController.abort + reader.cancel）：审计出现「取消安装 Yarn」`meta.cancelled=true`，`pgrep` 无遗留 apt/npm/nvm 进程 | PASS |
+| 取消测试（路径 A：存在 missing 工具时选其中慢工具发起 run，进入 install 后 500ms AbortController.abort + reader.cancel）：审计出现「取消安装 <工具>」`meta.cancelled=true`，无遗留 apt/dpkg/npm/nvm 进程 | PASS |
+| 取消测试（路径 B：本机 13/13 工具全部已安装时） | 无 missing 工具可进入 install/prep 阶段：显式输出 `SKIP 取消安装：install 阶段 SIGTERM→SIGKILL 断言`，改为对 nodejs 校验流在 connect 阶段立即 abort，仍 PASS 验证取消审计与无遗留进程；汇总 `12 PASS / 0 FAIL / 1 SKIP` |
 | 另外手工对 htop 真实 apt 安装中途 abort：审计「取消安装 htop」，无残留 apt/dpkg 进程，htop 未安装 | PASS |
 | 审计 meta 校验（`toolId=claude-code, ok=true, version, durationMs`） | PASS |
 | 清理测试主机 | PASS |
@@ -94,3 +95,4 @@ BASE_URL=http://127.0.0.1:3197 node scripts/verify-install.mjs
 - `stub_install.go` 已删除；`server.go` 中路由注册保持原样。
 - `internal/installer` 保持独立包以便其他 handler（如批量执行）复用 `ExecStreaming`；若只需仓库内复用也可迁回 `internal/api`。
 - 取消时前端断开连接，服务端仍写审计（`emitAudit` 对等）；`done(cancelled=true)` 事件在常规网络栈下可能因连接已断而无法到达客户端，前端 `install-stream.ts` 在 Abort 时本地返回 `{ok:false, cancelled:true}`，与旧 Node 实现一致。
+- `scripts/verify-install.mjs` 取消用例（Worker H 反馈修复）：优先选取 check 中确实 missing 的工具在 `install`/`prep` 阶段 abort（覆盖 SIGTERM→SIGKILL）；若 13 个工具全部已安装，则记录一条 `SKIP`（原因：无 missing 工具无法进入 install 阶段），并对 `nodejs` 的校验流在 `connect` 阶段立即 abort，断言服务端取消审计（`cancelled=true`）与无遗留进程。遗留进程检测按 `/proc/<pid>/comm` 过滤掉调用脚本自身的 `bash -c`/shell-snapshot 包装进程，避免误报。

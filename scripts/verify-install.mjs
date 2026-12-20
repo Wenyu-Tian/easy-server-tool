@@ -394,42 +394,157 @@ async function main() {
   }, 300000);
 
   /* ---------- 6. 取消测试 ---------- */
-  await step("POST /api/install/run 取消安装（慢工具 AbortController + 无遗留进程）", async () => {
-    // 选择慢工具：优先 nodejs（nvm install，若未走已安装校验流）或 apt 工具（已装会走校验流很快）。
-    // 使用 docker（通常 missing，apt 安装 docker.io 较慢）或退而求其次 nodejs。
+  await step("POST /api/install/run 取消安装（AbortController + 无遗留进程）", async () => {
     const pre = await jsonReq("POST", "/api/install/check", { hostId });
+    assert(pre.status === 200, `check HTTP ${pre.status}`);
     const map = Object.fromEntries(pre.data.checks.map((c) => [c.id, c]));
-    const slowCandidates = ["docker", "nodejs", "yarn", "pnpm", "claude-code", "codex"];
-    let chosen = null;
-    for (const id of slowCandidates) {
-      const c = map[id];
-      if (!c) continue;
-      // 未安装的工具肯定会进入 prep/install；已安装且版本可读的会走校验流（很快，不适合取消）
-      if (!c.installed) {
-        chosen = id;
-        break;
+
+    // 优先选一个确实 missing 的工具（一定进入 install/prep 阶段，流程较慢可稳定在阶段内取消）。
+    // 慢工具优先（apt 大包 / npm / nvm）；若全部已安装则进入 connect 阶段取消的兜底路径。
+    const candidateOrder = [
+      "docker",
+      "nodejs",
+      "yarn",
+      "pnpm",
+      "claude-code",
+      "codex",
+      "htop",
+      "ripgrep",
+      "jq",
+      "tmux",
+      "wget",
+      "curl",
+      "git",
+    ];
+    const missingTool = candidateOrder.find((id) => map[id] && !map[id].installed) || null;
+
+    // 通用遗留进程检测（覆盖 apt / dpkg / npm / nvm）。
+    // pgrep -af 会匹配到命令行文本中包含关键字的无关 shell（例如调用本脚本的
+    // bash -c / verify-all 包装进程），因此按 /proc/<pid>/comm 过滤掉本地 shell 包装器，
+    // 只保留真正的远端安装进程（apt-get/dpkg/npm/curl/nvm bash 等）。
+    const findLeftover = () => {
+      const patterns = [
+        "apt-get",
+        "dpkg",
+        "nvm (install|use)",
+        "npm install -g",
+        "nebula-nvm-install",
+        "curl.*nvm-sh/nvm",
+      ];
+      let out = "";
+      try {
+        out = execFileSync("pgrep", ["-af", patterns.join("|")], { encoding: "utf8" }).trim();
+      } catch {
+        return ""; // pgrep 退出码 1 表示没有匹配进程
       }
-    }
-    if (!chosen) {
-      // 全部已安装：对 nodejs 走校验流并直接取消，仍可验证 cancel 事件/审计路径
-      chosen = "nodejs";
+      if (!out) return "";
+      const kept = [];
+      for (const line of out.split("\n")) {
+        const sp = line.indexOf(" ");
+        if (sp <= 0) continue;
+        const pid = line.slice(0, sp);
+        const cmdline = line.slice(sp + 1);
+        let comm = "";
+        try {
+          comm = fs.readFileSync(`/proc/${pid}/comm`, "utf8").trim();
+        } catch {
+          continue; // 进程已消失
+        }
+        if (comm === "pgrep") continue;
+        // 跳过本地执行器/验证脚本自身的 shell 与 node 进程
+        if (["bash", "sh", "dash", "zsh"].includes(comm)) {
+          if (/shell-snapshots|verify-all\.mjs|verify-install\.mjs|\/bin\/bash -c source /.test(cmdline)) continue;
+        }
+        kept.push(`${pid} (${comm}) ${cmdline.slice(0, 200)}`);
+      }
+      return kept.join("\n");
+    };
+
+    // 等待服务端写入取消审计（客户端断开后 done 事件可能无法送达，以审计为准）。
+    const waitCancelAudit = async (toolId) => {
+      for (let i = 0; i < 10; i++) {
+        const a = await jsonReq("GET", `/api/audit?hostId=${encodeURIComponent(hostId)}&type=install&limit=30`);
+        const evs = a.data?.events || [];
+        const hit = evs.find((e) => e.meta?.toolId === toolId && e.meta?.cancelled === true);
+        if (hit) return hit;
+        await sleep(500);
+      }
+      return null;
+    };
+
+    if (missingTool) {
+      /* ---- 路径 A：存在 missing 工具 → 在 install/prep 阶段取消 ---- */
+      const chosen = missingTool;
+      const controller = new AbortController();
+      const res = await fetch(`${BASE}/api/install/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hostId, toolId: chosen }),
+        signal: controller.signal,
+      });
+      assert(res.status === 200 && res.body, `HTTP ${res.status}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let startedInstall = false;
+      const deadline = Date.now() + 40000;
+      const collect = [];
+      while (Date.now() < deadline) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        for (const line of buffer.split("\n")) {
+          const t = line.trim();
+          if (!t) continue;
+          try {
+            const ev = JSON.parse(t);
+            collect.push(ev);
+            if (ev.type === "status" && (ev.phase === "install" || ev.phase === "prep")) startedInstall = true;
+          } catch {
+            /* ignore */
+          }
+        }
+        buffer = buffer.slice(buffer.lastIndexOf("\n") + 1);
+        if (startedInstall) break;
+      }
+      await sleep(500);
+      controller.abort();
+      try {
+        await reader.cancel();
+      } catch {
+        /* ignore */
+      }
+      assert(startedInstall, `未进入安装阶段即结束（tool=${chosen}, 事件=${collect.map((e) => e.type + ":" + (e.phase || "")).join(",")}）`);
+      // 给服务端时间 SIGNAL TERM → KILL 并写入审计
+      await sleep(3500);
+      const hit = await waitCancelAudit(chosen);
+      assert(hit, `未找到取消安装的审计记录（tool=${chosen}）`);
+      const leftover = findLeftover();
+      assert(!leftover, `取消后仍有遗留进程: ${leftover}`);
+      return `tool=${chosen}（install 阶段取消）· 取消审计「${hit.message}」· 无遗留进程`;
     }
 
+    /* ---- 路径 B：所有工具均已安装 → 无 install 阶段可测；在流开始后立即取消 ---- */
+    // 这是本机全量安装环境下的正常情况：/api/install/run 对已安装工具走“校验安装”流，
+    // 不发送 install/prep 状态。此处选择 nodejs，收到首个 connect 事件后立即 abort，
+    // 断言服务端仍记录取消审计（cancelled=true）且没有遗留远端进程。
+    // （纯安装阶段的 SIGTERM→SIGKILL 取消由路径 A 在存在 missing 工具时覆盖。）
+    const fallbackTool = "nodejs";
     const controller = new AbortController();
     const res = await fetch(`${BASE}/api/install/run`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hostId, toolId: chosen }),
+      body: JSON.stringify({ hostId, toolId: fallbackTool }),
       signal: controller.signal,
     });
     assert(res.status === 200 && res.body, `HTTP ${res.status}`);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let startedInstall = false;
-    const deadline = Date.now() + 40000;
     const collect = [];
-    while (Date.now() < deadline) {
+    let aborted = false;
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline && !aborted) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
@@ -439,59 +554,32 @@ async function main() {
         try {
           const ev = JSON.parse(t);
           collect.push(ev);
-          if (ev.type === "status" && (ev.phase === "install" || ev.phase === "prep")) startedInstall = true;
+          if (ev.type === "status" && ev.phase === "connect") {
+            // 立刻中止：此时服务端仍在 SSH 拨号 / 平台检测阶段，尚未完成校验流
+            aborted = true;
+            break;
+          }
         } catch {
           /* ignore */
         }
       }
       buffer = buffer.slice(buffer.lastIndexOf("\n") + 1);
-      if (startedInstall || Date.now() > deadline - 37000) {
-        // 一旦进入安装/准备阶段（或流已开始 3s），等待 500ms 后中止
-        if (startedInstall) break;
-      }
     }
-    await sleep(500);
     controller.abort();
     try {
       await reader.cancel();
     } catch {
       /* ignore */
     }
-    assert(startedInstall, `未进入安装阶段即结束（tool=${chosen}, 事件=${collect.map((e) => e.type + ":" + (e.phase || "")).join(",")}）`);
-    // 给服务端时间 SIGNAL TERM → KILL 并写入审计
-    await sleep(3500);
-    // 1) 服务端应已记录 cancel 审计
-    let auditOk = false;
-    let auditMsg = "";
-    for (let i = 0; i < 6 && !auditOk; i++) {
-      const a = await jsonReq("GET", `/api/audit?hostId=${encodeURIComponent(hostId)}&type=install&limit=20`);
-      const evs = a.data?.events || [];
-      const hit = evs.find((e) => e.meta?.toolId === chosen && e.meta?.cancelled === true);
-      if (hit) {
-        auditOk = true;
-        auditMsg = hit.message;
-      } else {
-        await sleep(500);
-      }
-    }
-    assert(auditOk, `未找到取消安装的审计记录（tool=${chosen}）`);
-    // 2) 远端无遗留进程
-    const patterns = [
-      "apt-get.*(docker|nodejs)",
-      "dpkg.*(docker|nodejs)",
-      "nvm (install|use)",
-      "npm install -g",
-      "nebula-nvm-install",
-      "curl.*nvm-sh/nvm",
-    ];
-    let leftover = "";
-    try {
-      leftover = execFileSync("pgrep", ["-af", patterns.join("|")], { encoding: "utf8" }).trim();
-    } catch {
-      leftover = "";
-    }
+    assert(aborted, `未在 connect 阶段中止（tool=${fallbackTool}, 事件=${collect.map((e) => e.type + ":" + (e.phase || "")).join(",")}）`);
+    const hit = await waitCancelAudit(fallbackTool);
+    assert(hit, `未找到取消审计记录（tool=${fallbackTool}）`);
+    const leftover = findLeftover();
     assert(!leftover, `取消后仍有遗留进程: ${leftover}`);
-    return `tool=${chosen} · 取消审计「${auditMsg}」· 无遗留进程`;
+    const installedCount = Object.values(map).filter((c) => c.installed).length;
+    const skipReason = `所有 13 个工具均已安装（${installedCount}/13，无 missing 工具），无法进入 install/prep 阶段；已改为 connect 阶段立即取消并验证取消审计与无遗留进程`;
+    skip("取消安装：install 阶段 SIGTERM→SIGKILL 断言", skipReason);
+    return `connect 阶段取消：tool=${fallbackTool} · 取消审计「${hit.message}」· 无遗留进程 · SKIP install 阶段断言（${skipReason}）`;
   }, 90000);
 
   // 取消后检查 stream 是否收到 cancel（服务端在断开后可能无法写入，故用审计兜底验证）
