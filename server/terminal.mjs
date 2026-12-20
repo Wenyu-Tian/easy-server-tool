@@ -192,6 +192,7 @@ async function handleConnection(ws, req) {
   let sshClient = null;
   let stream = null;
   let closed = false;
+  let disconnectRequested = false;
   let recorded = "";
   let recordedChars = 0;
   let truncated = false;
@@ -290,7 +291,16 @@ async function handleConnection(ws, req) {
     if (notify) {
       safeSend(ws, { type: "exit", reason });
       try {
-        ws.close(1000, "closed");
+        if (ws.readyState === ws.OPEN || ws.readyState === ws.CONNECTING) ws.close(1000, "closed");
+        // 若对端不响应关闭握手，稍后强制回收
+        const force = setTimeout(() => {
+          try {
+            if (ws.readyState !== ws.CLOSED) ws.terminate();
+          } catch {
+            /* ignore */
+          }
+        }, 2000);
+        if (typeof force.unref === "function") force.unref();
       } catch {
         /* ignore */
       }
@@ -344,7 +354,14 @@ async function handleConnection(ws, req) {
     } else if (msg.type === "ping") {
       safeSend(ws, { type: "pong", ts: msg.ts ?? Date.now(), serverTs: Date.now() });
     } else if (msg.type === "disconnect") {
-      shutdown("用户主动断开");
+      disconnectRequested = true;
+      // 立即中止仍在进行的 SSH 握手，并通知客户端关闭
+      try {
+        sshClient?.end();
+      } catch {
+        /* ignore */
+      }
+      shutdown("用户主动断开", true);
     }
   });
 
@@ -361,6 +378,16 @@ async function handleConnection(ws, req) {
   try {
     client = await connectSsh(creds, 15000);
   } catch (err) {
+    if (closed || disconnectRequested) {
+      // 用户在握手期间主动断开：属于正常取消，不记为错误
+      if (idleTimer) clearTimeout(idleTimer);
+      try {
+        ws.close(1000, "closed");
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
     const message = describeSshError(err);
     state.status = "error";
     updateHostStatus(hostId, "offline", message);
@@ -379,9 +406,14 @@ async function handleConnection(ws, req) {
   }
   sshClient = client;
 
-  if (closed) {
+  if (closed || disconnectRequested) {
     try {
       client.end();
+    } catch {
+      /* ignore */
+    }
+    try {
+      ws.close(1000, "closed");
     } catch {
       /* ignore */
     }
