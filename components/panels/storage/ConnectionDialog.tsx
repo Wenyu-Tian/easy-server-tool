@@ -259,7 +259,7 @@ function ConnectionDialogBody({ onOpenChange, connection, onSaved }: ConnectionD
               : "兼容 AWS S3 / Cloudflare R2 / MinIO / 阿里云 OSS / 腾讯云 COS 等 S3 协议存储。"}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300">
+        <div className="mr-7 hidden shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300 sm:flex">
           <Lock className="size-3" />
           加密存储
         </div>

@@ -872,8 +872,10 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
                 <dd className="truncate text-slate-200">{sys.platform} {sys.arch}</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Node</dt>
-                <dd className="mono truncate text-slate-200">{sys.nodeVersion}</dd>
+                <dt className="text-slate-500">{/^go\b/i.test(sys.nodeVersion || "") ? "Go 运行时" : "运行时"}</dt>
+                <dd className="mono truncate text-slate-200" data-testid="dashboard-runtime-version" title={sys.nodeVersion}>
+                  {sys.nodeVersion}
+                </dd>
               </div>
             </dl>
           </div>

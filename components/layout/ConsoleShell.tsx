@@ -730,48 +730,6 @@ export function ConsoleShell() {
             </div>
           )}
 
-          {/* 移动端抽屉侧栏 */}
-          {mobileNavOpen && !hideChrome && (
-            <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
-              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setMobileNavOpen(false)} />
-              <div className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] animate-slide-in-right">
-                <Sidebar
-                  hosts={hosts}
-                  loading={loadingHosts}
-                  error={loadError}
-                  selectedHostId={validSelectedHostId}
-                  openHostIds={openHostIds}
-                  testingIds={testingIds}
-                  onSelectHost={(h) => {
-                    setSelectedHostId(h.id);
-                    setMobileNavOpen(false);
-                  }}
-                  onConnect={(h) => {
-                    setMobileNavOpen(false);
-                    openTerminal(h);
-                  }}
-                  onFiles={(h) => openFilesForHost(h.id)}
-                  onTest={(h) => void testHost(h)}
-                  onEdit={(h) => {
-                    setMobileNavOpen(false);
-                    setEditingHost(h);
-                    setDialogOpen(true);
-                  }}
-                  onDelete={(h) => {
-                    setMobileNavOpen(false);
-                    setDeleteTarget(h);
-                  }}
-                  onAdd={() => {
-                    setMobileNavOpen(false);
-                    openNewHostDialog();
-                  }}
-                  onRetry={() => void fetchHosts()}
-                  onRefresh={() => void fetchHosts(true)}
-                />
-              </div>
-            </div>
-          )}
-
           {/* 主工作区 */}
           <main className="flex min-w-0 flex-1 flex-col">
             {/* 视图标签栏 */}
@@ -971,6 +929,48 @@ export function ConsoleShell() {
             </div>
           </main>
         </div>
+
+        {/* 移动端抽屉侧栏 */}
+        {mobileNavOpen && !hideChrome && (
+          <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setMobileNavOpen(false)} />
+            <div className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] animate-slide-in-right">
+              <Sidebar
+                hosts={hosts}
+                loading={loadingHosts}
+                error={loadError}
+                selectedHostId={validSelectedHostId}
+                openHostIds={openHostIds}
+                testingIds={testingIds}
+                onSelectHost={(h) => {
+                  setSelectedHostId(h.id);
+                  setMobileNavOpen(false);
+                }}
+                onConnect={(h) => {
+                  setMobileNavOpen(false);
+                  openTerminal(h);
+                }}
+                onFiles={(h) => openFilesForHost(h.id)}
+                onTest={(h) => void testHost(h)}
+                onEdit={(h) => {
+                  setMobileNavOpen(false);
+                  setEditingHost(h);
+                  setDialogOpen(true);
+                }}
+                onDelete={(h) => {
+                  setMobileNavOpen(false);
+                  setDeleteTarget(h);
+                }}
+                onAdd={() => {
+                  setMobileNavOpen(false);
+                  openNewHostDialog();
+                }}
+                onRetry={() => void fetchHosts()}
+                onRefresh={() => void fetchHosts(true)}
+              />
+            </div>
+          </div>
+        )}
 
         {/* 主机表单对话框 */}
         <HostDialog open={dialogOpen} onOpenChange={setDialogOpen} host={editingHost} groups={groups} onSaved={handleSaved} />

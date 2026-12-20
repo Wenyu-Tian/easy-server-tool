@@ -1290,29 +1290,44 @@ export function StorageBrowser({ connection, notify, onNotify, onConnectionPatch
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-44" data-testid={`storage-row-menu-content-${index}`}>
                         {entry.isFolder ? (
-                          <DropdownMenuItem onSelect={() => navigateTo(entry.key)} data-testid={`storage-row-action-open-${index}`}>
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              // Radix 菜单关闭后焦点会还原到触发器；延迟到下一帧再跳转，避免与菜单焦点管理冲突
+                              window.setTimeout(() => navigateTo(entry.key), 0);
+                            }}
+                            data-testid={`storage-row-action-open-${index}`}
+                          >
                             <ExternalLink className="size-4" />
                             打开
                           </DropdownMenuItem>
                         ) : (
                           <>
-                            <DropdownMenuItem onSelect={() => downloadEntry(entry)} data-testid={`storage-row-action-download-${index}`}>
+                            <DropdownMenuItem
+                              onSelect={() => window.setTimeout(() => downloadEntry(entry), 0)}
+                              data-testid={`storage-row-action-download-${index}`}
+                            >
                               <Download className="size-4" />
                               下载
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => openShare(entry)} data-testid={`storage-row-action-share-${index}`}>
+                            <DropdownMenuItem
+                              onSelect={() => window.setTimeout(() => openShare(entry), 0)}
+                              data-testid={`storage-row-action-share-${index}`}
+                            >
                               <Link2 className="size-4" />
                               生成分享链接
                             </DropdownMenuItem>
                           </>
                         )}
-                        <DropdownMenuItem onSelect={() => openRename(entry)} data-testid={`storage-row-action-rename-${index}`}>
+                        <DropdownMenuItem
+                          onSelect={() => window.setTimeout(() => openRename(entry), 0)}
+                          data-testid={`storage-row-action-rename-${index}`}
+                        >
                           <Pencil className="size-4" />
                           重命名
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          onSelect={() => openDelete([entry])}
+                          onSelect={() => window.setTimeout(() => openDelete([entry]), 0)}
                           className="text-rose-300 focus:bg-rose-500/15 focus:text-rose-200 [&_svg]:text-rose-300"
                           data-testid={`storage-row-action-delete-${index}`}
                         >

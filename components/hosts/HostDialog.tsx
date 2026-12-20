@@ -192,13 +192,13 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
               {isEdit ? "修改连接信息；不填写密钥字段时将保留已加密保存的凭据。" : "录入一台可通过 SSH 访问的服务器，凭据将在服务端加密存储。"}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300">
+          <div className="mr-7 hidden shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300 sm:flex">
             <Lock className="size-3" />
             加密存储
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-h-[calc(100vh-12rem)] space-y-5 overflow-y-auto px-6 py-5 scrollbar-thin" noValidate>
+        <form onSubmit={handleSubmit} className="max-h-[calc(100vh-12rem)] space-y-5 overflow-y-auto px-6 pb-0 pt-5 scrollbar-thin" noValidate>
           {/* 错误提示 */}
           {error && (
             <div
@@ -528,7 +528,7 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
             </div>
           </fieldset>
 
-          <DialogFooter className="border-t border-[rgba(148,178,255,0.1)] pt-4">
+          <DialogFooter className="sticky bottom-0 z-10 -mx-6 mt-1 border-t border-[rgba(148,178,255,0.1)] bg-[#0b1326] px-6 py-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-host">
               取消
             </Button>
