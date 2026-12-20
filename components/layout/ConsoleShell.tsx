@@ -837,14 +837,18 @@ export function ConsoleShell() {
                 </div>
               )}
 
-              {/* 终端 */}
-              {view === "terminal" && (
-                <div className="h-full" data-testid="view-terminal">
-                  <TerminalWorkspace
+              {/* 终端：始终保持挂载（切换视图时仅 CSS 隐藏），保证 xterm 实例、滚动历史与 WebSocket 会话不丢失 */}
+              <div
+                className={view === "terminal" ? "h-full" : "hidden"}
+                data-testid="view-terminal"
+                aria-hidden={view === "terminal" ? undefined : true}
+              >
+                <TerminalWorkspace
                     tabs={tabs}
                     activeTabId={activeTabId}
                     hosts={hosts}
                     fullscreen={fullscreen}
+                    visible={view === "terminal"}
                     onToggleFullscreen={() => setFullscreen((v) => !v)}
                     onActivateTab={(id) => {
                       setActiveTabId(id);
@@ -857,8 +861,7 @@ export function ConsoleShell() {
                     onAddHost={openNewHostDialog}
                     onOpenFilesForTab={(tab) => openFilesForHost(tab.hostId)}
                   />
-                </div>
-              )}
+              </div>
 
               {/* 文件管理 */}
               {view === "files" && (

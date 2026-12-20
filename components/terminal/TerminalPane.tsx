@@ -16,7 +16,10 @@ import type { ConnectionState, HostLite, SessionClient, SessionClientEvents } fr
 export interface TerminalPaneProps {
   client: SessionClient;
   host: HostLite;
+  /** 是否为当前激活的标签 */
   active: boolean;
+  /** 终端工作区当前是否处于可见状态（切换到其它视图时工作区仅 CSS 隐藏，终端实例保持常驻） */
+  visible?: boolean;
   onActivate: () => void;
   onClose: () => void;
   onDuplicate?: () => void;
@@ -66,7 +69,7 @@ function stripAnsi(input: string): string {
 
 const LIVE_BUFFER_LIMIT = 8192;
 
-export function TerminalPane({ client, host, active, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
+export function TerminalPane({ client, host, active, visible = true, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const liveBufferRef = React.useRef<HTMLPreElement | null>(null);
   const liveTextRef = React.useRef<string>("");
@@ -75,6 +78,13 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
   const searchRef = React.useRef<SearchAddon | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
   const activeRef = React.useRef(active);
+  const shownRef = React.useRef(active && visible);
+  React.useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+  React.useEffect(() => {
+    shownRef.current = active && visible;
+  }, [active, visible]);
   const searchOpenRef = React.useRef(false);
   const copyTipTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -229,9 +239,6 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
 
   /* ---------------- 同步 ref（在 effect 中更新，避免渲染期写 ref） ---------------- */
   React.useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
-  React.useEffect(() => {
     searchOpenRef.current = searchOpen;
   }, [searchOpen]);
 
@@ -288,6 +295,8 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     if (!el) return;
 
     const term = new XTerm({
+      // xterm 6 的 registerDecoration（addon-search 的匹配高亮装饰）属于 proposed API，必须显式开启
+      allowProposedApi: true,
       cursorBlink: true,
       cursorStyle: "bar",
       cursorInactiveStyle: "outline",
@@ -490,7 +499,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     const schedule = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (activeRef.current) {
+        if (shownRef.current) {
           fitAndSync();
           termRef.current?.refresh(0, (termRef.current?.rows ?? 1) - 1);
         }
@@ -499,7 +508,7 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     const ro = new ResizeObserver(schedule);
     ro.observe(el);
     const onWinResize = () => {
-      if (activeRef.current) schedule();
+      if (shownRef.current) schedule();
     };
     window.addEventListener("resize", onWinResize);
     return () => {
@@ -509,10 +518,13 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
     };
   }, [fitAndSync]);
 
-  // 标签激活时：重新 fit + 刷新 + 聚焦
+  // 标签激活或工作区重新可见时：重新 fit + 刷新 + 聚焦（切换视图时 xterm 实例保持常驻，历史不丢失）
   React.useEffect(() => {
-    if (!active) return;
-    const t = window.setTimeout(() => {
+    if (!active || !visible) return;
+    // 先同步 activeRef，确保随后的 ResizeObserver 回调能看到最新可见状态
+    activeRef.current = true;
+    shownRef.current = true;
+    const t1 = window.setTimeout(() => {
       fitAndSync();
       const term = termRef.current;
       if (term) {
@@ -520,9 +532,13 @@ export function TerminalPane({ client, host, active, onActivate, onClose, onDupl
         if (!searchOpenRef.current) term.focus();
       }
       if (searchOpenRef.current) searchInputRef.current?.focus();
-    }, 30);
-    return () => window.clearTimeout(t);
-  }, [active, fitAndSync]);
+    }, 40);
+    const t2 = window.setTimeout(() => fitAndSync(), 220);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [active, visible, fitAndSync]);
 
   /* ---------------- 计时器 ---------------- */
   React.useEffect(() => {

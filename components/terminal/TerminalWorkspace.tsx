@@ -25,6 +25,8 @@ export interface TerminalWorkspaceProps {
   activeTabId: string | null;
   hosts: HostPublic[];
   fullscreen: boolean;
+  /** 工作区是否可见（切换到其它视图时为 false，但终端实例与连接保持常驻） */
+  visible?: boolean;
   onToggleFullscreen: () => void;
   onActivateTab: (tabId: string) => void;
   onCloseTab: (tabId: string) => void;
@@ -53,6 +55,7 @@ export function TerminalWorkspace({
   activeTabId,
   hosts,
   fullscreen,
+  visible = true,
   onToggleFullscreen,
   onActivateTab,
   onCloseTab,
@@ -259,6 +262,7 @@ export function TerminalWorkspace({
             client={tab.client}
             host={tab.host}
             active={tab.tabId === activeTabId}
+            visible={visible}
             onActivate={() => onActivateTab(tab.tabId)}
             onClose={() => onCloseTab(tab.tabId)}
             onDuplicate={() => onDuplicateTab(tab.tabId)}
