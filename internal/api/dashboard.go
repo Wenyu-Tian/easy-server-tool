@@ -6,6 +6,7 @@ import (
 	"os"
 	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -71,6 +72,12 @@ func systemMetrics() map[string]any {
 		return dashLastData
 	}
 	cur := readCPUSnap()
+	if dashPrev.total == 0 && cur.total > 0 {
+		// First sample: take a short second reading (like the Node version's
+		// 150ms sample) so the CPU percentage is meaningful immediately.
+		time.Sleep(80 * time.Millisecond)
+		cur = readCPUSnap()
+	}
 	if dashPrev.total > 0 && cur.total > dashPrev.total {
 		dt := float64(cur.total - dashPrev.total)
 		di := float64(cur.idle - dashPrev.idle)
@@ -206,6 +213,12 @@ func (s *Server) handleDashboardOverview(w http.ResponseWriter, r *http.Request)
 	for _, g := range grpOrder {
 		byGroup = append(byGroup, *grpMap[g])
 	}
+	sort.SliceStable(byGroup, func(i, j int) bool {
+		if byGroup[i].Count != byGroup[j].Count {
+			return byGroup[i].Count > byGroup[j].Count
+		}
+		return byGroup[i].Group < byGroup[j].Group
+	})
 	limitHosts := []models.HostPublic{}
 	if len(hosts) > 0 {
 		limitHosts = append(limitHosts, hosts[:min(len(hosts), 200)]...)
@@ -246,7 +259,15 @@ func (s *Server) handleDashboardOverview(w http.ResponseWriter, r *http.Request)
 	})
 }
 
-var loadRe = regexp.MustCompile(`load averages?:\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)`)
+var (
+	loadRe   = regexp.MustCompile(`(?i)load averages?:\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)`)
+	upRe     = regexp.MustCompile(`(?i)\bup\s+(.*?)(?:,\s*\d+\s+users?|\s+load averages?:|$)`)
+	upDayRe  = regexp.MustCompile(`(?i)(\d+)\s+days?`)
+	upHMRe   = regexp.MustCompile(`(\d+):(\d+)`)
+	upMinRe  = regexp.MustCompile(`(?i)(\d+)\s+min`)
+	pctRe    = regexp.MustCompile(`\d+(?:\.\d+)?%`)
+	dfTailRe = regexp.MustCompile(`^\d+(?:\.\d+)?%$`)
+)
 
 func parseRemoteStats(output string) map[string]any {
 	now := time.Now().UnixMilli()
@@ -274,6 +295,26 @@ func parseRemoteStats(output string) map[string]any {
 			c, _ := strconv.ParseFloat(m[3], 64)
 			stats["loadAvg"] = []float64{a, b, c}
 		}
+		if m := upRe.FindStringSubmatch(line); m != nil {
+			up := strings.TrimSpace(m[1])
+			var sec int
+			if dm := upDayRe.FindStringSubmatch(up); dm != nil {
+				d, _ := strconv.Atoi(dm[1])
+				sec += d * 86400
+			}
+			hm := upHMRe.FindStringSubmatch(up)
+			if hm != nil {
+				h, _ := strconv.Atoi(hm[1])
+				mi, _ := strconv.Atoi(hm[2])
+				sec += h*3600 + mi*60
+			} else if mm := upMinRe.FindStringSubmatch(up); mm != nil {
+				mi, _ := strconv.Atoi(mm[1])
+				sec += mi * 60
+			}
+			if sec > 0 {
+				stats["uptimeSec"] = sec
+			}
+		}
 	}
 	for _, l := range strings.Split(freeText, "\n") {
 		l = strings.TrimSpace(l)
@@ -290,12 +331,20 @@ func parseRemoteStats(output string) map[string]any {
 			}
 			if len(nums) >= 3 {
 				stats["memTotalMb"] = nums[0]
-				stats["memUsedMb"] = nums[1]
 				stats["memFreeMb"] = nums[2]
 				avail := nums[2]
 				if len(nums) >= 6 && nums[5] >= 0 {
 					avail = nums[5]
 				}
+				used := nums[1]
+				if len(nums) >= 6 {
+					// Align with Linux `free`'s used column: total - available.
+					used = nums[0] - avail
+					if used < 0 {
+						used = 0
+					}
+				}
+				stats["memUsedMb"] = used
 				stats["memAvailableMb"] = avail
 				if nums[0] > 0 {
 					stats["memPercent"] = round1(float64(nums[0]-avail) / nums[0] * 100)
@@ -312,14 +361,15 @@ func parseRemoteStats(output string) map[string]any {
 	}
 	if len(lines) >= 2 {
 		f := strings.Fields(lines[len(lines)-1])
-		// Filesystem Size Used Avail Use% Mounted
-		if len(f) >= 5 {
-			stats["diskTotal"] = f[1]
-			stats["diskUsed"] = f[2]
-			stats["diskAvail"] = f[3]
-			stats["diskPercent"] = parsePct(f[4])
-			if len(f) >= 6 {
-				stats["diskMount"] = f[5]
+		// Filesystem Size Used Avail Use% Mounted on (filesystem name may contain spaces -> last 6 cols)
+		if len(f) >= 6 {
+			tail := f[len(f)-6:]
+			if dfTailRe.MatchString(tail[4]) && pctRe.MatchString(tail[4]) {
+				stats["diskTotal"] = tail[1]
+				stats["diskUsed"] = tail[2]
+				stats["diskAvail"] = tail[3]
+				stats["diskPercent"] = parsePct(tail[4])
+				stats["diskMount"] = tail[5]
 			}
 		}
 	}
@@ -343,7 +393,7 @@ func (s *Server) handleHostStats(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	c, _, err := s.dialHost(body.HostID, 8*time.Second)
 	if err != nil {
-		writeJSON(w, 200, map[string]any{"hostId": body.HostID, "ok": false, "stats": nil, "error": err.Error()})
+		writeJSON(w, 200, map[string]any{"hostId": body.HostID, "ok": false, "stats": nil, "error": err.Error(), "latencyMs": time.Since(start).Milliseconds()})
 		return
 	}
 	defer c.Close()

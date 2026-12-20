@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
 	"sort"
 	"strings"
 
@@ -27,7 +28,9 @@ func NormalizeTags(raw json.RawMessage) []string {
 	}
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
-		arr = strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == '，' })
+		arr = strings.FieldsFunc(s, func(r rune) bool {
+			return r == ',' || r == '，' || r == ';' || r == '；' || r == '\n' || r == '\r'
+		})
 	} else {
 		_ = json.Unmarshal(raw, &arr)
 	}
@@ -38,10 +41,11 @@ func NormalizeTags(raw json.RawMessage) []string {
 		if r := []rune(t); len(r) > 20 {
 			t = string(r[:20])
 		}
-		if t == "" || seen[t] {
+		key := strings.ToLower(t)
+		if t == "" || seen[key] {
 			continue
 		}
-		seen[t] = true
+		seen[key] = true
 		out = append(out, t)
 		if len(out) >= 10 {
 			break
@@ -109,6 +113,9 @@ func (s *Store) CreateSnippet(in SnippetInput) (*models.Snippet, string, int, er
 	if cmd == "" {
 		return nil, "命令内容不能为空", 400, nil
 	}
+	if len([]rune(cmd)) > 8000 {
+		return nil, "命令内容不能超过 8000 个字符", 400, nil
+	}
 	ts := NowISO()
 	m := models.Snippet{ID: NewID("snip"), Name: truncRunes(name, 80), Command: cmd, Category: "通用", Tags: []string{}, AppendEnter: true, ActionMode: "send", CreatedAt: ts, UpdatedAt: ts}
 	if in.Description != nil {
@@ -158,6 +165,9 @@ func (s *Store) UpdateSnippet(id string, in SnippetInput) (*models.Snippet, stri
 		v := strings.TrimSpace(*in.Command)
 		if v == "" {
 			return nil, "命令内容不能为空", 400, nil
+		}
+		if len([]rune(v)) > 8000 {
+			return nil, "命令内容不能超过 8000 个字符", 400, nil
 		}
 		cur.Command = v
 	}
@@ -223,7 +233,7 @@ func truncRunes(s string, n int) string {
 // ---------------- Settings ----------------
 
 func (s *Store) GetSettings() map[string]any {
-	out := map[string]any{"recordingEnabled": true}
+	out := map[string]any{"recordingEnabled": strings.TrimSpace(os.Getenv("SESSION_RECORDING")) != "false"}
 	rows, err := s.DB.Query(`SELECT key, value FROM settings`)
 	if err != nil {
 		return out

@@ -45,6 +45,9 @@ func parseKey(raw string) []byte {
 	if b, err := base64.StdEncoding.DecodeString(v); err == nil && len(b) == 32 {
 		return b
 	}
+	if b, err := base64.RawStdEncoding.DecodeString(v); err == nil && len(b) == 32 {
+		return b
+	}
 	sum := sha256.Sum256([]byte(v))
 	return sum[:]
 }
@@ -77,6 +80,12 @@ func getKey() ([]byte, error) {
 			_ = keyDst(raw)
 		}
 		_ = os.Setenv("CONSOLE_ENCRYPTION_KEY", raw)
+	} else if keySrc != nil && keyDst != nil {
+		// Persist an env-provided key into SQLite meta (same as the Node version),
+		// so the database stays decryptable after restart without the env var.
+		if v, err := keySrc(); err == nil && strings.TrimSpace(v) == "" {
+			_ = keyDst(raw)
+		}
 	}
 	k := parseKey(raw)
 	if len(k) != 32 {
@@ -150,6 +159,14 @@ func DecryptSecret(payload string) (string, error) {
 	data, err := base64.StdEncoding.DecodeString(parts[2])
 	if err != nil {
 		return "", errors.New("密文格式无效")
+	}
+	// gcm.Open panics when the nonce is not 12 bytes or the tag is not 16 bytes;
+	// validate so corrupted ciphertext yields an error instead of crashing the server.
+	if len(iv) != 12 {
+		return "", errors.New("密文格式无效")
+	}
+	if len(tag) != 16 {
+		return "", errors.New("解密失败：密钥不匹配或密文已损坏")
 	}
 	k, err := getKey()
 	if err != nil {

@@ -189,6 +189,9 @@ func Open(dataDir string) (*Store, error) {
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
 	}
 	s := &Store{DB: db, Path: p}
+	// Re-resolve the master key for the newly opened database (tests may open
+	// several stores in one process with different CONSOLE_ENCRYPTION_KEY values).
+	crypto.Reset()
 	crypto.Configure(
 		func() (string, error) { return s.GetMeta("encryption_key") },
 		func(v string) error { return s.SetMeta("encryption_key", v) },

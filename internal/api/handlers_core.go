@@ -209,14 +209,15 @@ func (s *Server) handleDeleteSnippet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSeedSnippets(w http.ResponseWriter, r *http.Request) {
 	existing, _ := s.DB.ListSnippets()
-	have := map[string]bool{}
+	haveNames := map[string]bool{}
+	haveCmds := map[string]bool{}
 	for _, e := range existing {
-		have[e.Name] = true
-		have[e.Command] = true
+		haveNames[strings.ToLower(e.Name)] = true
+		haveCmds[strings.TrimSpace(e.Command)] = true
 	}
 	added, skipped := 0, 0
 	for _, p := range presetSnippets {
-		if have[p.Name] || have[p.Command] {
+		if haveNames[strings.ToLower(p.Name)] || haveCmds[strings.TrimSpace(p.Command)] {
 			skipped++
 			continue
 		}
@@ -225,7 +226,12 @@ func (s *Server) handleSeedSnippets(w http.ResponseWriter, r *http.Request) {
 		rr := json.RawMessage(raw)
 		if _, msg, _, err := s.DB.CreateSnippet(store.SnippetInput{Name: &name, Command: &cmd, Description: &desc, Category: &cat, Tags: &rr}); err == nil && msg == "" {
 			added++
+			haveNames[strings.ToLower(p.Name)] = true
+			haveCmds[strings.TrimSpace(p.Command)] = true
 		}
+	}
+	if added > 0 {
+		s.audit("snippet", "加载了 "+strconv.Itoa(added)+" 条示例快捷命令", "", "", map[string]any{"action": "seed", "added": added, "skipped": skipped})
 	}
 	all, _ := s.DB.ListSnippets()
 	writeJSON(w, 200, map[string]any{"ok": true, "added": added, "skipped": skipped, "snippets": all})
@@ -290,10 +296,12 @@ func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDeleteSession(w http.ResponseWriter, r *http.Request) {
 	id := pathParam(r, "id")
-	if s.wsHub.closeSession(id, "管理员终止会话") {
-		// closing is async; still remove log/summary
+	active := s.wsHub.closeSession(id, "管理员终止会话")
+	removed, _ := s.DB.DeleteSession(id)
+	if !removed && !active {
+		writeErr(w, 404, "会话不存在")
+		return
 	}
-	_, _ = s.DB.DeleteSession(id)
 	writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 }
 
@@ -306,9 +314,23 @@ func (s *Server) handleSessionLog(w http.ResponseWriter, r *http.Request) {
 	}
 	out, trunc := s.DB.ReadSessionOutput(id)
 	if queryStr(r, "download", "") == "1" {
+		ended := sess.EndedAt
+		if ended == "" {
+			ended = "-"
+		}
+		reason := sess.CloseReason
+		if reason == "" {
+			reason = "-"
+		}
+		text := "# NEBULA Console 会话录制日志\n" +
+			"# 主机: " + sess.HostName + " (" + sess.Username + "@" + sess.Host + ":" + strconv.Itoa(sess.Port) + ")\n" +
+			"# 开始: " + sess.StartedAt + "\n" +
+			"# 结束: " + ended + "\n" +
+			"# 关闭原因: " + reason + "\n\n" + out
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+id+`.log"`)
-		_, _ = w.Write([]byte(out))
+		w.Header().Set("Content-Disposition", `attachment; filename="session-`+id+`.log"`)
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write([]byte(text))
 		return
 	}
 	writeJSON(w, 200, map[string]any{"session": sess, "output": out, "truncated": trunc})

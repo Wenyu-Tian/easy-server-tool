@@ -14,7 +14,10 @@ const MaxAuditEvents = 2000
 // AppendAudit writes an audit event directly to SQLite. Never fails the caller.
 func (s *Store) AppendAudit(in models.AuditEventInput) models.AuditEvent {
 	ev := models.AuditEvent{ID: NewID("aud"), TS: NowISO(), Type: "system", Message: ""}
-	if t := strings.TrimSpace(in.Type); t != "" {
+	if t := strings.ToLower(strings.TrimSpace(in.Type)); t != "" {
+		if r := []rune(t); len(r) > 32 {
+			t = string(r[:32])
+		}
 		ev.Type = t
 	}
 	msg := strings.TrimSpace(in.Message)
@@ -51,7 +54,7 @@ func (s *Store) AppendAudit(in models.AuditEventInput) models.AuditEvent {
 		}
 	}
 	if ev.Message == "" {
-		ev.Message = "(空)"
+		ev.Message = "（无描述）"
 	}
 	_, err := s.DB.Exec(`INSERT INTO audit_events(id,ts,type,message,host_id,host_name,meta) VALUES(?,?,?,?,?,?,?)`,
 		ev.ID, ev.TS, ev.Type, ev.Message, ev.HostID, ev.HostName, metaStr)
