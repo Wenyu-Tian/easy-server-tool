@@ -130,7 +130,7 @@ node -e 'import("./lib/server/sqlite.mjs").then(m=>console.log(m.backupDatabase(
 - **无需改动**：继续使用 `lib/server/paths.mjs` 的 `dataFile/readJsonFile/writeFileAtomic` 或 `store.mjs/auditStore.mjs` 即可，底层已透明落 SQLite。
 - **不要直接 `fs.readFileSync(path.join(ROOT,"data","*.json"))`**：新数据只存在于 `data/nebula.db` 中，磁盘上不再有这些 JSON 文件。需要读数据请用 `readJsonFile(dataFile("xxx.json"), fallback)` / `readTextFile` / `dataFileExists`（均来自 `lib/server/paths.mjs`），或调用对应模块的 API。
   - 已按此方式适配的脚本：`scripts/verify-ops.mjs`（Worker E 更新）；`scripts/verify-sqlite.mjs`（Worker F 新增）。
-  - **尚未适配**：`scripts/verify.mjs` 中有 4 处直接 `fs.readFileSync(path.join(ROOT, "data", "hosts.json"))` 断言密文（`verify.mjs:464, 501, 550` 附近）。该脚本不归本 worker 修改，迁移后这些断言会因文件不存在而失败；建议改为 `readJsonFile(dataFile("hosts.json"), { hosts: [] })` 或读取 `data/nebula.db` 的 `kv['hosts.json']`（与 `verify-ops.mjs` 的改法一致）。`scripts/verify-panels.mjs`、`scripts/ui-verify.mjs` 仅走 HTTP API，不受影响。
+  - **尚未适配**：`scripts/verify.mjs` 中有 4 处直接 `fs.readFileSync(path.join(ROOT, "data", "hosts.json"))` 断言密文（第 464、501、550 行附近）。该脚本不归本 worker 修改，迁移后这些断言会因文件不存在而失败；建议改为 `readJsonFile(dataFile("hosts.json"), { hosts: [] })` 或读取 `data/nebula.db` 的 `kv['hosts.json']`（与 `verify-ops.mjs` 的改法一致）。`scripts/verify-panels.mjs`、`scripts/ui-verify.mjs` 仅走 HTTP API，不受影响。
   - 测试脚本若要隔离数据，请设置独立 `DATA_DIR`（如 `/tmp/...`）启动服务，避免污染 `data/nebula.db`。
 - **缓存**：`store.mjs` / `auditStore.mjs` / `forward/rules.mjs` / `storage/store.mjs` 仍使用 `globalThis` 内存缓存；在服务进程内部通过模块 API 读写始终一致。跨进程（例如服务运行中由外部脚本直接改 DB）不会自动失效缓存，与迁移前的 JSON 文件行为相同；可调用各自 `invalidate*Cache()`，或重启服务。
 - **数据库文件权限**：`data/` 目录权限 `700`；`nebula.db` 由 SQLite 创建，遵循进程 umask（默认 `644`，与旧 JSON 的 `600` 不同，如需更严格可手动 `chmod 600 data/nebula.db*` 或依赖目录 `700` 保护）。主机密码/私钥、网盘 Secret 仍为 AES-256-GCM 密文（`enc:v1:`）。
@@ -140,6 +140,7 @@ node -e 'import("./lib/server/sqlite.mjs").then(m=>console.log(m.backupDatabase(
 ## 7. 验证脚本 `scripts/verify-sqlite.mjs`
 
 ```bash
+npm run verify:sqlite                       # 等价于 node scripts/verify-sqlite.mjs
 node scripts/verify-sqlite.mjs              # 自动 next build + 启动 PORT=3100 服务，测试结束后清理 /tmp/nebula-sqlite-test
 node scripts/verify-sqlite.mjs --no-build   # 复用已有 .next
 node scripts/verify-sqlite.mjs --keep-data  # 保留测试 DATA_DIR 便于手动查看
@@ -157,4 +158,5 @@ node scripts/verify-sqlite.mjs --keep-data  # 保留测试 DATA_DIR 便于手动
 - 不支持多进程同时写同一 `DATA_DIR` 之外的分布式场景；同一 `DATA_DIR` 下多进程访问依赖 SQLite WAL + `busy_timeout=5000`，但各进程的 `globalThis` 内存缓存彼此独立（与迁移前一致）。
 - 直接修改 `data/*.json` 来注入数据的旧做法不再生效；数据在 `nebula.db` 中，应通过 API / 模块函数修改，或在停服后用 SQLite 工具修改 `kv` 表。
 - `legacy-json-backup/` 不会自动清理；确认迁移无误后可手动删除（其中包含旧密文，仍受目录权限保护）。
-- `scripts/verify.mjs` 的 3 处 `data/hosts.json` 直读断言尚未适配（该脚本不在 Worker F 可修改范围内），见第 6 节。
+- `scripts/verify.mjs` 的 4 处 `data/hosts.json` 直读断言尚未适配（该脚本不在 Worker F 可修改范围内），见第 6 节。
+- 既有验证结果：`scripts/verify-ops.mjs`（Worker E，已用 `paths.mjs` 的 `dataFile/readJsonFile/dataFileExists` 适配 SQLite）在独立 `DATA_DIR=/tmp/nebula-ops-test` 下针对 SQLite 后端运行 **52 项全部 PASS**（含转发、批量历史落 `kv['batch-history.json']`、审计与清理，结束时数据目录仅存 `nebula.db`）；`scripts/verify-sqlite.mjs` 20 项全部 PASS。`scripts/verify.mjs` 因上述直读断言未运行完整通过，`scripts/verify-panels.mjs` / `scripts/ui-verify.mjs` 仅走 HTTP，本次未重跑（UI 校验由 Worker C 负责）。

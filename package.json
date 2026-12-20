@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "verify": "node scripts/verify.mjs",
-    "verify:ui": "node scripts/ui-verify.mjs"
+    "verify:ui": "node scripts/ui-verify.mjs",
+    "verify:sqlite": "node scripts/verify-sqlite.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
