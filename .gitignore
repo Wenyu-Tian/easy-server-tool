@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# runtime data (hosts, encrypted secrets, logs, auto-generated key)
+data/
+.env.local
+.env.*.local
+
+# verification artifacts
+/tmp/
+*.log
+npm-debug.log*
+.DS_Store
