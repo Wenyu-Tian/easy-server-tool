@@ -44,7 +44,7 @@
 - 辅助：`components/panels/files/fileUtils.ts`、`kind-icons.tsx`、`components/panels/software/install-stream.ts`（NDJSON 流客户端）。
 
 ### 测试脚本
-- `scripts/verify-panels.mjs`：真实 SSH（`ubuntu@127.0.0.1`）端到端 API 测试（27 项，含 SFTP 全部操作、中文/特殊字符文件名、zip 校验、检测版本、jq 流式重装、取消）。用法：`BASE_URL=http://127.0.0.1:<port> node scripts/verify-panels.mjs`。
+- `scripts/verify-panels.mjs`：真实 SSH（`ubuntu@127.0.0.1`）端到端 API 测试（28 项，含 SFTP 全部操作、中文/特殊字符文件名、zip 校验、检测版本、jq 流式重装、取消）。用法：`BASE_URL=http://127.0.0.1:<port> node scripts/verify-panels.mjs`。
 - 截图：`docs/screenshots/B-*.png`。
 
 ## 2. 挂载方式（已与 ConsoleShell 对齐）
@@ -63,7 +63,7 @@
 
 ### 软件中心
 `software-root`、`software-host-select`（自定义搜索组合框按钮，点击展开 `software-host-options`，选项 `software-host-option-<hostId>`；**不是** `<select>`）、`software-check-all`、`software-host-status`、`software-check-error`、`software-check-retry`、`software-summary`、`software-category-all|<id>`、`software-search-input`、`software-only-missing`、`software-grid`、`software-loading-skeleton`、`software-empty-state`。
-工具卡片：`tool-card-<id>`（`data-installed`）、`tool-status-<id>`、`tool-install-<id>`。
+工具卡片：`tool-card-<id>`（`data-installed`）、`tool-status-<id>`、`tool-install-<id>`（未安装显示「一键安装」，已安装显示「校验安装」：已在主机上存在时跳过重复下载，直接验证版本并返回 `done` 事件）。
 日志面板：`install-log-panel`、`install-log`、`install-log-copy`、`install-log-close`、`install-log-restore`、`install-status-bar`、`install-cancel-button`、`install-retry-button`。完成状态条含文案「安装成功 · 安装完成」。
 
 ## 4. 审计
