@@ -1,0 +1,315 @@
+// Package api contains the HTTP/WebSocket server for NEBULA Console (Go backend).
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/nebula-console/nebula/internal/config"
+	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/sshpkg"
+	"github.com/nebula-console/nebula/internal/store"
+)
+
+// Server holds shared dependencies for all handlers.
+type Server struct {
+	Cfg      *config.Config
+	DB       *store.Store
+	WebFS    fs.FS
+	Mux      *http.ServeMux
+	started  time.Time
+	// extension state (forward, batch, storage)
+	fwd    *forwardManager
+	ops    *opsState
+	storeS *storageState
+	wsHub  *terminalHub
+}
+
+// New creates a Server and wires all routes.
+func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
+	s := &Server{Cfg: cfg, DB: db, WebFS: webFS, Mux: http.NewServeMux(), started: time.Now()}
+	s.fwd = newForwardManager(s)
+	s.ops = newOpsState(s)
+	s.storeS = newStorageState(s)
+	s.wsHub = newTerminalHub(s)
+	s.routes()
+	return s
+}
+
+func (s *Server) Handler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "same-origin")
+		s.Mux.ServeHTTP(w, r)
+	})
+}
+
+/* ---------------- response helpers ---------------- */
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func writeErr(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]any{"error": msg})
+}
+
+func writeErrWith(w http.ResponseWriter, status int, msg string, extra map[string]any) {
+	m := map[string]any{"error": msg}
+	for k, v := range extra {
+		m[k] = v
+	}
+	writeJSON(w, status, m)
+}
+
+func readJSONBody(r *http.Request, dst any) error {
+	if r.Body == nil {
+		return errors.New("请求体为空")
+	}
+	defer r.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(r.Body, 32<<20))
+	if err != nil {
+		return err
+	}
+	if len(strings.TrimSpace(string(data))) == 0 {
+		return errors.New("请求体为空")
+	}
+	if err := json.Unmarshal(data, dst); err != nil {
+		return errors.New("请求体不是合法的 JSON")
+	}
+	return nil
+}
+
+func pathParam(r *http.Request, name string) string {
+	return r.PathValue(name)
+}
+
+func queryStr(r *http.Request, key, def string) string {
+	if v := r.URL.Query().Get(key); v != "" {
+		return v
+	}
+	return def
+}
+
+func clientIP(r *http.Request) string {
+	if f := r.Header.Get("X-Forwarded-For"); f != "" {
+		return strings.TrimSpace(strings.Split(f, ",")[0])
+	}
+	return r.RemoteAddr
+}
+
+/* ---------------- audit helper ---------------- */
+
+func (s *Server) audit(typ, message, hostID, hostName string, meta map[string]any) {
+	s.DB.AppendAudit(models.AuditEventInput{Type: typ, Message: message, HostID: hostID, HostName: hostName, Meta: meta})
+}
+
+/* ---------------- host credential helper ---------------- */
+
+func (s *Server) hostCreds(id string) (*models.HostRecord, error) {
+	rec, err := s.DB.GetHostCredentials(id)
+	if err != nil {
+		return nil, err
+	}
+	if rec == nil {
+		return nil, errors.New("主机不存在")
+	}
+	return rec, nil
+}
+
+func (s *Server) dialHost(id string, timeout time.Duration) (*sshpkg.Conn, *models.HostRecord, error) {
+	rec, err := s.hostCreds(id)
+	if err != nil {
+		return nil, nil, err
+	}
+	opts := sshpkg.DefaultOptions
+	if timeout > 0 {
+		opts.ConnectTimeout = timeout
+	}
+	if s.Cfg != nil && s.Cfg.SSHKeepAliveMs > 0 {
+		opts.KeepAliveEvery = time.Duration(s.Cfg.SSHKeepAliveMs) * time.Millisecond
+		opts.KeepAliveMax = s.Cfg.SSHKeepAliveCountMax
+	}
+	c, err := sshpkg.Dial(rec, opts)
+	if err != nil {
+		return nil, rec, err
+	}
+	return c, rec, nil
+}
+
+/* ---------------- routing ---------------- */
+
+func (s *Server) routes() {
+	m := s.Mux
+	// health / meta
+	m.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"ok": true, "version": s.Cfg.Version, "godVersion": runtime.Version(), "uptimeSec": int(time.Since(s.started).Seconds()), "dataDir": s.Cfg.DataDir, "dbPath": s.DB.Path})
+	})
+	m.HandleFunc("GET /api/hosts", s.handleListHosts)
+	m.HandleFunc("POST /api/hosts", s.handleCreateHost)
+	m.HandleFunc("GET /api/hosts/{id}", s.handleGetHost)
+	m.HandleFunc("PATCH /api/hosts/{id}", s.handleUpdateHost)
+	m.HandleFunc("PUT /api/hosts/{id}", s.handleUpdateHost)
+	m.HandleFunc("DELETE /api/hosts/{id}", s.handleDeleteHost)
+	m.HandleFunc("POST /api/hosts/{id}/test", s.handleTestHost)
+
+	m.HandleFunc("GET /api/snippets", s.handleListSnippets)
+	m.HandleFunc("POST /api/snippets", s.handleCreateSnippet)
+	m.HandleFunc("POST /api/snippets/seed", s.handleSeedSnippets)
+	m.HandleFunc("GET /api/snippets/{id}", s.handleGetSnippet)
+	m.HandleFunc("PUT /api/snippets/{id}", s.handleUpdateSnippet)
+	m.HandleFunc("PATCH /api/snippets/{id}", s.handleUpdateSnippet)
+	m.HandleFunc("DELETE /api/snippets/{id}", s.handleDeleteSnippet)
+
+	m.HandleFunc("GET /api/audit", s.handleListAudit)
+	m.HandleFunc("POST /api/audit", s.handleCreateAudit)
+	m.HandleFunc("DELETE /api/audit", s.handleClearAudit)
+
+	m.HandleFunc("GET /api/sessions", s.handleListSessions)
+	m.HandleFunc("DELETE /api/sessions/{id}", s.handleDeleteSession)
+	m.HandleFunc("GET /api/sessions/{id}/log", s.handleSessionLog)
+
+	m.HandleFunc("GET /api/dashboard/overview", s.handleDashboardOverview)
+	m.HandleFunc("POST /api/dashboard/host-stats", s.handleHostStats)
+
+	// files (SFTP)
+	m.HandleFunc("GET /api/files/list", s.handleFilesList)
+	m.HandleFunc("GET /api/files/download", s.handleFilesDownload)
+	m.HandleFunc("POST /api/files/upload", s.handleFilesUpload)
+	m.HandleFunc("POST /api/files/mkdir", s.handleFilesMkdir)
+	m.HandleFunc("POST /api/files/rename", s.handleFilesRename)
+	m.HandleFunc("POST /api/files/delete", s.handleFilesDelete)
+	m.HandleFunc("GET /api/files/zip", s.handleFilesZip)
+
+	// software center
+	m.HandleFunc("GET /api/install/tools", s.handleInstallTools)
+	m.HandleFunc("GET /api/install/check", s.handleInstallCheck)
+	m.HandleFunc("POST /api/install/check", s.handleInstallCheck)
+	m.HandleFunc("POST /api/install/run", s.handleInstallRun)
+
+	// forwards
+	m.HandleFunc("GET /api/forward/rules", s.handleForwardListRules)
+	m.HandleFunc("POST /api/forward/rules", s.handleForwardCreateRule)
+	m.HandleFunc("GET /api/forward/rules/{id}", s.handleForwardGetRule)
+	m.HandleFunc("PATCH /api/forward/rules/{id}", s.handleForwardUpdateRule)
+	m.HandleFunc("PUT /api/forward/rules/{id}", s.handleForwardUpdateRule)
+	m.HandleFunc("DELETE /api/forward/rules/{id}", s.handleForwardDeleteRule)
+	m.HandleFunc("POST /api/forward/rules/{id}/start", s.handleForwardStart)
+	m.HandleFunc("POST /api/forward/rules/{id}/stop", s.handleForwardStop)
+	m.HandleFunc("POST /api/forward/rules/{id}/restart", s.handleForwardRestart)
+	m.HandleFunc("GET /api/forward/status", s.handleForwardStatus)
+
+	// batch
+	m.HandleFunc("POST /api/batch/run", s.handleBatchRun)
+	m.HandleFunc("GET /api/batch/executions", s.handleBatchList)
+	m.HandleFunc("GET /api/batch/executions/{id}", s.handleBatchGet)
+	m.HandleFunc("POST /api/batch/executions/{id}/cancel", s.handleBatchCancel)
+
+	// storage
+	m.HandleFunc("GET /api/storage/connections", s.handleStorageListConns)
+	m.HandleFunc("POST /api/storage/connections", s.handleStorageCreateConn)
+	m.HandleFunc("POST /api/storage/connections/test", s.handleStorageTestDraft)
+	m.HandleFunc("GET /api/storage/connections/{id}", s.handleStorageGetConn)
+	m.HandleFunc("PATCH /api/storage/connections/{id}", s.handleStorageUpdateConn)
+	m.HandleFunc("PUT /api/storage/connections/{id}", s.handleStorageUpdateConn)
+	m.HandleFunc("DELETE /api/storage/connections/{id}", s.handleStorageDeleteConn)
+	m.HandleFunc("POST /api/storage/connections/{id}/test", s.handleStorageTestConn)
+	m.HandleFunc("GET /api/storage/connections/{id}/browse", s.handleStorageBrowse)
+	m.HandleFunc("GET /api/storage/connections/{id}/buckets", s.handleStorageBuckets)
+	m.HandleFunc("POST /api/storage/connections/{id}/upload", s.handleStorageUpload)
+	m.HandleFunc("GET /api/storage/connections/{id}/download", s.handleStorageDownload)
+	m.HandleFunc("POST /api/storage/connections/{id}/mkdir", s.handleStorageMkdir)
+	m.HandleFunc("POST /api/storage/connections/{id}/rename", s.handleStorageRename)
+	m.HandleFunc("POST /api/storage/connections/{id}/delete", s.handleStorageDelete)
+	m.HandleFunc("POST /api/storage/connections/{id}/presign", s.handleStoragePresign)
+	m.HandleFunc("GET /api/storage/remote/list", s.handleStorageRemoteList)
+	m.HandleFunc("GET /api/storage/transfer", s.handleStorageTransferList)
+	m.HandleFunc("POST /api/storage/transfer", s.handleStorageTransferCreate)
+	m.HandleFunc("GET /api/storage/transfer/{jobId}", s.handleStorageTransferGet)
+	m.HandleFunc("POST /api/storage/transfer/{jobId}/cancel", s.handleStorageTransferCancel)
+	m.HandleFunc("GET /api/storage/backups", s.handleStorageListBackups)
+	m.HandleFunc("POST /api/storage/backups", s.handleStorageCreateBackup)
+	m.HandleFunc("GET /api/storage/backups/{id}", s.handleStorageGetBackup)
+	m.HandleFunc("PATCH /api/storage/backups/{id}", s.handleStorageUpdateBackup)
+	m.HandleFunc("PUT /api/storage/backups/{id}", s.handleStorageUpdateBackup)
+	m.HandleFunc("DELETE /api/storage/backups/{id}", s.handleStorageDeleteBackup)
+	m.HandleFunc("POST /api/storage/backups/{id}/run", s.handleStorageRunBackup)
+
+	// terminal WebSocket
+	m.HandleFunc("/ws/terminal", s.handleTerminalWS)
+
+	// unknown API -> JSON 404
+	m.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
+		writeErr(w, 404, "接口不存在")
+	})
+
+	// static web UI (SPA)
+	if s.WebFS != nil {
+		fileServer := http.FileServer(http.FS(s.WebFS))
+		m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				http.Error(w, "method not allowed", 405)
+				return
+			}
+			p := strings.TrimPrefix(filepath.ToSlash(r.URL.Path), "/")
+			if p == "" {
+				p = "index.html"
+			}
+			if f, err := s.WebFS.Open(p); err == nil {
+				st, _ := f.Stat()
+				f.Close()
+				if st != nil && !st.IsDir() {
+					// cache hashed assets
+					if strings.HasPrefix(p, "assets/") {
+						w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+					}
+					fileServer.ServeHTTP(w, r)
+					return
+				}
+			}
+			// SPA fallback -> index.html
+			data, err := fs.ReadFile(s.WebFS, "index.html")
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			_, _ = w.Write(data)
+		})
+	}
+}
+
+// resolveWebFS locates the static frontend directory.
+// Order: NEBULA_WEB_DIR env, embedded FS (if provided), ./dist/web next to cwd, next to executable.
+func ResolveWebDir() string {
+	if d := strings.TrimSpace(os.Getenv("NEBULA_WEB_DIR")); d != "" {
+		return d
+	}
+	cwd, _ := os.Getwd()
+	cands := []string{filepath.Join(cwd, "dist", "web")}
+	if exe, err := os.Executable(); err == nil {
+		exeDir := filepath.Dir(exe)
+		cands = append(cands, filepath.Join(exeDir, "web"), filepath.Join(exeDir, "dist", "web"), filepath.Join(exeDir, "..", "Resources", "web"))
+	}
+	for _, c := range cands {
+		if st, err := os.Stat(c); err == nil && st.IsDir() {
+			return c
+		}
+	}
+	return ""
+}
+
+var _ = log.Printf
