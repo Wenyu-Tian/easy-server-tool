@@ -34,7 +34,7 @@ function parseArgs(argv) {
   const opts = {
     baseUrl: process.env.BASE_URL || "",
     noStart: false,
-    port: Number(process.env.PORT || 3100),
+    port: Number(process.env.UI_VERIFY_PORT || 3317),
     headed: false,
     only: null,
     slowMo: 0,
@@ -244,7 +244,12 @@ async function shot(page, name, { fullPage = false, clip } = {}) {
   shotIndex += 1;
   const filename = `${name}.png`;
   const file = path.join(SHOTS_DIR, filename);
-  await page.screenshot({ path: file, fullPage, clip, animations: "disabled" });
+  try {
+    await page.screenshot({ path: file, fullPage, clip, animations: "disabled", timeout: 30000, caret: "hide" });
+  } catch (err) {
+    // 兜底：禁用动画可能在某些 WebGL/移动视口下等待超时，改用普通截图重试
+    await page.screenshot({ path: file, fullPage, clip, animations: "allow", timeout: 30000 });
+  }
   return filename;
 }
 
@@ -291,12 +296,46 @@ async function waitToast(page, pattern, timeout = 10000) {
 
 async function clickNav(page, view) {
   const nav = page.locator(`[data-testid="nav-${view}"]`).first();
-  if ((await nav.count()) > 0) {
-    await nav.click();
-    return true;
+  try {
+    if ((await nav.count()) > 0 && (await nav.isVisible())) {
+      await nav.click({ timeout: 4000 });
+      return true;
+    }
+  } catch {
+    /* 回退到事件 */
   }
   // 回退：分发导航事件
   await page.evaluate((v) => window.dispatchEvent(new CustomEvent("nebula:navigate", { detail: { view: v } })), view);
+  return false;
+}
+
+/** 悬停侧栏主机项以显示悬停操作按钮，然后点击指定操作（test/edit/delete/test-connect） */
+async function clickHostAction(page, hostId, action, fallbackSelector) {
+  const item = page.locator(`[data-testid="host-item-${hostId}"]`).first();
+  if ((await item.count()) > 0) {
+    await item.scrollIntoViewIfNeeded().catch(() => {});
+    await item.hover().catch(() => {});
+    await page.waitForTimeout(120);
+  }
+  const map = {
+    test: `host-item-test-${hostId}`,
+    edit: `host-item-edit-${hostId}`,
+    delete: `host-item-delete-${hostId}`,
+    files: `host-item-files-${hostId}`,
+    connect: `host-item-connect-${hostId}`,
+  };
+  const target = page.locator(`[data-testid="${map[action]}"]`).first();
+  if ((await target.count()) > 0) {
+    await target.click({ force: true });
+    return true;
+  }
+  if (fallbackSelector) {
+    const fb = page.locator(fallbackSelector).first();
+    if ((await fb.count()) > 0) {
+      await fb.click();
+      return true;
+    }
+  }
   return false;
 }
 
@@ -337,25 +376,50 @@ async function terminalType(page, text, { pressEnter = true } = {}) {
 
 /** 读取活动终端缓冲区的文本（xterm 使用 canvas 渲染，需通过 helper 或剪切板不可行；
  * 这里用终端区域截图 + 可选的 DOM 文本检测） */
+async function readTerminalBuffer(page) {
+  return page.evaluate(() => {
+    // 读取可见 pane 的 live buffer；兼容多个
+    const panes = Array.from(document.querySelectorAll('[data-testid^="terminal-pane-"]'));
+    for (const pane of panes) {
+      const r = pane.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const live = pane.querySelector('[data-testid="terminal-live-buffer"]');
+      if (live) return live.textContent || "";
+      const term = pane.querySelector("[__nebulaTerm]")?.__nebulaTerm;
+      if (term && typeof term.buffer?.active?.length === "number") {
+        let out = "";
+        const buf = term.buffer.active;
+        for (let i = 0; i < buf.length; i++) out += (buf.getLine(i)?.translateToString(true) || "") + "\n";
+        return out;
+      }
+    }
+    return "";
+  });
+}
+
 async function terminalHasText(page, text, timeout = 8000) {
-  // TerminalPane 若提供 data-testid 的隐藏辅助文本或 aria-live 区域则读取；否则返回 false 交给截图人工核对
-  const has = await page.evaluate((needle) => {
-    const el = document.querySelector("[data-terminal-buffer]");
-    if (el && (el.textContent || "").includes(needle)) return true;
-    const live = document.querySelector('[data-testid="terminal-live-buffer"]');
-    if (live && (live.textContent || "").includes(needle)) return true;
-    // 兜底：检查 .xterm-rows（DOM 渲染器时存在）
-    const rows = document.querySelectorAll(".xterm-rows");
-    for (const r of rows) if ((r.textContent || "").includes(needle)) return true;
-    return false;
-  }, text);
-  if (has) return true;
-  await page.waitForTimeout(Math.min(timeout, 1500));
-  return page.evaluate((needle) => {
-    const rows = document.querySelectorAll(".xterm-rows");
-    for (const r of rows) if ((r.textContent || "").includes(needle)) return true;
-    return false;
-  }, text);
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const buf = await readTerminalBuffer(page);
+    if (buf.includes(text)) return true;
+    await page.waitForTimeout(200);
+  }
+  return false;
+}
+
+/** 聚焦当前可见的终端（点击 xterm 屏幕区域或聚焦 helper textarea） */
+async function focusTerminal(page) {
+  const screen = page.locator('[data-testid^="terminal-pane-"]:visible .xterm-screen').first();
+  if ((await screen.count()) > 0) {
+    try {
+      await screen.click({ position: { x: 60, y: 60 }, timeout: 4000 });
+    } catch {
+      await page.locator('[data-testid^="terminal-pane-"]:visible .xterm-helper-textarea').first().focus();
+    }
+  } else {
+    await page.locator(".xterm-helper-textarea").first().focus();
+  }
+  await page.waitForTimeout(200);
 }
 
 /* ------------------------------ 测试场景 ------------------------------ */
@@ -498,15 +562,9 @@ async function runAll(browser) {
   /* ============ 3. 测试连接成功 ============ */
   log("\n[3] 测试连接成功");
   await check("点击测试连接显示成功提示", async () => {
-    const testBtn = page.locator(`[data-testid="host-test-${hostIdHolder.value}"]`).first();
-    if ((await testBtn.count()) === 0) {
-      // 回退：菜单
-      await page.locator(`[data-testid="host-menu-${hostIdHolder.value}"]`).click();
-      await page.locator('[data-testid="host-action-test"]').click();
-    } else {
-      await testBtn.click();
-    }
-    const t = await waitToast(page, /连接成功|在线|延迟/, 20000);
+    const clicked = await clickHostAction(page, hostIdHolder.value, "test");
+    assert(clicked, "未找到测试连接按钮");
+    const t = await waitToast(page, /连接成功/, 20000);
     return t.replace(/\s+/g, " ").slice(0, 80);
   });
   await page.waitForTimeout(1200);
@@ -533,17 +591,12 @@ async function runAll(browser) {
   });
   if (badHost) {
     await check("测试错误端口主机显示友好报错", async () => {
-      const before = consoleErrors.length;
-      const testBtn = page.locator(`[data-testid="host-test-${badHost.id}"]`).first();
-      if ((await testBtn.count()) === 0) {
-        await page.locator(`[data-testid="host-menu-${badHost.id}"]`).click();
-        await page.locator('[data-testid="host-action-test"]').click();
-      } else {
-        await testBtn.click();
-      }
+      const clicked = await clickHostAction(page, badHost.id, "test");
+      assert(clicked, "未找到测试连接按钮");
       // 失败 toast 可能是 error 类型
       const t = await waitToast(page, /失败|无法|拒绝|超时|连接不上|连接被拒/, 20000);
-      // 预期内的失败请求不记入错误统计
+      const body = await page.locator("[data-sonner-toaster]").innerText().catch(() => "");
+      assert(/端口|拒绝|超时|连接|失败/.test(t + body), "报错文案不友好");
       await page.waitForTimeout(300);
       return t.replace(/\s+/g, " ").slice(0, 100);
     });
@@ -556,13 +609,8 @@ async function runAll(browser) {
   log("\n[5] 编辑与删除主机");
   if (badHost) {
     await check("编辑主机并保存", async () => {
-      const editBtn = page.locator(`[data-testid="host-edit-${badHost.id}"]`).first();
-      if ((await editBtn.count()) === 0) {
-        await page.locator(`[data-testid="host-menu-${badHost.id}"]`).click();
-        await page.locator('[data-testid="host-action-edit"]').click();
-      } else {
-        await editBtn.click();
-      }
+      const clicked = await clickHostAction(page, badHost.id, "edit");
+      assert(clicked, "未找到编辑按钮");
       await page.locator('[data-testid="host-dialog"]').waitFor({ state: "visible" });
       await page.locator('[data-testid="input-host-name"]').fill("已编辑的错误主机");
       await page.locator('[data-testid="input-host-notes"]').fill("已通过 UI 编辑");
@@ -579,13 +627,8 @@ async function runAll(browser) {
     pass("截图 09-host-edited", shot09);
 
     await check("删除主机弹出确认框并可取消/确认", async () => {
-      const delBtn = page.locator(`[data-testid="host-delete-${badHost.id}"]`).first();
-      if ((await delBtn.count()) === 0) {
-        await page.locator(`[data-testid="host-menu-${badHost.id}"]`).click();
-        await page.locator('[data-testid="host-action-delete"]').click();
-      } else {
-        await delBtn.click();
-      }
+      let clicked = await clickHostAction(page, badHost.id, "delete");
+      assert(clicked, "未找到删除按钮");
       await page.locator('[data-testid="confirm-dialog"]').waitFor({ state: "visible", timeout: 8000 });
       await page.waitForTimeout(300);
       const shotConfirm = await shot(page, "10-host-delete-confirm");
@@ -593,17 +636,14 @@ async function runAll(browser) {
       // 先取消，确认对话框关闭且主机仍在
       await page.locator('[data-testid="btn-confirm-cancel"]').click();
       await page.locator('[data-testid="confirm-dialog"]').waitFor({ state: "hidden", timeout: 5000 });
+      assert((await page.locator('[data-testid="sidebar-hosts"]').getByText("已编辑的错误主机").count()) > 0, "取消删除后主机不应消失");
       // 再删除并确认
-      if ((await delBtn.count()) === 0) {
-        await page.locator(`[data-testid="host-menu-${badHost.id}"]`).click();
-        await page.locator('[data-testid="host-action-delete"]').click();
-      } else {
-        await delBtn.click();
-      }
+      clicked = await clickHostAction(page, badHost.id, "delete");
+      assert(clicked, "未找到删除按钮（第二次）");
       await page.locator('[data-testid="confirm-dialog"]').waitFor({ state: "visible" });
       await page.locator('[data-testid="btn-confirm"]').click();
       await page.locator('[data-testid="confirm-dialog"]').waitFor({ state: "hidden", timeout: 8000 });
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(600);
       const remaining = await page.locator('[data-testid="sidebar-hosts"]').getByText("已编辑的错误主机").count();
       assert(remaining === 0, "删除后主机仍在侧栏出现");
       return "取消与确认流程正常";
@@ -617,59 +657,82 @@ async function runAll(browser) {
   log("\n[6] 终端 / 多标签 / 搜索 / 断线重连");
   const hostId = hostIdHolder.value;
   await check("点击主机打开终端", async () => {
-    const connectBtn = page.locator(`[data-testid="host-connect-${hostId}"]`).first();
-    if ((await connectBtn.count()) > 0) await connectBtn.click();
-    else await page.locator(`[data-testid="host-item-${hostId}"]`).first().click();
+    const clicked = await clickHostAction(page, hostId, "connect");
+    assert(clicked, "未找到打开终端按钮");
     await page.locator('[data-testid="terminal-workspace"][data-empty="false"]').waitFor({ state: "visible", timeout: 10000 });
     await page.waitForSelector('[data-testid^="terminal-container-"]', { timeout: 10000 });
     return "终端工作区出现";
   });
-  await check("终端会话建立连接", async () => {
-    // 等待 terminal-status 或 tab 状态连接
-    await page.waitForFunction(
-      () => {
-        const pane = document.querySelector('[data-testid^="terminal-pane-"]');
-        if (!pane) return false;
-        return pane.querySelector(".xterm") !== null;
-      },
-      { timeout: 15000 },
+
+  /** 等待终端进入已连接且 shell 提示符就绪 */
+  const waitTerminalReady = async (timeout = 20000) => {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
+      const state = await page.evaluate(() => {
+        const pane = Array.from(document.querySelectorAll('[data-testid^="terminal-pane-"]')).find((p) => {
+          const r = p.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        if (!pane) return { ok: false, reason: "no-pane" };
+        const disconnected = pane.querySelector('[data-testid="terminal-disconnected"]');
+        const connecting = pane.querySelector('[data-testid="terminal-connecting"]');
+        const live = pane.querySelector('[data-testid="terminal-live-buffer"]');
+        const text = live ? live.textContent || "" : "";
+        return {
+          ok: !disconnected && !connecting && text.length > 0,
+          connecting: Boolean(connecting),
+          disconnected: Boolean(disconnected),
+          hasPrompt: /[$#]\s*$/.test(text.trimEnd()) || text.includes("$ "),
+          len: text.length,
+        };
+      });
+      if (state.ok && state.hasPrompt) return state;
+      if (state.ok && !state.connecting && !state.disconnected) {
+        // 已连接但提示符尚未出现时多等一会
+        await page.waitForTimeout(500);
+      } else {
+        await page.waitForTimeout(300);
+      }
+    }
+    throw new Error("终端在超时时间内未进入就绪状态");
+  };
+
+  await check("终端会话建立连接并出现提示符", async () => {
+    const st = await waitTerminalReady(20000);
+    const tabs = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-testid^="terminal-tab-"]'))
+        .filter((t) => !t.getAttribute("data-testid").includes("close"))
+        .map((t) => (t.textContent || "").trim()),
     );
-    // 等待输入框/终端可交互；给 SSH 握手留时间
-    await page.waitForTimeout(3000);
-    const status = await page.evaluate(() => {
-      const tabs = Array.from(document.querySelectorAll('[data-testid^="terminal-tab-"]'));
-      return tabs.map((t) => t.textContent || "").join(" ");
-    });
-    return `标签：${status.trim().slice(0, 60)}`;
+    return `标签：${tabs.join(" / ").slice(0, 60)}；缓冲 ${st.len} 字符`;
   });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
   const shot12 = await shot(page, "12-terminal-connected");
   pass("截图 12-terminal-connected", shot12);
 
-  // 聚焦终端并输入命令
-  const clickTerminal = async () => {
-    const container = page.locator('[data-testid^="terminal-pane-"]:visible [data-testid^="terminal-container-"]').first();
-    await container.click({ position: { x: 200, y: 120 } });
-    await page.waitForTimeout(250);
-  };
-  await clickTerminal();
-  await terminalType(page, "echo hello-nebula");
-  await page.waitForTimeout(900);
-  const hasHello = await terminalHasText(page, "hello-nebula");
-  let shot13;
-  if (!hasHello) {
-    // 尝试聚焦 xterm helper textarea
-    await page.locator(".xterm-helper-textarea").first().focus().catch(() => {});
+  await check("终端输入 echo hello 并看到输出", async () => {
+    await focusTerminal(page);
     await terminalType(page, "echo hello-nebula");
-    await page.waitForTimeout(900);
-  }
-  shot13 = await shot(page, "13-terminal-echo-hello");
-  pass("截图 13-terminal-echo-hello", shot13);
+    const ok = await terminalHasText(page, "hello-nebula", 8000);
+    // 确认是输出行（出现两次：命令回显 + 输出）
+    const buf = await readTerminalBuffer(page);
+    const count = (buf.match(/hello-nebula/g) || []).length;
+    const shot13 = await shot(page, "13-terminal-echo-hello");
+    pass("截图 13-terminal-echo-hello", shot13);
+    assert(ok && count >= 2, `终端缓冲未同时包含命令回显与 hello-nebula 输出（出现 ${count} 次）`);
+    return `hello-nebula 出现 ${count} 次`;
+  });
 
-  await terminalType(page, "ls -la /home/ubuntu | head -n 8");
-  await page.waitForTimeout(1200);
-  const shot14 = await shot(page, "14-terminal-ls-la");
-  pass("截图 14-terminal-ls-la", shot14);
+  await check("终端输入 ls -la 并看到结果", async () => {
+    await focusTerminal(page);
+    await terminalType(page, "ls -la /home/ubuntu | head -n 8");
+    const ok = await terminalHasText(page, "total", 8000);
+    const buf = await readTerminalBuffer(page);
+    assert(ok && (buf.includes("ubuntu") || buf.includes("drwx")), "ls -la 输出未出现");
+    const shot14 = await shot(page, "14-terminal-ls-la");
+    pass("截图 14-terminal-ls-la", shot14);
+    return "ls -la 输出已显示";
+  });
 
   // 多标签：新建第二会话并切换
   await check("打开第二个终端标签并切换", async () => {
@@ -680,312 +743,403 @@ async function runAll(browser) {
     const shotMenu = await shot(page, "15-terminal-new-tab-menu");
     pass("截图 15-terminal-new-tab-menu", shotMenu);
     await item.click();
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid^="terminal-tab-"]').length >= 2, { timeout: 10000 });
-    await page.waitForTimeout(3500);
-    const tabs = await page.locator('[data-testid^="terminal-tab-"]').count();
-    assert(tabs >= 2, `标签数量 ${tabs}`);
-    // 切换回第一个标签
-    const firstTab = page.locator('[data-testid^="terminal-tab-"]').first();
-    await firstTab.click();
-    await page.waitForTimeout(500);
-    return `共 ${tabs} 个标签`;
+    await page.waitForFunction(
+      () => Array.from(document.querySelectorAll('[data-testid^="terminal-tab-"]')).filter((t) => !t.getAttribute("data-testid").includes("close")).length >= 2,
+      { timeout: 10000 },
+    );
+    await waitTerminalReady(20000);
+    // 第二个标签输入不同内容，便于验证切换时输出隔离
+    await focusTerminal(page);
+    await terminalType(page, "echo second-tab-nebula");
+    await terminalHasText(page, "second-tab-nebula", 8000);
+    await page.waitForTimeout(400);
+    const tabLocator = page.locator('[data-testid^="terminal-tab-"]:not([data-testid*="close"])');
+    const tabCount = await tabLocator.count();
+    assert(tabCount >= 2, `标签数量 ${tabCount}`);
+    // 切换回第一个标签并输入
+    await tabLocator.first().click();
+    await page.waitForTimeout(600);
+    await focusTerminal(page);
+    await terminalType(page, "echo first-tab-nebula");
+    const okFirst = await terminalHasText(page, "first-tab-nebula", 8000);
+    assert(okFirst, "切回第一个标签后命令未执行");
+    const shot16 = await shot(page, "16-terminal-multi-tab");
+    pass("截图 16-terminal-multi-tab", shot16);
+    return `共 ${tabCount} 个标签，双标签输出隔离正常`;
   });
-  const shot16 = await shot(page, "16-terminal-multi-tab");
-  pass("截图 16-terminal-multi-tab", shot16);
 
   // resize 视口，检查终端自适应
   await check("调整窗口尺寸后终端 fit 正常", async () => {
-    const before = await page.evaluate(() => {
-      const el = document.querySelector('.xterm-screen');
-      return el ? el.getBoundingClientRect().width : 0;
-    });
+    const getDims = () =>
+      page.evaluate(() => {
+        const pane = Array.from(document.querySelectorAll('[data-testid^="terminal-pane-"]')).find((p) => {
+          const r = p.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        if (!pane) return null;
+        const screen = pane.querySelector(".xterm-screen");
+        const dimsEl = pane.querySelector('[data-testid^="session-dims-"]');
+        const dimsText = dimsEl ? dimsEl.textContent || "" : "";
+        return {
+          width: screen ? screen.getBoundingClientRect().width : 0,
+          height: screen ? screen.getBoundingClientRect().height : 0,
+          paneWidth: pane.getBoundingClientRect().width,
+          dimsText: dimsText.trim(),
+        };
+      });
+    const before = await getDims();
     await page.setViewportSize({ width: 1200, height: 800 });
-    await page.waitForTimeout(900);
-    const after = await page.evaluate(() => {
-      const el = document.querySelector('.xterm-screen');
-      return el ? el.getBoundingClientRect().width : 0;
-    });
+    await page.waitForTimeout(1100);
+    const after = await getDims();
     await checkLayout(page, "终端 1200x800");
     const shotResize = await shot(page, "17-terminal-resized-1200");
     pass("截图 17-terminal-resized-1200", shotResize);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.waitForTimeout(600);
-    assert(before > 0 && after > 0, "未找到 xterm 屏幕元素");
-    return `${Math.round(before)}px → ${Math.round(after)}px`;
+    await page.waitForTimeout(800);
+    const restored = await getDims();
+    assert(before && after && restored, "未找到 xterm 屏幕元素");
+    assert(after.width > 0 && after.paneWidth < before.paneWidth, `终端未随视口缩小（${before.paneWidth} → ${after.paneWidth}）`);
+    assert(Math.abs(restored.width - before.width) < 12, `恢复视口后宽度未自适应（${before.width} → ${restored.width}）`);
+    return `${Math.round(before.width)}px → ${Math.round(after.width)}px → ${Math.round(restored.width)}px${after.dimsText ? `（尺寸 ${after.dimsText}）` : ""}`;
   });
 
   // 终端搜索
   await check("终端搜索高亮文本", async () => {
+    await focusTerminal(page);
+    await page.waitForTimeout(300);
+    const buf = await readTerminalBuffer(page);
+    let term = "hello-nebula";
+    if (!buf.includes(term)) term = buf.includes("ubuntu") ? "ubuntu" : buf.includes("first-tab") ? "first-tab" : "ubuntu";
     const searchBtn = page.locator('[data-testid="btn-term-search"]:visible').first();
     await searchBtn.click();
     const input = page.locator('[data-testid="terminal-search-input"]:visible').first();
     await input.waitFor({ state: "visible", timeout: 5000 });
-    await input.fill("hello-nebula");
+    await input.fill(term);
     await input.press("Enter");
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(900);
     const count = await page.locator('[data-testid="terminal-search-count"]:visible').first().innerText().catch(() => "");
+    const countTrim = count.trim();
     const shotSearch = await shot(page, "18-terminal-search");
     pass("截图 18-terminal-search", shotSearch);
-    await page.keyboard.press("Escape");
+    assert(/\d+\s*\/\s*\d+/.test(countTrim), `搜索计数未显示匹配结果：${countTrim || "空"}`);
+    // 关闭搜索
+    const closeBtn = page.locator('[data-testid="terminal-search-close"]:visible').first();
+    if ((await closeBtn.count()) > 0) await closeBtn.click();
+    else await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
-    return `搜索计数：${count.trim() || "n/a"}`;
+    const closed = (await page.locator('[data-testid="terminal-search-input"]:visible').count()) === 0;
+    assert(closed, "搜索框未关闭");
+    return `搜索词 "${term}"，计数：${countTrim}`;
   });
 
   // 断开/重连
   await check("断开并重连终端", async () => {
     const dis = page.locator('[data-testid="btn-term-disconnect"]:visible').first();
     await dis.click();
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1400);
+    const overlay = await page.locator('[data-testid="terminal-disconnected"]:visible').count();
     const shotDis = await shot(page, "19-terminal-disconnected");
     pass("截图 19-terminal-disconnected", shotDis);
+    assert(overlay > 0, "断开后未显示断开提示浮层");
     const recon = page.locator('[data-testid="btn-term-reconnect"]:visible, [data-testid="btn-term-reconnect-overlay"]:visible').first();
     await recon.waitFor({ state: "visible", timeout: 8000 });
     await recon.click();
-    await page.waitForTimeout(3500);
+    await waitTerminalReady(20000);
+    // 重连后输入验证通道恢复
+    await focusTerminal(page);
+    await terminalType(page, "echo reconnected-nebula");
+    const ok = await terminalHasText(page, "reconnected-nebula", 8000);
     const shotRecon = await shot(page, "20-terminal-reconnected");
     pass("截图 20-terminal-reconnected", shotRecon);
-    return "断开 → 重连完成";
+    assert(ok, "重连后终端未恢复交互");
+    return "断开 → 重连 → 输入验证通过";
   });
 
   /* ============ 7. 文件管理 ============ */
   log("\n[7] 文件管理");
-  const hasFileManager = await page.evaluate(async () => {
-    const res = await fetch("/api/files/list?hostId=x").catch(() => null);
-    return Boolean(res);
-  });
-  const filesPanelMounted = (await page.locator('[data-testid="nav-files"]').count()) > 0;
-  if (!filesPanelMounted) {
-    skip("文件管理流程", "外壳未挂载 nav-files（Worker B 面板尚未就绪）");
+  const filesNavCount = await page.locator('[data-testid="nav-files"]').count();
+  if (filesNavCount === 0) {
+    skip("文件管理流程", "外壳未挂载 nav-files");
   } else {
-    await clickNav(page, "files");
-    await page.waitForTimeout(1500);
-    const fmRoot = page.locator('[data-testid="file-manager-root"], [data-testid="file-row"], [data-testid="files-root"]').first();
-    const hasFM = (await fmRoot.count()) > 0;
-    if (!hasFM) {
-      const shotNoFm = await shot(page, "21-files-panel");
-      pass("截图 21-files-panel", shotNoFm);
-      skip("文件管理详细流程", "文件管理面板未检测到 data-testid 或未就绪");
-    } else {
-      // 若需要选择主机
-      const hostSelect = page.locator('[data-testid="file-host-select"], [data-testid="files-host-select"]').first();
-      if ((await hostSelect.count()) > 0 && (await hostSelect.evaluate((el) => el.tagName)) === "SELECT") {
-        await hostSelect.selectOption(hostId).catch(() => {});
-        await page.waitForTimeout(800);
+    await check("进入文件管理并加载目录", async () => {
+      // 优先通过侧栏主机项的文件按钮打开（会设置 filesHostId）；否则点 nav-files 后选主机
+      const viaHost = await clickHostAction(page, hostId, "files");
+      if (!viaHost) {
+        await clickNav(page, "files");
+        const pick = page.locator(`[data-testid="files-pick-host-${hostId}"]`).first();
+        if ((await pick.count()) > 0) await pick.click();
       }
-      // 等待列表
-      await check("文件列表加载并展示目录", async () => {
-        await page.waitForTimeout(1500);
-        const rows = page.locator('[data-testid="file-row"]');
-        const cnt = await rows.count();
-        if (cnt === 0) {
-          // 可能需从侧栏主机进入文件管理
-          const filesBtn = page.locator(`[data-testid="host-files-${hostId}"]`).first();
-          if ((await filesBtn.count()) > 0) {
-            await filesBtn.click();
-            await page.waitForTimeout(2000);
-          }
+      await page.waitForTimeout(600);
+      const pick2 = page.locator(`[data-testid="files-pick-host-${hostId}"]`).first();
+      if ((await pick2.count()) > 0) await pick2.click();
+      await page.locator('[data-testid="file-manager-root"]').first().waitFor({ state: "visible", timeout: 12000 });
+      // 等文件列表出现（初始为主目录）
+      const deadline = Date.now() + 15000;
+      let rows = 0;
+      while (Date.now() < deadline) {
+        rows = await page.locator('[data-testid="file-row"]').count();
+        if (rows > 0) break;
+        await page.waitForTimeout(400);
+      }
+      assert(rows > 0, "文件列表为空或未加载");
+      return `${rows} 个条目`;
+    });
+    await page.waitForTimeout(500);
+    const shot21 = await shot(page, "21-files-list");
+    pass("截图 21-files-list", shot21);
+
+    await check("路径跳转到 /tmp、进入目录与面包屑", async () => {
+      const pathInput = page.locator('[data-testid="file-path-input"]').first();
+      await pathInput.waitFor({ state: "visible", timeout: 6000 });
+      await pathInput.fill("/tmp");
+      const goBtn = page.locator('[data-testid="file-go-button"]').first();
+      if ((await goBtn.count()) > 0) await goBtn.click();
+      else await pathInput.press("Enter");
+      await page.waitForFunction(
+        () => {
+          const crumb = document.querySelector('[data-testid="file-breadcrumb"]');
+          return crumb && (crumb.textContent || "").includes("tmp");
+        },
+        { timeout: 10000 },
+      );
+      await page.waitForTimeout(700);
+      // 找一个目录行进入
+      const dirRow = page.locator('[data-testid="file-row"][data-type="dir"]').first();
+      let entered = false;
+      if ((await dirRow.count()) > 0) {
+        const dirName = await dirRow.getAttribute("data-name");
+        await dirRow.dblclick().catch(() => {});
+        await page.waitForTimeout(900);
+        const crumbText = (await page.locator('[data-testid="file-breadcrumb"]').first().innerText().catch(() => "")).replace(/\s+/g, "");
+        entered = Boolean(dirName) && crumbText.includes(dirName);
+        if (!entered) {
+          // 单击选中后点击行内打开区域（文件名的双击区域）可能触发
+          await dirRow.locator("button, [role=button]").first().click().catch(() => {});
+          await page.waitForTimeout(700);
         }
-        const cnt2 = await rows.count();
-        assert(cnt2 > 0, "文件列表为空");
-        return `${cnt2} 个条目`;
-      });
+      }
+      const shotRef22b = await shot(page, "22-files-directory");
+      pass("截图 22-files-directory", shotRef22b);
+      // 回到 /tmp 准备上传
+      await pathInput.fill("/tmp");
+      if ((await goBtn.count()) > 0) await goBtn.click();
+      else await pathInput.press("Enter");
+      await page.waitForTimeout(1000);
+      return entered ? "已进入目录并返回 /tmp" : "面包屑与 /tmp 跳转正常（/tmp 下无可进入目录行）";
+    });
+
+    // 上传临时文件到 /tmp
+    const tmpName = `nebula-ui-verify-${Date.now()}.txt`;
+    const tmpPath = path.join(os.tmpdir(), tmpName);
+    fs.writeFileSync(tmpPath, `NEBULA UI verification upload ${new Date().toISOString()}\n`);
+
+    await check("上传文件到 /tmp 并出现在列表", async () => {
+      const input = page.locator('[data-testid="file-upload-input"]').first();
+      const fallbackInput = input;
+      const target = (await fallbackInput.count()) > 0 ? fallbackInput : page.locator('input[type="file"]').first();
+      await target.setInputFiles(tmpPath);
+      // 上传进度面板短暂出现（可能很快消失，尽力截图）
+      await page.waitForTimeout(350);
+      const progressVisible = await page.locator('[data-testid="upload-progress-panel"]').count();
+      if (progressVisible > 0) {
+        const shotRefUp = await shot(page, "23a-files-uploading");
+        pass("截图 23a-files-uploading", shotRefUp);
+      }
+      const fileRow = page.locator(`[data-testid="file-row"][data-name="${tmpName}"]`).first();
+      await fileRow.waitFor({ state: "visible", timeout: 20000 });
+      return tmpName;
+    });
+    await page.waitForTimeout(600);
+    const shot23 = await shot(page, "23-files-uploaded");
+    pass("截图 23-files-uploaded", shot23);
+
+    let folderName = "";
+    await check("新建文件夹", async () => {
+      const btn = page.locator('[data-testid="file-new-folder-button"]').first();
+      if ((await btn.count()) === 0) return "跳过：无新建文件夹按钮";
+      await btn.click();
+      const input = page.locator('[data-testid="mkdir-input"]').first();
+      await input.waitFor({ state: "visible", timeout: 5000 });
+      folderName = `nebula-dir-${Date.now() % 100000}`;
+      await input.fill(folderName);
+      const shotRef24b = await shot(page, "24-files-mkdir-dialog");
+      pass("截图 24-files-mkdir-dialog", shotRef24b);
+      await page.locator('[data-testid="mkdir-dialog"] [data-testid="confirm-dialog-confirm"]').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator(`[data-testid="file-row"][data-name="${folderName}"]`).first().waitFor({ state: "visible", timeout: 10000 });
+      return folderName;
+    });
+
+    const renamedName = tmpName.replace(".txt", "-renamed.txt");
+    await check("重命名文件", async () => {
+      const row = page.locator(`[data-testid="file-row"][data-name="${tmpName}"]`).first();
+      await row.hover();
+      const renameBtn = row.locator('[data-testid="file-row-rename"]').first();
+      if ((await renameBtn.count()) === 0) return "跳过：无行内重命名按钮";
+      await renameBtn.click();
+      const input = page.locator('[data-testid="rename-input"]').first();
+      await input.waitFor({ state: "visible", timeout: 5000 });
+      await input.fill(renamedName);
+      const shotRef25b = await shot(page, "25-files-rename-dialog");
+      pass("截图 25-files-rename-dialog", shotRef25b);
+      await page.locator('[data-testid="rename-dialog"] [data-testid="confirm-dialog-confirm"]').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator(`[data-testid="file-row"][data-name="${renamedName}"]`).first().waitFor({ state: "visible", timeout: 10000 });
+      return renamedName;
+    });
+
+    await check("下载文件触发下载事件", async () => {
+      const row = page.locator(`[data-testid="file-row"][data-name="${renamedName}"]`).first();
+      await row.hover();
+      const dlBtn = row.locator('[data-testid="file-row-download"]').first();
+      if ((await dlBtn.count()) === 0) return "跳过：无行内下载按钮";
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 15000 }).catch(() => null),
+        dlBtn.click(),
+      ]);
+      assert(download !== null, "未捕获到下载事件");
+      const suggested = download.suggestedFilename();
+      assert(suggested.length > 0, "下载文件名称为空");
+      return suggested;
+    });
+
+    await check("删除文件（确认框）", async () => {
+      const row = page.locator(`[data-testid="file-row"][data-name="${renamedName}"]`).first();
+      await row.hover();
+      const delBtn = row.locator('[data-testid="file-row-delete"]').first();
+      if ((await delBtn.count()) === 0) return "跳过：无行内删除按钮";
+      await delBtn.click();
       await page.waitForTimeout(500);
-      const shot21 = await shot(page, "21-files-list");
-      pass("截图 21-files-list", shot21);
-
-      await check("进入目录与面包屑", async () => {
-        const dirRow = page.locator('[data-testid="file-row"][data-type="dir"]').first();
-        const anyRow = (await dirRow.count()) > 0 ? dirRow : page.locator('[data-testid="file-row"]').first();
-        await anyRow.dblclick().catch(async () => {
-          await anyRow.click();
-        });
-        await page.waitForTimeout(1200);
-        const crumb = page.locator('[data-testid="file-breadcrumb"]').first();
-        if ((await crumb.count()) > 0) await crumb.waitFor({ state: "visible", timeout: 5000 });
-        const shot = await shot(page, "22-files-directory");
-        pass("截图 22-files-directory", shot);
-        // 返回根目录：通过路径输入
-        const pathInput = page.locator('[data-testid="file-path-input"]').first();
-        if ((await pathInput.count()) > 0) {
-          await pathInput.fill("/tmp");
-          await pathInput.press("Enter");
-          await page.waitForTimeout(1200);
-        }
-        return "已进入目录";
-      });
-
-      // 上传临时文件到 /tmp
-      const tmpName = `nebula-ui-verify-${Date.now()}.txt`;
-      const tmpPath = path.join(os.tmpdir(), tmpName);
-      fs.writeFileSync(tmpPath, `NEBULA UI verification upload ${new Date().toISOString()}\n`);
-      await check("上传文件到 /tmp 并出现在列表", async () => {
-        const input = page.locator('input[type="file"]').first();
-        await input.setInputFiles(tmpPath);
-        await page.waitForTimeout(1800);
-        const fileRow = page.locator(`[data-testid="file-row"][data-name="${tmpName}"]`).first();
-        await fileRow.waitFor({ state: "visible", timeout: 15000 });
-        return tmpName;
-      });
-      const shot23 = await shot(page, "23-files-uploaded");
-      pass("截图 23-files-uploaded", shot23);
-
-      await check("新建文件夹", async () => {
-        const btn = page.locator('[data-testid="file-new-folder-button"]').first();
-        if ((await btn.count()) === 0) return "跳过：无新建文件夹按钮";
-        await btn.click();
-        const input = page.locator('[data-testid="mkdir-input"]').first();
-        await input.waitFor({ state: "visible", timeout: 5000 });
-        const folderName = `nebula-dir-${Date.now() % 100000}`;
-        await input.fill(folderName);
-        const shot = await shot(page, "24-files-mkdir-dialog");
-        pass("截图 24-files-mkdir-dialog", shot);
-        await page.keyboard.press("Enter");
-        await page.waitForTimeout(1500);
-        if ((await page.locator('[data-testid="confirm-dialog-confirm"]').count()) > 0) {
-          await page.locator('[data-testid="confirm-dialog-confirm"]').click();
-          await page.waitForTimeout(1200);
-        }
-        await page.locator(`[data-testid="file-row"][data-name="${folderName}"]`).first().waitFor({ state: "visible", timeout: 10000 });
-        return folderName;
-      });
-
-      await check("重命名文件", async () => {
-        const row = page.locator(`[data-testid="file-row"][data-name="${tmpName}"]`).first();
-        const renameBtn = row.locator('[data-testid="file-row-rename"]').first();
-        if ((await renameBtn.count()) === 0) return "跳过：无行内重命名按钮";
-        await renameBtn.click();
-        const input = page.locator('[data-testid="rename-input"]').first();
-        await input.waitFor({ state: "visible", timeout: 5000 });
-        await input.fill(tmpName.replace(".txt", "-renamed.txt"));
-        const shot = await shot(page, "25-files-rename-dialog");
-        pass("截图 25-files-rename-dialog", shot);
-        await page.keyboard.press("Enter");
-        await page.waitForTimeout(1500);
-        if ((await page.locator('[data-testid="confirm-dialog-confirm"]').count()) > 0) {
-          await page.locator('[data-testid="confirm-dialog-confirm"]').click();
-          await page.waitForTimeout(1200);
-        }
-        const renamed = tmpName.replace(".txt", "-renamed.txt");
-        await page.locator(`[data-testid="file-row"][data-name="${renamed}"]`).first().waitFor({ state: "visible", timeout: 10000 });
-        return renamed;
-      });
-
-      await check("下载文件触发下载事件", async () => {
-        const renamed = tmpName.replace(".txt", "-renamed.txt");
-        const row = page.locator(`[data-testid="file-row"][data-name="${renamed}"]`).first();
-        const dlBtn = row.locator('[data-testid="file-row-download"]').first();
-        if ((await dlBtn.count()) === 0) return "跳过：无行内下载按钮";
-        const [download] = await Promise.all([
-          page.waitForEvent("download", { timeout: 15000 }).catch(() => null),
-          dlBtn.click(),
-        ]);
-        assert(download !== null, "未捕获到下载事件");
-        return download.suggestedFilename();
-      });
-
-      await check("删除文件（确认框）", async () => {
-        const renamed = tmpName.replace(".txt", "-renamed.txt");
-        const row = page.locator(`[data-testid="file-row"][data-name="${renamed}"]`).first();
-        const delBtn = row.locator('[data-testid="file-row-delete"]').first();
-        if ((await delBtn.count()) === 0) return "跳过：无行内删除按钮";
-        await delBtn.click();
-        await page.waitForTimeout(500);
-        const shot = await shot(page, "26-files-delete-confirm");
-        pass("截图 26-files-delete-confirm", shot);
-        const confirm = page.locator('[data-testid="confirm-dialog-confirm"]').first();
-        await confirm.waitFor({ state: "visible", timeout: 5000 });
-        await confirm.click();
-        await page.waitForTimeout(1500);
-        assert((await page.locator(`[data-testid="file-row"][data-name="${renamed}"]`).count()) === 0, "文件删除后仍在列表");
-        return "已删除";
-      });
-      const shot27 = await shot(page, "27-files-after-delete");
-      pass("截图 27-files-after-delete", shot27);
-    }
+      const shotRef26b = await shot(page, "26-files-delete-confirm");
+      pass("截图 26-files-delete-confirm", shotRef26b);
+      const confirm = page.locator('[data-testid="confirm-dialog-confirm"]').first();
+      await confirm.waitFor({ state: "visible", timeout: 5000 });
+      await confirm.click();
+      await page.waitForTimeout(1600);
+      assert((await page.locator(`[data-testid="file-row"][data-name="${renamedName}"]`).count()) === 0, "文件删除后仍在列表");
+      return "已删除";
+    });
+    await page.waitForTimeout(400);
+    const shot27 = await shot(page, "27-files-after-delete");
+    pass("截图 27-files-after-delete", shot27);
   }
 
   /* ============ 8. 软件中心 ============ */
   log("\n[8] 软件中心");
-  const swMounted = (await page.locator('[data-testid="nav-software"]').count()) > 0;
-  if (!swMounted) {
+  const swNavCount = await page.locator('[data-testid="nav-software"]').count();
+  if (swNavCount === 0) {
     skip("软件中心流程", "外壳未挂载 nav-software");
   } else {
     await clickNav(page, "software");
-    await page.waitForTimeout(1500);
-    const swRoot = page.locator('[data-testid="tool-card-jq"], [data-testid="software-root"], [data-testid="tool-card"]').first();
-    if ((await swRoot.count()) === 0) {
-      const shotSw = await shot(page, "28-software-panel");
-      pass("截图 28-software-panel", shotSw);
-      skip("软件中心详细流程", "未检测到工具卡片");
+    await page.waitForTimeout(1200);
+    let cards = await page.locator('[data-testid^="tool-card-"]').count();
+    let rootReady = cards > 0;
+    if (!rootReady) {
+      const pick = page.locator(`[data-testid="software-pick-host-${hostId}"]`).first();
+      if ((await pick.count()) > 0) await pick.click();
+      await page.waitForTimeout(1200);
+      cards = await page.locator('[data-testid^="tool-card-"]').count();
+      rootReady = cards > 0;
+    }
+    if (!rootReady) {
+      const shotRef28b = await shot(page, "28-software-panel");
+      pass("截图 28-software-panel", shotRef28b);
+      skip("软件中心详细流程", "未检测到工具卡片（SoftwareCenter 可能仍为占位）");
     } else {
+      // 选择主机
       const hostSelect = page.locator('[data-testid="software-host-select"]').first();
       if ((await hostSelect.count()) > 0) {
         const tag = await hostSelect.evaluate((el) => el.tagName);
-        if (tag === "SELECT") await hostSelect.selectOption(hostId).catch(() => {});
-        else {
+        if (tag === "SELECT") {
+          await hostSelect.selectOption(hostId).catch(() => {});
+        } else {
           await hostSelect.click();
-          await page.waitForTimeout(300);
-          await page.getByText(TEST_HOST.name, { exact: false }).last().click().catch(() => {});
+          await page.waitForTimeout(350);
+          const opt = page.locator(`[data-testid="software-host-option-${hostId}"]`).first();
+          if ((await opt.count()) > 0) await opt.click();
+          else await page.getByText(TEST_HOST.name, { exact: false }).last().click().catch(() => {});
         }
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(700);
       }
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(500);
       const shot28 = await shot(page, "28-software-center");
       pass("截图 28-software-center", shot28);
 
       await check("点击全部检测看到已安装徽标与版本", async () => {
-        await page.locator('[data-testid="software-check-all"]').first().click();
-        await page.waitForTimeout(4000);
-        const shot = await shot(page, "29-software-checked");
-        pass("截图 29-software-checked", shot);
-        const bodyText = await page.locator("body").innerText();
-        assert(/已安装/.test(bodyText), "未看到已安装徽标");
-        assert(/jq|htop|docker/.test(bodyText), "未看到常见工具");
+        const btn = page.locator('[data-testid="software-check-all"]').first();
+        await btn.waitFor({ state: "visible", timeout: 8000 });
+        await btn.click();
+        // 等待检查完成：卡片出现“已安装/未安装”文本
+        const deadline = Date.now() + 25000;
+        let ok = false;
+        while (Date.now() < deadline) {
+          const txt = await page.locator('[data-testid="software-root"], body').first().innerText();
+          if (/已安装/.test(txt) && /(jq|htop|git|node|python|curl|docker)/i.test(txt)) {
+            ok = true;
+            break;
+          }
+          await page.waitForTimeout(700);
+        }
+        await page.waitForTimeout(500);
+        const shotRef29b = await shot(page, "29-software-checked");
+        pass("截图 29-software-checked", shotRef29b);
+        assert(ok, "未检测到已安装徽标或版本信息");
         return "已显示安装状态";
       });
 
       await check("安装小工具并看到日志与成功状态", async () => {
-        // 优先选择未安装的小工具
-        const candidates = ["jq", "pnpm", "htop", "ripgrep", "fd"];
+        // 读取工具列表 API，优先选未安装的小工具
         let targetId = null;
-        for (const c of candidates) {
+        const candidateIds = ["jq", "pnpm", "htop", "ripgrep", "fd", "fzf", "tmux"];
+        for (const c of candidateIds) {
           const card = page.locator(`[data-testid="tool-card-${c}"]`).first();
           if ((await card.count()) === 0) continue;
-          const txt = await card.innerText();
-          if (/未安装|安装/.test(txt) && !/已安装/.test(txt)) {
+          const txt = await card.innerText().catch(() => "");
+          if (/未安装|missing|可安装/.test(txt) && !/已安装/.test(txt)) {
             targetId = c;
             break;
           }
         }
         if (!targetId) {
-          // 已安装的工具可重新安装/覆盖安装
-          for (const c of candidates) {
-            if ((await page.locator(`[data-testid="tool-install-${c}"]`).count()) > 0) {
+          for (const c of candidateIds) {
+            const btn = page.locator(`[data-testid="tool-install-${c}"]`).first();
+            if ((await btn.count()) > 0 && (await btn.isVisible())) {
               targetId = c;
               break;
             }
           }
         }
-        if (!targetId) return "跳过：未找到可安装工具";
-        await page.locator(`[data-testid="tool-install-${targetId}"]`).first().scrollIntoViewIfNeeded();
-        await page.locator(`[data-testid="tool-install-${targetId}"]`).first().click();
-        await page.waitForTimeout(2500);
-        const shotLog = await shot(page, "30-software-install-log");
-        pass("截图 30-software-install-log", shotLog);
-        // 等待完成：install-log 出现或 toast 成功（最多 90s）
-        const deadline = Date.now() + 90000;
+        if (!targetId) return "跳过：未找到可安装工具按钮";
+        const installBtn = page.locator(`[data-testid="tool-install-${targetId}"]`).first();
+        await installBtn.scrollIntoViewIfNeeded();
+        await installBtn.click();
+        await page.waitForTimeout(1800);
+        const logEl = page.locator('[data-testid="install-log"], [data-testid="install-log-panel"]').first();
+        if ((await logEl.count()) > 0) await logEl.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+        const shotRef30 = await shot(page, "30-software-install-log");
+        pass("截图 30-software-install-log", shotRef30);
+        // 等待完成（最多 120s）：出现成功文案或卡片变为已安装
+        const deadline = Date.now() + 120000;
         let done = false;
+        let lastLogLen = 0;
         while (Date.now() < deadline) {
-          const txt = await page.locator("body").innerText();
-          if (/安装成功|已安装成功|安装完成|成功安装/.test(txt)) {
+          const statusBar = page.locator('[data-testid="install-status-bar"]').first();
+          const barText = (await statusBar.count()) > 0 ? await statusBar.innerText().catch(() => "") : "";
+          if (/安装成功/.test(barText)) {
             done = true;
             break;
           }
+          if (/安装失败/.test(barText)) {
+            throw new Error(`安装 ${targetId} 失败：${barText.replace(/\s+/g, " ").slice(0, 160)}`);
+          }
+          const logText = (await logEl.count()) > 0 ? await logEl.innerText().catch(() => "") : "";
+          lastLogLen = Math.max(lastLogLen, logText.length);
           await page.waitForTimeout(1500);
         }
-        const shotDone = await shot(page, "31-software-installed");
-        pass("截图 31-software-installed", shotDone);
-        assert(done, `安装 ${targetId} 未在 90 秒内显示成功状态`);
+        await page.waitForTimeout(700);
+        const shotRef31 = await shot(page, "31-software-installed");
+        pass("截图 31-software-installed", shotRef31);
+        assert(done, `安装 ${targetId} 未在 120 秒内显示成功状态（日志长度 ${lastLogLen}）`);
         return `${targetId} 安装成功`;
       });
     }
@@ -1027,8 +1181,8 @@ async function runAll(browser) {
     await page.locator('[data-testid="input-snippet-category"]').fill("监控");
     await page.locator('[data-testid="input-snippet-tags"]').fill("memory, ops");
     await page.locator('[data-testid="input-snippet-description"]').fill("以人类可读格式显示内存");
-    const shot = await shot(page, "34-snippets-create-dialog");
-    pass("截图 34-snippets-create-dialog", shot);
+    const dialogShot = await shot(page, "34-snippets-create-dialog");
+    pass("截图 34-snippets-create-dialog", dialogShot);
     await page.locator('[data-testid="btn-save-snippet"]').click();
     await waitToast(page, /已创建/);
     await page.locator('[data-testid="snippet-dialog"]').waitFor({ state: "hidden", timeout: 6000 });
@@ -1048,8 +1202,8 @@ async function runAll(browser) {
     await page.waitForTimeout(400);
     const cards = await page.locator('[data-testid^="snippet-card-"]').count();
     assert(cards >= 1, "搜索无结果");
-    const shot = await shot(page, "36-snippets-search");
-    pass("截图 36-snippets-search", shot);
+    const searchShot = await shot(page, "36-snippets-search");
+    pass("截图 36-snippets-search", searchShot);
     await page.locator('[data-testid="snippet-search"]').fill("");
     await page.locator('[data-testid="snippet-category-监控"]').click();
     await page.waitForTimeout(400);
@@ -1073,7 +1227,7 @@ async function runAll(browser) {
   await check("发送快捷命令到活动终端，终端里出现该命令", async () => {
     await clickNav(page, "terminal");
     await page.waitForTimeout(1200);
-    await clickTerminal();
+    await focusTerminal(page);
     await page.waitForTimeout(400);
     await clickNav(page, "snippets");
     await page.waitForTimeout(900);
@@ -1084,10 +1238,14 @@ async function runAll(browser) {
     const shotSent = await shot(page, "37-snippets-sent-toast");
     pass("截图 37-snippets-sent-toast", shotSent);
     await clickNav(page, "terminal");
-    await page.waitForTimeout(1800);
+    await waitTerminalReady(20000);
+    await page.waitForTimeout(600);
+    const received = await terminalHasText(page, "NEBULA_SNIPPET_OK", 10000);
+    const bufAfter = await readTerminalBuffer(page);
     const shotTerm = await shot(page, "38-terminal-received-snippet");
     pass("截图 38-terminal-received-snippet", shotTerm);
-    return "已发送到终端（见截图 38）";
+    assert(received, `切回终端后未看到快捷命令的输出（缓冲区 ${bufAfter.length} 字符，${received ? "" : "历史可能在切换视图时被清空"}）`);
+    return "终端回显并执行了快捷命令";
   });
 
   await check("编辑快捷命令", async () => {
@@ -1109,8 +1267,8 @@ async function runAll(browser) {
     await page.locator(`[data-testid="snippet-delete-${sid}"]`).click();
     await page.locator('[data-testid="snippet-delete-dialog"]').waitFor({ state: "visible", timeout: 5000 });
     await page.waitForTimeout(300);
-    const shot = await shot(page, "39-snippets-delete-confirm");
-    pass("截图 39-snippets-delete-confirm", shot);
+    const delShot = await shot(page, "39-snippets-delete-confirm");
+    pass("截图 39-snippets-delete-confirm", delShot);
     await page.locator('[data-testid="btn-confirm-delete-snippet"]').click();
     await waitToast(page, /已删除/);
     await page.waitForTimeout(600);
@@ -1126,8 +1284,8 @@ async function runAll(browser) {
     await page.locator('[data-testid="audit-root"]').waitFor({ state: "visible", timeout: 8000 });
     await page.waitForTimeout(800);
     const rows = await page.locator('[data-testid="audit-row"]').count();
-    const shot = await shot(page, "40-audit-log");
-    pass("截图 40-audit-log", shot);
+    const auditShot = await shot(page, "40-audit-log");
+    pass("截图 40-audit-log", auditShot);
     assert(rows >= 2, `审计事件数量过少：${rows}`);
     return `${rows} 条可见事件`;
   });
@@ -1137,8 +1295,8 @@ async function runAll(browser) {
     const rows = await page.locator('[data-testid="audit-row"]').count();
     const types = await page.locator('[data-testid="audit-row"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-event-type")));
     assert(types.every((t) => t === "connect"), `筛选后混入其他类型：${[...new Set(types)].join(",")}`);
-    const shot = await shot(page, "41-audit-filtered");
-    pass("截图 41-audit-filtered", shot);
+    const filterShot = await shot(page, "41-audit-filtered");
+    pass("截图 41-audit-filtered", filterShot);
     return `${rows} 条 connect 事件`;
   });
   await check("审计搜索", async () => {
@@ -1146,8 +1304,8 @@ async function runAll(browser) {
     await page.waitForTimeout(500);
     await page.locator('[data-testid="audit-search-input"]').fill("连接");
     await page.waitForTimeout(1000);
-    const shot = await shot(page, "42-audit-search");
-    pass("截图 42-audit-search", shot);
+    const searchShot2 = await shot(page, "42-audit-search");
+    pass("截图 42-audit-search", searchShot2);
     await page.locator('[data-testid="audit-search-input"]').fill("");
     await page.waitForTimeout(500);
     return "搜索正常";
@@ -1158,8 +1316,8 @@ async function runAll(browser) {
     await btn.click();
     await page.locator('[data-testid="audit-clear-dialog"]').waitFor({ state: "visible", timeout: 5000 });
     await page.waitForTimeout(300);
-    const shot = await shot(page, "43-audit-clear-confirm");
-    pass("截图 43-audit-clear-confirm", shot);
+    const clearShot = await shot(page, "43-audit-clear-confirm");
+    pass("截图 43-audit-clear-confirm", clearShot);
     await page.locator('[data-testid="audit-clear-cancel"]').click();
     await page.locator('[data-testid="audit-clear-dialog"]').waitFor({ state: "hidden", timeout: 5000 });
     return "确认框弹出并可取消";
@@ -1176,8 +1334,8 @@ async function runAll(browser) {
   await check("自动刷新捕获新审计事件", async () => {
     const txt = await page.locator('[data-testid="audit-list"]').innerText();
     assert(txt.includes("UI 校验：手动写入一条审计事件"), "自动刷新未捕获新事件");
-    const shot = await shot(page, "44-audit-auto-refresh");
-    pass("截图 44-audit-auto-refresh", shot);
+    const autoShot = await shot(page, "44-audit-auto-refresh");
+    pass("截图 44-audit-auto-refresh", autoShot);
     return "5 秒内自动刷新生效";
   });
 
@@ -1199,8 +1357,8 @@ async function runAll(browser) {
     await page.waitForTimeout(400);
     const items = await page.locator('[data-testid^="command-palette-item-"]').count();
     assert(items >= 1, "过滤后无结果");
-    const shot = await shot(page, "46-command-palette-filter");
-    pass("截图 46-command-palette-filter", shot);
+    const shotRef46 = await shot(page, "46-command-palette-filter");
+    pass("截图 46-command-palette-filter", shotRef46);
     return `${items} 个匹配项`;
   });
 
@@ -1233,8 +1391,8 @@ async function runAll(browser) {
     await hostItem.waitFor({ state: "visible", timeout: 6000 });
     await page.locator('[data-testid="command-palette-input"]').fill("本地测试");
     await page.waitForTimeout(400);
-    const shot = await shot(page, "48-command-palette-hosts");
-    pass("截图 48-command-palette-hosts", shot);
+    const shotRef48 = await shot(page, "48-command-palette-hosts");
+    pass("截图 48-command-palette-hosts", shotRef48);
     assert((await page.locator('[data-testid^="command-palette-item-host-"]').count()) >= 1, "未找到主机条目");
     // 选择主机条目 → 打开终端
     await page.keyboard.press("Enter");

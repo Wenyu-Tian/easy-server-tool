@@ -1,0 +1,624 @@
+{
+  "generatedAt": "2026-12-20T15:00:30.805Z",
+  "baseUrl": "http://127.0.0.1:3317",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 64,
+    "passed": 55,
+    "failed": 8,
+    "skipped": 1,
+    "screenshots": 27,
+    "consoleErrors": 23,
+    "pageErrors": 1,
+    "failedRequests": 22
+  },
+  "results": [
+    {
+      "name": "首页加载并渲染外壳",
+      "status": "passed",
+      "detail": "shell-root 可见"
+    },
+    {
+      "name": "桌面端无横向溢出（空状态）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "空状态引导文案可见",
+      "status": "passed",
+      "detail": "含空状态引导"
+    },
+    {
+      "name": "截图 01-empty-state",
+      "status": "passed",
+      "detail": "01-empty-state.png"
+    },
+    {
+      "name": "仪表盘统计卡片存在（5 张）",
+      "status": "passed",
+      "detail": "5 张统计卡片可见"
+    },
+    {
+      "name": "仪表盘趋势图渲染（CPU/内存/磁盘）",
+      "status": "passed",
+      "detail": "3 个 SVG 趋势图"
+    },
+    {
+      "name": "CPU/内存/磁盘数值非空",
+      "status": "passed",
+      "detail": "CPU 使用率 6.7 % 16 核 · 负载 6.14 | 内存使用率 13.3 % 4.2 GB / 31.3 GB"
+    },
+    {
+      "name": "最近会话与快捷入口区域存在",
+      "status": "passed",
+      "detail": "两个卡片可见"
+    },
+    {
+      "name": "桌面端无横向溢出（仪表盘）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "截图 02-dashboard",
+      "status": "passed",
+      "detail": "02-dashboard.png"
+    },
+    {
+      "name": "截图 03-host-dialog-empty",
+      "status": "passed",
+      "detail": "03-host-dialog-empty.png"
+    },
+    {
+      "name": "主机对话框为私钥认证模式",
+      "status": "passed",
+      "detail": "aria-checked=true"
+    },
+    {
+      "name": "截图 04-host-dialog-filled",
+      "status": "passed",
+      "detail": "04-host-dialog-filled.png"
+    },
+    {
+      "name": "保存主机后出现成功 toast 且对话框关闭",
+      "status": "passed",
+      "detail": "主机「本地测试主机」已添加 凭据已使用 AES-256-GCM 加密存储"
+    },
+    {
+      "name": "主机出现在侧边栏列表",
+      "status": "passed",
+      "detail": "本地测试主机"
+    },
+    {
+      "name": "通过 API 可读取到主机且不含明文密钥",
+      "status": "passed",
+      "detail": "id=host_8adc3100a2ead845"
+    },
+    {
+      "name": "截图 05-host-created",
+      "status": "passed",
+      "detail": "05-host-created.png"
+    },
+    {
+      "name": "点击测试连接显示成功提示",
+      "status": "passed",
+      "detail": "「本地测试主机」连接成功 延迟 96 ms · Linux 5.15.0-128-generic"
+    },
+    {
+      "name": "截图 06-host-test-success",
+      "status": "passed",
+      "detail": "06-host-test-success.png"
+    },
+    {
+      "name": "错误端口主机已保存（用于测试失败提示）",
+      "status": "passed",
+      "detail": "host_1e632f833823854a"
+    },
+    {
+      "name": "测试错误端口主机显示友好报错",
+      "status": "passed",
+      "detail": "「错误端口主机」连接失败 连接被拒绝：目标端口未开放或 SSH 服务未运行"
+    },
+    {
+      "name": "截图 07-host-test-failure",
+      "status": "passed",
+      "detail": "07-host-test-failure.png"
+    },
+    {
+      "name": "截图 08-host-edit-dialog",
+      "status": "passed",
+      "detail": "08-host-edit-dialog.png"
+    },
+    {
+      "name": "编辑主机并保存",
+      "status": "passed",
+      "detail": "名称已更新"
+    },
+    {
+      "name": "截图 09-host-edited",
+      "status": "passed",
+      "detail": "09-host-edited.png"
+    },
+    {
+      "name": "截图 10-host-delete-confirm",
+      "status": "passed",
+      "detail": "10-host-delete-confirm.png"
+    },
+    {
+      "name": "删除主机弹出确认框并可取消/确认",
+      "status": "passed",
+      "detail": "取消与确认流程正常"
+    },
+    {
+      "name": "截图 11-host-deleted",
+      "status": "passed",
+      "detail": "11-host-deleted.png"
+    },
+    {
+      "name": "点击主机打开终端",
+      "status": "passed",
+      "detail": "终端工作区出现"
+    },
+    {
+      "name": "终端会话建立连接并出现提示符",
+      "status": "passed",
+      "detail": "标签：本地测试主机 / 本地测试主机；缓冲 1182 字符"
+    },
+    {
+      "name": "截图 12-terminal-connected",
+      "status": "passed",
+      "detail": "12-terminal-connected.png"
+    },
+    {
+      "name": "截图 13-terminal-echo-hello",
+      "status": "passed",
+      "detail": "13-terminal-echo-hello.png"
+    },
+    {
+      "name": "终端输入 echo hello 并看到输出",
+      "status": "passed",
+      "detail": "hello-nebula 出现 2 次"
+    },
+    {
+      "name": "截图 14-terminal-ls-la",
+      "status": "passed",
+      "detail": "14-terminal-ls-la.png"
+    },
+    {
+      "name": "终端输入 ls -la 并看到结果",
+      "status": "passed",
+      "detail": "ls -la 输出已显示"
+    },
+    {
+      "name": "截图 15-terminal-new-tab-menu",
+      "status": "passed",
+      "detail": "15-terminal-new-tab-menu.png"
+    },
+    {
+      "name": "截图 16-terminal-multi-tab",
+      "status": "passed",
+      "detail": "16-terminal-multi-tab.png"
+    },
+    {
+      "name": "打开第二个终端标签并切换",
+      "status": "passed",
+      "detail": "共 3 个标签，双标签输出隔离正常"
+    },
+    {
+      "name": "截图 17-terminal-resized-1200",
+      "status": "passed",
+      "detail": "17-terminal-resized-1200.png"
+    },
+    {
+      "name": "调整窗口尺寸后终端 fit 正常",
+      "status": "passed",
+      "detail": "1064px → 824px → 1064px（尺寸 103 × 19）"
+    },
+    {
+      "name": "截图 18-terminal-search",
+      "status": "passed",
+      "detail": "18-terminal-search.png"
+    },
+    {
+      "name": "终端搜索高亮文本",
+      "status": "failed",
+      "detail": "搜索计数未显示匹配结果：无结果"
+    },
+    {
+      "name": "截图 19-terminal-disconnected",
+      "status": "passed",
+      "detail": "19-terminal-disconnected.png"
+    },
+    {
+      "name": "截图 20-terminal-reconnected",
+      "status": "passed",
+      "detail": "20-terminal-reconnected.png"
+    },
+    {
+      "name": "断开并重连终端",
+      "status": "passed",
+      "detail": "断开 → 重连 → 输入验证通过"
+    },
+    {
+      "name": "进入文件管理并加载目录",
+      "status": "passed",
+      "detail": "24 个条目"
+    },
+    {
+      "name": "截图 21-files-list",
+      "status": "passed",
+      "detail": "21-files-list.png"
+    },
+    {
+      "name": "截图 22-files-directory",
+      "status": "passed",
+      "detail": "22-files-directory.png"
+    },
+    {
+      "name": "路径跳转到 /tmp、进入目录与面包屑",
+      "status": "passed",
+      "detail": "已进入目录并返回 /tmp"
+    },
+    {
+      "name": "截图 23a-files-uploading",
+      "status": "passed",
+      "detail": "23a-files-uploading.png"
+    },
+    {
+      "name": "上传文件到 /tmp 并出现在列表",
+      "status": "passed",
+      "detail": "nebula-ui-verify-1797778715405.txt"
+    },
+    {
+      "name": "截图 23-files-uploaded",
+      "status": "passed",
+      "detail": "23-files-uploaded.png"
+    },
+    {
+      "name": "截图 24-files-mkdir-dialog",
+      "status": "passed",
+      "detail": "24-files-mkdir-dialog.png"
+    },
+    {
+      "name": "新建文件夹",
+      "status": "failed",
+      "detail": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"file-row\"][data-name=\"nebula-dir-26939\"]').first() to be visible\n"
+    },
+    {
+      "name": "重命名文件",
+      "status": "failed",
+      "detail": "locator.hover: Timeout 12000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"file-row\"][data-name=\"nebula-ui-verify-1797778715405.txt\"]').first()\n    - locator resolved to <div role=\"row\" tabindex=\"0\" data-type=\"file\" data-is-dir=\"false\" data-selected=\"false\" data-testid=\"file-row\" data-name=\"nebula-ui-verify-1797778715405.txt\" class=\"group grid cursor-default grid-cols-[28px_minmax(0,1fr)_84px_118px] items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none transition-colors duration-150 md:grid-cols-[28px_minmax(0,1fr)_88px_124px_84px_124px] xl:grid-cols-[28px_minmax(0,1fr)_96px_136px_92px_136px] hover:bg-white/[0.055] focus-visible:bg-white/[0.055] focus-…>…</div>\n  - attempting hover action\n    - waiting for element to be visible and stable\n    - element is visible and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <button type=\"submit\" data-testid=\"confirm-dialog-confirm\" class=\"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#05070f] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 active:scale-[0.98] select-none bg-gradient-to-r from-cyan-400 to-sky…>…</button> from <div role=\"dialog\" tabindex=\"-1\" id=\"radix-_r_a_\" data-state=\"open\" data-testid=\"mkdir-dialog\" aria-labelledby=\"radix-_r_9_\" aria-describedby=\"radix-_r_f_\" class=\"glass-strong fixed left-1/2 top-1/2 z-50 grid w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl p-6 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 max-w-md\">…</div> subtree intercepts pointer events\n  - retrying hover action\n    - waiting for element to be visible and stable\n    - element is visible and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-state=\"open\" aria-hidden=\"true\" data-aria-hidden=\"true\" class=\"fixed inset-0 z-50 bg-[#02040a]/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\"></div> intercepts pointer events\n  - retrying hover action\n    - waiting 20ms\n    - waiting for element to be visible and stable\n    - element is visible and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <button type=\"submit\" data-testid=\"confirm-dialog-confirm\" class=\"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#05070f] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 active:scale-[0.98] select-none bg-gradient-to-r from-cyan-400 to-sky…>…</button> from <div role=\"dialog\" tabindex=\"-1\" id=\"radix-_r_a_\" data-state=\"open\" data-testid=\"mkdir-dialog\" aria-labelledby=\"radix-_r_9_\" aria-describedby=\"radix-_r_f_\" class=\"glass-strong fixed left-1/2 top-1/2 z-50 grid w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl p-6 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 max-w-md\">…</div> subtree intercepts pointer events\n  2 × retrying hover action\n      - waiting 100ms\n      - waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-state=\"open\" aria-hidden=\"true\" data-aria-hidden=\"true\" class=\"fixed inset-0 z-50 bg-[#02040a]/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\"></div> intercepts pointer events\n  - retrying hover action\n    - waiting 500ms\n    - waiting for element to be visible and stable\n    - element is visible and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-state=\"open\" aria-hidden=\"true\" data-aria-hidden=\"true\" class=\"fixed inset-0 z-50 bg-[#02040a]/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\"></div> intercepts pointer events\n  - retrying hover action\n    - waiting 500ms\n"
+    },
+    {
+      "name": "下载文件触发下载事件",
+      "status": "failed",
+      "detail": "locator.hover: Timeout 12000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"file-row\"][data-name=\"nebula-ui-verify-1797778715405-renamed.txt\"]').first()\n"
+    },
+    {
+      "name": "删除文件（确认框）",
+      "status": "failed",
+      "detail": "locator.hover: Timeout 12000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"file-row\"][data-name=\"nebula-ui-verify-1797778715405-renamed.txt\"]').first()\n"
+    },
+    {
+      "name": "截图 27-files-after-delete",
+      "status": "passed",
+      "detail": "27-files-after-delete.png"
+    },
+    {
+      "name": "截图 28-software-panel",
+      "status": "passed",
+      "detail": "28-software-panel.png"
+    },
+    {
+      "name": "软件中心详细流程",
+      "status": "skipped",
+      "detail": "未检测到工具卡片（SoftwareCenter 可能仍为占位）"
+    },
+    {
+      "name": "快捷命令空状态可见",
+      "status": "failed",
+      "detail": "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"snippets-root\"]').first() to be visible\n"
+    },
+    {
+      "name": "截图 32-snippets-empty",
+      "status": "passed",
+      "detail": "32-snippets-empty.png"
+    },
+    {
+      "name": "加载示例命令",
+      "status": "failed",
+      "detail": "locator.click: Timeout 12000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"snippets-empty-seed-button\"], [data-testid=\"snippets-seed-button\"]').first()\n"
+    },
+    {
+      "name": "脚本运行",
+      "status": "failed",
+      "detail": "page.screenshot: Timeout 12000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n"
+    }
+  ],
+  "screenshots": [
+    "01-empty-state.png",
+    "02-dashboard.png",
+    "03-host-dialog-empty.png",
+    "04-host-dialog-filled.png",
+    "05-host-created.png",
+    "06-host-test-success.png",
+    "07-host-test-failure.png",
+    "08-host-edit-dialog.png",
+    "09-host-edited.png",
+    "10-host-delete-confirm.png",
+    "11-host-deleted.png",
+    "12-terminal-connected.png",
+    "13-terminal-echo-hello.png",
+    "14-terminal-ls-la.png",
+    "15-terminal-new-tab-menu.png",
+    "16-terminal-multi-tab.png",
+    "17-terminal-resized-1200.png",
+    "18-terminal-search.png",
+    "19-terminal-disconnected.png",
+    "20-terminal-reconnected.png",
+    "21-files-list.png",
+    "22-files-directory.png",
+    "23-files-uploaded.png",
+    "24-files-mkdir-dialog.png",
+    "27-files-after-delete.png",
+    "28-software-panel.png",
+    "32-snippets-empty.png"
+  ],
+  "consoleErrors": [
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778725372
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778730371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778733848
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778735371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778745371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778745372
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778755371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778760386
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778765377
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778775371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778775371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778785371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778789926
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778789926
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778790129
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778790371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778790440
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778795371
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778796376
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778796376
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778796632
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778796895
+    },
+    {
+      "tag": "desktop",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "ts": 1797778806025
+    }
+  ],
+  "pageErrors": [
+    {
+      "tag": "desktop",
+      "text": "ChunkLoadError: Failed to load chunk /_next/static/chunks/1n8e34-bedy_7.js from module 58489\n    at http://127.0.0.1:3317/_next/static/chunks/turbopack-27u243h3tbor7.js:1:6939\n    at async Promise.all (index 0)",
+      "ts": 1797778796662
+    }
+  ],
+  "failedRequests": [
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/hosts",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/files/mkdir",
+      "method": "POST",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/hosts",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/hosts",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/hosts",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/3fuu69ylyngir.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/0kd7eks3ljcck.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/0kd7eks3ljcck.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/hosts",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/3fuu69ylyngir.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/dashboard/overview",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/1n8e34-bedy_7.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/10hhepff37xue.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/1n8e34-bedy_7.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/_next/static/chunks/10hhepff37xue.js",
+      "method": "GET",
+      "failure": "net::ERR_CONNECTION_REFUSED"
+    }
+  ]
+}
