@@ -2,9 +2,6 @@
  * SFTP 服务端工具（Worker B）：连接 + 错误翻译 + 路径规范化 + 递归遍历。
  * 复用 Worker A 的 SSH 连接工厂（@/lib/ssh）与主机存储（@/lib/db）。
  */
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
 import { withSsh, describeSshError } from "@/lib/ssh";
 import type { SFTPWrapper, Stats, FileEntryWithStats } from "ssh2";
 
@@ -207,30 +204,4 @@ export async function collectTree(
   }
   await walk(remotePath, baseName, 0);
   return items;
-}
-
-/* --------------------------- 本地临时下载/流式工具 --------------------------- */
-
-const TMP_ROOT_KEY = "__nebula_sftp_tmp__";
-export function tempWorkDir(prefix = "nebula-sftp-"): string {
-  const g = globalThis as unknown as Record<string, string | undefined>;
-  if (!g[TMP_ROOT_KEY] || !fs.existsSync(g[TMP_ROOT_KEY])) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-    g[TMP_ROOT_KEY] = dir;
-    const cleanup = () => {
-      try {
-        fs.rmSync(dir, { recursive: true, force: true });
-      } catch {
-        /* ignore */
-      }
-    };
-    process.once("exit", cleanup);
-  }
-  fs.mkdirSync(g[TMP_ROOT_KEY], { recursive: true });
-  return g[TMP_ROOT_KEY];
-}
-
-/** 异步迭代 Node 可读流 */
-export async function* iterateStream<T = Buffer>(stream: NodeJS.ReadableStream): AsyncGenerator<T> {
-  for await (const chunk of stream) yield chunk as T;
 }
