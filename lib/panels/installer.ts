@@ -19,12 +19,15 @@ export function quote(value: string): string {
 function buildCheckCommand(toolId: string): string {
   const tool = getTool(toolId);
   if (!tool) return "";
-  const bins = [tool.bin, ...(tool.extraBins || []).map((b) => b.bin)];
+  const bins: { bin: string; cmd: string }[] = [
+    { bin: tool.bin, cmd: tool.versionCmd },
+    ...(tool.extraBins || []).map((b) => ({ bin: b.bin, cmd: b.versionCmd })),
+  ];
   const lines: string[] = [];
-  for (const bin of bins) {
+  for (const { bin, cmd } of bins) {
     lines.push(
       `P=$(command -v ${bin} 2>/dev/null || true); ` +
-        `if [ -n "$P" ]; then printf '%s\\t%s\\t%s\\n' ${quote(bin)} "$P" "$(${bin} 2>&1 | head -n 1 | tr -d '\\r')"; ` +
+        `if [ -n "$P" ]; then printf '%s\\t%s\\t%s\\n' ${quote(bin)} "$P" "$(${cmd} 2>&1 | head -n 1 | tr -d '\\r')"; ` +
         `else printf '%s\\t\\t\\n' ${quote(bin)}; fi`,
     );
   }
@@ -324,11 +327,14 @@ export function buildInstallPlan(toolId: string, platform: HostPlatform): Instal
 export function buildVerifyCommand(toolId: string): string {
   const tool = getTool(toolId);
   if (!tool) return "";
-  const bins = [tool.bin, ...(tool.extraBins || []).map((b) => b.bin)];
+  const bins: { bin: string; cmd: string }[] = [
+    { bin: tool.bin, cmd: tool.versionCmd },
+    ...(tool.extraBins || []).map((b) => ({ bin: b.bin, cmd: b.versionCmd })),
+  ];
   const lines = bins.map(
-    (bin) =>
+    ({ bin, cmd }) =>
       `P=$(command -v ${bin} 2>/dev/null || true); ` +
-      `if [ -n "$P" ]; then printf 'NEBULA_OK %s\\t%s\\t%s\\n' ${quote(bin)} "$P" "$(${bin} 2>&1 | head -n 1 | tr -d '\\r')"; ` +
+      `if [ -n "$P" ]; then printf 'NEBULA_OK %s\\t%s\\t%s\\n' ${quote(bin)} "$P" "$(${cmd} 2>&1 | head -n 1 | tr -d '\\r')"; ` +
       `else printf 'NEBULA_MISS %s\\n' ${quote(bin)}; fi`,
   );
   return `${SHELL_PREFIX}${lines.join("; ")}`;

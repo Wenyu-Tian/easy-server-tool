@@ -3,6 +3,7 @@ import { readJsonBody } from "@/lib/server/http.mjs";
 import { audit, requireHost, toErrorResponse } from "@/lib/panels/http";
 import { FilesApiError, describeSftpError } from "@/lib/panels/sftp";
 import { connectSsh } from "@/lib/ssh";
+import { getHostConnectionConfig } from "@/lib/ssh";
 import {
   buildInstallPlan,
   buildVerifyCommand,
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
               return;
             }
             try {
-              client = await connectSsh(host.id, 15000);
+              client = await connectSsh(getHostConnectionConfig(host.id), 15000);
             } catch (err) {
               const { message } = describeSftpError(err);
               finish(false, { error: `连接主机失败：${message}` });
@@ -124,6 +125,22 @@ export async function POST(request: NextRequest) {
             const before = await checkTool(client, toolId, 12000);
             if (before.installed) {
               log(`当前已安装：${tool.name} ${before.version || ""}${before.path ? `（${before.path}）` : ""}`, "system");
+              // 已安装且版本可用：幂等跳过安装步骤，直接进入验证
+              status("verify", `检测到 ${tool.name} 已安装，跳过安装并验证版本…`);
+              const verifyExec0 = execStreaming(client, buildVerifyCommand(toolId), {
+                timeoutMs: 15000,
+                signal: abortController.signal,
+                onEvent: (ev) => send({ type: "log", stream: ev.stream, line: ev.line, ts: now() }),
+              });
+              const verify0 = await verifyExec0.done;
+              if (verify0.cancelled) {
+                finish(false, { cancelled: true, error: "用户已取消安装" });
+                return;
+              }
+              const ok0 = verify0.code === 0;
+              log(`✔ ${tool.name} 已是最新可用状态（${before.version || "版本未知"}），无需重复安装`, "system");
+              finish(ok0, ok0 ? { installed: true, version: before.version } : { installed: true, version: before.version, error: "版本验证命令未通过" });
+              return;
             } else {
               log(`当前未安装：${tool.name}${before.detail ? `（${before.detail}）` : ""}`, "system");
             }

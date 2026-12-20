@@ -41,6 +41,8 @@ export async function GET(request: NextRequest) {
       const st = await sftpStat(sftp, target);
       if (!st.isDirectory()) throw new FilesApiError("目标路径不是目录", 400);
 
+      // 用 stat 取真实 size（部分 SFTP 服务器在 readdir 中返回 size=0）
+      const dirStat = { size: Number(st.size) || 0 };
       const list = await sftpReaddir(sftp, target);
       const entries: RemoteEntry[] = [];
       for (const item of list) {
@@ -88,6 +90,7 @@ export async function GET(request: NextRequest) {
         return a.name.localeCompare(b.name, "zh-CN", { numeric: true, sensitivity: "base" });
       });
 
+      void dirStat;
       return {
         hostId: host.id,
         hostName: host.name,
