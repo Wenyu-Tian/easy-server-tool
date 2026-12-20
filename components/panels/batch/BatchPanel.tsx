@@ -367,7 +367,7 @@ function ResultCard({
               ) : null}
               {!hasStdout && !hasStderr ? (
                 <div className="rounded-lg border border-dashed border-white/[0.08] px-3 py-2.5 text-xs text-slate-500">
-                  命令已结束，没有任何标准输出或标准错误。
+                  {result.status === "timeout" ? "命令在超时前未产生任何标准输出或标准错误。" : "命令已结束，没有任何标准输出或标准错误。"}
                 </div>
               ) : null}
             </>

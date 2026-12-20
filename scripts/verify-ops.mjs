@@ -19,6 +19,7 @@ import path from "node:path";
 import net from "node:net";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
+import { dataFile, readJsonFile, writeFileAtomic, removeDataFile, dataFileExists } from "../lib/server/paths.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -878,12 +879,12 @@ async function main() {
     assert(summary.total === 2 && summary.counts && summary.counts.success === 2, `摘要计数异常：${JSON.stringify(summary.counts)}`);
     assert(!("results" in summary) || !summary.results?.[0]?.stdout || summary.results[0].stdout === undefined, "摘要不应包含完整 stdout");
     assert(Array.isArray(summary.hosts) && summary.hosts.length === 2, "摘要应包含 hosts 列表");
-    // 落盘历史文件
-    const histFile = path.join(ROOT, "data", "batch-history.json");
-    assert(fs.existsSync(histFile), "data/batch-history.json 未生成");
-    const disk = JSON.parse(fs.readFileSync(histFile, "utf8"));
-    assert(Array.isArray(disk.executions) && disk.executions.length >= 1, "历史文件内容异常");
-    return `共 ${r.data.executions.length} 条历史，data/batch-history.json 已落盘`;
+    // 落盘历史（SQLite 文档或 JSON 文件，由 lib/server/paths.mjs 统一映射）
+    const histFile = dataFile("batch-history.json");
+    assert(dataFileExists(histFile), "批量执行历史未落盘（batch-history.json）");
+    const disk = readJsonFile(histFile, { executions: [] });
+    assert(Array.isArray(disk.executions) && disk.executions.length >= 1, "历史存储内容异常");
+    return `共 ${r.data.executions.length} 条历史，历史已落盘`;
   });
 
   await step("审计：转发启动/停止/失败与批量执行均写入审计日志", async () => {
@@ -931,81 +932,63 @@ async function cleanup({ createdRuleIds, createdHostIds, createdExecIds, auditId
       /* ignore */
     }
   }
-  // 从审计日志中移除本次测试产生的事件（逐条通过 API 无法删除单条，直接清理 data/audit.json 中本次新增的 id）
+  // 记录本次测试新增的审计事件 id（服务停止后再清理存储）
   try {
-    const auditFile = path.join(ROOT, "data", "audit.json");
-    if (fs.existsSync(auditFile) && auditIdsBefore) {
-      // 通过 API 读取最新事件以拿到完整列表
+    if (auditIdsBefore) {
       const r = await apiRequest("GET", "/api/audit?limit=200");
       const events = r.data?.events || [];
-      const keep = events.filter((e) => auditIdsBefore.has(e.id));
-      if (keep.length !== events.length) {
-        // 写入后再通知服务失效缓存：通过 API 无法精确删除，故仅在服务停止后处理
-        // 这里把需要移除的 id 记录下来，由 stopServer 之后在 main 外层处理
-        cleanup.pendingAuditRemove = events.filter((e) => !auditIdsBefore.has(e.id)).map((e) => e.id);
-      }
+      cleanup.pendingAuditRemove = events.filter((e) => !auditIdsBefore.has(e.id)).map((e) => e.id);
     }
   } catch {
     /* ignore */
   }
-  // 从 batch-history.json 中移除本次测试产生的执行
-  const histFile = path.join(ROOT, "data", "batch-history.json");
-  try {
-    if (fs.existsSync(histFile)) {
-      const execSet = new Set(createdExecIds || []);
-      // 也移除主机 meta 含 E2E 的主机历史
-      const hostNameSet = new Set(["E2E-转发测试主机", "E2E-批量测试主机B"]);
-      const raw = JSON.parse(fs.readFileSync(histFile, "utf8"));
-      const list = Array.isArray(raw?.executions) ? raw.executions : [];
-      const next = list.filter((e) => {
-        if (execSet.has(e.id)) return false;
-        if (/E2E-|batch-ok|before-exit|sleep 5|out-line/.test(e.command || "")) return false;
-        if ((e.results || []).some((r) => hostNameSet.has(r.hostName))) return false;
-        return true;
-      });
-      if (next.length !== list.length) {
-        if (next.length === 0) fs.rmSync(histFile, { force: true });
-        else fs.writeFileSync(histFile, JSON.stringify({ version: 1, executions: next }, null, 2));
-      }
-    }
-  } catch (err) {
-    console.warn("[cleanup] 清理 batch-history 失败：", err instanceof Error ? err.message : err);
-  }
-  // 数据文件中的规则：若 forwards.json 中已无规则则删除文件
-  try {
-    const fFile = path.join(ROOT, "data", "forwards.json");
-    if (fs.existsSync(fFile)) {
-      const raw = JSON.parse(fs.readFileSync(fFile, "utf8"));
-      const list = Array.isArray(raw?.rules) ? raw.rules : [];
-      if (list.length === 0) fs.rmSync(fFile, { force: true });
-    }
-  } catch {
-    /* ignore */
-  }
+  cleanup.createdExecIds = createdExecIds || [];
   stopEchoServers();
-  console.log("  测试规则 / 主机 / 临时 HTTP 服务已清理");
+  console.log("  测试规则 / 主机 / 临时 HTTP 服务已清理（存储记录将在服务停止后清理）");
 }
 
 async function flushAuditCleanup() {
-  // 服务停止后清理本次新增审计事件（若服务仍在运行则保留，因审计缓存不会感知外部修改）
+  // 服务已停止：清理本次验证写入的审计事件、批量历史与空转发规则存储（通过 paths.mjs 统一映射 SQLite/JSON）
   const ids = cleanup.pendingAuditRemove;
-  if (!ids || ids.length === 0) return;
-  if (serverProc && !opts.noStart) {
-    // 服务即将停止，直接操作文件
-  }
   try {
-    const auditFile = path.join(ROOT, "data", "audit.json");
-    if (!fs.existsSync(auditFile)) return;
-    const raw = JSON.parse(fs.readFileSync(auditFile, "utf8"));
-    const list = Array.isArray(raw?.events) ? raw.events : [];
-    const remove = new Set(ids);
-    const next = list.filter((e) => !remove.has(e.id));
-    if (next.length !== list.length) {
-      fs.writeFileSync(auditFile, JSON.stringify({ version: 1, events: next }, null, 2));
-      console.log(`  已清理本次验证新增的审计事件 ${list.length - next.length} 条`);
+    const auditFile = dataFile("audit.json");
+    if (ids && ids.length > 0 && dataFileExists(auditFile)) {
+      const raw = readJsonFile(auditFile, { events: [] });
+      const list = Array.isArray(raw?.events) ? raw.events : [];
+      const remove = new Set(ids);
+      const next = list.filter((e) => !remove.has(e.id));
+      if (next.length !== list.length) {
+        writeFileAtomic(auditFile, JSON.stringify({ version: 1, events: next }, null, 2));
+        console.log(`  已清理本次验证新增的审计事件 ${list.length - next.length} 条`);
+      }
     }
   } catch (err) {
     console.warn("[cleanup] 清理审计失败：", err instanceof Error ? err.message : err);
+  }
+  try {
+    const histFile = dataFile("batch-history.json");
+    if (dataFileExists(histFile)) {
+      const execSet = new Set(cleanup.createdExecIds || []);
+      const raw = readJsonFile(histFile, { executions: [] });
+      const list = Array.isArray(raw?.executions) ? raw.executions : [];
+      const next = list.filter((e) => !execSet.has(e.id));
+      if (next.length !== list.length) {
+        if (next.length === 0) removeDataFile(histFile);
+        else writeFileAtomic(histFile, JSON.stringify({ version: 1, executions: next }, null, 2));
+      }
+    }
+  } catch (err) {
+    console.warn("[cleanup] 清理批量历史失败：", err instanceof Error ? err.message : err);
+  }
+  try {
+    const fFile = dataFile("forwards.json");
+    if (dataFileExists(fFile)) {
+      const raw = readJsonFile(fFile, { rules: [] });
+      const list = Array.isArray(raw?.rules) ? raw.rules : [];
+      if (list.length === 0) removeDataFile(fFile);
+    }
+  } catch {
+    /* ignore */
   }
 }
 
