@@ -31,6 +31,7 @@ import (
 	"github.com/nebula-console/nebula/internal/api"
 	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/config"
+	"github.com/nebula-console/nebula/internal/obs"
 	"github.com/nebula-console/nebula/internal/store"
 )
 
@@ -120,16 +121,34 @@ func main() {
 	if strings.TrimSpace(cfg.Version) == "" || version != "" {
 		cfg.Version = version
 	}
+	// Desktop launcher: keep noise down by default (HTTP access log off unless set).
+	if strings.TrimSpace(os.Getenv(obs.EnvLogHTTP)) == "" {
+		_ = os.Setenv(obs.EnvLogHTTP, "off")
+	}
+	if lerr := obs.InitLogger(cfg.DataDir); lerr != nil {
+		// Non-fatal: file logging unavailable, continue with stdout logging.
+		obs.L().Warn("初始化日志文件失败", "error", lerr.Error())
+	}
+	defer func() { _ = obs.Close() }()
+	obs.L().Info("starting NEBULA Console Desktop", "version", version, "os", runtime.GOOS, "arch", runtime.GOARCH, "dataDir", cfg.DataDir)
+	startupErrLog = filepath.Join(cfg.DataDir, "logs", "startup-error.log")
+	// Desktop builds are windowless on Windows (windowsgui subsystem): report
+	// fatal startup errors in a message box as well as in the log file.
+	fatal := func(msg string) {
+		obs.L().Error("fatal", "message", msg)
+		_ = obs.Close()
+		showFatal(msg)
+	}
 
 	db, err := store.Open(cfg.DataDir)
 	if err != nil {
-		log.Fatalf("打开数据库失败: %v", err)
+		fatal("打开数据库失败: " + err.Error())
 	}
 	defer db.Close()
 	if *resetPassword {
 		pwd, err := auth.ResetPassword(db, cfg.DataDir, cfg.AuthUser)
 		if err != nil {
-			log.Fatalf("重置密码失败: %v", err)
+			fatal("重置密码失败: " + err.Error())
 		}
 		auth.PrintInitialPassword(cfg.AuthUser, pwd, auth.PasswordFilePath(cfg.DataDir))
 		return
@@ -137,14 +156,14 @@ func main() {
 
 	ui := webFS()
 	if ui == nil {
-		log.Printf("提示: 未嵌入前端产物且未找到 dist/web，Web UI 将不可用（仅 API 可访问）")
+		obs.L().Warn("未嵌入前端产物且未找到 dist/web，Web UI 将不可用（仅 API 可访问）")
 	}
 
 	srv := api.New(cfg, db, ui)
 	addr := net.JoinHostPort(cfg.Host, fmt.Sprintf("%d", cfg.Port))
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		log.Fatalf("监听 %s 失败: %v", addr, err)
+		fatal(fmt.Sprintf("监听 %s 失败: %v", addr, err))
 	}
 	actualPort := ln.Addr().(*net.TCPAddr).Port
 	cfg.Port = actualPort

@@ -162,7 +162,7 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then VERSION="$(node -p "require('./package.json').version")"; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/bin/nebula-windows-amd64.exe ./cmd/nebula
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/bin/nebula-console-windows-amd64.exe ./cmd/nebula-desktop
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H=windowsgui -s -w -X main.version=$VERSION" -o dist/bin/nebula-console-windows-amd64.exe ./cmd/nebula-desktop
       - name: Optional native WebView2 launcher (CGO + MinGW)
         continue-on-error: true
         shell: bash
@@ -170,7 +170,7 @@ jobs:
           if command -v gcc >/dev/null 2>&1 || [ -d /c/msys64/mingw64/bin ]; then
             export PATH="/c/msys64/mingw64/bin:$PATH"
             CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -trimpath -tags desktop \
-              -ldflags "-s -w -X main.version=$VERSION" \
+              -ldflags "-H=windowsgui -s -w -X main.version=$VERSION" \
               -o dist/bin/nebula-console-windows-amd64-webview.exe ./cmd/nebula-desktop
             if [ -f dist/bin/nebula-console-windows-amd64-webview.exe ]; then
               cp dist/bin/nebula-console-windows-amd64-webview.exe dist/bin/nebula-console-windows-amd64.exe

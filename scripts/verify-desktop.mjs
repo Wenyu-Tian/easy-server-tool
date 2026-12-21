@@ -121,6 +121,26 @@ for (const [pkg, goos, goarch, expect] of CROSS) {
   if (pkg === "cmd/nebula-desktop" && goos === "linux" && goarch === "amd64") linuxDesktopBin = out;
 }
 
+/* ---------------- 1b. Windows GUI subsystem (no console window) ---------------- */
+{
+  const guiExe = path.join(TMP, "nebula-desktop-windows-gui.exe");
+  const ld = `-H=windowsgui -s -w -X main.version=${VERSION}`;
+  const r = run("go", ["build", "-trimpath", "-ldflags", ld, "-o", guiExe, "./cmd/nebula-desktop"], {
+    env: { CGO_ENABLED: "0", GOOS: "windows", GOARCH: "amd64" },
+    timeout: 180000,
+  });
+  if (r.status === 0 && fs.existsSync(guiExe)) {
+    const d = fs.readFileSync(guiExe);
+    const peOff = d.readUInt32LE(0x3c);
+    const optOff = peOff + 24;
+    const magic = d.readUInt16LE(optOff);
+    const subsystem = magic === 0x20b ? d.readUInt16LE(optOff + 68) : d.readUInt16LE(optOff + 68);
+    record("windows desktop launcher GUI subsystem (no console window)", subsystem === 2, `PE subsystem=${subsystem} (2=GUI, 3=console); ${sizeMB(guiExe)}`);
+  } else {
+    record("windows desktop launcher GUI subsystem (no console window)", false, (r.stderr || r.stdout).trim().split("\n").slice(0, 3).join(" | "));
+  }
+}
+
 /* ---------------- 2. Runtime test: --browser headless ---------------- */
 console.log("\n== 2. Runtime: desktop binary --browser (DISPLAY unset) ==");
 if (linuxDesktopBin) {

@@ -101,7 +101,14 @@ for os in linux windows darwin; do
     ext=""; [ "$os" = windows ] && ext=".exe"
     out="$BIN_DIR/nebula-console-$os-$arch$ext"
     echo "    $os/$arch -> $(basename "$out")"
-    CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS_DESKTOP" -o "$out" ./cmd/nebula-desktop
+    if [ "$os" = windows ]; then
+      # Windows desktop launcher: link as GUI subsystem (-H=windowsgui) so no
+      # black console window appears when double-clicked. Logs go to
+      # %AppData%\nebula-console\data\logs\nebula.log.
+      CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-H=windowsgui $LDFLAGS_DESKTOP" -o "$out" ./cmd/nebula-desktop
+    else
+      CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS_DESKTOP" -o "$out" ./cmd/nebula-desktop
+    fi
   done
 done
 
