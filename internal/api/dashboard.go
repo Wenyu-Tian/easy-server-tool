@@ -18,29 +18,6 @@ import (
 
 type cpuSnap struct{ idle, total uint64 }
 
-func readCPUSnap() cpuSnap {
-	data, err := os.ReadFile("/proc/stat")
-	if err != nil {
-		return cpuSnap{}
-	}
-	lines := strings.Split(string(data), "\n")
-	for _, l := range lines {
-		if strings.HasPrefix(l, "cpu ") {
-			f := strings.Fields(l)
-			var idle, total uint64
-			for i := 1; i < len(f) && i <= 8; i++ {
-				v, _ := strconv.ParseUint(f[i], 10, 64)
-				total += v
-				if i == 4 || i == 5 { // idle + iowait
-					idle += v
-				}
-			}
-			return cpuSnap{idle, total}
-		}
-	}
-	return cpuSnap{}
-}
-
 var dashMu sync.Mutex
 var dashPrev cpuSnap
 var dashPct float64
@@ -48,22 +25,6 @@ var dashLast time.Time
 var dashLastData map[string]any
 
 func round1(n float64) float64 { return float64(int(n*10+0.5)) / 10 }
-
-func readMemInfo() map[string]uint64 {
-	out := map[string]uint64{}
-	data, err := os.ReadFile("/proc/meminfo")
-	if err != nil {
-		return out
-	}
-	for _, l := range strings.Split(string(data), "\n") {
-		f := strings.Fields(l)
-		if len(f) >= 2 {
-			v, _ := strconv.ParseUint(f[1], 10, 64)
-			out[strings.TrimSuffix(f[0], ":")] = v * 1024
-		}
-	}
-	return out
-}
 
 func systemMetrics() map[string]any {
 	dashMu.Lock()
@@ -77,20 +38,27 @@ func systemMetrics() map[string]any {
 		// First sample: take a short second reading (like the Node version's
 		// 150ms sample) so the CPU percentage is meaningful immediately.
 		time.Sleep(80 * time.Millisecond)
-		cur = readCPUSnap()
-	}
-	if dashPrev.total > 0 && cur.total > dashPrev.total {
+		next := readCPUSnap()
+		if next.total > cur.total {
+			dt := float64(next.total - cur.total)
+			di := float64(next.idle - cur.idle)
+			dashPct = round1(100 * (1 - di/dt))
+		}
+		cur = next
+	} else if dashPrev.total > 0 && cur.total > dashPrev.total {
 		dt := float64(cur.total - dashPrev.total)
 		di := float64(cur.idle - dashPrev.idle)
 		dashPct = round1(100 * (1 - di/dt))
-		if dashPct < 0 {
-			dashPct = 0
-		}
-		if dashPct > 100 {
-			dashPct = 100
-		}
 	}
-	dashPrev = cur
+	if dashPct < 0 {
+		dashPct = 0
+	}
+	if dashPct > 100 {
+		dashPct = 100
+	}
+	if cur.total > 0 {
+		dashPrev = cur
+	}
 	mem := readMemInfo()
 	total := mem["MemTotal"]
 	avail := mem["MemAvailable"]
@@ -113,37 +81,11 @@ func systemMetrics() map[string]any {
 	}
 	diskTotal, diskUsed, diskAvail, diskPct := diskUsage()
 	hn, _ := os.Hostname()
-	cpuModel := "Unknown CPU"
-	if data, err := os.ReadFile("/proc/cpuinfo"); err == nil {
-		for _, l := range strings.Split(string(data), "\n") {
-			if strings.HasPrefix(l, "model name") {
-				if i := strings.Index(l, ":"); i > 0 {
-					cpuModel = strings.Join(strings.Fields(l[i+1:]), " ")
-				}
-				break
-			}
-		}
-	}
-	// load average
-	var load [3]float64
-	if data, err := os.ReadFile("/proc/loadavg"); err == nil {
-		f := strings.Fields(string(data))
-		for i := 0; i < 3 && i < len(f); i++ {
-			load[i], _ = strconv.ParseFloat(f[i], 64)
-		}
-	}
-	upSec := float64(0)
-	if data, err := os.ReadFile("/proc/uptime"); err == nil {
-		f := strings.Fields(string(data))
-		if len(f) > 0 {
-			upSec, _ = strconv.ParseFloat(f[0], 64)
-		}
-	}
+	cpuModel := cpuModelName()
+	load := loadAverage()
+	upSec := systemUptimeSec()
 	osName := runtime.GOOS
-	release := ""
-	if b, err := os.ReadFile("/proc/sys/kernel/osrelease"); err == nil {
-		release = strings.TrimSpace(string(b))
-	}
+	release := osRelease()
 	out := map[string]any{
 		"timestamp":       now.UnixMilli(),
 		"hostname":        hn,
