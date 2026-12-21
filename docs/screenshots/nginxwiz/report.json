@@ -26,7 +26,7 @@
     {
       "name": "备份还原 Tab：立即备份全部站点 → 列表出现 → 删除站点 → 恢复（覆盖）→ 站点回来且可访问",
       "status": "passed",
-      "detail": "backup=20261221T064642Z 恢复后 curl=wiz-ui-ok"
+      "detail": "backup=20261221T150106Z 恢复后 curl=wiz-ui-ok"
     },
     {
       "name": "非法输入校验：名称含 ; 与端口 70000 → 错误面板 + 回滚说明（details 可展开）",
@@ -56,5 +56,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "finishedAt": "2026-12-21T06:46:58.226Z"
+  "finishedAt": "2026-12-21T15:01:22.542Z"
 }

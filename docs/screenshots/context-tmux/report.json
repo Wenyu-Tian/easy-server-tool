@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:37:37.312Z",
+  "generatedAt": "2026-12-21T14:57:33.158Z",
   "baseUrl": "http://127.0.0.1:3187",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -25,7 +25,7 @@
     {
       "name": "主机菜单 tmux 会话子菜单：hover 展开 attach / 重命名 / kill；Esc 逐级关闭",
       "status": "passed",
-      "detail": "子菜单 attach / 重命名 / kill 齐备；Esc 逐级关闭并归还焦点（host-item-connect-host_9eaad7c9a3723c08）"
+      "detail": "子菜单 attach / 重命名 / kill 齐备；Esc 逐级关闭并归还焦点（host-item-connect-host_e5259250003b1960）"
     },
     {
       "name": "主机菜单「复制 SSH 命令」写入剪贴板并关闭菜单",
@@ -35,7 +35,7 @@
     {
       "name": "主机菜单「打开终端（新标签）」：新建终端标签并连接就绪",
       "status": "passed",
-      "detail": "终端已连接（terminal-pane-tab_twipg1hp）"
+      "detail": "终端已连接（terminal-pane-tab_j7e8bh15）"
     },
     {
       "name": "终端输出文本并选中，为右键菜单做准备",
@@ -45,7 +45,7 @@
     {
       "name": "终端区域右键显示自定义终端菜单（剪贴板 / 终端 / 外观 / 标签 / tmux / 快捷命令）",
       "status": "passed",
-      "detail": "菜单 281×816 @ (637,17)，剪贴板/终端/外观/快捷命令/标签/tmux 齐全"
+      "detail": "菜单 273×792 @ (637,41)，剪贴板/终端/外观/快捷命令/标签/tmux 齐全"
     },
     {
       "name": "终端菜单「复制选中」：剪贴板为选中文本并提示",

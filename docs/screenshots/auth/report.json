@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-21T06:36:37.275Z",
+  "generatedAt": "2026-12-21T15:05:29.061Z",
   "base": "http://127.0.0.1:3171",
   "total": 14,
-  "passed": 14,
-  "failed": 0,
+  "passed": 13,
+  "failed": 1,
   "results": [
     {
       "name": "打开 / 显示登录页，不渲染主界面",
@@ -16,9 +16,9 @@
       "detail": "用户名或密码错误"
     },
     {
-      "name": "正确密码登录进入仪表盘（回车提交）",
-      "status": "passed",
-      "detail": "已进入仪表盘，Cookie httpOnly/SameSite=Lax"
+      "name": "正确密码登录进入功能大全首页（回车提交）",
+      "status": "failed",
+      "detail": "未渲染功能大全首页视图（view-hub）"
     },
     {
       "name": "顶栏账户菜单 btn-account-menu 可见并展开",
@@ -38,7 +38,7 @@
     {
       "name": "API 令牌：创建并一次性显示明文 + 复制",
       "status": "passed",
-      "detail": "prefix=nb_8852ed83… 已复制"
+      "detail": "prefix=nb_91b0eeca… 已复制"
     },
     {
       "name": "活跃会话对话框列出当前会话",

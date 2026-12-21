@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T13:22:54.245Z",
+  "generatedAt": "2026-12-21T14:53:30.995Z",
   "baseUrl": "http://127.0.0.1:3326",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -40,12 +40,12 @@
     {
       "name": "示例一键安装 sysinfo-sidecar → 状态 running + 分配端口",
       "status": "passed",
-      "detail": "状态：运行中\n:33373"
+      "detail": "状态：运行中\n:39841"
     },
     {
       "name": "打开 sysinfo 面板 → iframe 经宿主代理读取 sidecar 数据（hostname / pid）",
       "status": "passed",
-      "detail": "hostname=ecs-jssmfikn · pid=2641013 · badge=Sidecar 运行中 · PID 2641013"
+      "detail": "hostname=ecs-jssmfikn · pid=2670287 · badge=Sidecar 运行中 · PID 2670287"
     },
     {
       "name": "返回插件页，打开日志对话框 → 显示 Sidecar stdout/stderr 日志行",

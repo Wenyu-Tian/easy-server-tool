@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T10:56:18.853Z",
+  "generatedAt": "2026-12-21T14:54:44.910Z",
   "baseUrl": "http://127.0.0.1:3320",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -30,7 +30,7 @@
     {
       "name": "填写并测试连接/保存（1440×900，逻辑保持可用）",
       "status": "passed",
-      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · id=scn_b1cadcebea091888 · 680×720"
+      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · id=scn_8a53292313189329 · 680×720"
     },
     {
       "name": "编辑已有连接（回填 + 自动展开更多选项）1440×900",
@@ -45,7 +45,7 @@
     {
       "name": "添加主机 390×844：单列、不溢出、底部按钮在视口内",
       "status": "passed",
-      "detail": "358×717 · 上限 717px · 主体可滚动(725>493) · 底部按钮在视口内"
+      "detail": "358×717 · 上限 717px · 主体可滚动(725>585) · 底部按钮在视口内"
     },
     {
       "name": "新建端口转发 1440×900：底部按钮固定可见、无溢出",
@@ -281,7 +281,7 @@
       "footer": {
         "top": 687,
         "bottom": 723,
-        "left": 851,
+        "left": 859,
         "right": 963,
         "inViewport": true
       }
@@ -305,15 +305,15 @@
       "body": {
         "scrollable": true,
         "scrollHeight": 725,
-        "clientHeight": 493,
+        "clientHeight": 585,
         "overflowX": 0,
         "offenders": []
       },
       "footer": {
-        "top": 644,
-        "bottom": 680,
-        "left": 37,
-        "right": 353,
+        "top": 736,
+        "bottom": 768,
+        "left": 261,
+        "right": 357,
         "inViewport": true
       }
     },

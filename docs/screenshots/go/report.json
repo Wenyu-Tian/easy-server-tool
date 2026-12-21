@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T06:34:44.804Z",
+  "generatedAt": "2026-12-21T15:09:14.613Z",
   "baseUrl": "http://127.0.0.1:3317",
   "only": null,
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
@@ -43,7 +43,7 @@
     {
       "name": "CPU/内存/磁盘数值非空且含百分比",
       "status": "passed",
-      "detail": "CPU 使用率 9.1 % 16 核 · 负载 0.99 | 内存使用率 13.3 % 4.2 GB / 31.3 GB"
+      "detail": "CPU 使用率 12.2 % 16 核 · 负载 1.27 | 内存使用率 11.8 % 3.7 GB / 31.3 GB"
     },
     {
       "name": "最近会话、快捷入口与主机健康区域存在",
@@ -78,17 +78,17 @@
     {
       "name": "API 可读取主机且不泄露明文密钥",
       "status": "passed",
-      "detail": "id=host_4bed94a48de8e239 · hasKey=true"
+      "detail": "id=host_91e4fb727112afba · hasKey=true"
     },
     {
       "name": "点击测试连接显示成功提示",
       "status": "passed",
-      "detail": "「本地测试主机」连接成功 延迟 41 ms · Linux 5.15.0-128-generic"
+      "detail": "「本地测试主机」连接成功 延迟 44 ms · Linux 5.15.0-128-generic"
     },
     {
       "name": "错误凭证主机已保存",
       "status": "passed",
-      "detail": "host_5579fd43cea143bf"
+      "detail": "host_a4724026003eb466"
     },
     {
       "name": "测试错误凭证主机显示友好报错",
@@ -128,7 +128,7 @@
     {
       "name": "状态栏心跳保活指示可见且计数增长",
       "status": "passed",
-      "detail": "心跳保活 · 每 3s (0) → 心跳保活 · 每 3s (1)"
+      "detail": "心跳保活 · 每 3s (0) → 心跳保活 · 每 3s (2)"
     },
     {
       "name": "调整视口尺寸后终端自适应（1200×800）",
@@ -153,7 +153,7 @@
     {
       "name": "快捷命令：新建、发送到活动终端并在终端回显执行",
       "status": "passed",
-      "detail": "id=snip_03a9c760be6d5b6c"
+      "detail": "id=snip_05114ecc0c25386d"
     },
     {
       "name": "Ctrl+K 命令面板：打开 / 过滤 / 键盘选择 / 关闭",
@@ -178,22 +178,22 @@
     {
       "name": "新建文件夹（mkdir 对话框）并进入空目录查看空状态",
       "status": "passed",
-      "detail": "/tmp/nebula-ui-50802"
+      "detail": "/tmp/nebula-ui-9916"
     },
     {
       "name": "上传文件到空目录，出现进度面板与列表条目",
       "status": "passed",
-      "detail": "nebula-ui-verify-1797834763856.txt"
+      "detail": "nebula-ui-verify-1797865626010.txt"
     },
     {
       "name": "下载文件触发 download 事件",
       "status": "passed",
-      "detail": "nebula-ui-verify-1797834763856.txt"
+      "detail": "nebula-ui-verify-1797865626010.txt"
     },
     {
       "name": "重命名文件（对话框）",
       "status": "passed",
-      "detail": "nebula-ui-verify-1797834763856-renamed.txt"
+      "detail": "nebula-ui-verify-1797865626010-renamed.txt"
     },
     {
       "name": "删除确认对话框不友好输入校验与删除文件",
@@ -208,7 +208,7 @@
     {
       "name": "清理测试目录",
       "status": "passed",
-      "detail": "/tmp/nebula-ui-50802"
+      "detail": "/tmp/nebula-ui-9916"
     },
     {
       "name": "桌面端无横向溢出（文件管理）",
@@ -223,7 +223,7 @@
     {
       "name": "全部检测：显示已安装徽标与版本（Claude Code / Codex / Node / npm / git 等）",
       "status": "passed",
-      "detail": "15 个已安装 · 已检测 15/15 · 已安装 15 · 未安装 0 · 14:33:09"
+      "detail": "15 个已安装 · 已检测 15/15 · 已安装 15 · 未安装 0 · 23:07:35"
     },
     {
       "name": "对已安装工具执行校验安装：实时日志输出与成功状态条",
@@ -248,17 +248,17 @@
     {
       "name": "新建对象存储连接：自定义预设、测试连接成功、保存",
       "status": "passed",
-      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · test=连接成功 · 延迟 19 ms · 可见 1 个 Bucket nebula-test"
+      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · test=连接成功 · 延迟 20 ms · 可见 1 个 Bucket nebula-test"
     },
     {
       "name": "浏览对象（空桶）并上传文件后列表出现",
       "status": "passed",
-      "detail": "nebula-ui-98500.txt"
+      "detail": "nebula-ui-66511.txt"
     },
     {
       "name": "下载对象触发 download 事件",
       "status": "passed",
-      "detail": "nebula-ui-98500.txt"
+      "detail": "nebula-ui-66511.txt"
     },
     {
       "name": "分享链接对话框：生成预签名 URL 并可复制",
@@ -268,12 +268,12 @@
     {
       "name": "远程传输面板：主机 → 网盘 启动并看到进度/日志/成功",
       "status": "passed",
-      "detail": "主机 → 网盘 成功 job_7556eac4d7a395a6 本地测试主机 ↔ 本地 S3RVER · 刚刚 本地测试主机:/tmp/nebula-ui-verify-transfer-src → nebula-test/ui-verif"
+      "detail": "主机 → 网盘 成功 job_67352145aacbd3eb 本地测试主机 ↔ 本地 S3RVER · 刚刚 本地测试主机:/tmp/nebula-ui-verify-transfer-src → nebula-test/ui-verif"
     },
     {
       "name": "定时备份：创建任务、立即运行、状态变为成功",
       "status": "passed",
-      "detail": "备份任务「UI 校验定时备份」已创建 下次运行：2026-12-21 14:34 · 启用 UI 校验定时备份 成功 每 1 分钟 下次：刚刚 本地测试主机 :/tmp/nebula-ui-verify-transfer-src → 本地 S3RVER /nebula-test/ui-verify/backup/ 上次运行："
+      "detail": "备份任务「UI 校验定时备份」已创建 下次运行：2026-12-21 23:08 · 启用 UI 校验定时备份 成功 每 1 分钟 下次：刚刚 本地测试主机 :/tmp/nebula-ui-verify-transfer-src → 本地 S3RVER /nebula-test/ui-verify/backup/ 上次运行："
     },
     {
       "name": "连接列表标签页：卡片展示（含状态徽标、Path Style 开、Secret 已加密）",
@@ -293,7 +293,7 @@
     {
       "name": "新建本地转发规则（-L）：选择主机、填写端口并保存",
       "status": "passed",
-      "detail": "已创建转发规则「内网 Web 调试」 · id=fwd_838e09bfaa07be49"
+      "detail": "已创建转发规则「内网 Web 调试」 · id=fwd_ae306e13d0e25b89"
     },
     {
       "name": "启动本地转发：运行中状态、链路可视化、流量统计增长",
@@ -308,7 +308,7 @@
     {
       "name": "新建动态 SOCKS5 规则（-D），显示 SOCKS5 链接可视化",
       "status": "passed",
-      "detail": "id=fwd_a70a1a7dff806751"
+      "detail": "id=fwd_dcaa7740e77ee2b7"
     },
     {
       "name": "删除动态规则：确认框（取消 + 确认）",
@@ -358,7 +358,7 @@
     {
       "name": "自动刷新捕获新审计事件（5 秒内）",
       "status": "passed",
-      "detail": "UI 校验自动刷新-49480"
+      "detail": "UI 校验自动刷新-19140"
     },
     {
       "name": "清空记录确认框可弹出并取消",
@@ -378,7 +378,7 @@
     {
       "name": "快捷命令：复制到剪贴板",
       "status": "passed",
-      "detail": "已复制「实时进程」"
+      "detail": "已复制「PM2 列表」"
     },
     {
       "name": "快捷命令：编辑并保存",
@@ -619,16 +619,16 @@
   "allowedRequests": [
     {
       "tag": "desktop",
-      "url": "http://127.0.0.1:3317/api/files/list?hostId=host_4bed94a48de8e239&showHidden=1&path=%2Fnonexistent-nebula-ui-path-xyz",
+      "url": "http://127.0.0.1:3317/api/files/list?hostId=host_91e4fb727112afba&showHidden=1&path=%2Fnonexistent-nebula-ui-path-xyz",
       "method": "GET",
       "status": 404,
-      "ts": "2026-12-21T06:32:49.698Z"
+      "ts": "2026-12-21T15:07:11.852Z"
     },
     {
       "tag": "desktop",
       "kind": "console",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "ts": "2026-12-21T06:32:49.698Z"
+      "ts": "2026-12-21T15:07:11.852Z"
     }
   ],
   "notes": []

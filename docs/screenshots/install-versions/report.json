@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T07:06:19.343Z",
+  "generatedAt": "2026-12-21T14:58:05.448Z",
   "baseUrl": "http://127.0.0.1:3189",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -50,7 +50,7 @@
     {
       "name": "窄屏 390×844：版本面板自适应、无横向溢出、内容可滚动",
       "status": "passed",
-      "detail": "面板 352×654 @ (19,95) · 列表可滚动"
+      "detail": "面板 348×646 @ (21,99) · 列表可滚动"
     },
     {
       "name": "无 console error",
