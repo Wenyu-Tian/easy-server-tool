@@ -5,7 +5,7 @@
  * 覆盖：
  *   1. 构建并启动临时 DATA_DIR 的 Go 服务（PORT 默认 3209，NEBULA_AUTH_DISABLED=1）
  *   2. GET /api/plugins/contributions 的 panels 每项含非空 description 与合法 category（core|hosts|web|data|monitor|extension）
- *   3. 9 个内置插件面板分类映射、title/icon/color/order 与规格一致
+ *   3. 10 个内置插件面板分类映射、title/icon/color/order 与规格一致
  *   4. 上传含自定义 description/category 的外部 iframe 插件 → contributions 字段透传（含 pluginId/color/icon/order）
  *   5. 旧格式外部插件（面板无 description/category）→ category 缺省归一化为 extension
  *   6. 非法 category 的 manifest 安装被拒（HTTP 400 中文错误）；超长 description（>120）被拒（400 中文）
@@ -254,6 +254,7 @@ const BUILTIN_PANELS = [
   { pluginId: "docker-manager", id: "docker-manager", title: "Docker", icon: "Container", color: "#2496ed", order: 67, category: "web", description: "容器 / 镜像 / 网络 / 卷 可视化管理" },
   { pluginId: "monitor-center", id: "monitor-center", title: "监控告警", icon: "Activity", color: "#f43f5e", order: 68, category: "monitor", description: "指标趋势 · 阈值规则 · Webhook 通知" },
   { pluginId: "database-manager", id: "database-manager", title: "数据库", icon: "Database", color: "#22d3ee", order: 70, category: "data", description: "PostgreSQL / MySQL · SQL 控制台 · 备份" },
+  { pluginId: "wenyu-bots", id: "wenyu-bots", title: "Bots", icon: "Bot", color: "#22d3ee", order: 72, category: "extension", description: "多 bot 会话 · 项目工作区 · 任务编排 · Needs you" },
 ];
 
 /* ------------------------------ 主流程 ------------------------------ */
@@ -267,7 +268,7 @@ async function main() {
       const r = await jsonReq("GET", "/api/plugins/contributions");
       assert(r.status === 200, `HTTP ${r.status}`);
       const panels = r.data?.panels;
-      assert(Array.isArray(panels) && panels.length >= 9, `panels 应至少 9 项，实际 ${Array.isArray(panels) ? panels.length : typeof panels}`);
+      assert(Array.isArray(panels) && panels.length >= 10, `panels 应至少 10 项，实际 ${Array.isArray(panels) ? panels.length : typeof panels}`);
       for (const p of panels) {
         assert(typeof p.description === "string" && p.description.trim().length > 0, `面板 ${p.id} 缺非空 description：${JSON.stringify(p)}`);
         assert([...p.description].length <= 120, `面板 ${p.id} description 超过 120 字符`);
@@ -280,7 +281,7 @@ async function main() {
       return `panels=${panels.length}，全部字段齐全`;
     });
 
-    await step("9 个内置插件面板的分类/描述/顺序/颜色/图标与规格映射一致", async () => {
+    await step("10 个内置插件面板的分类/描述/顺序/颜色/图标与规格映射一致", async () => {
       const r = await jsonReq("GET", "/api/plugins/contributions");
       const panels = r.data?.panels || [];
       for (const want of BUILTIN_PANELS) {
@@ -298,7 +299,7 @@ async function main() {
       // 分类统计
       const catCount = {};
       for (const want of BUILTIN_PANELS) catCount[want.category] = (catCount[want.category] || 0) + 1;
-      return `9 个内置面板映射一致：${Object.entries(catCount).map(([k, v]) => `${k}×${v}`).join(" ")}`;
+      return `10 个内置面板映射一致：${Object.entries(catCount).map(([k, v]) => `${k}×${v}`).join(" ")}`;
     });
 
     await step("外部示例插件（自定义 description/category）安装 → contributions 字段透传", async () => {

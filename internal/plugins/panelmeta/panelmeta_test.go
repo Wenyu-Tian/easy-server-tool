@@ -17,6 +17,7 @@ import (
 	_ "github.com/nebula-console/nebula/internal/nginxwiz"
 	_ "github.com/nebula-console/nebula/internal/ngssl"
 	_ "github.com/nebula-console/nebula/internal/ngstats"
+	_ "github.com/nebula-console/nebula/internal/wenyubots"
 )
 
 // This package is a separate test binary so blank-importing the built-in
@@ -37,7 +38,7 @@ func newTestManager(t *testing.T) *plugins.Manager {
 }
 
 // TestBuiltinPanelsMetadata verifies built-in plugin panels carry description
-// and category through Contributions(), and that the 9 built-in panels match
+// and category through Contributions(), and that the 10 built-in panels match
 // the documented category mapping (order/icon/color/title included).
 func TestBuiltinPanelsMetadata(t *testing.T) {
 	// 自定义内置插件须在 manager 初始化前注册（New 时枚举 builtin.All）。
@@ -75,6 +76,7 @@ func TestBuiltinPanelsMetadata(t *testing.T) {
 		"docker-manager":   {"web", "容器 / 镜像 / 网络 / 卷 可视化管理", 67, "Container", "#2496ed", "Docker"},
 		"monitor-center":   {"monitor", "指标趋势 · 阈值规则 · Webhook 通知", 68, "Activity", "#f43f5e", "监控告警"},
 		"database-manager": {"data", "PostgreSQL / MySQL · SQL 控制台 · 备份", 70, "Database", "#22d3ee", "数据库"},
+		"wenyu-bots":       {"extension", "多 bot 会话 · 项目工作区 · 任务编排 · Needs you", 72, "Bot", "#22d3ee", "Bots"},
 	}
 	got := map[string]plugins.PanelContribution{}
 	panels := m.EnabledPanels()
