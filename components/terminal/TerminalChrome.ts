@@ -126,7 +126,7 @@ async function flushSave(): Promise<void> {
   try {
     const res = await fetch("/api/settings", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       body: JSON.stringify({ terminal: { layout: target } }),
       cache: "no-store",
     });
@@ -187,7 +187,7 @@ export function ensureTerminalLayoutLoaded(): Promise<void> {
       });
     }
     try {
-      const res = await fetch("/api/settings", { method: "GET", cache: "no-store" });
+      const res = await fetch("/api/settings", { method: "GET", cache: "no-store", headers: { "X-Requested-With": "XMLHttpRequest" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as { settings?: Record<string, unknown> };
       const serverTerminal = data?.settings && typeof data.settings === "object" ? data.settings.terminal : undefined;

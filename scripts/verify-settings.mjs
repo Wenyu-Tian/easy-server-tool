@@ -75,7 +75,7 @@ async function startServer() {
   const out = fs.openSync(LOG_PATH, "a");
   serverProc = spawn(BIN, [], {
     cwd: CWD_DIR,
-    env: { ...process.env, DATA_DIR, PORT: String(PORT) },
+    env: { ...process.env, DATA_DIR, PORT: String(PORT), NEBULA_AUTH_DISABLED: "1" },
     stdio: ["ignore", out, out],
     detached: true,
   });

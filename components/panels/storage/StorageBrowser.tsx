@@ -118,6 +118,7 @@ function uploadFileXhr(opts: {
     if (opts.bucket) qs.set("bucket", opts.bucket);
     qs.set("prefix", opts.prefix);
     xhr.open("POST", `/api/storage/connections/${encodeURIComponent(opts.connectionId)}/upload?${qs.toString()}`, true);
+    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
     xhr.responseType = "text";
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable) opts.onProgress(ev.loaded);

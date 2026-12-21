@@ -107,6 +107,7 @@ function startServer() {
       DATA_DIR,
       PORT: String(PORT),
       HOST: "127.0.0.1",
+      NEBULA_AUTH_DISABLED: "1",
       NEBULA_STORAGE_TEST_MODE: "1",
       STORAGE_SCHEDULER_INTERVAL_MS: "500",
       NEBULA_WEB_DIR: path.join(ROOT, "dist", "web"),

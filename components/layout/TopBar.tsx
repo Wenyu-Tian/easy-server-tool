@@ -5,6 +5,7 @@ import { Bell, Command, Cpu, Gauge, HardDrive, Menu, Palette, Radio, Search, Shi
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatDateTime, formatUptime } from "@/lib/utils";
+import { AccountMenu } from "@/components/auth/AccountMenu";
 
 export interface TopBarProps {
   hostCount: number;
@@ -16,6 +17,12 @@ export interface TopBarProps {
   onOpenTerminalSettings?: () => void;
   onToggleMobileNav: () => void;
   mobileNavOpen: boolean;
+  /** 鉴权启用时的管理员用户名；为空则不显示账户菜单 */
+  authUser?: string | null;
+  /** 退出登录 */
+  onLogout?: () => void | Promise<void>;
+  /** 当前会话被注销（踢下线 / 全部注销） */
+  onSignedOut?: () => void;
 }
 
 interface HealthMetrics {
@@ -38,6 +45,9 @@ export function TopBar({
   onOpenTerminalSettings,
   onToggleMobileNav,
   mobileNavOpen,
+  authUser,
+  onLogout,
+  onSignedOut,
 }: TopBarProps) {
   const [now, setNow] = React.useState<string>("");
   const [tzLabel, setTzLabel] = React.useState<string>("");
@@ -77,7 +87,7 @@ export function TopBar({
     let alive = true;
     const load = async () => {
       try {
-        const res = await fetch("/api/dashboard/overview", { cache: "no-store" });
+        const res = await fetch("/api/dashboard/overview", { cache: "no-store", headers: { "X-Requested-With": "XMLHttpRequest" } });
         if (!res.ok) return;
         const data = (await res.json()) as {
           system?: {
@@ -263,6 +273,9 @@ export function TopBar({
         <span className="mono text-sm font-semibold tabular-nums tracking-wider text-slate-100" data-testid="topbar-clock">{now || "--:--:--"}</span>
         <span className="mt-1 text-[10px] text-slate-500">{tzLabel || "本地时间"}</span>
       </div>
+      {authUser && onLogout && onSignedOut ? (
+        <AccountMenu userName={authUser} onLogout={onLogout} onSignedOut={onSignedOut} />
+      ) : null}
       <div className="hidden size-8 items-center justify-center rounded-full border border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.05)] text-slate-400 sm:flex" title="通知">
         <Bell className="size-3.5" />
       </div>

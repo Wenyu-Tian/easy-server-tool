@@ -119,6 +119,7 @@ function uploadOne(
       resolve(value);
     };
     xhr.open("POST", `/api/files/upload?hostId=${encodeURIComponent(hostId)}&path=${encodeURIComponent(dir)}`, true);
+    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
     xhr.responseType = "text";
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable) onProgress(ev.loaded);

@@ -29,6 +29,7 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/api"
+	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/config"
 	"github.com/nebula-console/nebula/internal/store"
 )
@@ -93,6 +94,8 @@ func main() {
 	browser := flag.Bool("browser", false, "open the UI in the system browser (or Chrome/Edge --app window) instead of a native webview")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	noOpen := flag.Bool("no-open", false, "do not open any window/browser (headless server mode; useful for tests)")
+	noAuth := flag.Bool("no-auth", false, "disable authentication (same as NEBULA_AUTH_DISABLED=1)")
+	resetPassword := flag.Bool("reset-password", false, "generate a new random admin password, print it and exit")
 	flag.Parse()
 
 	if *showVersion {
@@ -111,6 +114,9 @@ func main() {
 	cfg := config.Load(dd)
 	cfg.Host = *host
 	cfg.Port = *port
+	if *noAuth {
+		cfg.AuthEnabled = false
+	}
 	if strings.TrimSpace(cfg.Version) == "" || version != "" {
 		cfg.Version = version
 	}
@@ -120,6 +126,14 @@ func main() {
 		log.Fatalf("打开数据库失败: %v", err)
 	}
 	defer db.Close()
+	if *resetPassword {
+		pwd, err := auth.ResetPassword(db, cfg.DataDir, cfg.AuthUser)
+		if err != nil {
+			log.Fatalf("重置密码失败: %v", err)
+		}
+		auth.PrintInitialPassword(cfg.AuthUser, pwd, auth.PasswordFilePath(cfg.DataDir))
+		return
+	}
 
 	ui := webFS()
 	if ui == nil {

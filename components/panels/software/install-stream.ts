@@ -32,7 +32,8 @@ export async function runInstallStream(
   try {
     response = await fetch("/api/install/run", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       body: JSON.stringify(handlers.version ? { hostId, toolId, version: handlers.version } : { hostId, toolId }),
       signal: handlers.signal,
     });
