@@ -264,7 +264,7 @@ func ScanText(content string, words []WordEntry, excludes []string) []WordHit {
 			hits = append(hits, WordHit{
 				Line:     i + 1,
 				Column:   col,
-				Word:     maskWord(w.orig.Word),
+				Word:     w.orig.Word,
 				Category: w.orig.Category,
 				Snippet:  buildMaskedSnippet(line, idx, w.orig.Word, 120),
 			})

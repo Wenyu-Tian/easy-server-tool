@@ -255,7 +255,23 @@ func (a *App) handleIntrusionWhitelistGet(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{
 		"paths": wl.Paths, "processes": wl.Processes, "ips": wl.IPs,
 		"whitelist": wl,
+		"items":     intrusionWhitelistItems(wl),
 	})
+}
+
+// intrusionWhitelistItems flattens the whitelist into [{type,value}] entries.
+func intrusionWhitelistItems(wl IntrusionWhitelist) []map[string]string {
+	items := []map[string]string{}
+	for _, p := range wl.Paths {
+		items = append(items, map[string]string{"type": "path", "value": p})
+	}
+	for _, p := range wl.Processes {
+		items = append(items, map[string]string{"type": "process", "value": p})
+	}
+	for _, p := range wl.IPs {
+		items = append(items, map[string]string{"type": "ip", "value": p})
+	}
+	return items
 }
 
 func (a *App) handleIntrusionWhitelistAdd(w http.ResponseWriter, r *http.Request) {
@@ -318,7 +334,7 @@ func (a *App) handleIntrusionWhitelistAdd(w http.ResponseWriter, r *http.Request
 			"action": "whitelist-add", "path": req.Path, "process": req.Process, "ip": req.IP,
 		})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "paths": wl.Paths, "processes": wl.Processes, "ips": wl.IPs, "whitelist": wl})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "paths": wl.Paths, "processes": wl.Processes, "ips": wl.IPs, "whitelist": wl, "items": intrusionWhitelistItems(wl)})
 }
 
 func (a *App) handleIntrusionWhitelistDelete(w http.ResponseWriter, r *http.Request) {

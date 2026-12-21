@@ -50,6 +50,8 @@ var writableSettingKeys = []string{
 	"scan_block_threshold",
 	"password_policy",
 	"alert_events",
+	"intrusion_enabled",
+	"intrusion_interval_sec",
 }
 
 // isWritableSettingKey reports whether key may be written through PUT /settings.
@@ -129,6 +131,21 @@ func validateSettingKey(key string, raw json.RawMessage) (any, error) {
 			return nil, errors.New("alert_events 必须为对象")
 		}
 		return cfg, nil
+	case "intrusion_enabled":
+		var b bool
+		if err := json.Unmarshal(raw, &b); err != nil {
+			return nil, fmt.Errorf("设置项 %s 必须为布尔值", key)
+		}
+		return b, nil
+	case "intrusion_interval_sec":
+		var n int
+		if err := json.Unmarshal(raw, &n); err != nil {
+			return nil, fmt.Errorf("设置项 %s 必须为整数", key)
+		}
+		if n != 0 && (n < 60 || n > 86400) {
+			return nil, fmt.Errorf("设置项 %s 取值范围为 0（关闭）或 60-86400 秒", key)
+		}
+		return n, nil
 	default:
 		return nil, errors.New("不支持的设置项")
 	}

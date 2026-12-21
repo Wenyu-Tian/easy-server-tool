@@ -923,7 +923,7 @@ func TestS05WebSitesAndApplyFlow(t *testing.T) {
 			t.Errorf("main file missing %q:\n%s", want, main)
 		}
 	}
-	inc, err := os.ReadFile(filepath.Join(root, "etc", "nginx", "nebula-shield", "blog-example-com.inc"))
+	inc, err := os.ReadFile(filepath.Join(root, "etc", "nginx", "conf.d", "99-nebula-shield-blog-example-com.inc"))
 	if err != nil {
 		t.Fatalf("inc file: %v", err)
 	}
@@ -931,7 +931,7 @@ func TestS05WebSitesAndApplyFlow(t *testing.T) {
 		t.Errorf("observe inc = %s", inc)
 	}
 	cfgFile, _ := os.ReadFile(filepath.Join(root, "etc", "nginx", "conf.d", "blog.conf"))
-	if strings.Count(string(cfgFile), "# BEGIN nebula-shield") != 1 || !strings.Contains(string(cfgFile), "include /etc/nginx/nebula-shield/blog-example-com.inc;") {
+	if strings.Count(string(cfgFile), "# BEGIN nebula-shield") != 1 || !strings.Contains(string(cfgFile), "include /etc/nginx/conf.d/99-nebula-shield-blog-example-com.inc;") {
 		t.Errorf("site config include not inserted:\n%s", cfgFile)
 	}
 	// Shop config untouched.
@@ -945,7 +945,7 @@ func TestS05WebSitesAndApplyFlow(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("waf block = %d %s", rec.Code, rec.Body.String())
 	}
-	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "nebula-shield", "blog-example-com.inc"))
+	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "conf.d", "99-nebula-shield-blog-example-com.inc"))
 	if !strings.Contains(string(inc), "if ($shield_blog_example_com_uri_block = 1) { return 403; }") || !strings.Contains(string(inc), "if ($shield_blog_example_com_sqli = 1) { return 403; }") {
 		t.Errorf("block inc = %s", inc)
 	}
@@ -966,7 +966,7 @@ func TestS05WebSitesAndApplyFlow(t *testing.T) {
 	if !strings.Contains(string(main), "limit_req_zone $binary_remote_addr zone=shield_blog_example_com:10m rate=60r/m;") {
 		t.Errorf("main missing limit_req_zone:\n%s", main)
 	}
-	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "nebula-shield", "blog-example-com.inc"))
+	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "conf.d", "99-nebula-shield-blog-example-com.inc"))
 	if !strings.Contains(string(inc), "limit_req zone=shield_blog_example_com burst=20 nodelay;") {
 		t.Errorf("inc missing limit_req:\n%s", inc)
 	}
@@ -986,7 +986,7 @@ func TestS05WebSitesAndApplyFlow(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("ip-rules = %d %s", rec.Code, rec.Body.String())
 	}
-	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "nebula-shield", "blog-example-com.inc"))
+	inc, _ = os.ReadFile(filepath.Join(root, "etc", "nginx", "conf.d", "99-nebula-shield-blog-example-com.inc"))
 	if !strings.Contains(string(inc), "allow 10.0.0.0/8;") || !strings.Contains(string(inc), "deny 203.0.113.7/32;") {
 		t.Errorf("inc missing ip rules:\n%s", inc)
 	}
@@ -1370,7 +1370,7 @@ func TestS05WordFilterFlow(t *testing.T) {
 		t.Fatalf("expected 1 finding, got %v", findings)
 	}
 	f0 := findings[0].(map[string]any)
-	if f0["path"] != "index.html" || f0["word"] != "测***词" || f0["category"] != "违禁品" || f0["siteId"] != "shop-example-com" {
+	if f0["path"] != "index.html" || f0["word"] != "测试违禁词" || f0["category"] != "违禁品" || f0["siteId"] != "shop-example-com" {
 		t.Errorf("finding = %v", f0)
 	}
 	if strings.Contains(f0["snippet"].(string), "测试违禁词") {

@@ -311,7 +311,7 @@ func serverIncludeNeeded(cfg SiteShieldCfg) bool {
 // and server include snippet for a site.
 func SiteSnippetPaths(siteID string) (mainPath, includePath string) {
 	return "/etc/nginx/conf.d/99-nebula-shield-" + siteID + ".conf",
-		"/etc/nginx/nebula-shield/" + siteID + ".inc"
+		"/etc/nginx/conf.d/99-nebula-shield-" + siteID + ".inc"
 }
 
 // ValidateIPRules validates and normalizes allow/deny IP or CIDR entries.

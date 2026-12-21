@@ -407,10 +407,12 @@ func TestLoginStatsFromFakeRootAndHandler(t *testing.T) {
 		if resp.Page < 1 || resp.PageSize < 1 || resp.PageSize > 500 {
 			t.Errorf("GET /ssh/logs%s page/pageSize invalid: %d/%d", c.query, resp.Page, resp.PageSize)
 		}
-		// raw omitted by default
-		for _, it := range resp.Items {
-			if _, has := it["raw"]; has {
-				t.Errorf("raw should be omitted by default in list items")
+		// raw included by default (verify/前端排查需要), omitted with raw=0
+		if !strings.Contains(c.query, "raw=0") {
+			for _, it := range resp.Items {
+				if _, has := it["raw"]; !has {
+					t.Errorf("raw should be present by default in list items")
+				}
 			}
 		}
 	}

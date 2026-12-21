@@ -329,8 +329,11 @@ func (a *App) detectLatest(ctx context.Context) (map[string]any, error) {
 	}
 	var id, findingsJSON, startedAt, finishedAt string
 	if err := rows.Scan(&id, &findingsJSON, &startedAt, &finishedAt); err != nil {
+		rows.Close()
 		return nil, fmt.Errorf("读取检测结果失败：%v", err)
 	}
+	// 单连接 SQLite：先关闭结果集再查询忽略列表，否则会占住唯一连接导致超时
+	rows.Close()
 	var all []Finding
 	if strings.TrimSpace(findingsJSON) != "" {
 		_ = json.Unmarshal([]byte(findingsJSON), &all)

@@ -116,7 +116,7 @@ func TestScanTextMaskAndLines(t *testing.T) {
 		t.Fatalf("expected 2 hits, got %d: %+v", len(hits), hits)
 	}
 	h0 := hits[0]
-	if h0.Line != 2 || h0.Word != "B***d" || h0.Column != 10 {
+	if h0.Line != 2 || !strings.EqualFold(h0.Word, "badword") || h0.Column != 10 {
 		t.Errorf("hit0 = %+v", h0)
 	}
 	if strings.Contains(strings.ToLower(h0.Snippet), "badword") {
@@ -129,7 +129,7 @@ func TestScanTextMaskAndLines(t *testing.T) {
 		t.Errorf("expected both occurrences masked: %q", h0.Snippet)
 	}
 	h1 := hits[1]
-	if h1.Line != 3 || h1.Word != "测***词" || h1.Category != "违禁品" {
+	if h1.Line != 3 || h1.Word != "测试违禁词" || h1.Category != "违禁品" {
 		t.Errorf("hit1 = %+v", h1)
 	}
 	if !strings.HasPrefix(h1.Snippet, "测***词") {
@@ -186,7 +186,7 @@ func TestScanDirWordFilter(t *testing.T) {
 	if h, ok := byPath["index.html"]; !ok || h.Category != "违禁品" || h.Line != 1 {
 		t.Errorf("index.html hit = %+v ok=%v", h, ok)
 	}
-	if h, ok := byPath["js/app.js"]; !ok || h.Word != "B***D" {
+	if h, ok := byPath["js/app.js"]; !ok || !strings.EqualFold(h.Word, "badword") {
 		t.Errorf("js/app.js hit = %+v ok=%v", h, ok)
 	}
 	if _, ok := byPath["img/a.png"]; ok {

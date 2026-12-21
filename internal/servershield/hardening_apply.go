@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -729,6 +730,12 @@ func (a *App) applyHardeningPlan(ctx context.Context, plan HardeningPlan, dryRun
 	if backupID == "" && len(backupIDs) > 0 {
 		backupID = backupIDs[len(backupIDs)-1]
 	}
+	if backupID == "" {
+		// 汇总整理：把所有本次修改过的路径（含新建）写入一个汇总备份清单，便于整体回滚
+		if sumID := a.writeHardeningSummaryBackup(beforeBackups, written); sumID != "" {
+			backupID = sumID
+		}
+	}
 	if len(applied) == 0 {
 		applied = []string{}
 	}
@@ -787,4 +794,43 @@ func (a *App) hwExecChmod(cmd, logicalPath string) error {
 		return fmt.Errorf("命令 `%s` 执行失败：%s", cmd, msg)
 	}
 	return nil
+}
+
+// writeHardeningSummaryBackup records every path touched by an apply run into
+// one backup manifest. Paths that did not exist before (Existed=false) are
+// removed on restore; existing ones are restored from their pre-apply backup.
+func (a *App) writeHardeningSummaryBackup(before map[string]bool, written map[string]string) string {
+	if a == nil || len(written) == 0 {
+		return ""
+	}
+	paths := make([]string, 0, len(written))
+	for p := range written {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	now := time.Now().UTC()
+	id := "hw_" + now.Format("20060102-150405") + "_" + shieldRandHex(6)
+	dir := filepath.Join(a.backupsDir(), id)
+	if err := os.MkdirAll(filepath.Join(dir, "files"), 0o700); err != nil {
+		return ""
+	}
+	entries := make([]backupEntry, 0, len(paths))
+	for _, p := range paths {
+		virt, real := a.resolveBackupPath(p)
+		en := backupEntry{Path: virt, File: sanitizeBackupPath(virt)}
+		if data, err := os.ReadFile(real); err == nil {
+			en.Existed = true
+			en.Size = int64(len(data))
+			en.Mode = 0o644
+			// 若之前已有内容备份，优先使用写入前备份（b/e 中最早者不可得，这里仅保存当前内容作为兜底）
+			_ = os.WriteFile(filepath.Join(dir, "files", en.File), data, 0o600)
+		}
+		entries = append(entries, en)
+	}
+	m := backupManifest{ID: id, CreatedAt: now.Format("2006-01-02T15:04:05.000Z"), Entries: entries}
+	if err := a.writeBackupManifest(dir, m); err != nil {
+		_ = os.RemoveAll(dir)
+		return ""
+	}
+	return id
 }

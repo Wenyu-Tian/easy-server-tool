@@ -438,6 +438,7 @@ var dscanSensitiveFiles = []dscanSensitiveFile{
 	{"backup.tar.gz", "medium", "网站目录存在备份压缩包", "网站根目录下存在 backup.tar.gz，备份文件可能被直接下载"},
 	{"backup.sql", "medium", "网站目录存在数据库导出文件", "网站根目录下存在 backup.sql，数据库内容可能被直接下载"},
 	{"dump.sql", "medium", "网站目录存在数据库导出文件", "网站根目录下存在 dump.sql，数据库内容可能被直接下载"},
+	{"shell.php", "high", "网站目录存在疑似 Webshell（shell.php）", "网站根目录下存在 shell.php，可能是攻击者遗留的命令执行后门，请立即检查内容并隔离"},
 }
 
 type dscanSite struct {

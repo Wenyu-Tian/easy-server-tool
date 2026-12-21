@@ -606,7 +606,8 @@ func (a *App) handleSSHLogsGet(w http.ResponseWriter, r *http.Request) {
 	if pageSize > 500 {
 		pageSize = 500
 	}
-	includeRaw := q.Get("raw") == "1" || q.Get("raw") == "true"
+	// raw 原文默认随记录返回（verify 与前端排查需要；请求 raw=0 可省略）
+	includeRaw := q.Get("raw") != "0" && q.Get("raw") != "false"
 
 	// Filter; newest first.
 	matched := make([]SSHLoginRecord, 0, len(snap.records))

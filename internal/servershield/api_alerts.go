@@ -171,6 +171,15 @@ func (a *App) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		saved = append(saved, u.key)
 	}
+	// 入侵防御开关/间隔以 kv 键保存（S05 入侵防御模块读取 intrusion.enabled / intrusion.intervalSec）
+	for _, u := range updates {
+		switch u.key {
+		case "intrusion_enabled":
+			_ = a.setSetting(ctx, "intrusion.enabled", u.value)
+		case "intrusion_interval_sec":
+			_ = a.setSetting(ctx, "intrusion.intervalSec", u.value)
+		}
+	}
 	a.audit("shield-settings", "更新安全卫士设置", "", "", map[string]any{"keys": saved})
 	a.clearCache()
 	settings, _ := a.allSettings(ctx)

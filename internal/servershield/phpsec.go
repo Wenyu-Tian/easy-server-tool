@@ -288,9 +288,14 @@ func joinHostRoot(hostRoot, virtual string) string {
 // fixtures or /etc/php/<ver> directories.
 func (a *App) detectPHPVersion(ctx context.Context) string {
 	hostRoot := a.rootDir()
+	// 优先使用文件系统中存在的 /etc/php/<major.minor> 目录（Debian/Ubuntu 布局），
+	// CLI 的完整版本（8.1.2）未必等于配置目录名（8.1）。
+	if dir := bestPHPConfigDir(hostRoot); dir != "" {
+		return dir
+	}
 	if res := a.run(ctx, "php", "-r", "echo PHP_VERSION;"); res.OK() {
-		if v := strings.TrimSpace(res.Stdout); v != "" && ParsePHPVersionFirst(v) != "" {
-			return ParsePHPVersionFirst(v)
+		if v := ParsePHPVersionFirst(res.Stdout); v != "" {
+			return v
 		}
 	}
 	if res := a.run(ctx, "php", "-v"); res.OK() {
@@ -298,29 +303,36 @@ func (a *App) detectPHPVersion(ctx context.Context) string {
 			return v
 		}
 	}
+	return ""
+}
+
+var phpVersionDirRe = regexp.MustCompile(`^\d+\.\d+$`)
+
+// bestPHPConfigDir returns the highest /etc/php/<major.minor> directory name.
+func bestPHPConfigDir(hostRoot string) string {
 	entries, err := os.ReadDir(joinHostRoot(hostRoot, "/etc/php"))
-	if err == nil {
-		best := ""
-		bmaj, bmin, bpatch := -1, -1, -1
-		for _, e := range entries {
-			if !e.IsDir() {
-				continue
-			}
-			name := e.Name()
-			if !regexp.MustCompile(`^\d+\.\d+`).MatchString(name) {
-				continue
-			}
-			maj, min, pat := ParsePHPVersion(name)
-			if maj > bmaj || (maj == bmaj && min > bmin) || (maj == bmaj && min == bmin && pat > bpatch) {
-				best = name
-				bmaj, bmin, bpatch = maj, min, pat
-			}
+	if err != nil {
+		return ""
+	}
+	best := ""
+	bmaj, bmin := -1, -1
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
 		}
-		if best != "" {
-			return best
+		name := e.Name()
+		if !phpVersionDirRe.MatchString(name) {
+			continue
+		}
+		parts := strings.Split(name, ".")
+		maj, _ := strconv.Atoi(parts[0])
+		min, _ := strconv.Atoi(parts[1])
+		if maj > bmaj || (maj == bmaj && min > bmin) {
+			best = name
+			bmaj, bmin = maj, min
 		}
 	}
-	return ""
+	return best
 }
 
 // ParsePHPVersionFirst extracts a dotted version from text like "8.1.2".

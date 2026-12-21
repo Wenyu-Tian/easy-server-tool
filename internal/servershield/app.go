@@ -200,7 +200,29 @@ func (a *App) Start(ctx context.Context) error {
 	a.starting = false
 	a.started = true
 	a.mu.Unlock()
+
+	// 后台任务：到期自动解封（每 30s）+ 入侵防御定时巡检（intervalSec≥60 时启用）
+	go a.expiredBlocksLoop(runCtx)
+	a.startIntrusionLoop(runCtx)
 	return nil
+}
+
+// expiredBlocksLoop periodically releases time-limited firewall blocks whose
+// expires_at has passed.
+func (a *App) expiredBlocksLoop(ctx context.Context) {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			func() {
+				defer func() { _ = recover() }()
+				a.releaseExpiredBlocks(ctx)
+			}()
+		}
+	}
 }
 
 // Stop cancels background work. Idempotent; data is preserved.
