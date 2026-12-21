@@ -59,6 +59,7 @@ import {
   useTerminalLayout,
 } from "./TerminalChrome";
 import type { ConnectionState, HostLite, SessionClient, SessionClientEvents } from "./sessionClient";
+import { emitTerminalInput } from "./terminalBroadcast";
 import {
   FONT_SIZE_MAX,
   FONT_SIZE_MIN,
@@ -88,6 +89,8 @@ export interface TerminalPaneProps {
   onActivate: () => void;
   onClose: () => void;
   onDuplicate?: () => void;
+  /** 广播输入是否开启（开启时本标签的输入会同时发送到其他已连接标签） */
+  broadcast?: boolean;
 }
 
 
@@ -106,7 +109,7 @@ function stripAnsi(input: string): string {
 
 const LIVE_BUFFER_LIMIT = 8192;
 
-export function TerminalPane({ client, host, active, visible = true, focusMode = false, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
+export function TerminalPane({ client, host, active, visible = true, focusMode = false, onActivate, onClose, onDuplicate, broadcast = false }: TerminalPaneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const { appearance } = useTerminalAppearance();
   const { layout } = useTerminalLayout();
@@ -119,6 +122,33 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
   const searchRef = React.useRef<SearchAddon | null>(null);
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
   const activeRef = React.useRef(active);
+  const broadcastRef = React.useRef(broadcast);
+  React.useEffect(() => {
+    broadcastRef.current = broadcast;
+  }, [broadcast]);
+  // 统一输入发送：本地写入 + 广播模式下转发给其他已连接标签（由 TerminalWorkspace 注册的 dispatcher 执行）
+  const sendInput = React.useCallback(
+    (data: string) => {
+      if (!data) return;
+      client.sendInput(data);
+      if (broadcastRef.current) emitTerminalInput(client.tabId, data);
+    },
+    [client],
+  );
+  /** 发送一行命令（或粘贴文本）；广播开启时同样转发其他已连接标签 */
+  const sendCommand = React.useCallback(
+    (command: string, appendEnter = true) => {
+      if (!appendEnter) {
+        sendInput(command);
+        return;
+      }
+      const clean = command.replace(/\r?\n$/, "");
+      const payload = `${clean}\r`;
+      client.sendInput(payload);
+      if (broadcastRef.current) emitTerminalInput(client.tabId, payload);
+    },
+    [client, sendInput],
+  );
   const shownRef = React.useRef(active && visible);
   React.useEffect(() => {
     activeRef.current = active;
@@ -416,7 +446,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
 
 
     const dataDisposable = term.onData((data) => {
-      client.sendInput(data);
+      sendInput(data);
     });
 
     const selDisposable = term.onSelectionChange(() => {
@@ -459,7 +489,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
           ?.readText()
           .then((text) => {
             if (text) {
-              client.sendInput(text);
+              sendInput(text);
               showCopyTip(`已粘贴 ${text.length} 个字符`);
             }
           })
@@ -488,7 +518,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
       if (!command) return;
       const opts = detail && typeof detail === "object" ? (detail as { appendEnter?: boolean; mode?: string }) : {};
       const appendEnter = opts.appendEnter !== false && opts.mode !== "insert";
-      if (activeRef.current) client.sendCommand(command, appendEnter);
+      if (activeRef.current) sendCommand(command, appendEnter);
     };
     const onCopyRequest = () => {
       if (term.hasSelection()) {
@@ -527,7 +557,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
       fitRef.current = null;
       searchRef.current = null;
     };
-  }, [client, openSearch, showCopyTip]);
+  }, [client, openSearch, showCopyTip, sendInput, sendCommand]);
 
   /* ---------------- 外观设置实时生效（所有已打开标签，无需重连） ---------------- */
   React.useEffect(() => {
@@ -725,11 +755,11 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
         toast.warning("会话未连接，无法发送快捷命令");
         return;
       }
-      client.sendCommand(snippet.command, snippet.appendEnter !== false);
+      sendCommand(snippet.command, snippet.appendEnter !== false);
       termRef.current?.focus();
       toast.success(`已发送快捷命令「${snippet.name}」`, { description: snippet.command });
     },
-    [client],
+    [client, sendCommand],
   );
 
   const tmuxStatus = useTmuxStatus(host.id, state === "connected");
@@ -745,12 +775,12 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
         state: client.state,
         actions: menuActionsRef.current ?? null,
         onSendCommand: (command, appendEnter) => {
-          client.sendCommand(command, appendEnter);
+          sendCommand(command, appendEnter);
           termRef.current?.focus();
         },
       });
     },
-    [client, host.id, host.name],
+    [client, host.id, host.name, sendCommand],
   );
 
   const handleTmuxButtonClick = React.useCallback(
@@ -774,13 +804,14 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
         toast.info("剪贴板为空");
         return;
       }
-      client.sendInput(text);
+      sendInput(text);
       showCopyTip(`已粘贴 ${text.length} 个字符`);
       termRef.current?.focus();
+      if (broadcastRef.current) toast.success("已广播粘贴内容到其他已连接会话", { id: "term-broadcast-paste" });
     } catch {
       toast.error("浏览器未授权读取剪贴板，请使用 Ctrl+V 或右键菜单粘贴");
     }
-  }, [client, state, showCopyTip]);
+  }, [sendInput, state, showCopyTip]);
 
   const handleClear = React.useCallback(() => {
     termRef.current?.clear();
@@ -825,7 +856,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
         onOpenAppearance: openTerminalSettings,
         onSelectTheme: handleSelectTheme,
         onSendCommand: (command, appendEnter) => {
-          client.sendCommand(command, appendEnter);
+          sendCommand(command, appendEnter);
           termRef.current?.focus();
         },
         onSendSnippet: handleSendSnippet,
@@ -835,6 +866,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
     },
     [
       client,
+      sendCommand,
       host.id,
       host.name,
       appearance.theme,

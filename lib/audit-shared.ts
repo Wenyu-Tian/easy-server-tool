@@ -15,6 +15,9 @@ export const AUDIT_TYPES = [
   "delete",
   "host",
   "snippet",
+  "file-chmod",
+  "file-compress",
+  "file-extract",
 ] as const;
 
 export type AuditType = (typeof AUDIT_TYPES)[number];
@@ -35,6 +38,9 @@ export const AUDIT_TYPE_LABELS: Record<string, string> = {
   delete: "删除",
   host: "主机",
   snippet: "快捷命令",
+  "file-chmod": "权限",
+  "file-compress": "压缩",
+  "file-extract": "解压",
 };
 
 export interface AuditEvent {
@@ -91,6 +97,9 @@ export const AUDIT_TYPE_STYLES: Record<
   delete: { label: "删除", text: "text-orange-300", bg: "bg-orange-400/10", border: "border-orange-400/25", dot: "bg-orange-400" },
   host: { label: "主机", text: "text-blue-300", bg: "bg-blue-400/10", border: "border-blue-400/25", dot: "bg-blue-400" },
   snippet: { label: "快捷命令", text: "text-fuchsia-300", bg: "bg-fuchsia-400/10", border: "border-fuchsia-400/25", dot: "bg-fuchsia-400" },
+  "file-chmod": { label: "权限", text: "text-lime-300", bg: "bg-lime-400/10", border: "border-lime-400/25", dot: "bg-lime-400" },
+  "file-compress": { label: "压缩", text: "text-amber-300", bg: "bg-amber-400/10", border: "border-amber-400/25", dot: "bg-amber-400" },
+  "file-extract": { label: "解压", text: "text-orange-300", bg: "bg-orange-400/10", border: "border-orange-400/25", dot: "bg-orange-400" },
 };
 
 export function auditTypeLabel(type: string): string {
