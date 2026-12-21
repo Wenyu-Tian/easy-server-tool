@@ -93,6 +93,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.NginxSslPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  AppManagerPanel: lazyNative<NativePanelProps>("AppManagerPanel", () =>
+    import("@/components/panels/apphost/AppManagerPanel").then((m) => ({
+      default: m.AppManagerPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {
