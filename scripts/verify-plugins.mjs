@@ -188,7 +188,7 @@ async function startServer(reuseDataDir = "") {
   const logFd = fs.openSync(LOG_PATH, "w");
   serverProc = spawn(BIN, ["-port", String(PORT), "-data-dir", dataDir], {
     cwd: ROOT, // 需要 cwd=ROOT 以发现 examples/plugins
-    env: { ...process.env, NEBULA_AUTH_DISABLED: "1", NEBULA_WEB_DIR: path.join(ROOT, "dist", "web") },
+    env: { ...process.env, NEBULA_AUTH_DISABLED: "1", NEBULA_PLUGIN_ALLOW_PRIVATE_URL: "1", NEBULA_WEB_DIR: path.join(ROOT, "dist", "web") },
     stdio: ["ignore", logFd, logFd],
     detached: true,
   });
