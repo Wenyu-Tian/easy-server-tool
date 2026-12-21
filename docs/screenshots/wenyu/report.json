@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-21T13:19:06.649Z",
+  "finishedAt": "2026-12-21T13:19:06.649Z",
+  "baseUrl": "http://127.0.0.1:3430",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 28,
+    "passed": 28,
+    "failed": 0,
+    "screenshots": 21,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "默认首页为仪表盘 dashboard，顶栏 nav-hub 可进入功能大全",
+      "status": "passed",
+      "detail": "dashboard → nav-hub → hub-root"
+    },
+    {
+      "name": "Hub 存在 Bots 插件卡片 hub-card-plugin-panel:wenyu-bots:wenyu-bots",
+      "status": "passed",
+      "detail": "卡片文案：插件 Bots 多 bot 会话 · 项目工作区 · 任务编排 · Needs you"
+    },
+    {
+      "name": "点击 Hub 卡片进入 Bots 视图：wenyu-bots-root / bots-rail / bots-rail-empty 可见",
+      "status": "passed",
+      "detail": "空状态：还没有 Bot 新建一个 Bot，开始对话并自动分派任务。 新建 Bot"
+    },
+    {
+      "name": "新建 Bot「小文」（agent=shell）→ bot-row-* 出现且主聊天自动选中",
+      "status": "passed",
+      "detail": "botId=bot_8a6a6ee17503f915 · agent=child-button · 行文案=🤖 小文 暂无消息 刚刚"
+    },
+    {
+      "name": "仅聊天模式发送「你好，介绍一下你能做什么」→ 用户消息出现",
+      "status": "passed",
+      "detail": "模式=点击切换 → 仅聊天；用户消息可见"
+    },
+    {
+      "name": "自动分派 `echo hello-wenyu` → ≤15s 出现 shell 结果消息",
+      "status": "passed",
+      "detail": "模式=点击切换 → 自动分派；结果消息 2 条，含：结果21:18运行完成：完成 1/1 ## 运行完成：echo hello-wenyu - ✓ echo hello-wenyu：hello-wenyu 结果2"
+    },
+    {
+      "name": "发送 `@parallel 2 echo task-one` → Needs 卡片 + Bot 徽标 + 顶栏铃铛 ≥1",
+      "status": "passed",
+      "detail": "徽标 data-count=1 · 铃铛=true · 卡片：计划审批 高优先级 计划待审批 共 2 个任务： 1. echo task-one（1/2） 2. echo task-one（2/2） 批准计划 拒绝"
+    },
+    {
+      "name": "NeedsStrip 点击允许/批准 → 卡片消失、结果消息出现、铃铛徽标归零",
+      "status": "passed",
+      "detail": "审批前铃铛=1，审批后=0；结果消息 4 条"
+    },
+    {
+      "name": "发送 `@step echo step-a | echo step-b` → 计划审批走 Needs 视图（btn-bots-tab-needs → bots-needs-view → 批准）",
+      "status": "passed",
+      "detail": "NeedsView 卡片：计划审批 高优先级 计划待审批 共 2 个任务： 1. echo step-a 2. echo step-b（依赖：t1） 批准计划 拒绝；操作=allow"
+    },
+    {
+      "name": "Items API 创建 gate need（确认发布?）→ Needs 视图刷新显示 → 回答 → 已解决",
+      "status": "passed",
+      "detail": "item=item_327fed3f67709c38；回答方式=answer-input；剩余卡片=0"
+    },
+    {
+      "name": "新建项目「terminal-console / TC」→ bot-project-* 出现",
+      "status": "passed",
+      "detail": "projectId=prj_173b92b5bfef9fee · abbr=TC"
+    },
+    {
+      "name": "新建工作区「main」与「failing」→ bot-project-ws-* 出现",
+      "status": "passed",
+      "detail": "mainWs=ws_156b2866a020ab6b(ui/host=combobox) · failWs=ws_94f77703cf6b2fbf(ui/host=combobox)"
+    },
+    {
+      "name": "DELETE 工作区带 simulateError → bot-ws-error-*「删除失败」（data-code=delete_failed）",
+      "status": "passed",
+      "detail": "文案「删除失败」· data-code=delete_failed · abbr data-error=1"
+    },
+    {
+      "name": "点击错误行 → bot-error-dialog 可见；点击重试删除 → 错误行消失",
+      "status": "passed",
+      "detail": "弹窗：工作区操作失败 failing DELETE_FAILED 删除失败 删除失败：工作区目录不存在或无法移除 发生时间：2026-12-21T13:18:44.6；重试后错误行消失"
+    },
+    {
+      "name": "点击 bot-ws-main → workspace-view 可见并显示路径/分支",
+      "status": "passed",
+      "detail": "视图文案：TC main 活跃 terminal-console 本机 在终端打开 在文件管理打开 路径 /tmp/nebula-wenyu-ui-ws-main 分支 — 绑定的 BOT 小文 没有可绑定的 Bot 绑定到 Bot 任务与派发 共 "
+    },
+    {
+      "name": "设置视图：agent-row-shell 已安装；maxWorkers 改为 3 并保存生效",
+      "status": "passed",
+      "detail": "agent-row-shell=「Shell shell 已安装 /bin/sh 版本 sh」· maxWorkers=3"
+    },
+    {
+      "name": "FullBleed：1440×900 宿主 300px 侧栏隐藏，sidebar-rail + btn-host-sidebar-open 可见",
+      "status": "passed",
+      "detail": "sidebar-rail 可见 · btn-host-sidebar-open 可见 · sidebar-hosts 隐藏"
+    },
+    {
+      "name": "点击 btn-host-sidebar-open 打开宿主侧栏抽屉，再关闭",
+      "status": "passed",
+      "detail": "抽屉打开并关闭"
+    },
+    {
+      "name": "搜索「小文」过滤 Bot 行；清空后点「待你处理」筛选仅保留有待办 Bot",
+      "status": "passed",
+      "detail": "搜索命中=1 行；待你处理筛选：0/0 行，no-match=false"
+    },
+    {
+      "name": "顶栏铃铛 topbar-bell 点击跳回 Bots 视图",
+      "status": "passed",
+      "detail": "data-view=plugin-panel:wenyu-bots:wenyu-bots · 当前铃铛计数=0"
+    },
+    {
+      "name": "响应式 1024×768：无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth=1024/1024 · rootOverflow=0 · railMode=single"
+    },
+    {
+      "name": "响应式 768×1024：无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth=768/768 · rootOverflow=0 · railMode=single"
+    },
+    {
+      "name": "响应式 390×844：单栏无横向溢出，聊天打开时 bots-mobile-back 可见",
+      "status": "passed",
+      "detail": "scrollWidth=390/390 · rootOverflow=0 · railMode=split · mobile-back 可见"
+    },
+    {
+      "name": "刷新页面：仍在 Bots 视图，选中 Bot 恢复，maxWorkers=3 偏好保持",
+      "status": "passed",
+      "detail": "data-view=plugin-panel:wenyu-bots:wenyu-bots · bot=小文 active · maxWorkers=3"
+    },
+    {
+      "name": "SSE 阻断 **/events → ≤12s 进入降级（data-stale=1 / 轮询中）→ 解除后恢复",
+      "status": "passed",
+      "detail": "阻断→降级→恢复；当前 data-stale=0"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条（忽略 /events 噪声 3 条）"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无非预期失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-hub-card.png",
+    "02-empty.png",
+    "03-bot-created.png",
+    "04-chat-message.png",
+    "05-task-result.png",
+    "06-needs-badge.png",
+    "07-after-approve.png",
+    "08-needs-view.png",
+    "09-needs-resolved.png",
+    "10-ws-delete-failed.png",
+    "11-ws-error-dialog.png",
+    "12-ws-error-resolved.png",
+    "13-workspace-view.png",
+    "14-settings-view.png",
+    "15-fullbleed-host-drawer.png",
+    "16-search-filter.png",
+    "17-responsive-1024.png",
+    "18-responsive-768.png",
+    "19-responsive-390.png",
+    "20-after-reload.png",
+    "21-polling-fallback.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "ignoredSseNoise": [
+    {
+      "kind": "requestfailed-events",
+      "url": "http://127.0.0.1:3430/api/plugins/wenyu-bots/api/events",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed-events",
+      "url": "http://127.0.0.1:3430/api/plugins/wenyu-bots/api/events",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed-events",
+      "url": "http://127.0.0.1:3430/api/plugins/wenyu-bots/api/events",
+      "failure": "net::ERR_FAILED"
+    }
+  ]
+}

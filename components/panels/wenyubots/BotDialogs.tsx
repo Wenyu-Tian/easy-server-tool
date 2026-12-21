@@ -926,6 +926,12 @@ export function WorkspaceErrorDialog({ open, onOpenChange, ws }: WorkspaceErrorD
         toast.error("仍然删除失败", { description: res?.error?.message || "请检查工作区目录或主机状态后重试" });
       } else {
         toast.success("已重试删除工作区");
+        // 强制刷新快照（绕过 ETag/节流），让已删除工作区的行从侧栏消失
+        try {
+          await act("refreshWenyuHard");
+        } catch {
+          /* ignore */
+        }
         onOpenChange(false);
       }
     } catch (e) {

@@ -919,13 +919,34 @@ export function BotsLeftPane({
           <AbbrBadge testId={`bot-project-abbr-${project.id}`} abbr={abbr} color={color} title={`项目 · ${project.name}`} />
           <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-200">{project.name}</span>
           <span className="shrink-0 text-[11px] tabular-nums text-slate-500">{wsCount}</span>
+          <span
+            role="button"
+            tabIndex={0}
+            data-testid={`btn-project-ws-new-${project.id}`}
+            aria-label={`为项目 ${project.name} 新建工作区`}
+            title="新建工作区"
+            onClick={(e) => {
+              e.stopPropagation();
+              onNewWorkspace?.(project.id);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                onNewWorkspace?.(project.id);
+              }
+            }}
+            className="inline-flex size-5 shrink-0 items-center justify-center rounded text-slate-500 transition-colors hover:bg-cyan-400/10 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+          >
+            <Plus className="size-3.5" />
+          </span>
         </button>
         {expanded && wsCount === 0 ? (
           <div className="ml-[26px] flex items-center justify-between gap-2 border-l border-[rgba(148,178,255,0.10)] py-0.5 pl-3 pr-2 text-[11.5px] text-slate-600">
             <span>暂无工作区</span>
             <button
               type="button"
-              data-testid={`btn-project-ws-new-${project.id}`}
+              data-testid={`btn-project-ws-new-empty-${project.id}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onNewWorkspace?.(project.id);

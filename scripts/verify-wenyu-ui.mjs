@@ -236,10 +236,21 @@ async function ensureBuild() {
   }
 }
 
+function ensureWsDirs() {
+  for (const p of [WS_MAIN_PATH, WS_FAIL_PATH]) {
+    try {
+      fs.mkdirSync(p, { recursive: true });
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 async function startServer() {
   if (await isPortOpen(PORT)) throw new Error(`端口 ${PORT} 已被占用，请停止占用进程或设置 WENYU_UI_PORT`);
   await ensureBuild();
   cleanupWsDirs();
+  ensureWsDirs();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "nebula-wenyu-ui-data-"));
   serverLogFd = fs.openSync(SERVER_LOG, "w");
   serverProc = spawn(SERVER_BIN, ["-port", String(PORT), "-data-dir", dataDir], {
@@ -625,10 +636,20 @@ async function setComposerMode(page, target) {
     const dv = (await loc.getAttribute("data-value").catch(() => "")) || "";
     return { txt, dm, dv };
   };
-  const matched = (s) => s.txt.includes(target) || s.dm === target || s.dm === value || s.dv === target || s.dv === value;
+  const matched = (s) => s.txt.includes(target) || s.dm === value || s.dv === value || s.dm === target || s.dv === target;
   let s = await state();
   if (matched(s)) return `已为「${target}」`;
   const tag = await loc.evaluate((el) => el.tagName.toLowerCase());
+  // 单按钮开关：data-mode 已标记当前值且文案≠目标 → 直接点击布尔翻转
+  if (tag === "button" && ((await loc.getAttribute("data-mode")) || "") !== "") {
+    for (let i = 0; i < 3; i++) {
+      await loc.click();
+      await page.waitForTimeout(260);
+      s = await state();
+      if (matched(s)) return `点击切换 → ${target}`;
+    }
+    throw new Error(`切换模式失败：期望「${target}」，当前 ${JSON.stringify(s)}`);
+  }
   if (tag === "select") {
     const val = await loc.evaluate((el, t) => {
       const opts = Array.from(el.options || []);
@@ -713,7 +734,7 @@ async function resultCount(page) {
 }
 
 async function waitResult(page, { patterns, minCount = 1, timeoutMs = 20000, label = "" } = {}) {
-  await waitUntil(
+  return waitUntil(
     async () => {
       const r = await page.evaluate(
         ({ sel, pats, min }) => {
@@ -751,11 +772,12 @@ async function answerNeedCard(card) {
     await yes.click();
     return "yes";
   }
-  const input = card.locator('[data-testid="bot-need-answer-input"]').first();
+  const input = card.locator('[data-testid^="bot-need-answer-input-"], [data-testid="bot-need-answer-input"]').first();
   const submit = card.locator('[data-testid^="btn-bot-needs-answer-submit-"], [data-testid="btn-bot-needs-answer-submit"]').first();
   if ((await input.count()) > 0 && (await input.isVisible().catch(() => false))) {
     await input.fill("确认发布");
-    if ((await submit.count()) > 0) await submit.click();
+    await card.page().waitForTimeout(200);
+    if ((await submit.count()) > 0 && !(await submit.isDisabled().catch(() => false))) await submit.click();
     else await input.press("Enter");
     return "answer-input";
   }
@@ -782,6 +804,7 @@ async function main() {
   let context = null;
   let exitCode = 0;
   try {
+    ensureWsDirs();
     await startServer();
     browser = await chromium.launch({
       executablePath: chromiumPath,

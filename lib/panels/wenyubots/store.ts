@@ -308,11 +308,11 @@ function ensureSelectedChatLoaded(silent = true): void {
 
 /* ---------------- refreshWenyu ---------------- */
 
-async function refreshWenyuInternal(force: boolean, silent: boolean): Promise<void> {
+async function refreshWenyuInternal(force: boolean, silent: boolean, bypassEtag = false): Promise<void> {
   if (refreshPromise && !force) return refreshPromise;
   const run = (async (): Promise<void> => {
     try {
-      const res = await wenyuApi.sidebar(sidebarEtag);
+      const res = await wenyuApi.sidebar(bypassEtag ? undefined : sidebarEtag);
       if (res.etag) sidebarEtag = res.etag;
       const now = Date.now();
       if (res.notModified) {
@@ -365,6 +365,11 @@ export async function refreshWenyu(force = false): Promise<void> {
 /** 静默刷新（sync 轮询/探活用，不 toast）。错误仍 rethrow 供调用方判断。 */
 export async function refreshWenyuSilent(force = false): Promise<void> {
   return refreshWenyuInternal(force, true);
+}
+
+/** 绕过 ETag 的强制刷新（删除/恢复等关键变更后确保快照最新）。 */
+export async function refreshWenyuHard(): Promise<void> {
+  return refreshWenyuInternal(true, true, true);
 }
 
 /* ---------------- fetchNeeds ---------------- */
@@ -1284,6 +1289,7 @@ export const wenyuActions = {
   createWorkspace,
   deleteWorkspace,
   retryWorkspaceDelete,
+  refreshWenyuHard,
   bindWorkspace,
   unbindWorkspace,
   answerNeed,
