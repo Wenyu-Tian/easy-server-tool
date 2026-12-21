@@ -11,6 +11,15 @@
 > npm ci && scripts/build-desktop.sh      # → dist/bin/*、dist/desktop/*.deb、*.tar.gz、*.zip
 > node scripts/verify-desktop.mjs         # 交叉编译 + 无头/webview 运行 + 打包产物校验
 > ```
+>
+> **部署与交付**：提供多阶段 `Dockerfile`、`docker-compose.yml`、systemd 单元（`deploy/systemd/`）与 GitHub Actions CI，详见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**（部署 / 反代 HTTPS / 升级 / 故障排查）、**[docs/SECURITY.md](docs/SECURITY.md)**（威胁模型与安全加固）、**[docs/CI.md](docs/CI.md)**（CI 工作流与本地复现）。
+>
+> ```bash
+> # Docker 快速运行（数据持久化在命名卷 nebula-data，端口 3000）
+> docker compose up -d --build
+> # 或手动构建运行
+> docker build -t nebula-console:latest . && docker run -d -p 3000:3000 -v nebula-data:/data nebula-console:latest
+> ```
 
 ![仪表盘](docs/screenshots/W-01-dashboard.png)
 
@@ -31,6 +40,11 @@
 | ⚡ **快捷命令** | 保存常用命令（名称、命令、描述、分类、标签、是否自动回车、发送或仅复制模式），支持搜索 / 分类 / 标签筛选，一键发送到活动终端或复制到剪贴板；内置 10 条预设（`POST /api/snippets/seed`，幂等）。 |
 | 📜 **会话记录 / 审计** | 记录终端连接 / 断开 / 失败、主机测试、文件上传下载删除、软件安装、端口转发、批量执行、网盘操作、快捷命令与主机变更等事件；可按主机 / 类型 / 关键字筛选、分页、清空；终端会话输出录制到 SQLite `session_logs` 表（保留最近 2000 条审计事件），可在「会话记录」查看 / 下载，活动会话可终止。 |
 | ⌨️ **全局命令面板** | `Ctrl/Cmd+K`（或顶栏按钮）唤起：搜索主机、页面、快捷命令与操作，支持键盘上下选择、Enter 执行、Esc 关闭、分组与键帽提示。 |
+| 🎨 **终端外观设置** | 顶栏 / 终端面板入口打开「终端外观设置」：主题预设（nebula / matrix / light / 自定义背景色）、字号缩放（`Ctrl+=` / `Ctrl+-` / `Ctrl+0`）、字体族、光标样式与闪烁；设置即时生效并持久化到 SQLite（`GET/PATCH /api/settings`），跨刷新/重启保留。 |
+| 📐 **折叠界面与专注模式** | 终端标签栏 / 头部栏 / 状态栏 / 侧栏可分别折叠，一键进入专注（zen）模式；布局自动重新 fit xterm 行列，窄屏自适应。 |
+| 🖱 **右键菜单 + tmux 快捷操作** | 主机卡片、终端标签、终端区域右键上下文菜单：连接 / 文件 / 编辑 / 复制 / 关闭标签等快捷操作；终端内 tmux 快捷操作（新建会话 / 窗口、列出会话、发送命令、分离等）经 SSH 执行（`internal/api/tmux.go` + `components/context/**`）。 |
+| 🔢 **软件中心版本选择** | npm 工具（pnpm / Claude Code / Codex 等）、Node.js（nvm）、apt 工具（jq / htop 等）支持选择/输入版本（`GET /api/install/versions`：latest、tags、版本列表、apt candidate、nvm LTS）；安装/切换版本经白名单校验后执行并写入审计。 |
+| 🌐 **Nginx 运维面板（内置插件）** | 内置 native 插件 `nginx`：软件中心一键安装 nginx；可视化运维面板（`NginxPanel`）提供服务状态/启停/重载/配置测试、站点管理（5 种模板、`nginx -t` 校验、失败自动回滚、备份）、主配置编辑、access/error 日志查看、upstream 上游解析、主机搜索切换。远程操作全部经 SSH，非 root 需免密 sudo。API：`/api/plugins/nginx/api/*`（`internal/nginx/**`、`components/panels/nginx/**`、`docs/GO-nginx.md`）。**说明**：该插件依赖插件系统宿主（`internal/plugins/**`、`/api/plugins*` 路由与 `components/plugins/**`，在本迭代插件系统合并后完整生效；单独构建 `d5c2949` 基线需补该包才能编译）。 |
 
 其它细节：深色高科技主题（玻璃拟态面板、渐变描边、网格与光晕背景、霓虹状态点、平滑微动画）、全中文界面（保留英文技术术语）、sonner Toast 通知、空状态引导、移动端抽屉侧栏与窄屏适配、`Alt+1..9` 快速切换模块、`prefers-reduced-motion` 支持、favicon。
 
@@ -96,6 +110,18 @@ npm run dev:web      # 等价于 npm run dev / vite
 > 也可直接 `go run ./cmd/nebula` 使用仓库中已构建/已内嵌的前端（无 `dist/web` 时回退到 `cmd/nebula/webui_dist` 内嵌产物）。
 > 发布二进制前请先执行 `npm run build:web`，否则内嵌的只是 `placeholder.txt`（无页面）。
 
+生产部署（Docker / Docker Compose / 二进制 + systemd / HTTPS 反向代理）请阅读 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**；常用 Makefile 目标：
+
+```bash
+make web          # 构建前端并同步嵌入目录
+make build        # 构建带版本号的静态二进制 dist/bin/nebula-linux-amd64
+make run          # 本地运行（默认 http://127.0.0.1:3000）
+make test vet fmt # Go 测试 / 静态检查 / 格式化
+make verify       # 自动发现并运行 scripts/verify-*.mjs 总集成验证
+make docker       # 构建容器镜像 nebula-console
+make help         # 查看全部目标
+```
+
 ### CLI 参数（`nebula`）
 
 | 参数 | 默认 | 说明 |
@@ -152,6 +178,7 @@ npm run dev:web      # 等价于 npm run dev / vite
 - **输入与路径**：SFTP 路径统一规范化（拒绝空字节、`..` 越界与非法文件名），单次上传 / 删除 / 打包数量有上限；安装工具为固定白名单脚本，不拼接用户输入；主机表单与 API 均做字段校验（中文错误 + `errors` 数组）。
 - **安全响应头**：`X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy: same-origin`；API 响应 `Cache-Control: no-store`，带哈希的 `assets/*` 长缓存。
 - **定位**：本控制台面向本机 / 可信内网运维场景，**未内置登录鉴权**。如需暴露到公网，请置于带认证的反向代理（并启用 HTTPS/WSS）或 VPN 之后。
+- **安全文档**：完整的威胁模型、主密钥管理、SSH 主机密钥策略（当前基线 `InsecureIgnoreHostKey`，安全分支合并后支持 TOFU/strict）、插件安全与部署加固见 **[docs/SECURITY.md](docs/SECURITY.md)**。
 - `data/`、`.env.local` 均已加入 `.gitignore`，仓库中不包含任何密钥或运行数据。
 
 ---
@@ -193,19 +220,36 @@ npm run dev:web      # 等价于 npm run dev / vite
 ├── components/                 # React 组件：layout、hosts、terminal、panels/{dashboard,files,software,storage,forward,batch,snippets,audit}、ui、CommandPalette
 ├── lib/                        # 纯前端共享模块（api、utils、types、dashboard、audit-shared、batch/types、storage/types 等）
 ├── scripts/
-│   ├── verify-core.mjs         # 核心 API 端到端验证（本 README 下文）
-│   ├── verify-all.mjs          # 总集成验证入口（依次运行各模块脚本并汇总）
-│   ├── verify-terminal.mjs / verify-files.mjs / verify-install.mjs / verify-forward.mjs /
-│   │   verify-batch.mjs / verify-storage.mjs / verify-desktop.mjs / verify-web.mjs
+│   ├── verify-*.mjs            # 自动发现的模块验证脚本（core / terminal / files / settings / batch / forward /
+│   │                           # storage / install / install-versions / nginx / web 等；新增脚本放入即被调度）
+│   ├── verify-all.mjs          # 总集成验证入口：自动发现 scripts/verify-*.mjs，顺序运行并汇总 PASS/FAIL/SKIP
 │   ├── ui-verify.mjs           # Playwright 全流程浏览器验收 + 截图（docs/screenshots/go/）
 │   ├── build-desktop.sh        # 三平台交叉编译 + 安装包打包
+│   ├── build-sample-plugins.mjs # （插件系统合并后）打包 examples/plugins 示例 zip
 │   └── sync-webui.mjs / sync-desktop-web.mjs   # dist/web → 嵌入目录
+├── deploy/
+│   ├── systemd/nebula.service  # systemd 单元（非 root、只读系统、StateDirectory、Restart=on-failure）
+│   └── systemd/nebula.env.example  # /etc/nebula/nebula.env 模板
 ├── docs/
+│   ├── DEPLOYMENT.md           # 部署（二进制+systemd / Docker / Compose / Nginx HTTPS 反代 / 备份升级 / 环境变量 / 排查）
+│   ├── SECURITY.md             # 威胁模型、加密与密钥、SSH 主机密钥、鉴权、插件安全、加固清单
+│   ├── CI.md                   # CI 工作流（go / web / integration）、desktop-release、本地复现
 │   ├── DESKTOP.md              # 桌面端与跨平台打包（三平台产物 / CI）
+│   ├── GO-nginx.md             # 内置 nginx 插件（API / 安全 / 测试 / 验证结果）
 │   ├── GO-core.md              # 核心单元测试与验证结果（本模块）
 │   ├── GO-terminal.md / GO-files.md / GO-install.md / GO-forward.md / GO-batch.md / GO-storage.md / GO-frontend.md
-│   └── screenshots/            # W-*.png（Vite 联调）与 go/*.png（全流程 UI 验收）
+│   │   / GO-appearance.md / GO-collapse.md / GO-context-tmux.md / GO-dialogs.md
+│   ├── PLUGIN-SDK.md           # （插件系统合并后）插件清单 / 贡献点 / Sidecar 协议
+│   └── screenshots/            # W-*.png（Vite 联调）、go/*.png 与各模块 UI 截图
+├── examples/plugins/           # （插件系统合并后）示例插件：theme-neon（数据型）、hello-panel（iframe）、sysinfo-sidecar（Sidecar）
+├── internal/nginx/             # 内置 native 插件 nginx：配置解析、校验、脚本、SSH 操作、HTTP handler、单测
+├── internal/plugins/           # （插件系统合并后）插件管理器、清单校验、zip 安全解压、Sidecar 进程托管、builtin 注册表
+├── components/panels/nginx/    # Nginx 运维面板组件（主机组合框、状态条、站点/配置/日志/上游标签页、模板对话框）
+├── components/context/         # 主机 / 终端 / 标签右键菜单与 tmux 快捷操作
+├── components/settings/        # 终端外观设置面板
 ├── packaging/                  # Linux .desktop / deb、Windows Inno Setup、macOS Info.plist、图标
+├── Dockerfile / .dockerignore / docker-compose.yml   # 容器化部署（多阶段：node 24 构建前端 → go 1.27 静态编译 → alpine 运行时，非 root 10001）
+├── .github/workflows/ci.yml    # CI：gofmt/vet/build/test -race、tsc/build:web、集成 verify-all（sshd + nginx/tmux/jq + Playwright）
 ├── .github/workflows/desktop-release.yml   # 三平台构建与 Release 工作流
 ├── data/                       # 默认运行时数据目录（gitignored）
 ├── Makefile、.env.example、.gitignore、package.json、vite.config.ts、go.mod、README.md
@@ -240,16 +284,25 @@ go test ./internal/api -run TestCore -v
 | `verify-desktop.mjs` | 桌面端：三平台交叉编译、无头 / webview 运行、打包产物校验 | `node scripts/verify-desktop.mjs` |
 | `verify-web.mjs` | Vite SPA × Go 后端 Playwright 联调（需先 `npm run build:web`） | 启动 Go 服务后 `node scripts/verify-web.mjs --base-url=http://127.0.0.1:3193` |
 | `ui-verify.mjs` | 全流程浏览器验收（各面板交互 + 截图 → `docs/screenshots/go/`） | `node scripts/ui-verify.mjs` |
-| **`verify-all.mjs`** | **总集成入口**：依次运行上述模块脚本，各用独立端口与临时 `DATA_DIR`，汇总 PASS / FAIL | `node scripts/verify-all.mjs`；`--only=core,files`；`--quiet`；`--no-build`；`--timeout=600` |
+| `verify-settings.mjs` | 终端外观/设置 API：`GET/PATCH/PUT /api/settings` 合并语义、顶层键、校验、重启后 SQLite 持久化 | `node scripts/verify-settings.mjs`（端口 3191） |
+| `verify-install-versions.mjs` | 软件中心版本选择：`/api/install/versions`（npm / nvm / apt）、非法版本 400、指定版本真实安装/切换、审计 | `node scripts/verify-install-versions.mjs`（端口 3188） |
+| `verify-nginx.mjs` | 内置 nginx 插件后端：插件注册与贡献点、真实安装 nginx、服务操作、站点保存/校验/回滚/启停/删除、主配置、日志、上游、审计（需插件系统宿主合并后） | `node scripts/verify-nginx.mjs`（端口 3185） |
+| `verify-*-ui.mjs` | Playwright UI 验收：外观设置、折叠/专注模式、右键菜单 + tmux、弹窗、版本选择、Nginx 面板等（截图到 `docs/screenshots/<模块>/`） | `node scripts/verify-settings-ui.mjs` 等 |
+| **`verify-all.mjs`** | **总集成入口（自动发现）**：自动发现 `scripts/verify-*.mjs` 与 `ui-verify.mjs`，按类别（backend / ui / desktop）顺序运行，各用独立端口与临时 `DATA_DIR`，汇总 PASS / FAIL / SKIP 并写报告 | `node scripts/verify-all.mjs`；`--list`；`--only=core,web`；`--skip=desktop`；`--quick`；`--quiet`；`--no-build`；`--binary=`；`--timeout=600` |
 
 ```bash
 # 总集成验证（推荐）
-node scripts/verify-all.mjs                 # 全部存在的脚本；缺失的标记 SKIP
-node scripts/verify-all.mjs --only=core     # 只跑核心
+node scripts/verify-all.mjs                 # 自动发现并运行全部 scripts/verify-*.mjs（含 UI 与 desktop）
+node scripts/verify-all.mjs --list          # 列出发现的模块（key / 类别 / 模式 / 端口 / 超时）
+node scripts/verify-all.mjs --quick         # 快速模式：跳过 ui 与 desktop 类
+node scripts/verify-all.mjs --only=core     # 只跑核心（支持模块 key 或类别：backend / ui / desktop）
+node scripts/verify-all.mjs --skip=install  # 跳过指定模块 / 类别
 node scripts/verify-all.mjs --quiet         # 仅输出汇总
 ```
 
-`verify-all.mjs` 会在开头执行一次 `go build -o /tmp/nebula-all ./cmd/nebula`，为需要外部服务的模块（`files` / `install` / `web`）在各自端口启动独立服务并在结束后停止清理；对 `forward` 使用共享二进制与独立数据目录；结果写入 `/tmp/nebula-verify-all-report.json`。任一模块 FAIL 时退出码为 1。
+`verify-all.mjs` 自动发现 `scripts/verify-*.mjs`（排除自身；`ui-verify.mjs` 作为 `ui` 类加入），**新增验证脚本无需改动入口**。开头先构建前端（非 `--no-build` 时执行 `npm run build:web`）与共享二进制 `go build -o /tmp/nebula-all ./cmd/nebula`；为需要外部服务的模块（`files` / `install` / `web`）在各自端口启动独立服务并在结束后停止清理；`forward` / `core` 复用共享二进制与独立数据目录；所有子进程注入 `NEBULA_AUTH_DISABLED=1`（兼容未来默认开启的登录鉴权；鉴权专属脚本自行移除）。UI 脚本找不到 Chromium 时记为 SKIP。结果写入 `/tmp/nebula-verify-all-report.json`（副本 `/tmp/nebula-verify-all-latest.json`），任一模块 FAIL 时退出码为 1。`package.json` 提供 `npm run verify:all` / `verify:quick` / `verify:list` / `verify:ui`。
+
+> 新脚本约定与 CI 上的外部网络/依赖处理见 **[docs/CI.md](docs/CI.md)**。
 
 ---
 
@@ -272,6 +325,25 @@ node scripts/verify-all.mjs --quiet         # 仅输出汇总
 
 ---
 
+## 🚢 部署、安全与 CI
+
+- **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**：裸机二进制 + systemd（`deploy/systemd/nebula.service`、`nebula.env.example`）、Docker / Docker Compose（多阶段构建、非 root 10001、`/data` 卷、健康检查）、Nginx HTTPS 反向代理示例（WebSocket 升级 + `X-Forwarded-Proto`）、桌面端安装包、数据目录与备份、升级步骤、完整环境变量表、故障排查。
+- **[docs/SECURITY.md](docs/SECURITY.md)**：威胁模型与安全边界、AES-256-GCM 与主密钥管理、凭据不出服务端、SSH 主机密钥策略（基线使用 `InsecureIgnoreHostKey`，W2 分支已计划/实现指纹记录与 TOFU 校验，合并后默认 `SSH_HOST_KEY_POLICY=accept-new`）、登录鉴权（W1 分支合并后默认开启；合并前部署到非可信网络须加反代 `auth_basic` + HTTPS 或 VPN）、插件安全、日志脱敏、漏洞报告与自检清单。
+- **[docs/CI.md](docs/CI.md)**：`.github/workflows/ci.yml`（`go`：gofmt/vet/build/test -race；`web`：tsc/build:web；`integration`：本地 sshd + nginx/tmux/jq + Playwright Chromium 运行 `verify-all.mjs`，核心套件阻塞、扩展套件非阻塞并上传报告/截图 artifacts）与 `desktop-release.yml` 三平台发布说明，以及本地复现命令。
+
+```bash
+# Docker Compose 快速部署
+export CONSOLE_ENCRYPTION_KEY="$(openssl rand -hex 32)"   # 请妥善备份该主密钥
+docker compose up -d --build
+curl -fsS http://127.0.0.1:3000/api/health
+
+# 裸机 systemd 部署（详见 docs/DEPLOYMENT.md §4）
+make web build && sudo install -m 0755 dist/bin/nebula-linux-amd64 /usr/local/bin/nebula
+sudo install -m 0644 deploy/systemd/nebula.service /etc/systemd/system/nebula.service
+```
+
+---
+
 ## 🔁 从 Node / Next.js 版迁移说明
 
 - **旧实现已移除**：Next.js App Router（`app/`、`server.mjs`、`server/`）、`lib/server/*.mjs`、`better-sqlite3` / `ssh2` / `ws` / `archiver` / `@aws-sdk/*` 等 Node 服务端依赖以及旧版集成文档均已从仓库删除（旧快照仅保留在提交历史与本地 `/tmp` 备份中）。
@@ -289,6 +361,9 @@ node scripts/verify-all.mjs --quiet         # 仅输出汇总
 - **`go build` 报 SQLite / CGO 错误？** Go 版使用纯 Go 的 `modernc.org/sqlite`，`CGO_ENABLED=0` 即可交叉编译；如遇网络问题请配置 `GOPROXY`。
 - **安装软件时提示需要 sudo？** 当登录用户不是 root 且无免密 sudo 时，安装器会优先使用用户目录方案（如 nvm / `npm config set prefix ~/.local`），否则返回清晰的中文错误。
 - **端口被占用？** 使用 `PORT=3100 ./nebula` 或 `./nebula -port 3100`。
+- **Docker 启动报 `打开数据库失败: unable to open database file`？** 容器以 UID/GID `10001:10001` 运行；绑定挂载主机目录时请先 `sudo chown -R 10001:10001 /path/to/data`，或改用命名卷 `-v nebula-data:/data`。
+- **浏览器访问出现 API 401 / 未登录？** 若合并了登录鉴权（W1，默认开启），请使用 `NEBULA_AUTH_PASSWORD` 设置的密码或日志/`DATA_DIR/initial-admin-password.txt` 中的初始密码登录；本地验证脚本使用 `NEBULA_AUTH_DISABLED=1`。
+- **如何新增一个验证脚本？** 在 `scripts/` 放置 `verify-<name>.mjs`（约定见 docs/CI.md §4），`node scripts/verify-all.mjs` 会自动发现并调度，无需修改入口。
 
 ---
 

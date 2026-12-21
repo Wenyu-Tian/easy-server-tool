@@ -1,0 +1,65 @@
+# NEBULA Console — systemd unit (bare-metal / VM deployment)
+#
+# 安装（详见 docs/DEPLOYMENT.md）：
+#   sudo useradd --system --home-dir /var/lib/nebula --shell /usr/sbin/nologin nebula
+#   sudo install -d -m 0700 -o nebula -g nebula /var/lib/nebula
+#   sudo install -d -m 0750 -o root -g nebula /etc/nebula
+#   sudo install -m 0755 nebula /usr/local/bin/nebula
+#   sudo install -m 0644 deploy/systemd/nebula.service /etc/systemd/system/nebula.service
+#   sudo install -m 0640 -o root -g nebula deploy/systemd/nebula.env.example /etc/nebula/nebula.env
+#   sudo editor /etc/nebula/nebula.env        # 设置 CONSOLE_ENCRYPTION_KEY 等
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now nebula
+#   systemctl status nebula && curl -fsS http://127.0.0.1:3000/api/health
+
+[Unit]
+Description=NEBULA Console — Web SSH terminal & ops console
+Documentation=https://github.com/nebula-console/nebula
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nebula
+Group=nebula
+
+# Default listen on loopback only; put an HTTPS reverse proxy (nginx/caddy) in front
+# for remote access. -data-dir takes precedence over $DATA_DIR.
+ExecStart=/usr/local/bin/nebula -host 127.0.0.1 -port 3000 -data-dir /var/lib/nebula
+
+# Secrets / overrides: PORT, HOST, CONSOLE_ENCRYPTION_KEY, SESSION_*, SSH_*,
+# NEBULA_AUTH_* (auth builds), SSH_HOST_KEY_POLICY, BACKUP_*, LOG_*, METRICS_* …
+# File is read by systemd as root, so it may be 0640 root:nebula (or 0600 root:root).
+EnvironmentFile=-/etc/nebula/nebula.env
+# HOST/PORT/DATA_DIR can also be provided as environment variables:
+# Environment=HOST=127.0.0.1
+# Environment=PORT=3000
+# Environment=DATA_DIR=/var/lib/nebula
+# Prefer putting CONSOLE_ENCRYPTION_KEY in /etc/nebula/nebula.env rather than here:
+# Environment=CONSOLE_ENCRYPTION_KEY=<openssl rand -hex 32>
+
+# Creates /var/lib/nebula (/var/lib/private/nebula with DynamicUser-like ownership)
+# owned by User/Group and survives reboots.
+StateDirectory=nebula
+StateDirectoryMode=0700
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+LimitNOFILE=65536
+
+# Hardening: the service only needs to write its state directory. SSH client
+# connections, SQLite and plugins all live under /var/lib/nebula.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/nebula
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
