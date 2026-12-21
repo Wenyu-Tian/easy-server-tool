@@ -183,6 +183,7 @@ async function startServer() {
   console.log(`[server] 启动 ${SERVER_BIN} -port ${PORT} -data-dir ${dataDir}`);
   serverProc = spawn(SERVER_BIN, ["-port", String(PORT), "-data-dir", dataDir], {
     cwd: ROOT,
+    env: { ...process.env, NEBULA_AUTH_DISABLED: "1" },
     stdio: ["ignore", logFd, logFd],
     detached: true,
   });

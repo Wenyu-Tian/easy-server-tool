@@ -186,7 +186,7 @@ async function startServer() {
   const logFd = fs.openSync(SERVER_LOG, "w");
   serverProc = spawn(SERVER_BIN, ["-port", String(PORT), "-data-dir", dataDir], {
     cwd: ROOT, // 需要 cwd=ROOT 以发现 examples/plugins
-    env: { ...process.env },
+    env: { ...process.env, NEBULA_AUTH_DISABLED: "1" },
     stdio: ["ignore", logFd, logFd],
     detached: true,
   });
