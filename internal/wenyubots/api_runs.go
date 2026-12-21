@@ -148,11 +148,15 @@ func (a *App) handleCreateRun(w http.ResponseWriter, r *http.Request) {
 			msgRow = &m
 		}
 	}
+	// Plan from the raw instruction, but never persist raw secrets in the run row/plan.
+	rawObjective := objective
+	objective = a.redactText(objective)
 
 	run, needs, err := a.createRun(ctx, createRunOptions{
 		ChatID:       chatID,
 		Message:      msgRow,
 		Objective:    objective,
+		RawObjective: rawObjective,
 		PlanMode:     planMode,
 		ExplicitPlan: req.Plan,
 		MaxWorkers:   req.MaxWorkers,

@@ -155,7 +155,7 @@ func (a *App) deliverOutbox(ctx context.Context, client *http.Client, channels [
 	targetID := needField(payload, "channelId")
 	var targets []NotifyChannel
 	for _, ch := range channels {
-		if !ch.Enabled || ch.Type != "webhook" || !notifyChannelMatches(ch, ob.Event) {
+		if !ch.Enabled || ch.Type != "webhook" || (ob.Event != "notify.test" && !notifyChannelMatches(ch, ob.Event)) {
 			continue
 		}
 		if targetID != "" && ch.ID != targetID {

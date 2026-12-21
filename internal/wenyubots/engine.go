@@ -505,6 +505,7 @@ type createRunOptions struct {
 	ChatID             string
 	Message            *MessageRow // optional user message that triggered the run
 	Objective          string
+	RawObjective       string
 	PlanMode           string // auto | single | template
 	ExplicitPlan       *PlanSpec
 	MaxWorkers         int
@@ -608,6 +609,13 @@ func (a *App) createRun(ctx context.Context, opts createRunOptions) (*RunRow, []
 		objective = "执行任务"
 	}
 
+	planSource := objective
+	if raw := strings.TrimSpace(opts.RawObjective); raw != "" {
+		planSource = raw
+	} else if opts.Message != nil {
+		// Message body is already redacted on insert; plan from the objective only.
+		planSource = objective
+	}
 	planMode := strings.ToLower(strings.TrimSpace(opts.PlanMode))
 	var plan PlanSpec
 	switch {
@@ -616,11 +624,16 @@ func (a *App) createRun(ctx context.Context, opts createRunOptions) (*RunRow, []
 		if verr != nil {
 			return nil, nil, verr
 		}
-		plan = PlanSpec{Tasks: tasks, Rationale: opts.ExplicitPlan.Rationale, MergeStrategy: opts.ExplicitPlan.MergeStrategy}
+		for i := range tasks {
+			tasks[i].Spec = a.redactText(tasks[i].Spec)
+			tasks[i].Title = a.redactText(tasks[i].Title)
+			tasks[i].Acceptance = a.redactText(tasks[i].Acceptance)
+		}
+		plan = PlanSpec{Tasks: tasks, Rationale: a.redactText(opts.ExplicitPlan.Rationale), MergeStrategy: opts.ExplicitPlan.MergeStrategy}
 	case planMode == "single":
-		plan = wySingleTaskPlan(objective, objective)
+		plan = wySingleTaskPlan(a.redactText(planSource), a.redactText(planSource))
 	default:
-		p, perr := wyPlanFromMessage(objective, objective, wyPlanDefaultMaxTasks)
+		p, perr := wyPlanFromMessage(a.redactText(planSource), a.redactText(planSource), wyPlanDefaultMaxTasks)
 		if perr != nil {
 			return nil, nil, perr
 		}
@@ -632,7 +645,12 @@ func (a *App) createRun(ctx context.Context, opts createRunOptions) (*RunRow, []
 		}
 	}
 	if len(plan.Tasks) == 0 {
-		plan = wySingleTaskPlan(objective, objective)
+		plan = wySingleTaskPlan(a.redactText(planSource), a.redactText(planSource))
+	}
+	for i := range plan.Tasks {
+		plan.Tasks[i].Spec = a.redactText(plan.Tasks[i].Spec)
+		plan.Tasks[i].Title = a.redactText(plan.Tasks[i].Title)
+		plan.Tasks[i].Acceptance = a.redactText(plan.Tasks[i].Acceptance)
 	}
 
 	maxWorkers := opts.MaxWorkers

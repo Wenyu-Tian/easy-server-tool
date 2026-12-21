@@ -296,6 +296,7 @@ func (e *Engine) launchDispatchLocked(ctx context.Context, run RunRow, t TaskRow
 		Spec:           t.Spec,
 		KeepOpen:       0,
 		QueuedAt:       nowStr,
+		StartedAt:      nowStr,
 		CapsJSON:       wyDispatchCapsJSON,
 		TokenHash:      tokenHash,
 		TokenExpiresAt: wyTimeISO(now.Add(timeout + 10*time.Minute)),
@@ -360,6 +361,21 @@ func (e *Engine) launchDispatchLocked(ctx context.Context, run RunRow, t TaskRow
 	if strings.EqualFold(bot.Agent, "shell") && strings.TrimSpace(t.Spec) != "" {
 		// Shell adapter runs Prompt as `sh -c`; use the spec script directly.
 		req.Prompt = t.Spec
+	}
+	// Inject the bot's stored credentials as environment variables (never argv/prompt).
+	if injected := e.injectBotSecrets(ctx, bot.ID); len(injected) > 0 {
+		if req.Env == nil {
+			req.Env = map[string]string{}
+		}
+		for k, v := range injected {
+			req.Env[k] = v
+		}
+		// Register plaintexts so output/log redaction covers the injected values.
+		if e.a.secrets != nil {
+			for _, v := range injected {
+				e.a.secrets.Register(v)
+			}
+		}
 	}
 
 	e.a.wyEmitEvent("task.updated", run.BotID, run.ChatID, run.ID, "", map[string]any{
@@ -477,10 +493,12 @@ func (e *Engine) finishDispatch(parentCtx context.Context, d DispatchRow, run Ru
 		errCode = "failed"
 	}
 
-	logText := wyTailBytes(res.Output, wyDispatchLogMaxBytes)
+	redactedOut := e.a.redactText(res.Output)
+	logText := wyTailBytes(redactedOut, wyDispatchLogMaxBytes)
 	if res.LastMessage != "" && strings.TrimSpace(res.Output) == "" {
-		logText = wyTailBytes(res.LastMessage, wyDispatchLogMaxBytes)
+		logText = wyTailBytes(e.a.redactText(res.LastMessage), wyDispatchLogMaxBytes)
 	}
+	errMsg = e.a.redactText(errMsg)
 	endStatus := status
 	curErrCode, curErrMsg := errCode, errMsg
 	if status == "succeeded" {
@@ -550,7 +568,7 @@ func (e *Engine) applyTaskOutcomeLocked(ctx context.Context, run RunRow, task Ta
 	}
 
 	if dispStatus == DispSucceeded {
-		summary := strings.TrimSpace(output)
+		summary := strings.TrimSpace(e.a.redactText(output))
 		summary = wyTruncate(strings.Join(strings.Fields(summary), " "), 500)
 		if summary == "" {
 			summary = "已完成"
@@ -681,4 +699,67 @@ func agentOf(b *engineBot) string {
 		return ""
 	}
 	return b.Agent
+}
+
+// injectBotSecrets returns the bot's stored secrets (bot-scoped overrides global)
+// as env vars for the worker process. System/control variables are never injected.
+func (e *Engine) injectBotSecrets(ctx context.Context, botID string) map[string]string {
+	out := map[string]string{}
+	if e == nil || e.a == nil || e.a.db == nil || e.a.secrets == nil {
+		return out
+	}
+	rows, err := e.a.db.QueryContext(ctx, `SELECT DISTINCT name FROM wy_secrets WHERE bot_id=? OR bot_id=''`, botID)
+	if err != nil {
+		return out
+	}
+	var names []string
+	for rows.Next() {
+		var n string
+		if rows.Scan(&n) == nil && wySecretEnvNameOK(n) {
+			names = append(names, n)
+		}
+	}
+	_ = rows.Err()
+	rows.Close()
+	if len(names) == 0 {
+		return out
+	}
+	vals, err := e.a.secrets.Values(ctx, botID, names)
+	if err != nil {
+		return out
+	}
+	for k, v := range vals {
+		if wySecretEnvNameOK(k) {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+// wySecretEnvNameOK accepts only safe env-var names and blocks host/control vars.
+func wySecretEnvNameOK(name string) bool {
+	if name == "" || len(name) > 64 {
+		return false
+	}
+	for i, r := range name {
+		isLetter := (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z')
+		isDigit := r >= '0' && r <= '9'
+		if i == 0 && !isLetter && r != '_' {
+			return false
+		}
+		if !isLetter && !isDigit && r != '_' {
+			return false
+		}
+	}
+	up := strings.ToUpper(name)
+	for _, bad := range []string{"CONSOLE_", "NEBULA_", "WENYU_", "PATH", "HOME", "SHELL", "USER", "LD_", "DYLD_", "NODE_OPTIONS", "CLAUDE_CODE", "CLAUDECODE"} {
+		if up == bad || strings.HasPrefix(up, bad) && (strings.HasSuffix(bad, "_") || up == bad) {
+			return false
+		}
+	}
+	switch up {
+	case "PATH", "HOME", "SHELL", "USER", "LOGNAME", "TMPDIR", "TEMP", "TMP", "TERM", "LANG", "TZ", "NODE_OPTIONS":
+		return false
+	}
+	return true
 }

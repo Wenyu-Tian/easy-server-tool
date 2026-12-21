@@ -19,6 +19,7 @@ import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import {
   ROOT,
+  BIN,
   sleep,
   pick,
   asArray,

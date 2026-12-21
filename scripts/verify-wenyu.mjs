@@ -964,7 +964,7 @@ function askCommand(outFile, question, waitMs) {
     waitMs,
   });
   const q = body.replace(/'/g, "'\\''");
-  return `__NODE__ __WORKER_CALL__ POST /worker/ask '${q}' > ${outFile}; cat ${outFile}`;
+  return subst(`__NODE__ __WORKER_CALL__ POST /worker/ask '${q}' > ${outFile}; cat ${outFile}`);
 }
 
 async function readAskOut(file, timeoutMs = 12000) {
@@ -1157,7 +1157,7 @@ async function sectionWorker() {
     }
     const reportId = `rep-${Date.now()}`;
     const body = JSON.stringify({ reportId, outcome: "succeeded", summary: "worker report 汇总：全部完成", filesModified: ["a.txt"], exitCode: 0 });
-    const script = `__NODE__ __WORKER_CALL__ POST /worker/report '${body}' > ${REPORT_OUT}; sleep 0.5; cat ${REPORT_OUT}`;
+    const script = subst(`__NODE__ __WORKER_CALL__ POST /worker/report '${body}' > ${REPORT_OUT}; sleep 0.5; cat ${REPORT_OUT}`);
     const run = await startRun(chatId, script);
     const outText = await waitFor(
       async () => {

@@ -346,7 +346,16 @@ func (a *App) enqueueNotify(ctx context.Context, event, priority string, payload
 		}
 	}
 	if dedupe == "" {
-		dedupe = fmt.Sprintf("%s:%d", event, time.Now().Unix()/5)
+		scope := ""
+		if payload != nil {
+			for _, k := range []string{"runId", "needId", "taskId", "dispatchId"} {
+				if v, ok := payload[k].(string); ok && v != "" {
+					scope = ":" + v
+					break
+				}
+			}
+		}
+		dedupe = fmt.Sprintf("%s%s:%d", event, scope, time.Now().Unix()/5)
 	}
 	p := map[string]any{}
 	for k, v := range payload {

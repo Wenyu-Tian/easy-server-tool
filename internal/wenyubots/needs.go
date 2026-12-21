@@ -55,6 +55,8 @@ func (n needRec) viewMap() map[string]any {
 		"options":    parseOptions(n.OptionsJSON),
 		"priority":   n.Priority,
 		"risk":       n.Risk,
+		"argv":       w4ParseJSONArray(n.ArgvJSON),
+		"ruleId":     n.RuleID,
 		"status":     n.Status,
 		"createdAt":  n.CreatedAt,
 		"expiresAt":  n.ExpiresAt,
