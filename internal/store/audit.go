@@ -84,13 +84,13 @@ type AuditQuery struct {
 }
 
 type AuditQueryResult struct {
-	Events  []models.AuditEvent `json:"events"`
-	Total   int                 `json:"total"`
-	Limit   int                 `json:"limit"`
-	Offset  int                 `json:"offset"`
-	HasMore bool                `json:"hasMore"`
-	Counts  map[string]int      `json:"counts"`
-	TotalAll int                `json:"totalAll"`
+	Events   []models.AuditEvent `json:"events"`
+	Total    int                 `json:"total"`
+	Limit    int                 `json:"limit"`
+	Offset   int                 `json:"offset"`
+	HasMore  bool                `json:"hasMore"`
+	Counts   map[string]int      `json:"counts"`
+	TotalAll int                 `json:"totalAll"`
 }
 
 // ListAudit returns events newest-first with filters.

@@ -13,7 +13,12 @@
     "build:web:sync": "node scripts/sync-webui.mjs",
     "preview:web": "vite preview",
     "typecheck": "tsc --noEmit",
-    "verify:web": "node scripts/verify-web.mjs"
+    "verify:web": "node scripts/verify-web.mjs",
+    "verify:all": "node scripts/verify-all.mjs",
+    "verify:ui": "node scripts/ui-verify.mjs",
+    "verify:quick": "node scripts/verify-all.mjs --quick",
+    "verify:list": "node scripts/verify-all.mjs --list",
+    "fmt": "gofmt -w cmd internal"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

@@ -17,9 +17,9 @@ import (
 )
 
 type Store struct {
-	DB      *sql.DB
-	Path    string
-	mu      sync.Mutex // guards multi-step read-modify-write across domains
+	DB   *sql.DB
+	Path string
+	mu   sync.Mutex // guards multi-step read-modify-write across domains
 }
 
 const schema = `

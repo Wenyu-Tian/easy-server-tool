@@ -1,0 +1,37 @@
+# VCS / CI
+.git
+.gitignore
+.github
+
+# Node / frontend build artifacts (the web stage builds inside the container)
+node_modules
+dist
+out
+build
+.next
+tsconfig.tsbuildinfo
+npm-debug.log*
+
+# Embedded web UI copies (generated from the web stage; never copy local ones)
+cmd/nebula/webui_dist
+cmd/nebula-desktop/webui_dist
+
+# Runtime data / secrets
+data
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+*.log
+
+# Docs, screenshots, desktop packaging, local tooling
+docs
+packaging
+examples
+.vscode
+.idea
+.DS_Store
+Makefile
+README.md

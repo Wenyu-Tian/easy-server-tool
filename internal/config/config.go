@@ -20,12 +20,12 @@ type Config struct {
 	Recording bool
 	RecLimit  int
 	// Keepalive / heartbeat settings
-	SSHKeepAliveMs        int
-	SSHKeepAliveCountMax  int
-	ShellHeartbeatMs      int
-	WSPingMs              int
-	WSPongTimeoutMs       int
-	SessionIdleTimeoutMs  int
+	SSHKeepAliveMs       int
+	SSHKeepAliveCountMax int
+	ShellHeartbeatMs     int
+	WSPingMs             int
+	WSPongTimeoutMs      int
+	SessionIdleTimeoutMs int
 }
 
 func getenv(key, def string) string {

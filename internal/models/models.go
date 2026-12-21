@@ -27,23 +27,23 @@ type HostRecord struct {
 
 // HostPublic is the safe view sent to browsers (never contains plaintext secrets).
 type HostPublic struct {
-	ID             string `json:"id"`
-	Name           string `json:"name"`
-	Host           string `json:"host"`
-	Port           int    `json:"port"`
-	Username       string `json:"username"`
-	AuthType       string `json:"authType"`
-	HasPassword    bool   `json:"hasPassword"`
-	HasKey         bool   `json:"hasKey"`
-	HasPassphrase  bool   `json:"hasPassphrase"`
-	Group          string `json:"group"`
-	Color          string `json:"color"`
-	Notes          string `json:"notes"`
-	LastStatus     string `json:"lastStatus,omitempty"`
-	LastCheckedAt  string `json:"lastCheckedAt,omitempty"`
-	LastError      string `json:"lastError,omitempty"`
-	CreatedAt      string `json:"createdAt"`
-	UpdatedAt      string `json:"updatedAt"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Host          string `json:"host"`
+	Port          int    `json:"port"`
+	Username      string `json:"username"`
+	AuthType      string `json:"authType"`
+	HasPassword   bool   `json:"hasPassword"`
+	HasKey        bool   `json:"hasKey"`
+	HasPassphrase bool   `json:"hasPassphrase"`
+	Group         string `json:"group"`
+	Color         string `json:"color"`
+	Notes         string `json:"notes"`
+	LastStatus    string `json:"lastStatus,omitempty"`
+	LastCheckedAt string `json:"lastCheckedAt,omitempty"`
+	LastError     string `json:"lastError,omitempty"`
+	CreatedAt     string `json:"createdAt"`
+	UpdatedAt     string `json:"updatedAt"`
 }
 
 // ---------------- Snippets ----------------
@@ -64,22 +64,22 @@ type Snippet struct {
 // ---------------- Sessions ----------------
 
 type SessionSummary struct {
-	ID          string `json:"id"`
-	HostID      string `json:"hostId"`
-	HostName    string `json:"hostName"`
-	Host        string `json:"host"`
-	Port        int    `json:"port"`
-	Username    string `json:"username"`
-	Title       string `json:"title"`
-	StartedAt   string `json:"startedAt"`
-	EndedAt     string `json:"endedAt,omitempty"`
-	Status      string `json:"status"`
-	BytesIn     int64  `json:"bytesIn"`
-	BytesOut    int64  `json:"bytesOut"`
-	CloseReason string `json:"closeReason,omitempty"`
-	ClientIP    string `json:"clientIp,omitempty"`
-	HasLog      bool   `json:"hasLog,omitempty"`
-	LogTruncated bool  `json:"logTruncated,omitempty"`
+	ID           string `json:"id"`
+	HostID       string `json:"hostId"`
+	HostName     string `json:"hostName"`
+	Host         string `json:"host"`
+	Port         int    `json:"port"`
+	Username     string `json:"username"`
+	Title        string `json:"title"`
+	StartedAt    string `json:"startedAt"`
+	EndedAt      string `json:"endedAt,omitempty"`
+	Status       string `json:"status"`
+	BytesIn      int64  `json:"bytesIn"`
+	BytesOut     int64  `json:"bytesOut"`
+	CloseReason  string `json:"closeReason,omitempty"`
+	ClientIP     string `json:"clientIp,omitempty"`
+	HasLog       bool   `json:"hasLog,omitempty"`
+	LogTruncated bool   `json:"logTruncated,omitempty"`
 }
 
 // ---------------- Audit ----------------
