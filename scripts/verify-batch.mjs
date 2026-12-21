@@ -71,7 +71,7 @@ let serverProc = null;
 function startServer() {
   const logFd = fs.openSync("/tmp/nebula-b.log", "a");
   serverProc = spawn(BIN, [], {
-    env: { ...process.env, DATA_DIR, PORT: String(PORT), HOST: "127.0.0.1", NEBULA_WEB_DIR: path.join(ROOT, "dist", "web") },
+    env: { ...process.env, DATA_DIR, PORT: String(PORT), HOST: "127.0.0.1", NEBULA_AUTH_DISABLED: "1", NEBULA_WEB_DIR: path.join(ROOT, "dist", "web") },
     stdio: ["ignore", logFd, logFd],
     detached: false,
   });

@@ -272,7 +272,16 @@ interface PersistedState {
   softwareHostId?: string | null;
 }
 
-export function ConsoleShell() {
+export interface ConsoleShellProps {
+  /** 鉴权启用时由 App 传入的账户信息（禁用鉴权时不传 → 隐藏账户菜单） */
+  auth?: {
+    userName: string;
+    onLogout: () => void | Promise<void>;
+    onSignedOut: () => void;
+  };
+}
+
+export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const [hosts, setHosts] = React.useState<HostPublic[]>([]);
   const [loadingHosts, setLoadingHosts] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -378,7 +387,7 @@ export function ConsoleShell() {
     let alive = true;
     const ping = async () => {
       try {
-        const res = await fetch("/api/hosts", { method: "GET", cache: "no-store" });
+        const res = await fetch("/api/hosts", { method: "GET", cache: "no-store", headers: { "X-Requested-With": "XMLHttpRequest" } });
         if (alive) setWsConnected(res.ok);
       } catch {
         if (alive) setWsConnected(false);
@@ -1049,6 +1058,9 @@ export function ConsoleShell() {
           onOpenTerminalSettings={() => setTerminalSettingsOpen(true)}
           onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
           mobileNavOpen={mobileNavOpen}
+          authUser={auth?.userName ?? null}
+          onLogout={auth?.onLogout}
+          onSignedOut={auth?.onSignedOut}
         />
         )}
 

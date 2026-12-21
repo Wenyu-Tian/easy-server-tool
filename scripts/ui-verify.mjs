@@ -271,6 +271,7 @@ async function startServer() {
     cwd: ROOT,
     env: {
       ...process.env,
+      NEBULA_AUTH_DISABLED: "1",
       SHELL_HEARTBEAT_INTERVAL_MS: "2500",
       SSH_KEEPALIVE_INTERVAL_MS: "5000",
       WS_PING_INTERVAL_MS: "5000",

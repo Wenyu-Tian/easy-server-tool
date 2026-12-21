@@ -166,6 +166,8 @@ async function startServerFor(suite) {
     DATA_DIR: dataDir,
     PORT: String(suite.port),
     HOST: "127.0.0.1",
+    // 回归脚本默认关闭登录鉴权（鉴权专用验证见 verify-auth.mjs / verify-auth-ui.mjs）
+    NEBULA_AUTH_DISABLED: "1",
     CONSOLE_ENCRYPTION_KEY: crypto.randomBytes(32).toString("hex"),
   };
   delete env.BASE_URL;

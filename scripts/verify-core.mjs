@@ -115,6 +115,7 @@ function spawnServer({ withEnvKey }) {
     DATA_DIR,
     PORT: String(PORT),
     HOST: "127.0.0.1",
+    NEBULA_AUTH_DISABLED: "1",
     NEBULA_WEB_DIR: path.join(ROOT, "dist", "web"),
     // 隔离仓库根目录的 .env.local：cwd 指向空目录，确保主密钥只来自环境变量 / SQLite meta
     HOME: process.env.HOME || os.homedir(),

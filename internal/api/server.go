@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/config"
 	"github.com/nebula-console/nebula/internal/installer"
 	"github.com/nebula-console/nebula/internal/models"
@@ -37,6 +38,8 @@ type Server struct {
 	storeS  *storageState
 	wsHub   *terminalHub
 	plugins *plugins.Manager
+	// auth is non-nil only when authentication is enabled (cfg.AuthEnabled).
+	auth *auth.Manager
 }
 
 // New creates a Server and wires all routes.
@@ -47,6 +50,19 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 	s.storeS = newStorageState(s)
 	s.wsHub = newTerminalHub(s)
 	s.initPlugins(cfg, db)
+	if cfg != nil && cfg.AuthEnabled {
+		mgr, err := auth.New(db, auth.Options{
+			User:         cfg.AuthUser,
+			SessionTTL:   time.Duration(cfg.SessionTTLHours) * time.Hour,
+			CookieSecure: cfg.CookieSecure,
+			DataDir:      cfg.DataDir,
+		})
+		if err != nil {
+			log.Printf("[nebula] 初始化鉴权失败，鉴权已禁用: %v", err)
+		} else {
+			s.auth = mgr
+		}
+	}
 	s.routes()
 	if s.plugins != nil {
 		s.plugins.StartAllAsync()
@@ -80,12 +96,13 @@ func (s *Server) initPlugins(cfg *config.Config, db *store.Store) {
 }
 
 func (s *Server) Handler() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		s.Mux.ServeHTTP(w, r)
 	})
+	return s.authWrap(base)
 }
 
 /* ---------------- response helpers ---------------- */
@@ -293,6 +310,18 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/tmux/status", s.handleTmuxSession)
 	m.HandleFunc("POST /api/tmux/sessions", s.handleTmuxCreateSession)
 	m.HandleFunc("POST /api/tmux/kill", s.handleTmuxKillSession)
+
+	// authentication (login/me are public; the rest are protected by authWrap)
+	m.HandleFunc("POST /api/auth/login", s.handleAuthLogin)
+	m.HandleFunc("GET /api/auth/me", s.handleAuthMe)
+	m.HandleFunc("POST /api/auth/logout", s.handleAuthLogout)
+	m.HandleFunc("POST /api/auth/logout-all", s.handleAuthLogoutAll)
+	m.HandleFunc("POST /api/auth/password", s.handleAuthPassword)
+	m.HandleFunc("GET /api/auth/sessions", s.handleAuthListSessions)
+	m.HandleFunc("DELETE /api/auth/sessions/{id}", s.handleAuthDeleteSession)
+	m.HandleFunc("GET /api/auth/tokens", s.handleAuthListTokens)
+	m.HandleFunc("POST /api/auth/tokens", s.handleAuthCreateToken)
+	m.HandleFunc("DELETE /api/auth/tokens/{id}", s.handleAuthRevokeToken)
 
 	// plugins (manager, assets, backend proxy, contributions)
 	s.registerPluginRoutes(m)

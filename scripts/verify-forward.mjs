@@ -336,7 +336,7 @@ function startServer() {
     fs.mkdirSync(opts.dataDir, { recursive: true });
     const out = fs.openSync(logPath, "a");
     const proc = spawn(opts.bin, [], {
-      env: { ...process.env, DATA_DIR: opts.dataDir, PORT: String(opts.port), HOST: "127.0.0.1" },
+      env: { ...process.env, DATA_DIR: opts.dataDir, PORT: String(opts.port), HOST: "127.0.0.1", NEBULA_AUTH_DISABLED: "1" },
       stdio: ["ignore", out, out],
     });
     serverProc = proc;

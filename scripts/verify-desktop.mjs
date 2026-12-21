@@ -131,6 +131,7 @@ if (linuxDesktopBin) {
   delete env.DISPLAY;
   delete env.WAYLAND_DISPLAY;
   env.NEBULA_NO_BROWSER = "1";
+  env.NEBULA_AUTH_DISABLED = "1";
   const child = spawn(linuxDesktopBin, ["--browser", "-data-dir", dataDir, "-port", String(port)], {
     cwd: ROOT,
     env,

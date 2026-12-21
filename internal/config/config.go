@@ -20,12 +20,17 @@ type Config struct {
 	Recording bool
 	RecLimit  int
 	// Keepalive / heartbeat settings
-	SSHKeepAliveMs        int
-	SSHKeepAliveCountMax  int
-	ShellHeartbeatMs      int
-	WSPingMs              int
-	WSPongTimeoutMs       int
-	SessionIdleTimeoutMs  int
+	SSHKeepAliveMs       int
+	SSHKeepAliveCountMax int
+	ShellHeartbeatMs     int
+	WSPingMs             int
+	WSPongTimeoutMs      int
+	SessionIdleTimeoutMs int
+	// Authentication settings (enabled by default; disable with NEBULA_AUTH_DISABLED=1)
+	AuthEnabled     bool
+	AuthUser        string
+	SessionTTLHours int
+	CookieSecure    bool
 }
 
 func getenv(key, def string) string {
@@ -129,6 +134,10 @@ func Load(dataDirOverride string) *Config {
 		WSPingMs:             getenvInt("WS_PING_INTERVAL_MS", 30000),
 		WSPongTimeoutMs:      getenvInt("WS_PONG_TIMEOUT_MS", 90000),
 		SessionIdleTimeoutMs: getenvInt("SESSION_IDLE_TIMEOUT_MS", 30*60*1000),
+		AuthEnabled:          !isTruthy(getenv("NEBULA_AUTH_DISABLED", "")),
+		AuthUser:             getenv("NEBULA_AUTH_USER", "admin"),
+		SessionTTLHours:      getenvInt("NEBULA_SESSION_TTL_HOURS", 168),
+		CookieSecure:         isTruthy(getenv("NEBULA_COOKIE_SECURE", "")),
 	}
 }
 
@@ -138,6 +147,14 @@ func mustCwd() string {
 		return "."
 	}
 	return wd
+}
+
+func isTruthy(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
 }
 
 // RandomHex returns n random bytes hex-encoded (2n chars).

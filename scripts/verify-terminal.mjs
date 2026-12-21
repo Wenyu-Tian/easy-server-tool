@@ -100,6 +100,7 @@ function startServer() {
         DATA_DIR,
         PORT: String(PORT),
         HOST: "127.0.0.1",
+        NEBULA_AUTH_DISABLED: "1",
         SSH_KEEPALIVE_INTERVAL_MS: "2000",
         SSH_KEEPALIVE_COUNT_MAX: "3",
         SHELL_HEARTBEAT_INTERVAL_MS: "1500",
