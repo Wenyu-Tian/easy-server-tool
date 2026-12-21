@@ -44,14 +44,17 @@
 | `docker-manager` | Docker | `web` | 容器 / 镜像 / 网络 / 卷 可视化管理 | `Container` | `#2496ed` | 67 |
 | `monitor-center` | 监控告警 | `monitor` | 指标趋势 · 阈值规则 · Webhook 通知 | `Activity` | `#f43f5e` | 68 |
 | `database-manager` | 数据库 | `data` | PostgreSQL / MySQL · SQL 控制台 · 备份 | `Database` | `#22d3ee` | 70 |
+| `wenyu-bots` | Bots | `extension` | 多 bot 会话 · 项目工作区 · 任务编排 · Needs you | `Bot` | `#22d3ee` | 72 |
 
-分布：`hosts×1`（nginx）、`web×6`、`monitor×1`、`data×1`、`core×0`、`extension×0`（内置面板均有明确分类；外部插件缺省 `extension`）。
+分布：`hosts×1`（nginx）、`web×6`、`monitor×1`、`data×1`、`core×0`、`extension×1`（`wenyu-bots`；其余内置面板均有明确分类；外部插件缺省 `extension`）。
+
+> 更新（wenyu-bots）：内置插件面板由 9 个增至 **10 个**。第 10 个 `wenyu-bots`（包 `internal/wenyubots`，标题「Bots」，`category: extension`，`order: 72`，`icon: Bot`，`color: #22d3ee`，`FullBleed: true`）由 `internal/plugins/panelmeta/panelmeta_test.go`（blank import 增至 10 个）与 `scripts/verify-hub-meta.mjs`（`BUILTIN_PANELS` 增 `wenyu-bots` 行、「9 个」文案改「10 个」）在 W11 中同步断言；下文「9 个内置」为 H2 当时的历史记录。
 
 ### 1.4 单元测试
 
 - `internal/plugins/plugins_test.go` → `TestPanelMetadataValidation`：旧 manifest 兼容、合法 `description/category` 通过、全部 6 个 category 枚举通过、非法 category 400 中文、`description` 121 字符 400 中文且 120 字符（含首尾空白去除后）通过、首尾空白去除。
 - `internal/plugins/plugins_panels_meta_test.go` → `TestInstalledPanelMetadataPassthrough`（与主测试同包）：外部 zip 插件携带 `description/category/icon/order` 安装后透传到 `Contributions()`；非法 category 的 zip 安装返回 400 中文。
-- `internal/plugins/panelmeta/panelmeta_test.go` → `TestBuiltinPanelsMetadata`（独立测试包，blank-import 9 个内置插件注册 init()，避免污染 `internal/plugins` 的隔离单测）：9 个内置面板 `description/category/title/icon/color/order/builtin` 与映射表逐项一致；`EnabledPanels()` 按 `order` 升序；自定义内置插件的 `description/category` 透传；缺省 category 归一化为 `extension`。
+- `internal/plugins/panelmeta/panelmeta_test.go` → `TestBuiltinPanelsMetadata`（独立测试包，blank-import 10 个内置插件注册 init()，避免污染 `internal/plugins` 的隔离单测）：内置面板 `description/category/title/icon/color/order/builtin` 与映射表逐项一致；`EnabledPanels()` 按 `order` 升序；自定义内置插件的 `description/category` 透传；缺省 category 归一化为 `extension`。
 
 ## 2. 面板 Tab 持久化（前端）
 
@@ -101,7 +104,7 @@ const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref
 
 - `scripts/verify-hub-meta.mjs`（端口默认 3209，临时 DATA_DIR，`NEBULA_AUTH_DISABLED=1`，`--skip-build`/`--keep-data`/`--port`）：
   1. `GET /api/plugins/contributions` 的 `panels` 每项含非空 `description`（≤120）、合法 `category`、`icon/color/title/builtin`；
-  2. 9 个内置插件面板与映射表完全一致（含 `order/icon/color/title/type/builtin`）并按 `order` 升序；
+  2. 10 个内置插件面板与映射表完全一致（含 `order/icon/color/title/type/builtin`）并按 `order` 升序；
   3. 上传含自定义 `description/category=monitor` 的外部 iframe 插件 → 安装视图与 contributions 透传字段（`pluginId/color/order/icon`）；
   4. 旧格式 manifest（无新字段）安装成功，`category` 归一化为 `extension`、`icon` 缺省 `Puzzle`；
   5. 非法 `category=bogus` 安装 → HTTP 400 中文错误且不残留；

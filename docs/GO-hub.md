@@ -1,6 +1,6 @@
 # GO-hub — 功能大全 Hub + 导航瘦身 + 布局记忆（H1 前端主改造）
 
-> 对应需求：顶部导航栏原有 17+ 个平铺视图标签（含 9 个插件面板）过长过乱；改为桌面式「**功能大全**」卡片网格（分类、图标、说明、搜索、常用固定、自定义隐藏/排序），并**记住布局**：当前视图刷新后保留、功能大全个性化保留、侧栏折叠/筛选保留、各面板 Tab 保留（面板 Tab 由 H2 通过同一 `lib/ui-prefs.ts` 模块实现，见 [`docs/GO-hub-panels.md`](./GO-hub-panels.md)）。
+> 对应需求：顶部导航栏原有 17+ 个平铺视图标签（含 10 个插件面板）过长过乱；改为桌面式「**功能大全**」卡片网格（分类、图标、说明、搜索、常用固定、自定义隐藏/排序），并**记住布局**：当前视图刷新后保留、功能大全个性化保留、侧栏折叠/筛选保留、各面板 Tab 保留（面板 Tab 由 H2 通过同一 `lib/ui-prefs.ts` 模块实现，见 [`docs/GO-hub-panels.md`](./GO-hub-panels.md)）。
 
 提交：
 - `7445853` feat(ui-prefs): shared `settings.ui` preference store
@@ -79,8 +79,11 @@
 | `docker-manager` | Docker | `web` | 容器 / 镜像 / 网络 / 卷 可视化管理 | `#f472b6` | Container | 67 |
 | `database-manager` | 数据库 | `data` | PostgreSQL / MySQL · SQL 控制台 · 备份 | `#22d3ee` | Database | 70 |
 | `monitor-center` | 监控告警 | `monitor` | 指标趋势 · 阈值规则 · Webhook 通知 | `#a78bfa` | Activity | 68 |
+| `wenyu-bots` | Bots | `extension` | 多 bot 会话 · 项目工作区 · 任务编排 · Needs you | `#22d3ee` | Bot | 72 |
 
 未识别插件面板 → `extension` 扩展分类，标题取 `contribution.title`，图标按 lucide 名映射，未知回退 `Puzzle`，角标 `插件`。
+
+> 更新（wenyu-bots）：内置插件面板由 9 个增至 **10 个**（新增 `wenyu-bots`，标题「Bots」，分类 `extension`，图标 `Bot`，颜色 `#22d3ee`，`Order: 72`，`FullBleed: true`）。`wenyu-bots` 来自 `/api/plugins/contributions`，卡片的真实分类/描述/图标/颜色取贡献元数据；`PLUGIN_PANEL_DEFAULTS["wenyu-bots"]` 仅作缺省回退。其 `FullBleed` 视图在 `ConsoleShell` 中启用 48px rail 形态（见 [`docs/GO-wenyu.md`](./GO-wenyu.md) 与 [`docs/PLUGIN-SDK.md`](./PLUGIN-SDK.md) §10）。下文第 6 节记录的验收数字（如「9 个 `nav-plugin-*`」「20 条页面导航」）为 H1/H2 当时的历史结果，加入第 10 个内置面板后相应 +1；`verify-hub-meta.mjs` 的 `BUILTIN_PANELS` 与「10 个」文案、`internal/plugins/panelmeta/panelmeta_test.go` 的期望行由 W11 同步更新。
 
 分类展示顺序：`core → hosts → web → data → monitor → extension`。
 
