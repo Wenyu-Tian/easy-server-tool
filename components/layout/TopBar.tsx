@@ -23,6 +23,12 @@ export interface TopBarProps {
   onLogout?: () => void | Promise<void>;
   /** 当前会话被注销（踢下线 / 全部注销） */
   onSignedOut?: () => void;
+  /** Bots 待你处理数量（>0 时在铃铛右上角显示红点徽标） */
+  notificationCount?: number;
+  /** 提供后铃铛变为可点击按钮（跳转到 Bots 的 Needs 列表） */
+  onNotificationsClick?: () => void;
+  /** 是否启用通知增强（保留兼容；未提供 onNotificationsClick 时铃铛保持不可点占位） */
+  notificationsEnabled?: boolean;
 }
 
 interface HealthMetrics {
@@ -48,6 +54,8 @@ export function TopBar({
   authUser,
   onLogout,
   onSignedOut,
+  notificationCount = 0,
+  onNotificationsClick,
 }: TopBarProps) {
   const [now, setNow] = React.useState<string>("");
   const [tzLabel, setTzLabel] = React.useState<string>("");
@@ -276,9 +284,34 @@ export function TopBar({
       {authUser && onLogout && onSignedOut ? (
         <AccountMenu userName={authUser} onLogout={onLogout} onSignedOut={onSignedOut} />
       ) : null}
-      <div className="hidden size-8 items-center justify-center rounded-full border border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.05)] text-slate-400 sm:flex" title="通知">
-        <Bell className="size-3.5" />
-      </div>
+      {onNotificationsClick ? (
+        <button
+          type="button"
+          data-testid="topbar-bell"
+          onClick={onNotificationsClick}
+          title={notificationCount ? `Bots 待你处理 ${notificationCount} 项` : "通知"}
+          aria-label="通知"
+          className="relative hidden size-8 items-center justify-center rounded-full border border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.05)] text-slate-400 transition-colors hover:border-cyan-400/40 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 sm:flex"
+        >
+          <Bell className="size-3.5" />
+          {notificationCount > 0 && (
+            <span
+              data-testid="topbar-bell-badge"
+              data-count={notificationCount}
+              className="absolute -right-0.5 -top-0.5 flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-4 text-white shadow-[0_0_8px_rgba(244,63,94,0.7)]"
+            >
+              {notificationCount > 99 ? "99+" : notificationCount}
+            </span>
+          )}
+        </button>
+      ) : (
+        <div
+          className="hidden size-8 items-center justify-center rounded-full border border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.05)] text-slate-400 sm:flex"
+          title="通知"
+        >
+          <Bell className="size-3.5" />
+        </div>
+      )}
     </header>
   );
 }

@@ -17,6 +17,7 @@ import * as React from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
+  Bot,
   Boxes,
   CalendarClock,
   Cloud,
@@ -148,6 +149,7 @@ const NAV_ITEMS: { view: NebulaView; label: string; desc: string; keywords: stri
 const PALETTE_PLUGIN_ICONS: Record<string, React.ReactNode> = {
   Activity: <Activity className="size-4" />,
   BarChart3: <BarChart3 className="size-4" />,
+  Bot: <Bot className="size-4" />,
   Boxes: <Boxes className="size-4" />,
   CalendarClock: <CalendarClock className="size-4" />,
   Container: <Container className="size-4" />,
@@ -411,7 +413,7 @@ export function CommandPalette({
         group: "页面导航",
         label: p.title || p.id,
         sublabel: p.description || `${p.pluginName || "插件"} 提供的插件面板`,
-        keywords: `plugin 插件 面板 ${p.id} ${p.pluginId} ${p.title || ""} ${p.description || ""}`,
+        keywords: `plugin 插件 面板 ${p.id} ${p.pluginId} ${p.title || ""} ${p.description || ""}${p.pluginId === "wenyu-bots" ? " bots wenyu 机器人 待办" : ""}`,
         icon: (p.icon && PALETTE_PLUGIN_ICONS[p.icon]) || <Puzzle className="size-4" />,
         accent,
         run: () => navigate(view),

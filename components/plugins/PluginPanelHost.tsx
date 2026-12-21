@@ -18,6 +18,7 @@ export interface PluginPanelHostProps {
   theme?: "dark" | "light";
   onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
   onNavigate?: (view: string) => void;
+  onOpenHost?: (hostId: string) => void;
   onOpenPluginPanel?: (pluginId: string, panelId?: string) => void;
 }
 
@@ -37,6 +38,7 @@ export function PluginPanelHost({
   theme = "dark",
   onNotify,
   onNavigate,
+  onOpenHost,
   onOpenPluginPanel,
 }: PluginPanelHostProps) {
   const frameRef = React.useRef<PluginFrameHandle | null>(null);
@@ -67,6 +69,8 @@ export function PluginPanelHost({
           hosts={hosts}
           hostId={hostId}
           onNotify={onNotify}
+          onNavigate={onNavigate}
+          onOpenHost={onOpenHost}
           onOpenPluginPanel={onOpenPluginPanel}
         />
       </div>
