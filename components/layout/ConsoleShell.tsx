@@ -32,6 +32,14 @@ import {
   flushTerminalAppearanceSave,
   useTerminalAppearance,
 } from "@/components/terminal/TerminalAppearance";
+import {
+  ensureTerminalLayoutLoaded,
+  flushTerminalLayoutSave,
+  setFocusMode,
+  toggleSidebarCollapsed,
+  useTerminalLayout,
+} from "@/components/terminal/TerminalChrome";
+import { PanelLeftOpen } from "lucide-react";
 import { SessionClient, type SessionMeta } from "@/components/terminal/sessionClient";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -233,13 +241,13 @@ export function ConsoleShell() {
   const [deleting, setDeleting] = React.useState(false);
   const [tabs, setTabs] = React.useState<TerminalTab[]>([]);
   const [activeTabId, setActiveTabId] = React.useState<string | null>(null);
-  const [fullscreen, setFullscreen] = React.useState(false);
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const [wsConnected, setWsConnected] = React.useState(true);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [busyHint, setBusyHint] = React.useState<string | null>(null);
   const [terminalSettingsOpen, setTerminalSettingsOpen] = React.useState(false);
   const { appearance: terminalAppearance } = useTerminalAppearance();
+  const { layout: terminalLayout, focusMode } = useTerminalLayout();
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
   const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
@@ -339,7 +347,7 @@ export function ConsoleShell() {
   const navigate = React.useCallback((next: ViewKey) => {
     setView(next);
     setMobileNavOpen(false);
-    if (next !== "terminal") setFullscreen(false);
+    if (next !== "terminal") setFocusMode(false);
   }, []);
 
   const openFilesForHost = React.useCallback((hostId: string) => {
@@ -463,11 +471,15 @@ export function ConsoleShell() {
     };
   }, []);
 
-  /* ---------------- 终端外观设置：启动加载 / 全局入口 / 卸载前保存 ---------------- */
+  /* ---------------- 终端外观设置 / 界面布局：启动加载 / 全局入口 / 卸载前保存 ---------------- */
   React.useEffect(() => {
     void ensureTerminalAppearanceLoaded();
+    void ensureTerminalLayoutLoaded();
     const onOpenSettings = () => setTerminalSettingsOpen(true);
-    const onPageHide = () => flushTerminalAppearanceSave();
+    const onPageHide = () => {
+      flushTerminalAppearanceSave();
+      flushTerminalLayoutSave();
+    };
     window.addEventListener(TERMINAL_SETTINGS_EVENT, onOpenSettings);
     window.addEventListener("pagehide", onPageHide);
     return () => {
@@ -664,7 +676,8 @@ export function ConsoleShell() {
   const filesHost = hosts.find((h) => h.id === validFilesHostId) || null;
   const softwareHost = hosts.find((h) => h.id === validSoftwareHostId) || null;
   const currentViewMeta = VIEWS.find((v) => v.key === view)!;
-  const hideChrome = view === "terminal" && fullscreen;
+  const hideChrome = view === "terminal" && focusMode;
+  const sidebarRail = view === "terminal" && !hideChrome && terminalLayout.sidebarCollapsed;
 
   // 浏览器标签关闭/刷新时尽量优雅断开远程会话
   React.useEffect(() => {
@@ -681,7 +694,7 @@ export function ConsoleShell() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, []);
 
-  // 全局快捷键：Ctrl/Cmd+K 打开命令面板，Alt+1..6 切换视图
+  // 全局快捷键：Ctrl/Cmd+K 打开命令面板，Alt+1..9 切换视图，Alt+B 折叠侧栏，Ctrl+Shift+Enter 专注模式
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
@@ -690,7 +703,23 @@ export function ConsoleShell() {
         setPaletteOpen((v) => !v);
         return;
       }
+      // 专注模式：Ctrl/Cmd+Shift+Enter（不抢占终端内的 Esc）
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key === "Enter") {
+        if (view === "terminal" && stateRef.current.tabs.length > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          setFocusMode(!focusMode);
+        }
+        return;
+      }
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key.toLowerCase() === "b") {
+        if (view === "terminal" && !focusMode) {
+          e.preventDefault();
+          toggleSidebarCollapsed();
+        }
+        return;
+      }
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < VIEWS.length) {
         e.preventDefault();
@@ -699,7 +728,7 @@ export function ConsoleShell() {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [navigate]);
+  }, [navigate, view, focusMode]);
 
   /* ---------------- 渲染 ---------------- */
   return (
@@ -717,6 +746,7 @@ export function ConsoleShell() {
         <div className="noise-overlay pointer-events-none fixed inset-0 z-0" aria-hidden />
         {busyHint && <div className="loading-bar" aria-hidden />}
 
+        {!hideChrome && (
         <TopBar
           hostCount={hosts.length}
           onlineCount={onlineCount}
@@ -728,10 +758,30 @@ export function ConsoleShell() {
           onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
           mobileNavOpen={mobileNavOpen}
         />
+        )}
 
         <div className="relative z-10 flex min-h-0 flex-1">
-          {/* 侧栏（桌面常驻） */}
-          {!hideChrome && (
+          {/* 侧栏（桌面常驻；终端视图可折叠为窄条，专注模式隐藏） */}
+          {!hideChrome && sidebarRail && (
+            <div className="hidden w-12 shrink-0 flex-col items-center gap-3 border-r border-[rgba(148,178,255,0.1)] bg-[#070c1a]/85 py-3 backdrop-blur-xl lg:flex" data-testid="sidebar-rail">
+              <button
+                type="button"
+                onClick={() => toggleSidebarCollapsed()}
+                data-testid="btn-sidebar-rail-expand"
+                aria-label="展开主机侧栏 (Alt+B)"
+                title="展开主机侧栏 (Alt+B)"
+                className="flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+              >
+                <PanelLeftOpen className="size-4" />
+              </button>
+              <span className="h-px w-6 bg-[rgba(148,178,255,0.12)]" aria-hidden />
+              <span className="mono flex flex-col items-center gap-1 text-[10px] text-slate-500" title={`${hosts.length} 台主机 · ${onlineCount} 在线`}>
+                <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                <span className="tabular-nums">{onlineCount}/{hosts.length}</span>
+              </span>
+            </div>
+          )}
+          {!hideChrome && !sidebarRail && (
             <div className="hidden w-[300px] shrink-0 lg:block">
               <Sidebar
                 hosts={hosts}
@@ -824,7 +874,7 @@ export function ConsoleShell() {
               </nav>
             )}
 
-            <div className={cn("min-h-0 flex-1", hideChrome ? "p-2" : "p-3 sm:p-4")} data-testid="workspace">
+            <div className={cn("min-h-0 flex-1", hideChrome ? "p-0" : "p-3 sm:p-4")} data-testid="workspace">
               {/* 仪表盘 */}
               {view === "dashboard" && (
                 <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-dashboard">
@@ -842,9 +892,10 @@ export function ConsoleShell() {
                     tabs={tabs}
                     activeTabId={activeTabId}
                     hosts={hosts}
-                    fullscreen={fullscreen}
+                    focusMode={focusMode}
+                    sidebarCollapsed={terminalLayout.sidebarCollapsed}
                     visible={view === "terminal"}
-                    onToggleFullscreen={() => setFullscreen((v) => !v)}
+                    onToggleFocusMode={() => setFocusMode(!focusMode)}
                     onActivateTab={(id) => {
                       setActiveTabId(id);
                       const t = stateRef.current.tabs.find((x) => x.tabId === id);

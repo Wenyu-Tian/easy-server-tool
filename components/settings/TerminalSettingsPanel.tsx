@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Check, ChevronDown, Droplets, MousePointer2, Palette, RotateCcw, Save, TriangleAlert, Type, X } from "lucide-react";
+import { Check, ChevronDown, Droplets, LayoutPanelTop, MousePointer2, Palette, RotateCcw, Save, Shrink, TriangleAlert, Type, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,16 @@ import {
   type TerminalThemeId,
   type TerminalThemePalette,
 } from "@/components/terminal/TerminalAppearance";
+import {
+  DEFAULT_TERMINAL_LAYOUT,
+  SHORTCUT_FOCUS_MODE,
+  SHORTCUT_TOGGLE_SIDEBAR,
+  applyCompactLayout,
+  resetTerminalLayout,
+  updateTerminalLayout,
+  useTerminalLayout,
+  type TerminalHeaderMode,
+} from "@/components/terminal/TerminalChrome";
 
 export interface TerminalSettingsPanelProps {
   open: boolean;
@@ -205,6 +215,7 @@ function ColorField({
 
 export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPanelProps) {
   const { appearance, loadState } = useTerminalAppearance();
+  const { layout } = useTerminalLayout();
   const [customOpen, setCustomOpen] = React.useState(false);
 
   const theme = React.useMemo(() => resolveTerminalTheme(appearance), [appearance]);
@@ -228,8 +239,18 @@ export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPa
 
   const handleReset = () => {
     resetTerminalAppearance();
-    toast.success("终端外观已恢复默认", { id: "terminal-appearance-reset", description: "Nebula 主题 · JetBrains Mono · 14px · 竖线光标闪烁" });
+    resetTerminalLayout();
+    toast.success("终端外观已恢复默认", { id: "terminal-appearance-reset", description: "Nebula 主题 · JetBrains Mono · 14px · 竖线光标闪烁 · 界面全部展开" });
   };
+
+  const headerModeOptions: { value: TerminalHeaderMode; label: string; hint: string }[] = [
+    { value: "full", label: "展开", hint: "完整两行信息 + 文字按钮" },
+    { value: "compact", label: "紧凑", hint: "单行 + 图标按钮（悬停显示提示）" },
+    { value: "hidden", label: "折叠", hint: "隐藏头部，仅保留终端右上角状态点与操作入口" },
+  ];
+  const layoutIsDefault =
+    JSON.stringify(layout) === JSON.stringify(DEFAULT_TERMINAL_LAYOUT);
+  const layoutIsCompact = layout.tabBarCollapsed && layout.headerMode === "compact" && layout.statusBarCollapsed;
 
   const saveLabel =
     loadState.saveState === "saving"
@@ -576,6 +597,138 @@ export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPa
                   </div>
                 </div>
               )}
+            </section>
+
+            <div className="hairline" />
+
+            {/* 界面布局（折叠 / 专注模式） */}
+            <section aria-labelledby="section-layout" className="space-y-3" data-testid="terminal-layout-section">
+              <div className="flex items-center justify-between gap-2">
+                <h3 id="section-layout" className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                  <LayoutPanelTop className="size-3.5 text-cyan-300" />
+                  界面布局
+                </h3>
+                <span className="text-[10px] text-slate-500">折叠后终端自动放大</span>
+              </div>
+
+              {/* 一键紧凑预设 */}
+              <div className="glass-subtle flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-slate-200">紧凑模式</div>
+                  <div className="mt-0.5 text-[10px] text-slate-500">一键折叠标签栏 + 头部栏改紧凑 + 折叠状态栏</div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={layoutIsCompact ? "default" : "outline"}
+                  data-testid="btn-layout-compact"
+                  aria-pressed={layoutIsCompact}
+                  onClick={() => {
+                    applyCompactLayout();
+                    toast.success("已切换为紧凑布局", { id: "terminal-layout-compact" });
+                  }}
+                  className="h-8 shrink-0 gap-1 px-2.5 text-xs"
+                >
+                  <Shrink className="size-3.5" />
+                  {layoutIsCompact ? "紧凑中" : "一键紧凑"}
+                </Button>
+              </div>
+
+              {/* 默认折叠：标签栏 */}
+              <div className="glass-subtle flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-slate-200">折叠标签栏</div>
+                  <div className="mt-0.5 text-[10px] text-slate-500">只保留当前标签胶囊 + 计数徽标 + 展开按钮</div>
+                </div>
+                <Switch
+                  data-testid="switch-layout-tab-bar"
+                  checked={layout.tabBarCollapsed}
+                  onCheckedChange={(v) => updateTerminalLayout({ tabBarCollapsed: v })}
+                  aria-label="折叠标签栏"
+                />
+              </div>
+
+              {/* 默认折叠：底部状态栏 */}
+              <div className="glass-subtle flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-slate-200">折叠底部状态栏</div>
+                  <div className="mt-0.5 text-[10px] text-slate-500">收缩为细条：状态点 + 尺寸 + 心跳计数，悬停查看详情</div>
+                </div>
+                <Switch
+                  data-testid="switch-layout-status-bar"
+                  checked={layout.statusBarCollapsed}
+                  onCheckedChange={(v) => updateTerminalLayout({ statusBarCollapsed: v })}
+                  aria-label="折叠底部状态栏"
+                />
+              </div>
+
+              {/* 头部栏三档 */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-slate-300">头部信息 / 操作栏</span>
+                  <span className="text-[10px] text-slate-500">展开 · 紧凑 · 折叠</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="头部栏显示方式">
+                  {headerModeOptions.map((opt) => {
+                    const active = layout.headerMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        data-testid={`btn-header-mode-${opt.value}`}
+                        aria-pressed={active}
+                        title={opt.hint}
+                        onClick={() => updateTerminalLayout({ headerMode: opt.value })}
+                        className={cn(
+                          "flex h-9 items-center justify-center rounded-lg border text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70",
+                          active
+                            ? "border-cyan-400/70 bg-cyan-400/12 text-cyan-100 shadow-[0_0_18px_-8px_rgba(34,211,238,0.85)]"
+                            : "border-[rgba(148,178,255,0.14)] bg-[rgba(15,23,44,0.45)] text-slate-400 hover:border-cyan-400/35 hover:text-slate-200",
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 侧栏折叠 */}
+              <div className="glass-subtle flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-slate-200">折叠主机侧栏</div>
+                  <div className="mt-0.5 text-[10px] text-slate-500">终端视图下侧栏收缩为窄条（快捷键 Alt+B；专注模式强制隐藏）</div>
+                </div>
+                <Switch
+                  data-testid="switch-layout-sidebar"
+                  checked={layout.sidebarCollapsed}
+                  onCheckedChange={(v) => updateTerminalLayout({ sidebarCollapsed: v })}
+                  aria-label="折叠主机侧栏"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-[rgba(148,178,255,0.14)] px-3 py-2 text-[10px] text-slate-500">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  专注模式：<span className="kbd">{SHORTCUT_FOCUS_MODE}</span>
+                  <span className="text-slate-600">·</span>
+                  侧栏：<span className="kbd">{SHORTCUT_TOGGLE_SIDEBAR}</span>
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  data-testid="btn-layout-reset"
+                  disabled={layoutIsDefault}
+                  onClick={() => {
+                    resetTerminalLayout();
+                    toast.success("界面布局已恢复默认（全部展开）", { id: "terminal-layout-reset" });
+                  }}
+                  className="h-7 shrink-0 px-2 text-[11px] text-slate-300"
+                >
+                  <RotateCcw className="size-3" />
+                  恢复默认布局
+                </Button>
+              </div>
             </section>
 
             <div className="hairline" />

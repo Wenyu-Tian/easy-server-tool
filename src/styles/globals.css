@@ -310,6 +310,24 @@
   pointer-events: none;
   z-index: 3;
 }
+/* 折叠态悬浮把手：不受 animate-fade-in 起始透明帧影响（截图/自动化立即可见） */
+.terminal-collapsed-toolbar {
+  animation: none !important;
+  opacity: 1 !important;
+}
+/* 头部栏折叠：彻底移除玻璃描边与内边距，高度归零 */
+.terminal-header[data-collapsed="true"] {
+  border-width: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* 紧凑头部栏在窄屏隐藏次要操作按钮，避免单行溢出（可通过折叠态「更多」菜单访问） */
+@media (max-width: 639px) {
+  .terminal-header[data-mode="compact"] [data-compact-optional="true"] {
+    display: none;
+  }
+}
 .terminal-host .xterm {
   height: 100%;
   padding: 12px 14px 8px;

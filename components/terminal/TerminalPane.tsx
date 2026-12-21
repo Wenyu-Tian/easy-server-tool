@@ -6,11 +6,47 @@ import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
-import { Activity, AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, HeartPulse, Loader2, Palette, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Copy,
+  Eraser,
+  HeartPulse,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  MoreHorizontal,
+  Palette,
+  PanelTop,
+  PanelTopClose,
+  PanelTopOpen,
+  Plug,
+  PlugZap,
+  Radio,
+  RefreshCw,
+  Search,
+  Shrink,
+  Square,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn, copyToClipboard, formatDuration } from "@/lib/utils";
+import {
+  SHORTCUT_FOCUS_MODE,
+  setFocusMode,
+  setHeaderMode,
+  toggleStatusBarCollapsed,
+  useTerminalLayout,
+} from "./TerminalChrome";
 import type { ConnectionState, HostLite, SessionClient, SessionClientEvents } from "./sessionClient";
 import {
   FONT_SIZE_MAX,
@@ -33,6 +69,8 @@ export interface TerminalPaneProps {
   active: boolean;
   /** 终端工作区当前是否处于可见状态（切换到其它视图时工作区仅 CSS 隐藏，终端实例保持常驻） */
   visible?: boolean;
+  /** 是否处于专注模式（隐藏头部栏/底部状态栏，仅保留终端与悬浮退出按钮） */
+  focusMode?: boolean;
   onActivate: () => void;
   onClose: () => void;
   onDuplicate?: () => void;
@@ -54,9 +92,10 @@ function stripAnsi(input: string): string {
 
 const LIVE_BUFFER_LIMIT = 8192;
 
-export function TerminalPane({ client, host, active, visible = true, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
+export function TerminalPane({ client, host, active, visible = true, focusMode = false, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const { appearance } = useTerminalAppearance();
+  const { layout } = useTerminalLayout();
   const activeTheme = React.useMemo(() => resolveTerminalTheme(appearance), [appearance]);
   const themeIsLight = React.useMemo(() => isLightColor(activeTheme.background), [activeTheme.background]);
   const liveBufferRef = React.useRef<HTMLPreElement | null>(null);
@@ -584,6 +623,20 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
     };
   }, [active, visible, fitAndSync]);
 
+  /* ---------------- 折叠 / 专注模式切换后重新 fit（过渡中 + 过渡结束） ---------------- */
+  React.useEffect(() => {
+    const timers = [0, 120, 240, 320].map((ms) =>
+      window.setTimeout(() => {
+        if (shownRef.current) {
+          fitAndSync();
+          const term = termRef.current;
+          if (term) term.refresh(0, Math.max(0, term.rows - 1));
+        }
+      }, ms),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [layout.tabBarCollapsed, layout.headerMode, layout.statusBarCollapsed, layout.sidebarCollapsed, focusMode, fitAndSync]);
+
   /* ---------------- 计时器 ---------------- */
   React.useEffect(() => {
     if (state !== "connected" || !connectedAt) return;
@@ -652,149 +705,304 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
   const liveDot =
     state === "connected" ? "status-online" : state === "connecting" ? "status-connecting" : state === "error" || state === "disconnected" ? "status-offline" : "status-unknown";
 
+  /* ---------------- 折叠 / 紧凑 / 专注模式派生状态 ---------------- */
+  const headerMode = focusMode ? "hidden" : layout.headerMode;
+  const headerCollapsed = headerMode === "hidden";
+  const headerCompact = headerMode === "compact";
+  const statusCollapsed = layout.statusBarCollapsed || focusMode;
+  const isActiveTab = active && visible;
+  const heartbeatTitle = heartbeat
+    ? `心跳保活已启用：SSH 传输层每 ${Math.round(heartbeat.sshMs / 1000)}s 发送 keepalive；空闲时每 ${Math.round(heartbeat.intervalMs / 1000)}s 向远端 Shell 发送一次无感心跳（NUL）；WebSocket 每 ${Math.round(heartbeat.wsMs / 1000)}s ping。上次心跳：${new Date(heartbeat.lastAt).toLocaleTimeString("zh-CN", { hour12: false })}，累计 ${heartbeat.count} 次`
+    : "心跳保活未启用";
+  const searchLabelClass = headerCompact ? "sr-only" : "hidden 2xl:inline";
+  const headerActionClass = headerCompact ? "h-8 w-8 px-0" : "h-8 px-2.5";
+
   return (
     <div
-      className={cn("flex h-full min-h-0 flex-col gap-3", active ? "flex" : "hidden")}
+      className={cn("flex h-full min-h-0 flex-col gap-3", focusMode && "gap-0", active ? "flex" : "hidden")}
       data-testid={`terminal-pane-${client.tabId}`}
       data-active={active ? "true" : "false"}
+      data-header-mode={headerMode}
+      data-header-collapsed={headerCollapsed ? "true" : "false"}
+      data-status-collapsed={statusCollapsed ? "true" : "false"}
+      data-focus-mode={focusMode ? "true" : "false"}
       onMouseDown={() => {
         if (!active) onActivate();
       }}
     >
-      {/* 会话信息条 */}
-      <div className="glass-panel flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-4 py-2.5">
+      {/* 会话信息条：完整 / 紧凑单行 / 折叠（只留悬浮小把手） */}
+      <div
+        className={cn(
+          "terminal-header glass-panel relative flex shrink-0 items-center gap-x-3 gap-y-1 overflow-hidden rounded-xl transition-[max-height,opacity,padding,margin] duration-200 ease-out",
+          headerCollapsed
+            ? cn("max-h-0 min-h-0 border-0 p-0 opacity-0 pointer-events-none", !focusMode && "-mb-3")
+            : headerCompact
+              ? "max-h-12 h-10 flex-nowrap px-2.5 py-1"
+              : "max-h-40 min-h-[54px] flex-wrap px-4 py-2.5",
+        )}
+        data-testid={`terminal-header-${client.tabId}`}
+        data-collapsed={headerCollapsed ? "true" : "false"}
+        data-mode={headerMode}
+        aria-hidden={headerCollapsed || undefined}
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className={cn("status-dot", liveDot)} data-static={state === "connected" ? "false" : "true"} />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold text-slate-50">{host.name}</span>
+          {headerCompact ? (
+            <>
+              <span className="truncate text-xs font-semibold text-slate-50" data-testid="header-compact-host">{host.name}</span>
               <span className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-tight",
+                "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-[10px] font-medium leading-4",
                 stateMeta.badge === "success" && "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
                 stateMeta.badge === "warning" && "border-amber-400/30 bg-amber-400/10 text-amber-300",
                 stateMeta.badge === "destructive" && "border-rose-400/30 bg-rose-400/10 text-rose-300",
                 stateMeta.badge === "secondary" && "border-[rgba(148,178,255,0.16)] bg-[rgba(148,178,255,0.08)] text-slate-300",
               )}>
-                {state === "connecting" && <Loader2 className="size-3 animate-spin" />}
+                {state === "connecting" && <Loader2 className="size-2.5 animate-spin" />}
                 {stateMeta.label}
               </span>
+            </>
+          ) : (
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-semibold text-slate-50">{host.name}</span>
+                <span className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-tight",
+                  stateMeta.badge === "success" && "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+                  stateMeta.badge === "warning" && "border-amber-400/30 bg-amber-400/10 text-amber-300",
+                  stateMeta.badge === "destructive" && "border-rose-400/30 bg-rose-400/10 text-rose-300",
+                  stateMeta.badge === "secondary" && "border-[rgba(148,178,255,0.16)] bg-[rgba(148,178,255,0.08)] text-slate-300",
+                )}>
+                  {state === "connecting" && <Loader2 className="size-3 animate-spin" />}
+                  {stateMeta.label}
+                </span>
+              </div>
+              <div className="mono mt-0.5 truncate text-[11px] text-slate-400">
+                {host.username}@{host.host}:{host.port}
+              </div>
             </div>
-            <div className="mono mt-0.5 truncate text-[11px] text-slate-400">
-              {host.username}@{host.host}:{host.port}
-            </div>
-          </div>
-        </div>
-
-        <div className="hidden h-8 w-px bg-[rgba(148,178,255,0.14)] lg:block" />
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-          <span className="inline-flex items-center gap-1.5" title="会话持续时间">
-            <Radio className="size-3.5 text-cyan-300/80" />
-            <span>时长</span>
-            <span className="mono tabular-nums text-slate-200" data-testid={`session-duration-${client.tabId}`}>
-              {formatDuration(elapsed)}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-1.5" title="终端尺寸（列 × 行）">
-            <Square className="size-3.5 text-violet-300/80" />
-            <span>尺寸</span>
-            <span className="mono tabular-nums text-slate-200" data-testid={`session-dims-${client.tabId}`}>
-              {dims.cols} × {dims.rows}
-            </span>
-          </span>
-          {latency !== null && (
-            <span className="inline-flex items-center gap-1.5" title="WebSocket 往返延迟">
-              <span className={cn("size-1.5 rounded-full", latency < 80 ? "bg-emerald-400" : latency < 200 ? "bg-amber-400" : "bg-rose-400")} />
-              <span>延迟</span>
-              <span className="mono tabular-nums text-slate-200">{latency} ms</span>
-            </span>
           )}
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={openSearch} data-testid="btn-term-search" title="在终端中搜索 (Ctrl+Shift+F)" className="h-8 px-2.5 text-slate-300">
-            <Search className="size-3.5" />
-            <span className="hidden 2xl:inline">搜索</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleCopy} data-testid="btn-term-copy" title="复制选中文本 (Ctrl+Shift+C / 右键)" className="h-8 px-2.5 text-slate-300">
-            <Copy className="size-3.5" />
-            <span className="hidden 2xl:inline">复制</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={openTerminalSettings}
-            data-testid="btn-term-appearance"
-            title="终端外观设置"
-            aria-label="终端外观设置"
-            className="h-8 px-2.5 text-slate-300"
-          >
-            <Palette className="size-3.5" />
-            <span className="hidden 2xl:inline">外观</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handlePaste} data-testid="btn-term-paste" title="粘贴剪贴板内容" className="h-8 px-2.5 text-slate-300">
-            <ClipboardPaste className="size-3.5" />
-            <span className="hidden 2xl:inline">粘贴</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleClear} data-testid="btn-term-clear" title="清屏 (Ctrl+Shift+K)" className="h-8 px-2.5 text-slate-300">
-            <Eraser className="size-3.5" />
-            <span className="hidden 2xl:inline">清屏</span>
-          </Button>
-          <div className="mx-1 h-5 w-px bg-[rgba(148,178,255,0.14)]" />
+        <div className={cn("h-8 w-px shrink-0 bg-[rgba(148,178,255,0.14)]", headerCompact ? "hidden xl:block" : "hidden lg:block")} />
+
+        {headerCompact ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-[11px] text-slate-400">
+            <span className="mono hidden shrink-0 truncate text-slate-500 md:inline" title={`${host.username}@${host.host}:${host.port}`}>{host.username}@{host.host}</span>
+            <span className="inline-flex shrink-0 items-center gap-1" title="会话持续时间">
+              <Radio className="size-3 text-cyan-300/80" />
+              <span className="mono tabular-nums text-slate-200" data-testid={`session-duration-${client.tabId}`}>
+                {formatDuration(elapsed)}
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1" title="终端尺寸（列 × 行）">
+              <Square className="size-3 text-violet-300/80" />
+              <span className="mono tabular-nums text-slate-200" data-testid={`session-dims-${client.tabId}`}>
+                {dims.cols} × {dims.rows}
+              </span>
+            </span>
+            {latency !== null && (
+              <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" title="WebSocket 往返延迟">
+                <span className={cn("size-1.5 rounded-full", latency < 80 ? "bg-emerald-400" : latency < 200 ? "bg-amber-400" : "bg-rose-400")} />
+                <span className="mono tabular-nums text-slate-200">{latency} ms</span>
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+            <span className="inline-flex items-center gap-1.5" title="会话持续时间">
+              <Radio className="size-3.5 text-cyan-300/80" />
+              <span>时长</span>
+              <span className="mono tabular-nums text-slate-200" data-testid={`session-duration-${client.tabId}`}>
+                {formatDuration(elapsed)}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5" title="终端尺寸（列 × 行）">
+              <Square className="size-3.5 text-violet-300/80" />
+              <span>尺寸</span>
+              <span className="mono tabular-nums text-slate-200" data-testid={`session-dims-${client.tabId}`}>
+                {dims.cols} × {dims.rows}
+              </span>
+            </span>
+            {latency !== null && (
+              <span className="inline-flex items-center gap-1.5" title="WebSocket 往返延迟">
+                <span className={cn("size-1.5 rounded-full", latency < 80 ? "bg-emerald-400" : latency < 200 ? "bg-amber-400" : "bg-rose-400")} />
+                <span>延迟</span>
+                <span className="mono tabular-nums text-slate-200">{latency} ms</span>
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className={cn("flex shrink-0 items-center gap-1", headerCompact ? "ml-auto" : "ml-auto")}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" onClick={openSearch} data-testid="btn-term-search" title="在终端中搜索 (Ctrl+Shift+F)" aria-label={headerCompact ? "在终端中搜索 (Ctrl+Shift+F)" : undefined} className={cn(headerActionClass, "text-slate-300")}>
+                <Search className="size-3.5" />
+                <span className={searchLabelClass}>搜索</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">在终端中搜索 (Ctrl+Shift+F)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" onClick={handleCopy} data-testid="btn-term-copy" data-compact-optional="true" title="复制选中文本 (Ctrl+Shift+C / 右键)" aria-label={headerCompact ? "复制选中文本 (Ctrl+Shift+C / 右键)" : undefined} className={cn(headerActionClass, "text-slate-300")}>
+                <Copy className="size-3.5" />
+                <span className={searchLabelClass}>复制</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">复制选中文本 (Ctrl+Shift+C / 右键)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={openTerminalSettings}
+                data-testid="btn-term-appearance"
+                title="终端外观设置"
+                aria-label="终端外观设置"
+                className={cn(headerActionClass, "text-slate-300")}
+              >
+                <Palette className="size-3.5" />
+                <span className={searchLabelClass}>外观</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">终端外观设置</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" onClick={handlePaste} data-testid="btn-term-paste" data-compact-optional="true" title="粘贴剪贴板内容" aria-label={headerCompact ? "粘贴剪贴板内容" : undefined} className={cn(headerActionClass, "text-slate-300")}>
+                <ClipboardPaste className="size-3.5" />
+                <span className={searchLabelClass}>粘贴</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">粘贴剪贴板内容</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" onClick={handleClear} data-testid="btn-term-clear" data-compact-optional="true" title="清屏 (Ctrl+Shift+K)" aria-label={headerCompact ? "清屏 (Ctrl+Shift+K)" : undefined} className={cn(headerActionClass, "text-slate-300")}>
+                <Eraser className="size-3.5" />
+                <span className={searchLabelClass}>清屏</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">清屏 (Ctrl+Shift+K)</TooltipContent>
+          </Tooltip>
+          <div className={cn("mx-1 h-5 w-px bg-[rgba(148,178,255,0.14)]", headerCompact && "mx-0.5")} />
           {state === "connected" || state === "connecting" ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDisconnect}
-              data-testid="btn-term-disconnect"
-              title="断开当前会话"
-              className="h-8 border-rose-400/30 px-2.5 text-rose-200 hover:border-rose-400/60 hover:bg-rose-500/15 hover:text-rose-100"
-            >
-              <Plug className="size-3.5" />
-              断开
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDisconnect}
+                  data-testid="btn-term-disconnect"
+                  title="断开当前会话"
+                  aria-label={headerCompact ? "断开当前会话" : undefined}
+                  className={cn(headerCompact ? "h-8 w-8 px-0" : "h-8 px-2.5", "border-rose-400/30 text-rose-200 hover:border-rose-400/60 hover:bg-rose-500/15 hover:text-rose-100")}
+                >
+                  <Plug className="size-3.5" />
+                  {!headerCompact && "断开"}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">断开当前会话</TooltipContent>
+            </Tooltip>
           ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReconnect}
-              data-testid="btn-term-reconnect"
-              title="重新连接该主机"
-              className="h-8 border-cyan-400/35 px-2.5 text-cyan-200 hover:border-cyan-300/70 hover:bg-cyan-400/15 hover:text-cyan-100"
-            >
-              <RefreshCw className="size-3.5" />
-              重连
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReconnect}
+                  data-testid="btn-term-reconnect"
+                  title="重新连接该主机"
+                  aria-label={headerCompact ? "重新连接该主机" : undefined}
+                  className={cn(headerCompact ? "h-8 w-8 px-0" : "h-8 px-2.5", "border-cyan-400/35 text-cyan-200 hover:border-cyan-300/70 hover:bg-cyan-400/15 hover:text-cyan-100")}
+                >
+                  <RefreshCw className="size-3.5" />
+                  {!headerCompact && "重连"}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">重新连接该主机</TooltipContent>
+            </Tooltip>
           )}
           {onDuplicate && (
-            <Button variant="ghost" size="icon-sm" onClick={onDuplicate} title="再开一个同主机会话标签" aria-label="再开一个会话" className="size-8 text-slate-400 hover:text-cyan-200">
-              <PlugZap className="size-3.5" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon-sm" onClick={onDuplicate} data-compact-optional="true" title="再开一个同主机会话标签" aria-label="再开一个会话" className="size-8 text-slate-400 hover:text-cyan-200">
+                  <PlugZap className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">再开一个同主机会话标签</TooltipContent>
+            </Tooltip>
           )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            title="关闭标签"
-            aria-label="关闭标签"
-            data-testid={`btn-term-close-${client.tabId}`}
-            className="size-8 text-slate-400 hover:bg-rose-500/15 hover:text-rose-200"
-          >
-            <X className="size-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={onClose}
+                title="关闭标签"
+                aria-label="关闭标签"
+                data-testid={`btn-term-close-${client.tabId}`}
+                className="size-8 text-slate-400 hover:bg-rose-500/15 hover:text-rose-200"
+              >
+                <X className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">关闭标签</TooltipContent>
+          </Tooltip>
+          <div className="mx-0.5 h-5 w-px bg-[rgba(148,178,255,0.14)]" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setHeaderMode(headerCompact ? "full" : "compact")}
+                title={headerCompact ? "展开头部栏（完整模式）" : "切换头部栏为紧凑单行"}
+                aria-label={headerCompact ? "展开头部栏（完整模式）" : "切换头部栏为紧凑单行"}
+                aria-pressed={headerCompact}
+                data-testid="btn-header-mode"
+                className={cn("size-8 text-slate-400 hover:text-cyan-200", headerCompact && "bg-cyan-400/10 text-cyan-200")}
+              >
+                {headerCompact ? <PanelTopOpen className="size-4" /> : <Shrink className="size-3.5" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{headerCompact ? "展开头部栏（完整模式）" : "切换头部栏为紧凑单行"}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setHeaderMode("hidden")}
+                title="折叠头部栏"
+                aria-label="折叠头部栏"
+                data-testid="btn-toggle-header-inline"
+                className="size-8 text-slate-400 hover:text-cyan-200"
+              >
+                <PanelTopClose className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">折叠头部栏（仅保留终端右上角状态点与展开按钮）</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
       {/* 终端主体：容器背景 / 描边跟随当前配色主题 */}
       <div
-        className="terminal-shell relative min-h-0 flex-1"
+        className={cn(
+          "terminal-shell relative min-h-0 flex-1 transition-[border-radius] duration-200",
+          focusMode && "rounded-none",
+        )}
         data-testid={`terminal-shell-${client.tabId}`}
         data-terminal-theme={appearance.theme}
         style={{
           backgroundColor: activeTheme.background,
           backgroundImage: `radial-gradient(600px 200px at 0% 0%, ${hexToRgba(activeTheme.cursor, 0.08)}, transparent 70%)`,
-          borderColor: hexToRgba(activeTheme.cursor, 0.32),
-          boxShadow: `0 0 0 1px ${hexToRgba(activeTheme.cursor, 0.08)} inset, 0 0 36px -12px ${hexToRgba(activeTheme.cursor, 0.35)}, 0 24px 60px -30px rgba(0,0,0,0.9)`,
+          borderColor: focusMode ? "transparent" : hexToRgba(activeTheme.cursor, 0.32),
+          boxShadow: focusMode
+            ? "none"
+            : `0 0 0 1px ${hexToRgba(activeTheme.cursor, 0.08)} inset, 0 0 36px -12px ${hexToRgba(activeTheme.cursor, 0.35)}, 0 24px 60px -30px rgba(0,0,0,0.9)`,
         }}
       >
         <div
@@ -805,7 +1013,7 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
             <span className={cn("status-dot", liveDot)} data-static="true" />
             <span className="mono">{host.username}@{host.host}</span>
           </span>
-          <span className="mono hidden sm:inline">xterm-256color · truecolor</span>
+          {!headerCollapsed && <span className="mono hidden sm:inline">xterm-256color · truecolor</span>}
         </div>
         <div
           ref={containerRef}
@@ -826,6 +1034,122 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
           role="log"
           aria-live="off"
         />
+
+        {/* 头部栏折叠态：终端右上角悬浮展开把手（带连接状态点 + 操作菜单） */}
+        {headerCollapsed && !focusMode && isActiveTab && (
+          <div
+            className="terminal-collapsed-toolbar absolute right-2.5 top-1.5 z-[6] flex items-center gap-1 rounded-full border border-[rgba(148,178,255,0.16)] bg-[#0a1122]/80 p-0.5 shadow-lg backdrop-blur-md"
+            data-testid="terminal-collapsed-toolbar"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setHeaderMode("compact")}
+                  data-testid="btn-toggle-header"
+                  data-expand-header="true"
+                  aria-label={`展开头部栏（${stateMeta.label}）`}
+                  title={`展开头部栏 · ${stateMeta.label}`}
+                  className="relative flex size-7 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                >
+                  <ChevronDown className="size-4" />
+                  <span
+                    className={cn("absolute right-0.5 top-0.5 size-2 rounded-full ring-2 ring-[#0a1122]", liveDot)}
+                    data-testid="header-collapsed-status-dot"
+                    data-state={state}
+                    title={stateMeta.label}
+                    aria-hidden
+                  />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="flex items-center gap-2">
+                <span>展开头部栏（{stateMeta.label}）</span>
+                {state === "connecting" && <Loader2 className="size-3 animate-spin" />}
+              </TooltipContent>
+            </Tooltip>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="btn-collapsed-more"
+                  aria-label="更多操作（搜索 / 清屏 / 断开 / 重连）"
+                  title="更多操作"
+                  className="flex size-7 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                >
+                  <MoreHorizontal className="size-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel>终端操作</DropdownMenuLabel>
+                <DropdownMenuItem onSelect={openSearch} data-testid="btn-term-search-collapsed" className="gap-2">
+                  <Search className="size-3.5" /> 搜索 <span className="ml-auto text-[10px] text-slate-500">Ctrl+Shift+F</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleCopy()} data-testid="btn-term-copy-collapsed" className="gap-2">
+                  <Copy className="size-3.5" /> 复制选中文本
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handlePaste()} data-testid="btn-term-paste-collapsed" className="gap-2">
+                  <ClipboardPaste className="size-3.5" /> 粘贴
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handleClear} data-testid="btn-term-clear-collapsed" className="gap-2">
+                  <Eraser className="size-3.5" /> 清屏 <span className="ml-auto text-[10px] text-slate-500">Ctrl+Shift+K</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={openTerminalSettings} className="gap-2">
+                  <Palette className="size-3.5" /> 终端外观设置
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setHeaderMode("compact")} className="gap-2">
+                  <PanelTopOpen className="size-3.5" /> 紧凑模式
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setHeaderMode("full")} className="gap-2">
+                  <PanelTop className="size-3.5" /> 完整展开头部栏
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setFocusMode(true)} className="gap-2">
+                  <Maximize2 className="size-3.5" /> 进入专注模式 <span className="ml-auto text-[10px] text-slate-500">{SHORTCUT_FOCUS_MODE}</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {state === "connected" || state === "connecting" ? (
+                  <DropdownMenuItem onSelect={handleDisconnect} data-testid="btn-term-disconnect-collapsed" className="gap-2 text-rose-300 focus:text-rose-200">
+                    <Plug className="size-3.5" /> 断开连接
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onSelect={handleReconnect} data-testid="btn-term-reconnect-collapsed" className="gap-2 text-cyan-300 focus:text-cyan-200">
+                    <RefreshCw className="size-3.5" /> 重新连接
+                  </DropdownMenuItem>
+                )}
+                {onDuplicate && (
+                  <DropdownMenuItem onSelect={onDuplicate} className="gap-2">
+                    <PlugZap className="size-3.5" /> 再开一个会话标签
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={onClose} className="gap-2 text-rose-300 focus:text-rose-200">
+                  <X className="size-3.5" /> 关闭标签
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
+
+        {/* 专注模式：右上角悬浮退出按钮 */}
+        {focusMode && isActiveTab && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setFocusMode(false)}
+                data-testid="btn-exit-focus-mode"
+                aria-label={`退出专注模式 (${SHORTCUT_FOCUS_MODE})`}
+                title={`退出专注模式 (${SHORTCUT_FOCUS_MODE})`}
+                className="glass-strong absolute right-3 top-2.5 z-[7] inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium text-slate-100 shadow-xl transition-colors hover:border-cyan-400/50 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+              >
+                <Minimize2 className="size-3.5" />
+                <span className="hidden sm:inline">退出专注</span>
+                <span className="kbd hidden md:inline">{SHORTCUT_FOCUS_MODE}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">退出专注模式（{SHORTCUT_FOCUS_MODE}）</TooltipContent>
+          </Tooltip>
+        )}
 
         {/* 搜索栏 */}
         {searchOpen && (
@@ -929,55 +1253,122 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
         )}
       </div>
 
-      {/* 底部状态栏 */}
+      {/* 底部状态栏：展开（完整一行） / 折叠（细条：状态点 + 关键信息 + 展开把手） */}
       <div
-        className="glass-panel flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2 text-[11px] text-slate-400"
+        className={cn(
+          "terminal-statusbar glass-panel shrink-0 items-center gap-2 overflow-hidden transition-[height,padding,opacity] duration-200 ease-out",
+          focusMode
+            ? "hidden"
+            : statusCollapsed
+              ? "flex h-6 rounded-lg px-2.5 py-0 text-[10px] text-slate-400"
+              : "flex min-h-[34px] flex-wrap justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-2 text-[11px] text-slate-400",
+        )}
         data-testid={`terminal-status-${client.tabId}`}
+        data-collapsed={statusCollapsed ? "true" : "false"}
+        title={statusCollapsed ? `会话状态：${stateMeta.label} · ${dims.cols} 列 × ${dims.rows} 行 · ${renderer === "webgl" ? "WebGL" : "Canvas"} 渲染` : undefined}
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="inline-flex items-center gap-1.5">
-            <span className={cn("status-dot", liveDot)} data-static="true" />
-            <span className="text-slate-300">{stateMeta.label}</span>
-          </span>
-          <span className="mono text-slate-300">
-            {host.username}@{host.host}:{host.port}
-          </span>
-          <span className="mono tabular-nums">
-            {dims.cols} 列 × {dims.rows} 行
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {selectionText && (
-            <span className="inline-flex items-center gap-1.5 text-cyan-300">
-              <Copy className="size-3" />
-              已选中 {selectionText.replace(/\s+/g, " ").length} 字符 · Ctrl+Shift+C 复制
+        {statusCollapsed ? (
+          <>
+            {/* 折叠细条：状态点 + 关键指标（悬停查看完整信息） */}
+            <span className="inline-flex shrink-0 items-center gap-1.5" title={`${stateMeta.label} · ${host.username}@${host.host}:${host.port}`}>
+              <span className={cn("status-dot !size-[6px]", liveDot)} data-static="true" />
+              <span className="text-slate-300">{stateMeta.label}</span>
             </span>
-          )}
-          {!selectionText && state === "connected" && (
-            <span className="hidden md:inline">
-              <span className="kbd">Ctrl+Shift+F</span> 搜索 · <span className="kbd">Ctrl+Shift+C</span> 复制
+            <span className="mono shrink-0 tabular-nums text-slate-500">
+              {dims.cols}×{dims.rows}
             </span>
-          )}
-          {state === "connected" && heartbeat && heartbeat.intervalMs > 0 && (
-            <span
-              className="inline-flex items-center gap-1.5 text-emerald-300/90"
-              data-testid={`terminal-heartbeat-${client.tabId}`}
-              title={`心跳保活已启用：SSH 传输层每 ${Math.round(heartbeat.sshMs / 1000)}s 发送 keepalive；空闲时每 ${Math.round(heartbeat.intervalMs / 1000)}s 向远端 Shell 发送一次无感心跳（NUL）；WebSocket 每 ${Math.round(heartbeat.wsMs / 1000)}s ping。上次心跳：${new Date(heartbeat.lastAt).toLocaleTimeString("zh-CN", { hour12: false })}，累计 ${heartbeat.count} 次`}
-            >
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+            {state === "connected" && heartbeat && heartbeat.intervalMs > 0 && (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 text-emerald-300/90"
+                data-testid={`terminal-heartbeat-${client.tabId}`}
+                title={heartbeatTitle}
+              >
+                <HeartPulse className="size-3" />
+                <span className="mono">({heartbeat.count})</span>
               </span>
-              <HeartPulse className="size-3" />
-              心跳保活 · 每 {Math.round(heartbeat.intervalMs / 1000)}s
-              <span className="mono text-slate-500">({heartbeat.count})</span>
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5" title={renderer === "webgl" ? "WebGL 硬件加速渲染" : "Canvas 渲染（兼容模式）"}>
-            <Activity className="size-3 text-cyan-300/70" />
-            xterm.js · {renderer === "webgl" ? "WebGL" : "Canvas"}
-          </span>
-        </div>
+            )}
+            <span className="min-w-0 flex-1" />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => toggleStatusBarCollapsed()}
+                  data-testid="btn-toggle-status-bar"
+                  aria-label="展开底部状态栏"
+                  aria-expanded={false}
+                  title="展开底部状态栏"
+                  className="flex size-5 shrink-0 items-center justify-center rounded text-slate-400 transition-colors hover:bg-white/10 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                >
+                  <ChevronUp className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">展开底部状态栏</TooltipContent>
+            </Tooltip>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5">
+                <span className={cn("status-dot", liveDot)} data-static="true" />
+                <span className="text-slate-300">{stateMeta.label}</span>
+              </span>
+              <span className="mono text-slate-300">
+                {host.username}@{host.host}:{host.port}
+              </span>
+              <span className="mono tabular-nums">
+                {dims.cols} 列 × {dims.rows} 行
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {selectionText && (
+                <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                  <Copy className="size-3" />
+                  已选中 {selectionText.replace(/\s+/g, " ").length} 字符 · Ctrl+Shift+C 复制
+                </span>
+              )}
+              {!selectionText && state === "connected" && (
+                <span className="hidden md:inline">
+                  <span className="kbd">Ctrl+Shift+F</span> 搜索 · <span className="kbd">Ctrl+Shift+C</span> 复制
+                </span>
+              )}
+              {state === "connected" && heartbeat && heartbeat.intervalMs > 0 && (
+                <span
+                  className="inline-flex items-center gap-1.5 text-emerald-300/90"
+                  data-testid={`terminal-heartbeat-${client.tabId}`}
+                  title={heartbeatTitle}
+                >
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60" />
+                    <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+                  </span>
+                  <HeartPulse className="size-3" />
+                  心跳保活 · 每 {Math.round(heartbeat.intervalMs / 1000)}s
+                  <span className="mono text-slate-500">({heartbeat.count})</span>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5" title={renderer === "webgl" ? "WebGL 硬件加速渲染" : "Canvas 渲染（兼容模式）"}>
+                <Activity className="size-3 text-cyan-300/70" />
+                xterm.js · {renderer === "webgl" ? "WebGL" : "Canvas"}
+              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => toggleStatusBarCollapsed()}
+                    data-testid="btn-toggle-status-bar"
+                    aria-label="折叠底部状态栏"
+                    aria-expanded={true}
+                    title="折叠底部状态栏"
+                    className="flex size-5 items-center justify-center rounded text-slate-400 transition-colors hover:bg-white/10 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                  >
+                    <ChevronDown className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top">折叠底部状态栏</TooltipContent>
+              </Tooltip>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
