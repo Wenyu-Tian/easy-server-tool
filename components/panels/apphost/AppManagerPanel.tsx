@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertTriangle,
   Boxes,
@@ -617,7 +618,9 @@ export function AppManagerPanel({ hosts: hostsProp, hostId, onNotify }: AppManag
   const [appsLoading, setAppsLoading] = React.useState(false);
   const [appsError, setAppsError] = React.useState<string | null>(null);
   const [lastRefreshed, setLastRefreshed] = React.useState<Date | null>(null);
-  const [tab, setTab] = React.useState<TabKey>("apps");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.apps-manager", "apps");
+  const tab: TabKey = ["apps", "ports"].includes(tabPref) ? (tabPref as TabKey) : "apps";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [ports, setPorts] = React.useState<PortInfo[]>([]);
   const [portsLoading, setPortsLoading] = React.useState(false);
   const [portsError, setPortsError] = React.useState<string | null>(null);
@@ -698,7 +701,7 @@ export function AppManagerPanel({ hosts: hostsProp, hostId, onNotify }: AppManag
     setPorts([]);
     setPortsError(null);
     setPortsCheckedAt("");
-    setTab("apps");
+    // 保留用户记忆的 Tab（useUiPref），切换主机不再强制回到 apps
     void loadRuntimes(activeHostId);
     void loadApps(activeHostId);
   }, [activeHostId, loadRuntimes, loadApps]);

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import { Archive, Check, ChevronDown, ListChecks, Loader2, RefreshCw, Search, Server, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import type { HostPublic } from "@/lib/types";
@@ -230,7 +231,9 @@ export function NginxWizardPanel({ hosts: hostsProp, hostId, onNotify, onOpenPlu
   const activeHostName = activeHost?.name;
 
   /* ------------------------------ tab ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("wizard");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.nginx-wizard", "wizard");
+  const tab: TabKey = ["wizard", "batch", "backups"].includes(tabPref) ? (tabPref as TabKey) : "wizard";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
 
   /* ------------------------------ runtimes ------------------------------ */
   const [runtimes, setRuntimes] = React.useState<Runtimes | null>(null);

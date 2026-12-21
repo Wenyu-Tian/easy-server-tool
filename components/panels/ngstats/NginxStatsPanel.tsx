@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   Activity,
   AlertTriangle,
@@ -246,7 +247,9 @@ export function NginxStatsPanel({ hosts: hostsProp, hostId, onNotify }: NginxSta
   const [hostsLoading, setHostsLoading] = React.useState(!hostsProp);
   const [activeHostId, setActiveHostId] = React.useState(hostId || "");
   const [range, setRange] = React.useState<StatsRange>("1h");
-  const [tab, setTab] = React.useState<MainTab>("overview");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.nginx-stats", "overview");
+  const tab: MainTab = ["overview", "errors"].includes(tabPref) ? (tabPref as MainTab) : "overview";
+  const setTab = React.useCallback((next: MainTab) => setTabPref(next), [setTabPref]);
   const [autoRefresh, setAutoRefresh] = React.useState(false);
   const [sourceWebOnly, setSourceWebOnly] = React.useState(false);
   const [logFile, setLogFile] = React.useState("all");
@@ -349,7 +352,7 @@ export function NginxStatsPanel({ hosts: hostsProp, hostId, onNotify }: NginxSta
     setData(null);
     setError(null);
     setLastRefreshed(null);
-    setTab("overview");
+    // 保留用户记忆的 Tab（useUiPref），切换主机不再强制回到 overview
     setLogFile("all");
     setForceRefresh((n) => n + 1);
   }, [activeHostId]);

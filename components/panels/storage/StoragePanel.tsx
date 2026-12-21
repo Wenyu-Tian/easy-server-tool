@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -84,7 +85,9 @@ export function StoragePanel(props: StoragePanelProps = {}) {
   const [connectionsError, setConnectionsError] = React.useState<string | null>(null);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
-  const [tab, setTab] = React.useState<TabKey>("browse");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.storage", "browse");
+  const tab: TabKey = ["browse", "transfer", "backups", "connections"].includes(tabPref) ? (tabPref as TabKey) : "browse";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [hosts, setHosts] = React.useState<HostPublic[]>(props.hosts || []);
   const [hostsLoading, setHostsLoading] = React.useState(!props.hosts);
 

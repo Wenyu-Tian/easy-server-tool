@@ -269,8 +269,15 @@ async function main() {
         assert(Array.isArray(r.data?.[k]), `contributions.${k} 应为数组`);
       }
       assert(r.data.panels.some((p) => p.pluginId === "nginx" && p.type === "native"), "contributions 缺少 nginx 面板");
+      const nginxPanel = r.data.panels.find((p) => p.pluginId === "nginx");
+      assert(nginxPanel && typeof nginxPanel.description === "string" && nginxPanel.description.trim().length > 0, "nginx 面板缺少 description");
+      assert(nginxPanel && nginxPanel.category === "hosts", `nginx 面板 category 应为 hosts，实际 ${nginxPanel?.category}`);
+      for (const p of r.data.panels) {
+        assert(typeof p.description === "string" && p.description.trim().length > 0, `面板 ${p.id} 缺少 description`);
+        assert(["core", "hosts", "web", "data", "monitor", "extension"].includes(p.category), `面板 ${p.id} category 非法：${p.category}`);
+      }
       assert(r.data.tools.some((t) => t.id === "nginx" && t.pluginId === "nginx"), "contributions 缺少 nginx 工具");
-      return `panels=${r.data.panels.length}, tools=${r.data.tools.length}`;
+      return `panels=${r.data.panels.length}（均带 description/category）, tools=${r.data.tools.length}`;
     });
 
     await step("内置插件不可卸载（DELETE /api/plugins/nginx → 400 中文错误）", async () => {

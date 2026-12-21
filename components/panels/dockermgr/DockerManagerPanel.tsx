@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertTriangle,
   Boxes,
@@ -480,7 +481,9 @@ export function DockerManagerPanel({ hosts: hostsProp, hostId, onNotify, onOpenP
   );
 
   /* ------------------------------ 容器 / 资源数据 ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("containers");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.docker-manager", "containers");
+  const tab: TabKey = ["containers", "images", "networks", "volumes"].includes(tabPref) ? (tabPref as TabKey) : "containers";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [containers, setContainers] = React.useState<ContainerInfo[]>([]);
   const [containersLoading, setContainersLoading] = React.useState(false);
   const [containersError, setContainersError] = React.useState<string | null>(null);

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   Activity,
   Bell,
@@ -114,7 +115,9 @@ export function MonitorCenterPanel({ hosts: hostsProp, hostId: hostIdProp, onNot
   }, [hosts, secHostId]);
 
   /* ------------------------------ 状态 ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("overview");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.monitor-center", "overview");
+  const tab: TabKey = ["overview", "rules", "channels", "alerts", "f2b"].includes(tabPref) ? (tabPref as TabKey) : "overview";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [overview, setOverview] = React.useState<OverviewResponse | null>(null);
   const [rules, setRules] = React.useState<Rule[]>([]);
   const [channels, setChannels] = React.useState<Channel[]>([]);

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertTriangle,
   Check,
@@ -378,7 +379,9 @@ export function NginxPanel({ hosts: hostsProp, hostId, onNotify }: NginxPanelPro
   );
 
   /* ------------------------------ Tabs ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("sites");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.nginx", "sites");
+  const tab: TabKey = ["sites", "config", "logs", "upstreams"].includes(tabPref) ? (tabPref as TabKey) : "sites";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [configDirtyTick, setConfigDirtyTick] = React.useState(0);
   const [sitesRefreshTick, setSitesRefreshTick] = React.useState(0);
 

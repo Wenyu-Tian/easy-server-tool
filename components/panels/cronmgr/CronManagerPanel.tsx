@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertTriangle,
   CalendarClock,
@@ -665,7 +666,9 @@ export function CronManagerPanel({ hosts: hostsProp, hostId, onNotify }: CronMan
   const activeHostName = activeHost?.name;
 
   /* ------------------------------ 数据 ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("tasks");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.cron-manager", "tasks");
+  const tab: TabKey = ["tasks", "system"].includes(tabPref) ? (tabPref as TabKey) : "tasks";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
   const [data, setData] = React.useState<TasksResponse | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);

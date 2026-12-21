@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useUiPref } from "@/lib/ui-prefs";
 import {
   AlertTriangle,
   Check,
@@ -333,7 +334,9 @@ export function DatabaseManagerPanel({ hosts: hostsProp, hostId, onNotify }: Dat
   }, [activeHostId, engine, currentSession]);
 
   /* ------------------------------ Tabs ------------------------------ */
-  const [tab, setTab] = React.useState<TabKey>("databases");
+  const [tabPref, setTabPref] = useUiPref<string>("panelTabs.database-manager", "databases");
+  const tab: TabKey = ["databases", "query", "users", "backups"].includes(tabPref) ? (tabPref as TabKey) : "databases";
+  const setTab = React.useCallback((next: TabKey) => setTabPref(next), [setTabPref]);
 
   /* ------------------------------ 连接设置对话框 ------------------------------ */
   const [connOpen, setConnOpen] = React.useState(false);
