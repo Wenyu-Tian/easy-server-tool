@@ -473,17 +473,35 @@ async function main() {
         db.close();
       }
     });
-    await step("数据目录文件原始字节中不含私钥/密码明文，且无任何 JSON 文件（仅 nebula.db*）", async () => {
+    await step("数据目录文件原始字节中不含私钥/密码明文，且无任何 JSON 文件（仅 nebula.db* 与允许的日志/备份子目录）", async () => {
+      // Top-level allowed entries: SQLite files (*.db, -wal, -shm) and the
+      // logs/ backups/ subdirectories created by observability and backup.
+      const TOP_ALLOWED = new Set(["logs", "backups"]);
       const entries = fs.readdirSync(DATA_DIR);
       const jsonFiles = entries.filter((f) => f.toLowerCase().endsWith(".json"));
       assert(jsonFiles.length === 0, `发现 JSON 文件：${jsonFiles.join(", ")}`);
-      const bad = entries.filter((f) => !f.startsWith("nebula.db"));
+      const bad = entries.filter((f) => !f.startsWith("nebula.db") && !TOP_ALLOWED.has(f));
       assert(bad.length === 0, `数据目录存在额外文件：${bad.join(", ")}`);
       const needles = ["BEGIN OPENSSH PRIVATE KEY", state.pwText, state.pwText2].filter(Boolean).map((s) => Buffer.from(s, "utf8"));
+      // Scan plain files at top level and files in logs/ / backups/; skip SQLite
+      // WAL/SHM which may legitimately be non-empty binary files.
+      const scanFiles = [];
       for (const f of entries) {
-        const buf = fs.readFileSync(path.join(DATA_DIR, f));
+        const full = path.join(DATA_DIR, f);
+        const st = fs.statSync(full);
+        if (st.isDirectory()) {
+          for (const sub of fs.readdirSync(full)) {
+            const sf = path.join(full, sub);
+            if (fs.statSync(sf).isFile()) scanFiles.push(sf);
+          }
+        } else {
+          scanFiles.push(full);
+        }
+      }
+      for (const sf of scanFiles) {
+        const buf = fs.readFileSync(sf);
         for (const n of needles) {
-          assert(!buf.includes(n), `${f} 中出现明文凭据字节`);
+          assert(!buf.includes(n), `${path.relative(DATA_DIR, sf)} 中出现明文凭据字节`);
         }
       }
       return `目录内容：${entries.sort().join(", ")}；无 JSON / 无明文`;
@@ -795,13 +813,25 @@ async function main() {
     assert(audit.data.events.some((e) => /删除主机/.test(e.message)), "删除审计缺失");
     return "3 台主机已删除，重复删除 404，审计含删除记录";
   });
-  await step("数据目录仅含 nebula.db*（无 JSON 文件），无明文凭据残留", async () => {
+  await step("数据目录仅含 nebula.db* 与 logs/backups 子目录（无 JSON 文件），无明文凭据残留", async () => {
+    const TOP_ALLOWED = new Set(["logs", "backups"]);
     const entries = fs.readdirSync(DATA_DIR).sort();
     const json = entries.filter((f) => f.toLowerCase().endsWith(".json"));
     assert(json.length === 0, `存在 JSON 文件：${json.join(", ")}`);
-    assert(entries.every((f) => f.startsWith("nebula.db")), `存在非 SQLite 文件：${entries.join(", ")}`);
+    assert(entries.every((f) => f.startsWith("nebula.db") || TOP_ALLOWED.has(f)), `存在非 SQLite 文件：${entries.join(", ")}`);
     assert(entries.includes("nebula.db"), "缺少 nebula.db");
+    const files = [];
     for (const f of entries) {
+      if (f.startsWith("nebula.db")) files.push(f);
+      else if (TOP_ALLOWED.has(f)) {
+        const full = path.join(DATA_DIR, f);
+        for (const sub of fs.readdirSync(full)) {
+          const sf = path.join(full, sub);
+          if (fs.statSync(sf).isFile()) files.push(path.join(f, sub));
+        }
+      }
+    }
+    for (const f of files) {
       const buf = fs.readFileSync(path.join(DATA_DIR, f));
       for (const n of [Buffer.from("BEGIN OPENSSH PRIVATE KEY"), Buffer.from("PlaintextPass"), Buffer.from("RotatedPass")]) {
         assert(!buf.includes(n), `${f} 中出现明文凭据`);

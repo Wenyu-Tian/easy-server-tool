@@ -18,6 +18,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/obs"
 )
 
 // Options tune connection behaviour.
@@ -101,6 +102,7 @@ func Dial(rec *models.HostRecord, opts Options) (*Conn, error) {
 	if err != nil {
 		return nil, errors.New(DescribeError(err))
 	}
+	obs.IncSSHOp("dial")
 	c := &Conn{Client: client, opts: opts, done: make(chan struct{})}
 	if opts.KeepAliveEvery > 0 {
 		go c.keepAliveLoop()
@@ -186,10 +188,13 @@ type ExecResult struct {
 }
 
 // Exec runs a command and collects stdout/stderr up to maxBytes each.
+// Exec, SFTP and Shell are safe for concurrent use on one Conn: each opens an
+// independent SSH channel on the shared transport.
 func (c *Conn) Exec(command string, timeout time.Duration, maxBytes int) (ExecResult, error) {
 	if c == nil || c.Client == nil {
 		return ExecResult{}, errors.New("SSH 连接不可用")
 	}
+	obs.IncSSHOp("exec")
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
@@ -250,6 +255,7 @@ func (c *Conn) SFTP() (*sftp.Client, error) {
 	if c == nil || c.Client == nil {
 		return nil, errors.New("SSH 连接不可用")
 	}
+	obs.IncSSHOp("sftp")
 	return sftp.NewClient(c.Client)
 }
 
@@ -272,6 +278,7 @@ func (c *Conn) Shell(cols, rows int, term string) (*PtyShell, error) {
 	if term == "" {
 		term = "xterm-256color"
 	}
+	obs.IncSSHOp("shell")
 	sess, err := c.Client.NewSession()
 	if err != nil {
 		return nil, errors.New(DescribeError(err))

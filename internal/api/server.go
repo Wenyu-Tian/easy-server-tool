@@ -16,6 +16,7 @@ import (
 
 	"github.com/nebula-console/nebula/internal/config"
 	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/obs"
 	"github.com/nebula-console/nebula/internal/sshpkg"
 	"github.com/nebula-console/nebula/internal/store"
 )
@@ -41,17 +42,88 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 	s.ops = newOpsState(s)
 	s.storeS = newStorageState(s)
 	s.wsHub = newTerminalHub(s)
+	s.wireObs(s)
 	s.routes()
 	return s
 }
 
+// wireObs installs metrics gauge providers for this server instance.
+func (s *Server) wireObs(srv *Server) {
+	obs.SetTerminalSessionsFunc(func() int {
+		if s.wsHub == nil {
+			return 0
+		}
+		s.wsHub.mu.Lock()
+		defer s.wsHub.mu.Unlock()
+		return len(s.wsHub.sessions)
+	})
+	obs.SetForwardRunningFunc(func() int {
+		if s.fwd == nil {
+			return 0
+		}
+		n := 0
+		for _, st := range s.fwd.listStatuses() {
+			if st.Running {
+				n++
+			}
+		}
+		return n
+	})
+	obs.SetDBSizeFunc(func() (int64, int64) {
+		var dbBytes, walBytes int64
+		if s.DB != nil {
+			if st, err := os.Stat(s.DB.Path); err == nil {
+				dbBytes = st.Size()
+			}
+			if st, err := os.Stat(s.DB.Path + "-wal"); err == nil {
+				walBytes = st.Size()
+			}
+		}
+		return dbBytes, walBytes
+	})
+	obs.SetBackupCountFunc(func() (int, string) {
+		if s.DB == nil {
+			return 0, ""
+		}
+		list, _ := s.DB.ListBackups()
+		return len(list), s.DB.LastBackupAt()
+	})
+}
+
+// WithHostSSH borrows a pooled SSH connection for hostID, runs fn and returns
+// the connection to the pool. It is intended for short-lived operations
+// (exec-based checks, SFTP list/mutate). Long-lived streams (terminal shells,
+// downloads/uploads, port forwards) must keep using dialHost for dedicated
+// connections.
+func (s *Server) WithHostSSH(hostID string, timeout time.Duration, fn func(conn *sshpkg.Conn) error) error {
+	rec, err := s.hostCreds(hostID)
+	if err != nil {
+		return err
+	}
+	opts := sshpkg.DefaultOptions
+	if timeout > 0 {
+		opts.ConnectTimeout = timeout
+	}
+	if s.Cfg != nil && s.Cfg.SSHKeepAliveMs > 0 {
+		opts.KeepAliveEvery = time.Duration(s.Cfg.SSHKeepAliveMs) * time.Millisecond
+		opts.KeepAliveMax = s.Cfg.SSHKeepAliveCountMax
+	}
+	conn, release, err := sshpkg.DefaultPool().Get(rec, opts)
+	if err != nil {
+		return err
+	}
+	defer release()
+	return fn(conn)
+}
+
 func (s *Server) Handler() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		s.Mux.ServeHTTP(w, r)
 	})
+	return obs.Middleware(inner)
 }
 
 /* ---------------- response helpers ---------------- */
@@ -154,6 +226,7 @@ func (s *Server) dialHost(id string, timeout time.Duration) (*sshpkg.Conn, *mode
 
 func (s *Server) routes() {
 	m := s.Mux
+	s.registerObsRoutes(m)
 	// health / meta
 	m.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "version": s.Cfg.Version, "godVersion": runtime.Version(), "uptimeSec": int(time.Since(s.started).Seconds()), "dataDir": s.Cfg.DataDir, "dbPath": s.DB.Path})

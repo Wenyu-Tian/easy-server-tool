@@ -287,3 +287,28 @@ func CheckToolsForHost(dial func(timeoutMs int) (*sshpkg.Conn, error), toolIDs [
 
 // ErrHostNotFound is returned by a dial function when the host record is missing.
 var ErrHostNotFound = errors.New("主机不存在")
+
+// CheckToolsOnConn detects the platform and checks toolIDs over an already
+// borrowed SSH connection (caller retains ownership and must not close it
+// here). Used by the API layer's pooled connection path.
+func CheckToolsOnConn(conn *sshpkg.Conn, toolIDs []string) (*CheckResult, error) {
+	ids := make([]string, 0, len(toolIDs))
+	if len(toolIDs) > 0 {
+		for _, id := range toolIDs {
+			if GetTool(id) != nil {
+				ids = append(ids, id)
+			}
+		}
+	} else {
+		ids = AllToolIDs()
+	}
+	platform, err := DetectPlatform(conn, 12000)
+	if err != nil {
+		return nil, err
+	}
+	checks := CheckTools(conn, ids, 4, 12000)
+	if checks == nil {
+		checks = []ToolCheck{}
+	}
+	return &CheckResult{Checks: checks, Platform: platform}, nil
+}

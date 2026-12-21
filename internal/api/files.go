@@ -14,6 +14,7 @@ import (
 	"github.com/pkg/sftp"
 
 	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/obs"
 	"github.com/nebula-console/nebula/internal/sftpfs"
 	"github.com/nebula-console/nebula/internal/sshpkg"
 )
@@ -109,155 +110,172 @@ func (s *Server) handleFilesList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hostID = strings.TrimSpace(hostID)
+	hostPub, _ := s.DB.GetHostPublic(hostID)
+	hostName := ""
+	if hostPub != nil {
+		hostName = hostPub.Name
+	}
 	rawPath := q.Get("path")
 	showHiddenVal := q.Get("showHidden")
 	showHidden := showHiddenVal != "0" && showHiddenVal != "false"
 
-	conn, rec, cl, err := s.filesDial(hostID)
-	if err != nil {
-		writeFilesErr(w, err)
-		return
-	}
-	defer conn.Close()
-	defer cl.Close()
-
-	home := ""
-	if real, rerr := cl.RealPath("."); rerr == nil {
-		if p, perr := sftpfs.NormalizePath(real); perr == nil {
-			home = p
-		}
-	}
-
-	var target string
-	switch {
-	case rawPath == "" || rawPath == "." || rawPath == "~":
-		if home != "" {
-			target = home
-		} else {
-			target = "/"
-		}
-	case strings.HasPrefix(rawPath, "~/"):
-		h := home
-		if h == "" {
-			h = "/"
-		}
-		target, err = sftpfs.NormalizePath(sftpfs.Join(h, rawPath[2:]))
-		if err != nil {
-			writeFilesErr(w, err)
-			return
-		}
-	default:
-		target, err = sftpfs.NormalizePath(rawPath)
-		if err != nil {
-			writeFilesErr(w, err)
-			return
-		}
-	}
-
-	st, err := cl.Stat(target)
-	if err != nil {
-		writeFilesErr(w, err)
-		return
-	}
-	if !st.IsDir() {
-		writeErr(w, 400, "目标路径不是目录")
-		return
-	}
-
-	list, err := cl.ReadDir(target)
-	if err != nil {
-		writeFilesErr(w, err)
-		return
-	}
-
-	entries := make([]filesListEntry, 0, len(list))
-	for _, item := range list {
-		name := item.Name()
-		if name == "" || name == "." || name == ".." {
-			continue
-		}
-		if len(name) > 1024 {
-			continue
-		}
-		ei := sftpfs.DescribeFileInfo(item)
-		entries = append(entries, filesListEntry{
-			Name:        name,
-			Path:        sftpfs.Join(target, name),
-			Type:        ei.Type,
-			Size:        ei.Size,
-			Mtime:       ei.Mtime,
-			Mode:        ei.Mode,
-			Permissions: sftpfs.ModeToPermissions(ei.Mode, ei.Type),
-			IsHidden:    strings.HasPrefix(name, "."),
-		})
-	}
-
-	// Enrich up to the first 40 symbolic links with their target and (followed)
-	// stat information. Failures keep the original lstat values.
-	enriched := 0
-	for i := range entries {
-		if entries[i].Type != "symlink" {
-			continue
-		}
-		if enriched >= 40 {
-			break
-		}
-		enriched++
-		link, lerr := cl.ReadLink(entries[i].Path)
-		if lerr != nil {
-			continue
-		}
-		entries[i].Target = link
-		tst, serr := cl.Stat(entries[i].Path)
+	// File listing is a short-lived operation: borrow a pooled SSH connection
+	// and open a temporary SFTP session (channel) on it.
+	var resp filesListResponse
+	err := s.WithHostSSH(hostID, filesDialTimeout, func(conn *sshpkg.Conn) error {
+		obs.IncSFTPOp("list")
+		cl, serr := conn.SFTP()
 		if serr != nil {
-			continue
+			msg, status := sftpfs.DescribeError(serr)
+			return sftpfs.NewAPIError(status, "无法启动 SFTP 子系统："+msg)
 		}
-		tei := sftpfs.DescribeFileInfo(tst)
-		typ := "file"
-		if tst.IsDir() {
-			typ = "dir"
-		}
-		entries[i].Size = tei.Size
-		entries[i].Mtime = tei.Mtime
-		entries[i].Mode = tei.Mode
-		entries[i].Permissions = sftpfs.ModeToPermissions(tei.Mode, typ)
-	}
+		defer cl.Close()
 
-	col := sftpfs.NewCollator()
-	sort.SliceStable(entries, func(i, j int) bool {
-		a, b := entries[i], entries[j]
-		aDir := a.Type == "dir"
-		bDir := b.Type == "dir"
-		if aDir != bDir {
-			return aDir
-		}
-		return sftpfs.CompareNames(col, a.Name, b.Name) < 0
-	})
-
-	total := len(entries)
-	if !showHidden {
-		visible := make([]filesListEntry, 0, len(entries))
-		for _, e := range entries {
-			if !e.IsHidden {
-				visible = append(visible, e)
+		home := ""
+		if real, rerr := cl.RealPath("."); rerr == nil {
+			if p, perr := sftpfs.NormalizePath(real); perr == nil {
+				home = p
 			}
 		}
-		entries = visible
-	}
-	homeOut := home
-	if homeOut == "" {
-		homeOut = "/"
-	}
-	writeJSON(w, 200, filesListResponse{
-		HostID:   hostID,
-		HostName: rec.Name,
-		Path:     target,
-		Parent:   sftpfs.Parent(target),
-		Home:     homeOut,
-		IsRoot:   target == "/",
-		Entries:  entries,
-		Total:    total,
+
+		var target string
+		switch {
+		case rawPath == "" || rawPath == "." || rawPath == "~":
+			if home != "" {
+				target = home
+			} else {
+				target = "/"
+			}
+		case strings.HasPrefix(rawPath, "~/"):
+			h := home
+			if h == "" {
+				h = "/"
+			}
+			var nerr error
+			target, nerr = sftpfs.NormalizePath(sftpfs.Join(h, rawPath[2:]))
+			if nerr != nil {
+				return nerr
+			}
+		default:
+			var nerr error
+			target, nerr = sftpfs.NormalizePath(rawPath)
+			if nerr != nil {
+				return nerr
+			}
+		}
+
+		st, serr2 := cl.Stat(target)
+		if serr2 != nil {
+			return serr2
+		}
+		if !st.IsDir() {
+			return sftpfs.NewAPIError(400, "目标路径不是目录")
+		}
+
+		list, rerr := cl.ReadDir(target)
+		if rerr != nil {
+			return rerr
+		}
+
+		entries := make([]filesListEntry, 0, len(list))
+		for _, item := range list {
+			name := item.Name()
+			if name == "" || name == "." || name == ".." {
+				continue
+			}
+			if len(name) > 1024 {
+				continue
+			}
+			ei := sftpfs.DescribeFileInfo(item)
+			entries = append(entries, filesListEntry{
+				Name:        name,
+				Path:        sftpfs.Join(target, name),
+				Type:        ei.Type,
+				Size:        ei.Size,
+				Mtime:       ei.Mtime,
+				Mode:        ei.Mode,
+				Permissions: sftpfs.ModeToPermissions(ei.Mode, ei.Type),
+				IsHidden:    strings.HasPrefix(name, "."),
+			})
+		}
+
+		// Enrich up to the first 40 symbolic links with their target and (followed)
+		// stat information. Failures keep the original lstat values.
+		enriched := 0
+		for i := range entries {
+			if entries[i].Type != "symlink" {
+				continue
+			}
+			if enriched >= 40 {
+				break
+			}
+			enriched++
+			link, lerr := cl.ReadLink(entries[i].Path)
+			if lerr != nil {
+				continue
+			}
+			entries[i].Target = link
+			tst, serr3 := cl.Stat(entries[i].Path)
+			if serr3 != nil {
+				continue
+			}
+			tei := sftpfs.DescribeFileInfo(tst)
+			typ := "file"
+			if tst.IsDir() {
+				typ = "dir"
+			}
+			entries[i].Size = tei.Size
+			entries[i].Mtime = tei.Mtime
+			entries[i].Mode = tei.Mode
+			entries[i].Permissions = sftpfs.ModeToPermissions(tei.Mode, typ)
+		}
+
+		col := sftpfs.NewCollator()
+		sort.SliceStable(entries, func(i, j int) bool {
+			a, b := entries[i], entries[j]
+			aDir := a.Type == "dir"
+			bDir := b.Type == "dir"
+			if aDir != bDir {
+				return aDir
+			}
+			return sftpfs.CompareNames(col, a.Name, b.Name) < 0
+		})
+
+		total := len(entries)
+		if !showHidden {
+			visible := make([]filesListEntry, 0, len(entries))
+			for _, e := range entries {
+				if !e.IsHidden {
+					visible = append(visible, e)
+				}
+			}
+			entries = visible
+		}
+		homeOut := home
+		if homeOut == "" {
+			homeOut = "/"
+		}
+		resp = filesListResponse{
+			HostID:   hostID,
+			HostName: hostName,
+			Path:     target,
+			Parent:   sftpfs.Parent(target),
+			Home:     homeOut,
+			IsRoot:   target == "/",
+			Entries:  entries,
+			Total:    total,
+		}
+		return nil
 	})
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			writeErr(w, 404, "目录不存在")
+			return
+		}
+		writeFilesErr(w, err)
+		return
+	}
+	writeJSON(w, 200, resp)
 }
 
 /* ---------------- GET /api/files/download ---------------- */

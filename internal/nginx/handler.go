@@ -205,15 +205,22 @@ func (h *apiHandler) openHost(hostIDRaw string) (Runner, *models.HostRecord, fun
 		return runner, rec, closer, nil
 	}
 	var conn *sshpkg.Conn
+	closer := func() { _ = conn.Close() }
 	if d.Dial != nil {
+		// Test hook: dedicated connection, closed by closer.
 		conn, err = d.Dial(rec)
 	} else {
-		conn, err = sshpkg.Dial(rec, sshpkg.DefaultOptions)
+		// Reuse a pooled SSH connection for short nginx operations; the
+		// release func returns it to the pool instead of closing it.
+		var release func()
+		conn, release, err = sshpkg.DefaultPool().Get(rec, sshpkg.DefaultOptions)
+		if release != nil {
+			closer = release
+		}
 	}
 	if err != nil {
 		return nil, nil, nil, errBadGateway("SSH 连接失败：" + sshpkg.DescribeError(err))
 	}
-	closer := func() { _ = conn.Close() }
 	return &sshRunner{conn: conn}, rec, closer, nil
 }
 

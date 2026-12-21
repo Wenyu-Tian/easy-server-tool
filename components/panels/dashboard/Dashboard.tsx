@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { SystemBackupCard } from "@/components/system/BackupPanel";
 import { api, errorMessage } from "@/lib/api";
 import type { DashboardOverview, RemoteHostStatsResult } from "@/lib/dashboard";
 import type { HostPublic, SessionSummary } from "@/lib/types";
@@ -1074,6 +1075,9 @@ export function Dashboard({ onNavigate, onOpenHost, onNewHost }: DashboardProps 
           </ul>
         )}
       </Card>
+
+      {/* ============ 数据备份（SQLite 自动备份/恢复） ============ */}
+      <SystemBackupCard />
 
       <footer className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
         <span className="inline-flex items-center gap-1.5">
