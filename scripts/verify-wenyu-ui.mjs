@@ -890,6 +890,43 @@ async function main() {
       const dlg = page.locator('[data-testid="bot-dialog"]').first();
       await dlg.waitFor({ state: "visible", timeout: 8000 });
       await dlg.locator('[data-testid="bot-dialog-name"]').fill(BOT_NAME);
+      // 等待 Agent 探测完成（真实环境等待 "已安装/未安装" 标签；缺失 CLI 时按钮禁用）
+      await page
+        .waitForFunction(
+          () => {
+            const c = document.querySelector('[data-testid="bot-dialog-agent-claude"]');
+            const x = document.querySelector('[data-testid="bot-dialog-agent-codex"]');
+            const ok = (el) => el && (el.getAttribute("data-installed") === "1" || el.getAttribute("data-installed") === "0");
+            return ok(c) && ok(x);
+          },
+          { timeout: 8000 },
+        )
+        .catch(() => {});
+      // 断言：未安装的 AI Agent 按钮被禁用并有状态标签；Shell 为内置执行器
+      const agentProbe = await page.evaluate(() => {
+        const out = {};
+        for (const id of ["claude", "codex", "shell"]) {
+          const el = document.querySelector(`[data-testid="bot-dialog-agent-${id}"]`);
+          const st = document.querySelector(`[data-testid="bot-dialog-agent-${id}-status"]`);
+          out[id] = {
+            disabled: el ? el.disabled === true : null,
+            installed: el ? el.getAttribute("data-installed") : null,
+            status: st ? st.textContent.trim() : el ? "n/a" : null,
+          };
+        }
+        out.shellHint = document.querySelector('[data-testid="bot-dialog-agent-hint"]')?.textContent?.trim() || "";
+        return out;
+      });
+      for (const id of ["claude", "codex"]) {
+        const p = agentProbe[id];
+        if (p && p.installed === "0") {
+          assert(p.disabled === true, `未安装的 ${id} 按钮应禁用：${JSON.stringify(p)}`);
+          assert((p.status || "").includes("未安装"), `${id} 应显示「未安装」：${JSON.stringify(p)}`);
+        } else if (p && p.installed === "1") {
+          assert(p.disabled === false, `已安装的 ${id} 按钮不应禁用：${JSON.stringify(p)}`);
+        }
+      }
+      assert(agentProbe.shell && agentProbe.shell.disabled === false && agentProbe.shell.installed === "1", `Shell 按钮应可用：${JSON.stringify(agentProbe.shell)}`);
       const agentResult = await selectBotAgent(page, "shell");
       await dlg.locator('[data-testid="bot-dialog-submit"]').click();
       try {
@@ -918,7 +955,8 @@ async function main() {
         )
         .first();
       assert((await homeChat.count()) > 0, "主聊天行 bot-chat-* 未出现");
-      return `botId=${botId} · agent=${agentResult} · 行文案=${info.text.replace(/\s+/g, " ").slice(0, 50)}`;
+      const probeTxt = ["claude", "codex", "shell"].map((id) => `${id}:${agentProbe[id]?.installed === "0" ? "未安装(禁用)" : agentProbe[id]?.installed === "1" ? "已安装" : "?"}`).join(" ");
+      return `botId=${botId} · agent=${agentResult} · 探测[${probeTxt}] · 行文案=${info.text.replace(/\s+/g, " ").slice(0, 50)}`;
     });
     await page.waitForTimeout(300);
     await shot(page, "03-bot-created");

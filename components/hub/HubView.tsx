@@ -47,6 +47,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { HubGlyph, hasHubGlyph, hubGlyphIdForCard } from "@/components/hub/HubGlyph";
 import type { PanelContribution } from "@/components/plugins/types";
 import type { HostPublic } from "@/lib/types";
 import type { ViewKey } from "@/components/layout/ConsoleShell";
@@ -667,7 +668,11 @@ export function HubView({ pluginPanels, onNavigate }: HubViewProps) {
                         className="flex size-6 items-center justify-center rounded-[7px]"
                         style={{ color: c.color, background: `${c.color}24`, boxShadow: `0 0 14px -8px ${c.color}` }}
                       >
-                        <Icon className="size-3.5" />
+                        {hasHubGlyph(hubGlyphIdForCard(c.key)) ? (
+                          <HubGlyph id={hubGlyphIdForCard(c.key)} className="size-[15px]" />
+                        ) : (
+                          <Icon className="size-3.5" />
+                        )}
                       </span>
                       <span className="max-w-[160px] truncate">{c.title}</span>
                     </button>
@@ -887,10 +892,18 @@ export function HubView({ pluginPanels, onNavigate }: HubViewProps) {
                             />
                           )}
                           <div
-                            className="flex size-10 items-center justify-center rounded-[11px]"
-                            style={{ color: card.color, background: `${card.color}24`, boxShadow: `0 0 18px -8px ${card.color}` }}
+                            className="relative flex size-11 items-center justify-center overflow-hidden rounded-[13px]"
+                            style={{
+                              color: card.color,
+                              background: `linear-gradient(145deg, ${card.color}38 0%, ${card.color}14 58%, rgba(7,12,26,0.4) 100%)`,
+                              boxShadow: `inset 0 0 0 1px ${card.color}42, 0 6px 18px -10px ${card.color}`,
+                            }}
                           >
-                            <Icon className="size-5" />
+                            {hasHubGlyph(hubGlyphIdForCard(card.key)) ? (
+                              <HubGlyph id={hubGlyphIdForCard(card.key)} className="size-[25px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
+                            ) : (
+                              <Icon className="size-5" />
+                            )}
                           </div>
                           <div className="min-w-0">
                             <div className="truncate text-[13.5px] font-semibold text-[#f1f5ff]" title={card.title}>
@@ -988,7 +1001,13 @@ export function HubView({ pluginPanels, onNavigate }: HubViewProps) {
                       data-testid={`hub-hidden-item-${c.key}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[rgba(148,178,255,0.2)] bg-[rgba(148,178,255,0.03)] py-1 pl-2 pr-1 text-xs text-slate-400"
                     >
-                      <Icon className="size-3.5" style={{ color: c.color }} />
+                      {hasHubGlyph(hubGlyphIdForCard(c.key)) ? (
+                        <span style={{ color: c.color }} className="inline-flex">
+                          <HubGlyph id={hubGlyphIdForCard(c.key)} className="size-[15px]" />
+                        </span>
+                      ) : (
+                        <Icon className="size-3.5" style={{ color: c.color }} />
+                      )}
                       <span className="max-w-[160px] truncate">{c.title}</span>
                       <button
                         type="button"

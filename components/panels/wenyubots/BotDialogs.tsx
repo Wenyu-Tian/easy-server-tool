@@ -5,7 +5,7 @@ import { Check, CircleAlert, Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import * as wenyuStore from "@/lib/panels/wenyubots/store";
 import { useWenyuState } from "@/lib/panels/wenyubots/store";
-import type { BotNode, ChatBrief, ProjectNode, WorkspaceBrief } from "@/lib/panels/wenyubots/types";
+import type { AgentInfo, BotNode, ChatBrief, ProjectNode, WorkspaceBrief } from "@/lib/panels/wenyubots/types";
 import type { HostPublic } from "@/lib/types";
 import { errorMessage } from "@/lib/api";
 import { cn, colorForHost, HOST_COLORS, basename } from "@/lib/utils";
@@ -220,10 +220,10 @@ export interface BotDialogProps {
 }
 
 type AgentId = "claude" | "codex" | "shell";
-const AGENTS: { id: AgentId; label: string; hint: string }[] = [
+const AGENTS: { id: AgentId; label: string; hint: string; builtin?: boolean }[] = [
   { id: "claude", label: "Claude Code", hint: "claude -p" },
   { id: "codex", label: "Codex", hint: "codex exec" },
-  { id: "shell", label: "Shell", hint: "sh -c" },
+  { id: "shell", label: "Shell 命令", hint: "sh -c", builtin: true },
 ];
 
 export function BotDialog({ open, onOpenChange, bot, defaultAgent }: BotDialogProps) {
@@ -236,10 +236,25 @@ export function BotDialog({ open, onOpenChange, bot, defaultAgent }: BotDialogPr
   const [model, setModel] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [agentsProbed, setAgentsProbed] = React.useState(false);
+  const wenyuState = useWenyuState();
+  const agents = Array.isArray(wenyuState.agents) ? wenyuState.agents : [];
   const nameRef = React.useRef<HTMLInputElement>(null);
+
+  const installedOf = React.useCallback(
+    (id: AgentId): boolean => {
+      if (id === "shell") return true;
+      if (!agentsProbed) return true; // 探测完成前不禁用，避免闪烁
+      const info = agents.find((x) => x.id === id);
+      return Boolean(info && info.installed);
+    },
+    [agents, agentsProbed],
+  );
+  const missing = (id: AgentId): boolean => !installedOf(id);
 
   React.useEffect(() => {
     if (!open) return;
+    let alive = true;
     setName(bot?.name ?? "");
     const a = String(bot?.agent || defaultAgent || "claude") as AgentId;
     setAgent(AGENTS.some((x) => x.id === a) ? a : "claude");
@@ -249,7 +264,27 @@ export function BotDialog({ open, onOpenChange, bot, defaultAgent }: BotDialogPr
     setModel(bot?.model || "");
     setError(null);
     setBusy(false);
-  }, [open, bot, defaultAgent]);
+    setAgentsProbed(false);
+    // 探测本机已安装的 CLI；新建时若默认 Agent 未安装则自动回退到 Shell
+    void act<AgentInfo[]>("loadAgents")
+      .then((list) => {
+        if (!alive) return;
+        setAgentsProbed(true);
+        if (editing) return;
+        const arr = Array.isArray(list) ? list : [];
+        const ok = (id: AgentId) => id === "shell" || arr.some((x) => x.id === id && x.installed);
+        if (!ok(a)) {
+          const firstAI = (["claude", "codex"] as AgentId[]).find((id) => ok(id));
+          setAgent(firstAI || "shell");
+        }
+      })
+      .catch(() => {
+        if (alive) setAgentsProbed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, bot, defaultAgent, editing]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -262,6 +297,11 @@ export function BotDialog({ open, onOpenChange, bot, defaultAgent }: BotDialogPr
     }
     if (Array.from(trimmed).length > 40) {
       setError("Bot 名称最多 40 个字符");
+      return;
+    }
+    if (agent !== "shell" && !installedOf(agent)) {
+      const label = AGENTS.find((x) => x.id === agent)?.label || agent;
+      setError(`本机未检测到 ${label}，无法使用该 Agent：请先到「软件中心」安装，或改选 Shell 命令 / 其他已安装的 Agent`);
       return;
     }
     setError(null);
@@ -335,27 +375,79 @@ export function BotDialog({ open, onOpenChange, bot, defaultAgent }: BotDialogPr
             >
               {AGENTS.map((a) => {
                 const on = agent === a.id;
+                const unavailable = a.id !== "shell" && agentsProbed && missing(a.id);
+                const checking = a.id !== "shell" && !agentsProbed;
                 return (
                   <button
                     key={a.id}
                     type="button"
                     role="radio"
                     aria-checked={on}
+                    aria-disabled={unavailable || undefined}
+                    disabled={unavailable}
                     data-testid={`bot-dialog-agent-${a.id}`}
-                    onClick={() => setAgent(a.id)}
+                    data-installed={a.id === "shell" ? "1" : checking ? "unknown" : unavailable ? "0" : "1"}
+                    title={
+                      unavailable
+                        ? `本机未检测到 ${a.label}，请先到软件中心安装`
+                        : a.builtin
+                          ? "内置命令执行器（sh -c）：不是 AI 智能体，用于运行脚本 / 测试，无需安装"
+                          : `${a.label}（${a.hint}）`
+                    }
+                    onClick={() => {
+                      if (unavailable) return;
+                      setAgent(a.id);
+                      if (error) setError(null);
+                    }}
                     className={cn(
-                      "flex flex-col items-start gap-0.5 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60",
+                      "relative flex flex-col items-start gap-0.5 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60",
                       on
                         ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-100"
                         : "border-[rgba(148,178,255,0.12)] bg-white/[0.02] text-slate-300 hover:bg-white/[0.05]",
+                      unavailable &&
+                        "cursor-not-allowed border-dashed border-[rgba(148,168,200,0.16)] bg-white/[0.015] text-slate-500 opacity-60 hover:bg-white/[0.015]",
                     )}
                   >
-                    <span className="text-xs font-semibold">{a.label}</span>
+                    <span className="w-full truncate text-xs font-semibold" title={a.label}>{a.label}</span>
                     <span className="font-mono text-[10px] text-slate-500">{a.hint}</span>
+                    {a.builtin ? (
+                      <span className="mt-0.5 rounded-full border border-slate-500/40 bg-slate-500/10 px-1.5 py-px text-[9px] leading-[13px] text-slate-400">内置 · 无需安装</span>
+                    ) : checking ? (
+                      <span className="mt-0.5 rounded-full border border-slate-500/30 px-1.5 py-px text-[9px] leading-[13px] text-slate-500" data-testid={`bot-dialog-agent-${a.id}-status`}>检测中…</span>
+                    ) : unavailable ? (
+                      <span className="mt-0.5 rounded-full border border-rose-400/35 bg-rose-500/10 px-1.5 py-px text-[9px] leading-[13px] text-rose-300" data-testid={`bot-dialog-agent-${a.id}-status`}>未安装 · 已禁用</span>
+                    ) : (
+                      <span className="mt-0.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-1.5 py-px text-[9px] leading-[13px] text-emerald-300" data-testid={`bot-dialog-agent-${a.id}-status`}>已安装</span>
+                    )}
                   </button>
                 );
               })}
             </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500" data-testid="bot-dialog-agent-hint">
+              {agentsProbed && (missing("claude") || missing("codex")) ? (
+                <span className="text-amber-300/90">
+                  未检测到 {[missing("claude") ? "Claude Code" : "", missing("codex") ? "Codex" : ""].filter(Boolean).join(" / ")}，对应选项已禁用；可在
+                  <button
+                    type="button"
+                    className="mx-0.5 text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+                    data-testid="bot-dialog-open-software"
+                    onClick={() => {
+                      onOpenChange(false);
+                      try {
+                        window.dispatchEvent(new CustomEvent("nebula:navigate", { detail: { view: "software" } }));
+                      } catch {
+                        /* ignore */
+                      }
+                    }}
+                  >
+                    软件中心
+                  </button>
+                  一键安装。
+                </span>
+              ) : (
+                "Claude Code / Codex 为 AI 智能体（自动分派任务）；Shell 命令是内置执行器（sh -c，非 AI），仅运行脚本或做测试。"
+              )}
+            </p>
           </div>
 
           <div>
