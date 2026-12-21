@@ -487,6 +487,10 @@ func (s *Server) handleStorageUpload(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		if perr != nil {
+			if msg, tooBig := isBodyTooLarge(perr); tooBig {
+				writeErr(w, 413, msg)
+				return
+			}
 			writeErr(w, 400, "解析上传表单失败："+perr.Error())
 			return
 		}
@@ -512,6 +516,10 @@ func (s *Server) handleStorageUpload(w http.ResponseWriter, r *http.Request) {
 		}
 		res, uerr := storage.PutStream(ctx, client, bucket, key, part, -1, ct)
 		_ = part.Close()
+		if msg, tooBig := isBodyTooLarge(uerr); tooBig {
+			writeErr(w, 413, msg)
+			return
+		}
 		if uerr != nil {
 			msg, _ := storage.DescribeError(uerr)
 			if errors.Is(uerr, context.Canceled) {

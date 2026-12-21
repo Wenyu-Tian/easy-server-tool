@@ -10,6 +10,7 @@ import {
   Download,
   Eraser,
   FilePen,
+  Fingerprint,
   History,
   Info,
   Loader2,
@@ -63,8 +64,8 @@ export interface AuditLogProps {
 
 const POLL_MS = 5000;
 /** 筛选下拉里展示的常见类型（有序） */
-const FILTER_TYPES = AUDIT_TYPES.filter((t) => t !== "host" && t !== "snippet");
-const EXTRA_TYPES = ["host", "snippet"];
+const FILTER_TYPES = AUDIT_TYPES.filter((t) => t !== "host" && t !== "snippet" && t !== "storage" && t !== "plugin" && t !== "test" && t !== "system");
+const EXTRA_TYPES = ["host", "snippet", "sshkey", "storage", "plugin", "test", "system"];
 
 function TypeIcon({ type, className }: { type: string; className?: string }) {
   switch (type) {
@@ -92,6 +93,8 @@ function TypeIcon({ type, className }: { type: string; className?: string }) {
       return <Server className={className} />;
     case "snippet":
       return <Zap className={className} />;
+    case "sshkey":
+      return <Fingerprint className={className} />;
     default:
       return <Info className={className} />;
   }

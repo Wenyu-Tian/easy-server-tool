@@ -530,6 +530,20 @@
   color: #b6c5e3;
 }
 
+/*
+ * 主机列表项悬停操作浮层：不依赖 `@media (hover: hover)`。
+ * Tailwind v4 会把 `hover:` 工具类包在 `(hover: hover)` 媒体查询里；若宿主页面
+ * 处于 COOP 隔离（Cross-Origin-Opener-Policy: same-origin）的 Chromium 环境中，
+ * 该媒体查询可能被判定为 false，导致悬停操作按钮永远无法点击。这里用普通
+ * `:hover` / `:focus-within` 保证浮层始终可用（触屏设备可聚焦后使用）。
+ */
+.host-item:hover .host-item-actions,
+.group:hover .host-item-actions,
+.group:focus-within .host-item-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* 细分割发光线 */
 .hairline {
   height: 1px;

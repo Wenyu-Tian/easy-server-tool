@@ -43,8 +43,40 @@ export interface HostPublic {
   lastStatus?: "online" | "offline" | "unknown";
   lastCheckedAt?: string;
   lastError?: string;
+  /** SSH 主机密钥指纹（TOFU）信息，由 API 层从 kv 合并 */
+  hostKeyFingerprint?: string;
+  hostKeyStatus?: "trusted" | "pending" | "mismatch";
+  hostKeyUpdatedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** SSH 主机密钥指纹记录（GET /api/hosts/{id}/hostkey） */
+export interface HostKeyInfo {
+  hostId: string;
+  fingerprint?: string;
+  keyType?: string;
+  status?: "trusted" | "pending" | "mismatch";
+  host?: string;
+  port?: number;
+  firstSeenAt?: string;
+  lastVerifiedAt?: string;
+  actualFingerprint?: string;
+  lastMismatchAt?: string;
+  policy?: "accept-new" | "strict" | "off";
+}
+
+export interface HostTestResult {
+  ok: boolean;
+  latencyMs?: number;
+  error?: string;
+  serverInfo?: string;
+  host?: HostPublic;
+  hostKeyMismatch?: boolean;
+  hostKeyUntrusted?: boolean;
+  hostKeyReason?: "mismatch" | "untrusted";
+  expected?: string;
+  actual?: string;
 }
 
 export interface HostInput {

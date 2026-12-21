@@ -26,6 +26,12 @@ type Options struct {
 	ConnectTimeout time.Duration
 	KeepAliveEvery time.Duration
 	KeepAliveMax   int
+	// HostKeyPolicy overrides the process default SSH host key policy
+	// ("accept-new" | "strict" | "off"). Empty means use the default.
+	HostKeyPolicy string
+	// HostKeyRecorder (optional) is called with every host key record written
+	// during verification (useful for tests / telemetry).
+	HostKeyRecorder func(rec models.HostKeyInfo)
 }
 
 var DefaultOptions = Options{
@@ -86,20 +92,38 @@ func Dial(rec *models.HostRecord, opts Options) (*Conn, error) {
 			return ans, nil
 		}))
 	}
-	cfg := &ssh.ClientConfig{
-		User:            rec.Username,
-		Auth:            auths,
-		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
-		Timeout:         opts.ConnectTimeout,
-	}
 	host := rec.Host
 	port := rec.Port
 	if port <= 0 {
 		port = 22
 	}
+	policy := opts.HostKeyPolicy
+	if policy == "" {
+		policy = defaultPolicy()
+	} else {
+		policy = normalizePolicy(policy)
+	}
 	addr := net.JoinHostPort(host, fmt.Sprintf("%d", port))
+	var hkErr *HostKeyError
+	cfg := &ssh.ClientConfig{
+		User: rec.Username,
+		Auth: auths,
+		HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
+			if verr := verifyHostKey(rec, host, port, key, policy, opts.HostKeyRecorder); verr != nil {
+				if he, ok := verr.(*HostKeyError); ok {
+					hkErr = he
+				}
+				return verr
+			}
+			return nil
+		},
+		Timeout: opts.ConnectTimeout,
+	}
 	client, err := ssh.Dial("tcp", addr, cfg)
 	if err != nil {
+		if hkErr != nil {
+			return nil, hkErr
+		}
 		return nil, errors.New(DescribeError(err))
 	}
 	obs.IncSSHOp("dial")
@@ -319,6 +343,10 @@ func DescribeError(err error) string {
 	if err == nil {
 		return ""
 	}
+	var hke *HostKeyError
+	if errors.As(err, &hke) {
+		return hke.Message
+	}
 	msg := err.Error()
 	lower := strings.ToLower(msg)
 	switch {
@@ -346,22 +374,45 @@ func DescribeError(err error) string {
 
 // TestConnection dials and runs `uname -sr` to measure latency and grab server banner.
 type TestResult struct {
-	OK         bool   `json:"ok"`
-	LatencyMs  int64  `json:"latencyMs"`
-	Error      string `json:"error,omitempty"`
-	ServerInfo string `json:"serverInfo,omitempty"`
+	OK              bool   `json:"ok"`
+	LatencyMs       int64  `json:"latencyMs"`
+	Error           string `json:"error,omitempty"`
+	ServerInfo      string `json:"serverInfo,omitempty"`
+	HostKeyMismatch bool   `json:"hostKeyMismatch,omitempty"`
+	HostKeyReason   string `json:"hostKeyReason,omitempty"` // mismatch | untrusted
+	HostKeyExpected string `json:"hostKeyExpected,omitempty"`
+	HostKeyActual   string `json:"hostKeyActual,omitempty"`
 }
 
+// TestConnection dials with DefaultOptions and the default host key policy.
 func TestConnection(rec *models.HostRecord, timeout time.Duration) TestResult {
+	opts := DefaultOptions
+	opts.ConnectTimeout = timeout
+	return TestConnectionWithOptions(rec, opts)
+}
+
+// TestConnectionWithOptions dials and runs `uname -sr`. Host key verification
+// failures are reported with hostKeyMismatch/expected/actual fields.
+func TestConnectionWithOptions(rec *models.HostRecord, opts Options) TestResult {
 	start := time.Now()
+	timeout := opts.ConnectTimeout
 	if timeout <= 0 {
 		timeout = 10 * time.Second
 	}
-	opts := DefaultOptions
 	opts.ConnectTimeout = timeout
 	c, err := Dial(rec, opts)
 	if err != nil {
-		return TestResult{OK: false, LatencyMs: time.Since(start).Milliseconds(), Error: DescribeError(err)}
+		res := TestResult{OK: false, LatencyMs: time.Since(start).Milliseconds(), Error: DescribeError(err)}
+		var hke *HostKeyError
+		if errors.As(err, &hke) {
+			res.HostKeyReason = hke.Reason
+			res.HostKeyExpected = hke.Expected
+			res.HostKeyActual = hke.Actual
+			if hke.Reason == "mismatch" {
+				res.HostKeyMismatch = true
+			}
+		}
+		return res
 	}
 	defer c.Close()
 	lat := time.Since(start).Milliseconds()

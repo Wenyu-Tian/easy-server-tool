@@ -23,6 +23,7 @@ func (s *Server) handleListHosts(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []models.HostPublic{}
 	}
+	list = s.decorateHosts(list)
 	writeJSON(w, 200, map[string]any{"hosts": list})
 }
 
@@ -42,7 +43,7 @@ func (s *Server) handleCreateHost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit("host", "新增主机「"+host.Name+"」（"+host.Username+"@"+host.Host+"）", host.ID, host.Name, map[string]any{"port": host.Port, "authType": host.AuthType})
-	writeJSON(w, 201, map[string]any{"host": host})
+	writeJSON(w, 201, map[string]any{"host": s.decorateHost(host)})
 }
 
 func (s *Server) handleGetHost(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +57,7 @@ func (s *Server) handleGetHost(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "主机不存在")
 		return
 	}
-	writeJSON(w, 200, map[string]any{"host": h})
+	writeJSON(w, 200, map[string]any{"host": s.decorateHost(h)})
 }
 
 func (s *Server) handleUpdateHost(w http.ResponseWriter, r *http.Request) {
@@ -66,6 +67,7 @@ func (s *Server) handleUpdateHost(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err.Error())
 		return
 	}
+	prev, _ := s.DB.GetHostPublic(id)
 	host, errMsg, errs, status, err := s.DB.UpdateHost(id, in)
 	if err != nil {
 		writeErr(w, status, "更新主机失败")
@@ -76,7 +78,11 @@ func (s *Server) handleUpdateHost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit("host", "编辑主机「"+host.Name+"」", host.ID, host.Name, nil)
-	writeJSON(w, 200, map[string]any{"host": host})
+	if prev != nil {
+		// A changed host/port is a different endpoint: the old fingerprint no longer applies.
+		s.hostKeyStaleAfterLocationChange(id, prev.Host, prev.Port, host.Host, host.Port)
+	}
+	writeJSON(w, 200, map[string]any{"host": s.decorateHost(host)})
 }
 
 func (s *Server) handleDeleteHost(w http.ResponseWriter, r *http.Request) {
@@ -88,6 +94,7 @@ func (s *Server) handleDeleteHost(w http.ResponseWriter, r *http.Request) {
 	}
 	// stop forwards bound to this host
 	s.fwd.stopAllForHost(id)
+	_ = s.DB.DeleteHostKey(id)
 	s.audit("host", "删除主机「"+host.Name+"」", host.ID, host.Name, nil)
 	writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 }
@@ -108,7 +115,10 @@ func (s *Server) handleTestHost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		res = sshpkg.TestResult{OK: false, Error: err.Error()}
 	} else {
-		res = sshpkg.TestConnection(rec, 10*time.Second)
+		opts := sshpkg.DefaultOptions
+		opts.ConnectTimeout = 10 * time.Second
+		opts.HostKeyPolicy = s.hostKeyPolicy()
+		res = sshpkg.TestConnectionWithOptions(rec, opts)
 	}
 	status := "offline"
 	if res.OK {
@@ -120,12 +130,36 @@ func (s *Server) handleTestHost(w http.ResponseWriter, r *http.Request) {
 	}
 	typ := "error"
 	msg := "测试连接失败：" + existing.Name + "（" + existing.Username + "@" + existing.Host + "）— " + res.Error
+	meta := map[string]any{"latencyMs": res.LatencyMs, "ok": res.OK}
+	if res.HostKeyMismatch || res.HostKeyReason != "" {
+		typ = "sshkey"
+		meta["hostKeyMismatch"] = res.HostKeyMismatch
+		meta["hostKeyReason"] = res.HostKeyReason
+		meta["expected"] = res.HostKeyExpected
+		meta["actual"] = res.HostKeyActual
+		msg = "测试连接失败（主机密钥指纹校验）：" + existing.Name + " — " + res.Error
+	}
 	if res.OK {
 		typ = "test"
 		msg = "测试连接成功：" + existing.Name + "（" + existing.Username + "@" + existing.Host + ":" + strconv.Itoa(existing.Port) + "，" + strconv.FormatInt(res.LatencyMs, 10) + " ms）"
 	}
-	s.audit(typ, msg, id, existing.Name, map[string]any{"latencyMs": res.LatencyMs, "ok": res.OK})
-	writeJSON(w, 200, map[string]any{"ok": res.OK, "latencyMs": res.LatencyMs, "error": res.Error, "serverInfo": res.ServerInfo, "host": host})
+	s.audit(typ, msg, id, existing.Name, meta)
+	out := map[string]any{
+		"ok": res.OK, "latencyMs": res.LatencyMs, "error": res.Error, "serverInfo": res.ServerInfo,
+		"host": s.decorateHost(host),
+	}
+	if res.HostKeyMismatch {
+		out["hostKeyMismatch"] = true
+		out["expected"] = res.HostKeyExpected
+		out["actual"] = res.HostKeyActual
+		out["hostKeyReason"] = "mismatch"
+	} else if res.HostKeyReason == "untrusted" {
+		out["hostKeyUntrusted"] = true
+		out["hostKeyReason"] = "untrusted"
+		out["expected"] = res.HostKeyActual
+		out["actual"] = res.HostKeyActual
+	}
+	writeJSON(w, 200, out)
 }
 
 /* ---------------- snippets ---------------- */

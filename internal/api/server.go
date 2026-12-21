@@ -65,6 +65,14 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 			s.auth = mgr
 		}
 	}
+	// Wire SSH host key TOFU storage/policy/audit into sshpkg (global hooks).
+	sshpkg.SetHostKeyStore(storeHostKeyStore{s: s})
+	if cfg != nil {
+		sshpkg.SetDefaultHostKeyPolicy(cfg.SSHHostKeyPolicy)
+	}
+	sshpkg.SetAuditHook(func(typ, message, hostID, hostName string, meta map[string]any) {
+		s.audit(typ, message, hostID, hostName, meta)
+	})
 	s.routes()
 	if s.plugins != nil {
 		s.plugins.StartAllAsync()
@@ -168,9 +176,17 @@ func (s *Server) WithHostSSH(hostID string, timeout time.Duration, fn func(conn 
 
 func (s *Server) Handler() http.Handler {
 	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "same-origin")
-		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		setSecurityHeaders(w, r)
+		if isPluginAssetRequest(r.URL.Path) {
+			// Plugin iframe documents are independently authored and may use
+			// inline <script>/<style>; host pages keep the strict CSP.
+			w.Header().Set("Content-Security-Policy", pluginCSP)
+		}
+		applyBodyLimit(w, r)
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			s.Mux.ServeHTTP(&apiJSONWriter{ResponseWriter: w, isAPI: true}, r)
+			return
+		}
 		s.Mux.ServeHTTP(w, r)
 	})
 	return s.authWrap(obs.Middleware(base))
@@ -202,14 +218,20 @@ func readJSONBody(r *http.Request, dst any) error {
 		return errors.New("请求体为空")
 	}
 	defer r.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(r.Body, 32<<20))
+	data, err := io.ReadAll(r.Body)
 	if err != nil {
+		if msg, tooBig := isBodyTooLarge(err); tooBig {
+			return errors.New(msg)
+		}
 		return err
 	}
 	if len(strings.TrimSpace(string(data))) == 0 {
 		return errors.New("请求体为空")
 	}
 	if err := json.Unmarshal(data, dst); err != nil {
+		if msg, tooBig := isBodyTooLarge(err); tooBig {
+			return errors.New(msg)
+		}
 		return errors.New("请求体不是合法的 JSON")
 	}
 	return nil
@@ -258,6 +280,13 @@ func (s *Server) dialHost(id string, timeout time.Duration) (*sshpkg.Conn, *mode
 		return nil, nil, err
 	}
 	opts := sshpkg.DefaultOptions
+	opts.HostKeyPolicy = s.hostKeyPolicy()
+	opts.HostKeyRecorder = func(rec models.HostKeyInfo) {
+		// Keep the host's lastError in sync when a mismatch is observed.
+		if rec.Status == sshpkg.HostKeyStatusMismatch {
+			_, _ = s.DB.UpdateHostStatus(rec.HostID, "offline", sshpkg.HostKeyMismatchMessage(rec.Fingerprint, rec.ActualFingerprint))
+		}
+	}
 	if timeout > 0 {
 		opts.ConnectTimeout = timeout
 	}
@@ -293,6 +322,12 @@ func (s *Server) routes() {
 	m.HandleFunc("PUT /api/hosts/{id}", s.handleUpdateHost)
 	m.HandleFunc("DELETE /api/hosts/{id}", s.handleDeleteHost)
 	m.HandleFunc("POST /api/hosts/{id}/test", s.handleTestHost)
+	// SSH host key (TOFU) management
+	m.HandleFunc("GET /api/hosts/{id}/hostkey", s.handleGetHostKey)
+	m.HandleFunc("POST /api/hosts/{id}/hostkey/trust", s.handleTrustHostKey)
+	m.HandleFunc("DELETE /api/hosts/{id}/hostkey", s.handleResetHostKey)
+	// Test-only hooks (disabled unless NEBULA_TEST_HOOKS=1)
+	m.HandleFunc("POST /api/_test/hosts/{id}/hostkey/tamper", s.handleTestTamperHostKey)
 
 	m.HandleFunc("GET /api/snippets", s.handleListSnippets)
 	m.HandleFunc("POST /api/snippets", s.handleCreateSnippet)
