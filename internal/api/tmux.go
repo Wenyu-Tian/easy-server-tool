@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/installer"
+	"github.com/nebula-console/nebula/internal/sshpkg"
 )
 
 /*
@@ -258,14 +259,17 @@ func (s *Server) handleTmuxSession(w http.ResponseWriter, r *http.Request) {
 	if host == nil {
 		return
 	}
-	conn, _, err := s.dialHost(hostID, tmuxConnectTimeout)
+	var res sshpkg.ExecResult
+	err := s.WithHostSSH(hostID, tmuxConnectTimeout, func(conn *sshpkg.Conn) error {
+		var xerr error
+		res, xerr = conn.Exec(buildTmuxStatusCommand(), tmuxExecTimeout, tmuxOutputMaxBytes)
+		return xerr
+	})
 	if err != nil {
-		s.tmuxDialError(w, host, err)
-		return
-	}
-	defer conn.Close()
-	res, err := conn.Exec(buildTmuxStatusCommand(), tmuxExecTimeout, tmuxOutputMaxBytes)
-	if err != nil {
+		if isTmuxConnErr(err) {
+			s.tmuxDialError(w, host, err)
+			return
+		}
 		writeErr(w, 502, fmt.Sprintf("检测 tmux 失败：%s", err.Error()))
 		return
 	}
@@ -319,13 +323,6 @@ func (s *Server) handleTmuxCreateSession(w http.ResponseWriter, r *http.Request)
 	if host == nil {
 		return
 	}
-	conn, _, err := s.dialHost(host.ID, tmuxConnectTimeout)
-	if err != nil {
-		s.tmuxDialError(w, host, err)
-		return
-	}
-	defer conn.Close()
-
 	createCmd := tmuxPathPrefix +
 		`if ! command -v tmux >/dev/null 2>&1; then echo ` + tmuxMissingMarker + `; exit 127; fi; ` +
 		`tmux new-session -d -s ` + tmuxQuote(in.Name)
@@ -333,8 +330,25 @@ func (s *Server) handleTmuxCreateSession(w http.ResponseWriter, r *http.Request)
 		createCmd += ` ` + tmuxQuote(in.Command)
 	}
 	createCmd += ` 2>&1`
-	res, err := conn.Exec(createCmd, tmuxExecTimeout, 64*1024)
+	var res sshpkg.ExecResult
+	var sessions []TmuxSession
+	err := s.WithHostSSH(host.ID, tmuxConnectTimeout, func(conn *sshpkg.Conn) error {
+		var xerr error
+		res, xerr = conn.Exec(createCmd, tmuxExecTimeout, 64*1024)
+		if xerr != nil {
+			return xerr
+		}
+		// Best-effort list refresh on the same connection.
+		if listRes, lerr := conn.Exec(buildTmuxStatusCommand(), tmuxExecTimeout, tmuxOutputMaxBytes); lerr == nil {
+			sessions = parseTmuxStatusOutput(host.ID, listRes.Stdout).Sessions
+		}
+		return nil
+	})
 	if err != nil {
+		if isTmuxConnErr(err) {
+			s.tmuxDialError(w, host, err)
+			return
+		}
 		writeErr(w, 502, fmt.Sprintf("创建 tmux 会话失败：%s", err.Error()))
 		return
 	}
@@ -357,9 +371,8 @@ func (s *Server) handleTmuxCreateSession(w http.ResponseWriter, r *http.Request)
 	}
 
 	// 读取最新会话列表（失败时返回空列表，不影响创建成功结果）
-	sessions := []TmuxSession{}
-	if listRes, lerr := conn.Exec(buildTmuxStatusCommand(), tmuxExecTimeout, tmuxOutputMaxBytes); lerr == nil {
-		sessions = parseTmuxStatusOutput(host.ID, listRes.Stdout).Sessions
+	if sessions == nil {
+		sessions = []TmuxSession{}
 	}
 	invalidateTmuxStatus(s, host.ID)
 	meta := map[string]any{"tmux": true, "name": in.Name}
@@ -396,18 +409,20 @@ func (s *Server) handleTmuxKillSession(w http.ResponseWriter, r *http.Request) {
 	if host == nil {
 		return
 	}
-	conn, _, err := s.dialHost(host.ID, tmuxConnectTimeout)
-	if err != nil {
-		s.tmuxDialError(w, host, err)
-		return
-	}
-	defer conn.Close()
-
 	killCmd := tmuxPathPrefix +
 		`if ! command -v tmux >/dev/null 2>&1; then echo ` + tmuxMissingMarker + `; exit 127; fi; ` +
 		`tmux kill-session -t ` + tmuxQuote(in.Name) + ` 2>&1`
-	res, err := conn.Exec(killCmd, tmuxExecTimeout, 64*1024)
+	var res sshpkg.ExecResult
+	err := s.WithHostSSH(host.ID, tmuxConnectTimeout, func(conn *sshpkg.Conn) error {
+		var xerr error
+		res, xerr = conn.Exec(killCmd, tmuxExecTimeout, 64*1024)
+		return xerr
+	})
 	if err != nil {
+		if isTmuxConnErr(err) {
+			s.tmuxDialError(w, host, err)
+			return
+		}
 		writeErr(w, 502, fmt.Sprintf("结束 tmux 会话失败：%s", err.Error()))
 		return
 	}
@@ -439,4 +454,18 @@ func truncateTmuxMsg(s string, max int) string {
 		return s[:max] + "…"
 	}
 	return s
+}
+
+// isTmuxConnErr reports whether err came from resolving host credentials or
+// dialing/borrowing the SSH connection rather than from remote command failure.
+func isTmuxConnErr(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "主机不存在") || strings.Contains(msg, "该主机未保存") ||
+		strings.Contains(msg, "认证失败") || strings.Contains(msg, "连接被拒绝") ||
+		strings.Contains(msg, "连接超时") || strings.Contains(msg, "无法解析主机") ||
+		strings.Contains(msg, "主机不可达") || strings.Contains(msg, "连接被远端重置") ||
+		strings.Contains(msg, "SSH 连接池") || strings.Contains(msg, "私钥格式")
 }

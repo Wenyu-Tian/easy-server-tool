@@ -43,7 +43,12 @@ func (s *Server) handleInstallVersions(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "未知工具：不在允许安装的白名单中")
 		return
 	}
-	conn, _, err := s.dialHost(host.ID, 15*time.Second)
+	refresh := q.Get("refresh") == "1" || strings.EqualFold(q.Get("refresh"), "true")
+	var res *installer.VersionsResult
+	err := s.WithHostSSH(host.ID, 15*time.Second, func(conn *sshpkg.Conn) error {
+		res = installer.QueryVersions(conn, host.ID, tool, refresh)
+		return nil
+	})
 	if err != nil {
 		msg := sshpkg.DescribeError(err)
 		if err.Error() == "主机不存在" {
@@ -53,9 +58,6 @@ func (s *Server) handleInstallVersions(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 502, "连接主机失败："+msg)
 		return
 	}
-	defer conn.Close()
-	refresh := q.Get("refresh") == "1" || strings.EqualFold(q.Get("refresh"), "true")
-	res := installer.QueryVersions(conn, host.ID, tool, refresh)
 	if qv := strings.TrimSpace(q.Get("q")); qv != "" {
 		res.Versions = installer.FilterVersionOptions(res.Versions, qv)
 		res.Total = len(res.Versions)
@@ -136,24 +138,20 @@ func (s *Server) handleInstallCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dial := func(timeoutMs int) (*sshpkg.Conn, error) {
-		conn, _, err := s.dialHost(host.ID, time.Duration(timeoutMs)*time.Millisecond)
-		if err != nil {
-			if err.Error() == "主机不存在" {
-				return nil, installer.ErrHostNotFound
-			}
-			return nil, errors.New(sshpkg.DescribeError(err))
-		}
-		return conn, nil
-	}
-
 	ids := []string(nil)
 	if hasToolIDs {
 		ids = toolIDs
 	}
-	res, err := installer.CheckToolsForHost(dial, ids)
+	// Reuse a pooled SSH connection; concurrent per-tool exec sessions run as
+	// channels on the shared connection.
+	var res *installer.CheckResult
+	err := s.WithHostSSH(host.ID, 15*time.Second, func(conn *sshpkg.Conn) error {
+		var cerr error
+		res, cerr = installer.CheckToolsOnConn(conn, ids)
+		return cerr
+	})
 	if err != nil {
-		if errors.Is(err, installer.ErrHostNotFound) {
+		if err.Error() == "主机不存在" || errors.Is(err, installer.ErrHostNotFound) {
 			writeErr(w, 404, "主机不存在")
 			return
 		}

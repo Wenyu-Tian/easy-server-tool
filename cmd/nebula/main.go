@@ -13,12 +13,14 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 
 	"github.com/nebula-console/nebula/internal/api"
 	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/config"
+	"github.com/nebula-console/nebula/internal/obs"
 	"github.com/nebula-console/nebula/internal/store"
 )
 
@@ -41,7 +43,31 @@ func webFS() fs.FS {
 	return nil
 }
 
+// checkDataDirWritable verifies DATA_DIR can be created and written to, with a
+// Chinese error message suitable for terminal output.
+func checkDataDirWritable(dir string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("数据目录不可写：无法创建 %s（%v）。请检查目录权限或磁盘空间", dir, err)
+	}
+	probe := filepath.Join(dir, fmt.Sprintf(".write-test-%d", os.Getpid()))
+	f, err := os.OpenFile(probe, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return fmt.Errorf("数据目录不可写：%s 无法写入（%v）。请检查目录权限或磁盘空间是否已满", dir, err)
+	}
+	_, werr := f.WriteString("ok")
+	cerr := f.Close()
+	_ = os.Remove(probe)
+	if werr != nil || cerr != nil {
+		return fmt.Errorf("数据目录不可写：写入测试文件失败（磁盘可能已满）。请清理磁盘空间后重试")
+	}
+	return nil
+}
+
 func main() {
+	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version") {
+		fmt.Println(config.Load("").Version)
+		return
+	}
 	defaultPort := 3000
 	if p := os.Getenv("PORT"); p != "" {
 		fmt.Sscanf(p, "%d", &defaultPort)
@@ -64,11 +90,35 @@ func main() {
 	if *noAuth {
 		cfg.AuthEnabled = false
 	}
+
+	// Structured logging first, so every later startup step is captured.
+	if err := checkDataDirWritable(cfg.DataDir); err != nil {
+		fmt.Fprintln(os.Stderr, err.Error())
+		os.Exit(1)
+	}
+	if lerr := obs.InitLogger(cfg.DataDir); lerr != nil {
+		fmt.Fprintln(os.Stderr, "警告："+lerr.Error()+"（仅输出到标准输出）")
+	}
+	obs.L().Info("starting NEBULA Console",
+		"version", cfg.Version,
+		"go", runtime.Version(),
+		"pid", os.Getpid(),
+		"dataDir", cfg.DataDir,
+		"host", cfg.Host,
+		"port", cfg.Port,
+	)
+
 	db, err := store.Open(cfg.DataDir)
 	if err != nil {
-		log.Fatalf("打开数据库失败: %v", err)
+		msg := "打开数据库失败: " + err.Error()
+		if os.IsPermission(err) {
+			msg = "打开数据库失败：数据目录权限不足，请检查 " + cfg.DataDir + " 的写权限"
+		}
+		obs.L().Error("open database failed", "error", err.Error())
+		fmt.Fprintln(os.Stderr, msg)
+		_ = obs.Close()
+		os.Exit(1)
 	}
-	defer db.Close()
 
 	if *resetPassword {
 		pwd, err := auth.ResetPassword(db, cfg.DataDir, cfg.AuthUser)
@@ -81,12 +131,16 @@ func main() {
 	}
 
 	srv := api.New(cfg, db, webFS())
+	// Database health check + automatic backup policy.
+	srv.StartupChecks()
+
 	httpSrv := &http.Server{
 		Addr:              fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 15 * time.Second,
 	}
 
+	serveErr := make(chan error, 1)
 	go func() {
 		shown := cfg.Host
 		if shown == "0.0.0.0" || shown == "::" {
@@ -98,19 +152,46 @@ func main() {
 			authState = "已禁用 (NEBULA_AUTH_DISABLED)"
 		}
 		fmt.Printf("\n  NEBULA Console (Go) 已启动\n  ➜  本地访问: %s\n  ➜  数据目录: %s\n  ➜  SQLite:   %s\n  ➜  登录鉴权: %s\n\n", url, cfg.DataDir, db.Path, authState)
+		obs.L().Info("server listening", "url", url, "dataDir", cfg.DataDir, "dbPath", db.Path)
 		if *openBrowser {
 			openURL(url)
 		}
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("服务启动失败: %v", err)
+			serveErr <- err
 		}
 	}()
 
-	stop := make(chan os.Signal, 1)
+	stop := make(chan os.Signal, 2)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
-	<-stop
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	_ = httpSrv.Shutdown(ctx)
-	srv.Shutdown()
+
+	select {
+	case err := <-serveErr:
+		obs.L().Error("server failed", "error", err.Error())
+		fmt.Fprintf(os.Stderr, "服务启动失败: %v\n", err)
+		srv.Shutdown()
+		_ = db.Close()
+		_ = obs.Close()
+		os.Exit(1)
+	case sig := <-stop:
+		obs.L().Info("shutdown signal received", "signal", sig.String())
+		// A second signal forces immediate exit.
+		go func() {
+			sig2 := <-stop
+			obs.L().Warn("second signal received, forcing exit", "signal", sig2.String())
+			fmt.Fprintln(os.Stderr, "收到二次终止信号，强制退出")
+			_ = obs.Close()
+			os.Exit(130)
+		}()
+
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := httpSrv.Shutdown(ctx); err != nil {
+			obs.L().Warn("http shutdown incomplete", "error", err.Error())
+		}
+		cancel()
+		srv.Shutdown()
+		if cerr := db.Close(); cerr != nil {
+			obs.L().Warn("database close failed", "error", cerr.Error())
+		}
+		_ = obs.Close()
+	}
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/sshpkg"
 )
 
 type cpuSnap struct{ idle, total uint64 }
@@ -391,13 +392,16 @@ func (s *Server) handleHostStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	start := time.Now()
-	c, _, err := s.dialHost(body.HostID, 8*time.Second)
+	var res sshpkg.ExecResult
+	err := s.WithHostSSH(body.HostID, 8*time.Second, func(c *sshpkg.Conn) error {
+		var xerr error
+		res, xerr = c.Exec(`LC_ALL=C sh -c 'uptime; echo "@@SPLIT@@"; free -m; echo "@@SPLIT@@"; df -h /'`, 8*time.Second, 64*1024)
+		return xerr
+	})
 	if err != nil {
 		writeJSON(w, 200, map[string]any{"hostId": body.HostID, "ok": false, "stats": nil, "error": err.Error(), "latencyMs": time.Since(start).Milliseconds()})
 		return
 	}
-	defer c.Close()
-	res, err := c.Exec(`LC_ALL=C sh -c 'uptime; echo "@@SPLIT@@"; free -m; echo "@@SPLIT@@"; df -h /'`, 8*time.Second, 64*1024)
 	lat := time.Since(start).Milliseconds()
 	if err != nil {
 		writeJSON(w, 200, map[string]any{"hostId": body.HostID, "ok": false, "stats": nil, "error": "获取远程指标失败：" + err.Error(), "latencyMs": lat})

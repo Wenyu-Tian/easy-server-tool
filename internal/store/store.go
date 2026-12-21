@@ -17,9 +17,11 @@ import (
 )
 
 type Store struct {
-	DB      *sql.DB
-	Path    string
-	mu      sync.Mutex // guards multi-step read-modify-write across domains
+	DB       *sql.DB
+	Path     string
+	DataDir  string
+	mu       sync.Mutex // guards multi-step read-modify-write across domains
+	backupMu sync.Mutex // serializes backup creation and restore
 }
 
 const schema = `
@@ -188,7 +190,7 @@ func Open(dataDir string) (*Store, error) {
 		db.Close()
 		return nil, fmt.Errorf("初始化数据库失败: %w", err)
 	}
-	s := &Store{DB: db, Path: p}
+	s := &Store{DB: db, Path: p, DataDir: dataDir}
 	// Re-resolve the master key for the newly opened database (tests may open
 	// several stores in one process with different CONSOLE_ENCRYPTION_KEY values).
 	crypto.Reset()
