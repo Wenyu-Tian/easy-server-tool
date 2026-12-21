@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/auth"
+	"github.com/nebula-console/nebula/internal/plugins/builtin"
 )
 
 type authCtxKey struct{}
@@ -157,6 +158,14 @@ func (s *Server) authWrap(next http.Handler) http.Handler {
 				return
 			}
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), authCtxKey{}, ctx)))
+			return
+		}
+
+		// 4a. Registered public plugin API prefixes (e.g. local worker callbacks):
+		//     the guard checks a dedicated capability header and the plugin handler
+		//     authenticates the worker token itself.
+		if _, ok := builtin.PublicAPIAllowed(r); ok {
+			next.ServeHTTP(w, r)
 			return
 		}
 

@@ -9,8 +9,12 @@
 package builtin
 
 import (
+	"context"
+	"database/sql"
+	"log"
 	"net/http"
 	"sort"
+	"strings"
 	"sync"
 )
 
@@ -24,6 +28,7 @@ type Panel struct {
 	Type        string `json:"type"`  // "iframe" | "native"
 	Entry       string `json:"entry"` // iframe: path relative to plugin dir; native: component key
 	Order       int    `json:"order,omitempty"`
+	FullBleed   bool   `json:"fullBleed,omitempty"`
 }
 
 // Tool mirrors installer.InstallerTool (declarative Software Center tool entry).
@@ -101,6 +106,18 @@ type Definition struct {
 	Backend     *Backend    `json:"backend,omitempty"`
 }
 
+// DBHandle is the narrow database capability given to native plugins. It is
+// implemented by internal/api's builtinDB on top of the host *store.Store, so
+// plugins never import internal/store or touch Store.mu/DB directly.
+type DBHandle interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error)
+	// Generation is incremented each time the database file is replaced
+	// (backup restore); plugins compare it to re-run idempotent schema/caches.
+	Generation() uint64
+}
+
 // Deps carries host services injected by the API layer (api.New) so native
 // built-in plugin handlers can access host credentials and write audit events
 // without importing internal/api or internal/nginx.
@@ -113,16 +130,41 @@ type Deps struct {
 	DataDir string
 	// Version is the host application version.
 	Version string
+	// DB is the host database handle for plugin-owned tables (nil-safe).
+	DB DBHandle
+	// BaseURL is the loopback base URL of the host, e.g. http://127.0.0.1:3000.
+	BaseURL string
+	// Runtime is optional plugin runtime plumbing asserted by the plugin.
+	Runtime any
+	// Events is an optional host-level event sink (kind, payload).
+	Events func(kind string, payload any)
+}
+
+// Lifecycle hooks let built-in plugins run background engines and react to
+// host lifecycle events (start/stop/restart/backup restore/health probes).
+type Lifecycle struct {
+	Start   func(ctx context.Context, d Deps) error
+	Stop    func(ctx context.Context) error
+	Refresh func(ctx context.Context) error
+	Health  func() map[string]any
+}
+
+type publicAPI struct {
+	pluginID string
+	prefix   string
+	guard    func(*http.Request) bool
 }
 
 var (
-	mu          sync.RWMutex
-	defs        = map[string]Definition{}
-	natives     = map[string]http.Handler{}
-	nativeFacts = map[string]func(Deps) http.Handler{}
-	order       []string
-	deps        Deps
-	depsReady   bool
+	mu           sync.RWMutex
+	defs         = map[string]Definition{}
+	natives      = map[string]http.Handler{}
+	nativeFacts  = map[string]func(Deps) http.Handler{}
+	order        []string
+	deps         Deps
+	depsReady    bool
+	lifecycles   = map[string]Lifecycle{}
+	publicPrefix = map[string]publicAPI{}
 )
 
 // SetDeps is called once by the API layer (api.New) to inject host services
@@ -256,6 +298,158 @@ func NativeIDs() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+/* ---------------- lifecycle hooks ---------------- */
+
+// RegisterLifecycle registers lifecycle callbacks for a built-in plugin. It is
+// intended to be called from the plugin package's init().
+func RegisterLifecycle(id string, lc Lifecycle) {
+	if strings.TrimSpace(id) == "" {
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	lifecycles[id] = lc
+}
+
+// LifecycleStart runs the registered Start hook for id (no-op when the plugin
+// has no lifecycle or no Start hook).
+func LifecycleStart(ctx context.Context, id string) error {
+	mu.RLock()
+	lc, ok := lifecycles[id]
+	mu.RUnlock()
+	if !ok || lc.Start == nil {
+		return nil
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return lc.Start(ctx, GetDeps())
+}
+
+// LifecycleStop runs the registered Stop hook for id (no-op when unregistered).
+func LifecycleStop(ctx context.Context, id string) error {
+	mu.RLock()
+	lc, ok := lifecycles[id]
+	mu.RUnlock()
+	if !ok || lc.Stop == nil {
+		return nil
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return lc.Stop(ctx)
+}
+
+// LifecycleStopAll runs every registered Stop hook concurrently and waits for
+// them, bounded by ctx (callers pass a short timeout such as 3s).
+func LifecycleStopAll(ctx context.Context) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	mu.RLock()
+	ids := make([]string, 0, len(lifecycles))
+	for id, lc := range lifecycles {
+		if lc.Stop != nil {
+			ids = append(ids, id)
+		}
+	}
+	mu.RUnlock()
+	if len(ids) == 0 {
+		return
+	}
+	var wg sync.WaitGroup
+	for _, id := range ids {
+		wg.Add(1)
+		go func(id string) {
+			defer wg.Done()
+			if err := LifecycleStop(ctx, id); err != nil {
+				log.Printf("[builtin] 停止插件 %s 失败: %v", id, err)
+			}
+		}(id)
+	}
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
+	}
+}
+
+// LifecycleRefresh invokes the Refresh hook of every registered plugin that
+// provides one (used after backup restore / database generation changes).
+func LifecycleRefresh(ctx context.Context) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	mu.RLock()
+	type refreshItem struct {
+		id string
+		fn func(context.Context) error
+	}
+	items := make([]refreshItem, 0, len(lifecycles))
+	for id, lc := range lifecycles {
+		if lc.Refresh != nil {
+			items = append(items, refreshItem{id: id, fn: lc.Refresh})
+		}
+	}
+	mu.RUnlock()
+	for _, it := range items {
+		if err := it.fn(ctx); err != nil {
+			log.Printf("[builtin] 刷新插件 %s 失败: %v", it.id, err)
+		}
+	}
+}
+
+// LifecycleHealth returns the registered health snapshot for id, or nil.
+func LifecycleHealth(id string) map[string]any {
+	mu.RLock()
+	lc, ok := lifecycles[id]
+	mu.RUnlock()
+	if !ok || lc.Health == nil {
+		return nil
+	}
+	return lc.Health()
+}
+
+/* ---------------- public (cookie-less) plugin API prefixes ---------------- */
+
+// RegisterPublicAPI registers a plugin API path prefix that skips the host's
+// cookie/CSRF auth check when guard(r) is true. The plugin handler itself is
+// responsible for authenticating those requests (e.g. worker capability token).
+func RegisterPublicAPI(pluginID, prefix string, guard func(*http.Request) bool) {
+	if pluginID == "" || prefix == "" {
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	publicPrefix[pluginID+"\x00"+prefix] = publicAPI{pluginID: pluginID, prefix: prefix, guard: guard}
+}
+
+// PublicAPIAllowed reports whether r targets a registered public plugin API
+// prefix and its guard accepts the request. The returned pluginID identifies
+// the owning plugin.
+func PublicAPIAllowed(r *http.Request) (string, bool) {
+	if r == nil || r.URL == nil {
+		return "", false
+	}
+	p := r.URL.Path
+	mu.RLock()
+	defer mu.RUnlock()
+	for _, api := range publicPrefix {
+		if !strings.HasPrefix(p, api.prefix) {
+			continue
+		}
+		if api.guard != nil && !api.guard(r) {
+			continue
+		}
+		return api.pluginID, true
+	}
+	return "", false
 }
 
 func cloneDefinition(d Definition) Definition {

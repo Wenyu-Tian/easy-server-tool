@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -22,6 +23,17 @@ type Store struct {
 	DataDir  string
 	mu       sync.Mutex // guards multi-step read-modify-write across domains
 	backupMu sync.Mutex // serializes backup creation and restore
+
+	generation atomic.Uint64 // incremented after the database file is replaced (restore)
+}
+
+// Generation returns the restore generation counter. It starts at 0 and is
+// incremented whenever RestoreBackup replaces the live database file.
+func (s *Store) Generation() uint64 {
+	if s == nil {
+		return 0
+	}
+	return s.generation.Load()
 }
 
 const schema = `

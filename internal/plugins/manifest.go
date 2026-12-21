@@ -52,6 +52,7 @@ type PanelSpec struct {
 	Type        string `json:"type"`  // "iframe" | "native"
 	Entry       string `json:"entry"` // iframe: relative html path; native: component key
 	Order       int    `json:"order,omitempty"`
+	FullBleed   bool   `json:"fullBleed,omitempty"`
 }
 
 // PanelCategoryLabels is the whitelist of panel categories used by the Feature Hub.
@@ -157,6 +158,14 @@ var PermissionLabels = map[string]string{
 	"storage:read":    "读取网盘连接概览",
 	"settings:read":   "读取界面设置",
 	"network":         "由 Sidecar 发起外部网络请求",
+	"ssh:exec":        "远程 SSH 执行命令",
+	"hosts:write":     "修改主机记录",
+	"bots:read":       "读取 Bots 数据",
+	"bots:write":      "创建/修改 Bots 数据",
+	"bots:run":        "触发 Bot 运行",
+	"bots:approve":    "审批 Bot 权限请求",
+	"bots:secrets":    "管理 Bot 凭据",
+	"bots:admin":      "Bots 插件完整管理权限",
 }
 
 // ToolCategoryLabels mirrors the Software Center tool categories.
@@ -326,6 +335,9 @@ func ValidateManifest(m *Manifest, builtin bool) error {
 			return errf(400, "面板「%s」缺少 type（iframe 或 native）", p.ID)
 		default:
 			return errf(400, "面板「%s」的 type「%s」不受支持（仅支持 iframe）", p.ID, p.Type)
+		}
+		if p.FullBleed && !(builtin && p.Type == "native") {
+			return errf(400, "面板「%s」不支持 fullBleed：仅内置插件的 native 面板可用", p.ID)
 		}
 	}
 

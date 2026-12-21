@@ -85,7 +85,8 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 func (s *Server) initPlugins(cfg *config.Config, db *store.Store) {
 	if cfg != nil {
 		s.plugins = plugins.New(cfg.DataDir, db)
-		s.plugins.SetAPIBase(fmt.Sprintf("http://127.0.0.1:%d", cfg.Port))
+		apiBase := fmt.Sprintf("http://127.0.0.1:%d", cfg.Port)
+		s.plugins.SetAPIBase(apiBase)
 		builtin.SetDeps(builtin.Deps{
 			HostCreds: func(id string) (any, error) {
 				rec, err := s.hostCreds(id)
@@ -97,6 +98,8 @@ func (s *Server) initPlugins(cfg *config.Config, db *store.Store) {
 			Audit:   s.audit,
 			DataDir: cfg.DataDir,
 			Version: cfg.Version,
+			DB:      &builtinDB{s: s},
+			BaseURL: apiBase,
 		})
 		s.plugins.SetReservedToolIDs(installer.AllToolIDs())
 		installer.RegisterExternalToolSource(func() []installer.ExternalTool {

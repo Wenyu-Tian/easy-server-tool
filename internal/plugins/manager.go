@@ -1,6 +1,7 @@
 package plugins
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -100,11 +101,17 @@ type Manager struct {
 	stopped        bool
 	reservedTools  map[string]bool
 	examplesManual bool
+
+	// rootCtx is the cancellable context handed to built-in plugin Lifecycle
+	// Start hooks; it is cancelled on StopAll.
+	rootCtx    context.Context
+	rootCancel context.CancelFunc
 }
 
 // New creates a Manager, loads built-in plugins and scans the plugin
 // directory. Sidecars are not started until StartAllAsync is called.
 func New(dataDir string, db *store.Store) *Manager {
+	rootCtx, rootCancel := context.WithCancel(context.Background())
 	m := &Manager{
 		dataDir:       dataDir,
 		pluginsDir:    filepath.Join(dataDir, "plugins"),
@@ -113,6 +120,8 @@ func New(dataDir string, db *store.Store) *Manager {
 		examples:      FindExamplesDir(),
 		entries:       map[string]*entry{},
 		reservedTools: map[string]bool{},
+		rootCtx:       rootCtx,
+		rootCancel:    rootCancel,
 	}
 	// The plugins directory is created lazily on first install so a fresh data
 	// directory contains only nebula.db* until plugins are actually installed.
@@ -354,31 +363,52 @@ func builtinToManifest(def builtin.Definition) (*Manifest, error) {
 	return &m, nil
 }
 
-// StartAllAsync launches sidecars for every enabled plugin in the background.
+// isBuiltinNative reports whether e is a built-in plugin without a sidecar
+// (its behaviour is driven by builtin.Lifecycle hooks).
+func isBuiltinNative(e *entry) bool {
+	return e != nil && e.builtin && e.sc == nil
+}
+
+// StartAllAsync launches sidecars and built-in native lifecycle hooks for
+// every enabled plugin in the background.
 func (m *Manager) StartAllAsync() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.stopped {
 		return
 	}
-	for _, e := range m.entries {
-		if !e.enabled || e.sc == nil {
+	for id, e := range m.entries {
+		if !e.enabled {
 			continue
 		}
-		sc := e.sc
-		sc.beginStart()
-		go func() {
-			if err := sc.Start(); err != nil {
-				log.Printf("[plugins] sidecar 启动失败（%s）: %v", sc.pluginID, err)
-			}
-		}()
+		if e.sc != nil {
+			sc := e.sc
+			sc.beginStart()
+			go func() {
+				if err := sc.Start(); err != nil {
+					log.Printf("[plugins] sidecar 启动失败（%s）: %v", sc.pluginID, err)
+				}
+			}()
+			continue
+		}
+		if isBuiltinNative(e) {
+			pid := id
+			rootCtx := m.rootCtx
+			go func() {
+				if err := builtin.LifecycleStart(rootCtx, pid); err != nil {
+					log.Printf("[plugins] 内置插件启动失败（%s）: %v", pid, err)
+				}
+			}()
+		}
 	}
 }
 
-// StopAll stops every sidecar (called on server shutdown).
+// StopAll stops every sidecar and built-in plugin lifecycle (called on server
+// shutdown).
 func (m *Manager) StopAll() {
 	m.mu.Lock()
 	m.stopped = true
+	rootCancel := m.rootCancel
 	scs := make([]*sidecar, 0, len(m.entries))
 	for _, e := range m.entries {
 		if e.sc != nil {
@@ -386,6 +416,9 @@ func (m *Manager) StopAll() {
 		}
 	}
 	m.mu.Unlock()
+	if rootCancel != nil {
+		rootCancel()
+	}
 	var wg sync.WaitGroup
 	for _, sc := range scs {
 		wg.Add(1)
@@ -394,6 +427,9 @@ func (m *Manager) StopAll() {
 			sc.Stop()
 		}(sc)
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	builtin.LifecycleStopAll(ctx)
+	cancel()
 	wg.Wait()
 }
 
@@ -506,7 +542,8 @@ func (m *Manager) viewOf(e *entry) PluginView {
 
 /* ---------------- lifecycle ---------------- */
 
-// Enable enables a plugin and starts its sidecar when applicable.
+// Enable enables a plugin and starts its sidecar / built-in lifecycle when
+// applicable.
 func (m *Manager) Enable(id string) (PluginView, error) {
 	m.mu.Lock()
 	e := m.getLocked(id)
@@ -520,6 +557,8 @@ func (m *Manager) Enable(id string) (PluginView, error) {
 	_ = m.saveStateLocked()
 	sc := e.sc
 	name := e.manifest.Name
+	bIn := isBuiltinNative(e)
+	rootCtx := m.rootCtx
 	m.mu.Unlock()
 
 	if sc != nil && (!wasEnabled || sc.Port() == 0) {
@@ -528,10 +567,15 @@ func (m *Manager) Enable(id string) (PluginView, error) {
 			_ = name
 		}
 	}
+	if bIn {
+		if err := builtin.LifecycleStart(rootCtx, id); err != nil {
+			log.Printf("[plugins] 内置插件启用失败（%s）: %v", id, err)
+		}
+	}
 	return m.viewOf(e), nil
 }
 
-// Disable disables a plugin and stops its sidecar.
+// Disable disables a plugin and stops its sidecar / built-in lifecycle.
 func (m *Manager) Disable(id string) (PluginView, error) {
 	m.mu.Lock()
 	e := m.getLocked(id)
@@ -543,14 +587,23 @@ func (m *Manager) Disable(id string) (PluginView, error) {
 	e.updatedAt = store.NowISO()
 	_ = m.saveStateLocked()
 	sc := e.sc
+	bIn := isBuiltinNative(e)
 	m.mu.Unlock()
 	if sc != nil {
 		sc.Stop()
 	}
+	if bIn {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := builtin.LifecycleStop(ctx, id); err != nil {
+			log.Printf("[plugins] 内置插件停止失败（%s）: %v", id, err)
+		}
+		cancel()
+	}
 	return m.viewOf(e), nil
 }
 
-// Restart restarts a plugin's sidecar (or verifies the plugin is enabled).
+// Restart restarts a plugin's sidecar / built-in lifecycle (or verifies the
+// plugin is enabled).
 func (m *Manager) Restart(id string) (PluginView, error) {
 	m.mu.Lock()
 	e := m.getLocked(id)
@@ -560,6 +613,8 @@ func (m *Manager) Restart(id string) (PluginView, error) {
 	}
 	enabled := e.enabled
 	sc := e.sc
+	bIn := isBuiltinNative(e)
+	rootCtx := m.rootCtx
 	e.updatedAt = store.NowISO()
 	m.mu.Unlock()
 	if !enabled {
@@ -567,6 +622,16 @@ func (m *Manager) Restart(id string) (PluginView, error) {
 	}
 	if sc != nil {
 		_ = sc.Restart()
+	}
+	if bIn {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := builtin.LifecycleStop(ctx, id); err != nil {
+			log.Printf("[plugins] 内置插件重启前停止失败（%s）: %v", id, err)
+		}
+		cancel()
+		if err := builtin.LifecycleStart(rootCtx, id); err != nil {
+			log.Printf("[plugins] 内置插件重启启动失败（%s）: %v", id, err)
+		}
 	}
 	return m.viewOf(e), nil
 }
@@ -636,7 +701,7 @@ func (m *Manager) Health(id string) (map[string]any, error) {
 	}
 	sc := e.sc
 	enabled := e.enabled
-	builtin := e.builtin
+	isBuiltin := e.builtin
 	m.mu.Unlock()
 	if !enabled {
 		return map[string]any{"ok": false, "pluginId": id, "status": StatusStopped, "error": "插件未启用"}, nil
@@ -653,8 +718,20 @@ func (m *Manager) Health(id string) (map[string]any, error) {
 		}
 		return out, nil
 	}
-	_ = builtin
-	return map[string]any{"ok": true, "pluginId": id, "status": StatusRunning}, nil
+	out := map[string]any{"ok": true, "pluginId": id, "status": StatusRunning}
+	if isBuiltin && sc == nil {
+		if lc := builtin.LifecycleHealth(id); len(lc) > 0 {
+			for k, v := range lc {
+				out[k] = v
+			}
+			if v, ok := lc["ok"]; ok {
+				if b, ok := v.(bool); ok {
+					out["ok"] = b
+				}
+			}
+		}
+	}
+	return out, nil
 }
 
 /* ---------------- asset access ---------------- */

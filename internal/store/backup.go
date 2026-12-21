@@ -439,6 +439,7 @@ func (s *Store) RestoreBackup(name string) (restored string, preRestore string, 
 	// Refresh meta bookkeeping on the restored DB.
 	_ = s.SetMeta("db.lastRestoreAt", time.Now().UTC().Format(time.RFC3339))
 	_ = s.SetMeta("db.lastRestoreFrom", name)
+	s.generation.Add(1)
 	return name, preName, nil
 }
 
