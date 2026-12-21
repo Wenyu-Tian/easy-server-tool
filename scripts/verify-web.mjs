@@ -162,7 +162,9 @@ async function main() {
     await page.locator('[data-testid="shell-root"]').waitFor({ state: "visible", timeout: 15000 });
     pass("shell-root 可见");
 
-    // 默认首页为「功能大全」Hub：先等待 Hub 渲染
+    // 默认首页为仪表盘；点击顶栏 nav-hub 进入「功能大全」Hub 并等待渲染
+    await page.waitForSelector('[data-testid="shell-root"]', { timeout: 15000 });
+    await page.locator('[data-testid="nav-hub"]').first().click();
     await page.waitForFunction(
       () => {
         const el = document.querySelector('[data-testid="view-hub"]');

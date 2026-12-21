@@ -352,14 +352,22 @@ async function main() {
     page.setDefaultTimeout(15000);
     attachPageListeners(page);
 
-    /* 1. 默认首页 = 功能大全 Hub */
+    /* 1. 默认首页 = 仪表盘；经顶栏 nav-hub 进入功能大全 Hub */
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-testid="shell-root"]', { timeout: 20000 });
+    await waitViewOnReload(page, "dashboard", "view-dashboard");
+    await check("默认首页为仪表盘（data-view=dashboard、view-dashboard 可见，无 lastView 时）", async () => {
+      const dv = await page.locator('[data-testid="shell-root"]').getAttribute("data-view");
+      assert(dv === "dashboard", `默认 data-view=${dv}`);
+      assert((await page.locator('[data-testid="view-dashboard"]').count()) === 1, "缺少 view-dashboard");
+      return "默认首页 dashboard · view-dashboard 可见";
+    });
+    await page.locator('[data-testid="nav-hub"]').first().click();
     await waitHubReady(page);
 
-    await check("默认首页为功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）", async () => {
+    await check("功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）", async () => {
       const view = await page.locator('[data-testid="shell-root"]').getAttribute("data-view");
-      assert(view === "hub", `默认 data-view=${view}`);
+      assert(view === "hub", `点击 nav-hub 后 data-view=${view}`);
       assert((await page.locator('[data-testid="view-hub"]').count()) === 1, "缺少 view-hub");
       const fast = ["nav-hub", "nav-dashboard", "nav-terminal", "nav-files", "nav-software"];
       for (const id of fast) {
@@ -510,21 +518,25 @@ async function main() {
     });
 
     /* 5c. 非法 lastView 回退 hub */
-    await check("非法 lastView（已下线插件面板）回退到 hub", async () => {
+    await check("非法 lastView（已下线插件面板）回退到默认首页 dashboard", async () => {
       const cur = await apiReq("GET", "/api/settings");
       const ui = { ...(cur.data?.settings?.ui || {}), lastView: "plugin-panel:no-such:gone" };
       const patched = await apiReq("PATCH", "/api/settings", { ui });
       assert(patched.status === 200, `PATCH /api/settings 失败：${patched.status}`);
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector('[data-testid="shell-root"]', { timeout: 20000 });
-      await waitHubReady(page);
+      await waitViewOnReload(page, "dashboard", "view-dashboard");
       const view = await page.locator('[data-testid="shell-root"]').getAttribute("data-view");
-      assert(view === "hub", `非法 lastView 未回退 hub：${view}`);
-      return "插件面板不存在 → 回退 hub";
+      assert(view === "dashboard", `非法 lastView 未回退 dashboard：${view}`);
+      return "插件面板不存在 → 回退 dashboard";
     });
 
     /* 6. 自定义：隐藏 / 固定 / 排序 → 刷新保留 */
     await check("自定义布局：隐藏卡片、固定卡片、按钮+拖拽排序 → 刷新后配置保留", async () => {
+      if (!(await page.locator('[data-testid="hub-root"]').first().isVisible().catch(() => false))) {
+        await page.locator('[data-testid="nav-hub"]').first().click();
+        await waitHubReady(page);
+      }
       await page.locator('[data-testid="btn-hub-customize"]').click();
       await page.waitForTimeout(300);
       assert((await page.locator('[data-testid="btn-hub-customize"]').getAttribute("data-active")) === "true", "未进入编辑模式");

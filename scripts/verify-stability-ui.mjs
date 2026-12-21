@@ -250,9 +250,11 @@ async function main() {
 
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-testid="shell-root"]', { timeout: 20000 });
-    // 默认首页为功能大全 Hub：经顶栏快捷项进入仪表盘（数据备份卡片在仪表盘底部）
-    await page.waitForSelector('[data-testid="hub-root"]', { timeout: 20000 });
-    await page.locator('[data-testid="nav-dashboard"]').first().click();
+    // 默认首页为仪表盘（数据备份卡片在仪表盘底部；若已记录上次视图为其它页则经顶栏快捷项进入）
+    await page.waitForSelector('[data-testid="shell-root"]', { timeout: 20000 });
+    if (!(await page.locator('[data-testid="dashboard-root"]').first().isVisible().catch(() => false))) {
+      await page.locator('[data-testid="nav-dashboard"]').first().click();
+    }
     await page.waitForSelector('[data-testid="dashboard-root"]', { timeout: 20000 });
     await page.waitForTimeout(1000);
 

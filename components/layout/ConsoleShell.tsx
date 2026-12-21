@@ -337,9 +337,9 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     const saved = getUiPref<unknown>("lastView", "");
     if (typeof saved === "string") {
       if (BASE_VIEW_KEYS.includes(saved)) return saved as ViewKey;
-      if (parsePluginPanelView(saved)) return "hub";
+      if (parsePluginPanelView(saved)) return "dashboard";
     }
-    return "hub";
+    return "dashboard";
   });
   /** 上次视图是否已完成恢复（避免在面板列表加载前渲染/保存错误视图） */
   const [viewRestored, setViewRestored] = React.useState(false);
@@ -749,8 +749,9 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     void Promise.race([ensureUiPrefsLoaded(), timeout]).then(() => {
       if (cancelled) return;
       const saved = getUiPref<unknown>("lastView", "");
-      if (typeof saved !== "string" || !saved || saved === "hub") {
-        setView("hub");
+      if (typeof saved !== "string" || !saved) {
+        // 默认首页 = 仪表盘（功能大全 Hub 通过顶栏 nav-hub 进入）
+        setView("dashboard");
         setViewRestored(true);
         return;
       }
@@ -765,7 +766,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
         setPendingPluginLastView(saved as ViewKey);
         return;
       }
-      setView("hub");
+      setView("dashboard");
       setViewRestored(true);
     });
     return () => {
@@ -777,7 +778,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     if (!pendingPluginLastView || !pluginPanelsLoaded) return;
     const parsed = parsePluginPanelView(String(pendingPluginLastView));
     const exists = Boolean(parsed && pluginPanels.some((p) => p.pluginId === parsed.pluginId && p.id === parsed.panelId));
-    setView(exists ? pendingPluginLastView : "hub");
+    setView(exists ? pendingPluginLastView : "dashboard");
     setPendingPluginLastView(null);
     setViewRestored(true);
   }, [pendingPluginLastView, pluginPanelsLoaded, pluginPanels]);

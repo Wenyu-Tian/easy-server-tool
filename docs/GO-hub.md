@@ -18,7 +18,7 @@
 | `lib/ui-prefs.ts`（新） | 通用 UI 偏好持久化模块：`ensureUiPrefsLoaded()`、`getUiPref<T>(path, fallback)`、`setUiPref(path, value)`、`removeUiPref`、`subscribeUiPrefs(fn)`、`useUiPref<T>(path, fallback)`、`useUiPrefsSnapshot()`、`flushUiPrefsSave()` |
 | `components/hub/HubView.tsx`（新） | 功能大全视图 `HubView`（default + named export）：卡片数据表、分类 chips、搜索、常用固定、编辑模式（固定/隐藏/上移下移/HTML5 拖拽）、右键菜单、恢复默认 |
 | `src/styles/globals.css` | 追加 Hub 专用少量样式：`.hub-grid`（`repeat(auto-fill, minmax(168px,1fr))`，≤480px 2 列）、`.hub-tile`（圆角 14 / 渐变 / hover 上浮青色描边）、`.hub-chip-on`（青色渐变选中）、拖拽高亮 |
-| `components/layout/ConsoleShell.tsx` | `ViewKey` 增加 `"hub"`；默认首页 hub + `lastView` 恢复校验；顶栏快捷项 5 个 + 当前视图占位 chip + 「更多」下拉（保留全部旧 `nav-*` / `nav-plugin-*` testid）；`Alt+1..5` 映射快捷项；渲染 `<div data-testid="view-hub"><HubView/></div>` |
+| `components/layout/ConsoleShell.tsx` | `ViewKey` 增加 `"hub"`；默认首页 dashboard（仪表盘），`lastView` 恢复校验（无记录/非法/插件不存在时回退 dashboard）；顶栏快捷项 5 个 + 当前视图占位 chip + 「更多」下拉（保留全部旧 `nav-*` / `nav-plugin-*` testid）；`Alt+1..5` 映射快捷项；渲染 `<div data-testid="view-hub"><HubView/></div>` |
 | `components/layout/Sidebar.tsx` | `group` / `statusFilter` / `collapsed` 改读写 `useUiPref("sidebar.group" / "sidebar.statusFilter" / "sidebar.collapsedGroups")`；`query` 仍为本地瞬时状态（不持久化）；分组折叠按钮新增 `data-testid="sidebar-group-toggle-<g>"`、`data-collapsed`、`aria-expanded` |
 | `components/CommandPalette.tsx` | 「页面导航」补全：功能大全(hub)、网盘、端口转发、批量执行、插件管理，以及 `/api/plugins/contributions` 返回的全部插件面板（`plugin-panel:<pluginId>:<panelId>`） |
 | `lib/nebula-events.ts` | `NebulaView` 类型与 `NEBULA_VIEW_LABELS` 补全 hub/storage/forwards/batch/plugins |
@@ -200,7 +200,7 @@
 
 | 脚本 | 修改内容 |
 | --- | --- |
-| `scripts/ui-verify.mjs` | `clickNav` 改为调用 `clickNavTestId`；阶段 A 在断言仪表盘空状态前先经 `clickNav(page,"dashboard")` 进入仪表盘（默认首页现为 Hub） |
+| `scripts/ui-verify.mjs` | `clickNav` 改为调用 `clickNavTestId`；阶段 A 在断言仪表盘空状态前先经 `clickNav(page,"dashboard")` 进入仪表盘（默认首页现为仪表盘，Hub 仍可从 nav-hub 进入） |
 | `scripts/verify-dialogs-ui.mjs` | `clickNav` 改为调用 `clickNavTestId`；「分享链接」步骤改为点击 `storage-tab-browse`（原硬编码 `storage-tab-browser` 不存在，H2 面板 Tab 持久化后会停留在「定时备份」Tab，导致 `storage-upload-input` 不可见） |
 | `scripts/verify-auth-ui.mjs` | `waitLoggedIn` 等待 `view-hub`（登录后首页为功能大全）；登录成功断言改为 `view-hub`，标题/返回值文案同步 |
 | `scripts/verify-stability-ui.mjs` | 起始先等待 `hub-root` 再点击 `nav-dashboard` 进入仪表盘（数据备份卡片在仪表盘底部） |
@@ -259,7 +259,7 @@
 
 ### Hub 验收项（`scripts/verify-hub-ui.mjs`，端口 3420）
 
-1. 默认首页为功能大全 Hub：`view-hub`/`hub-root`、5 个快捷项 + `nav-more`、`nav-storage` 不平铺、常用胶囊（仪表盘/终端/文件管理/软件中心/Nginx）、7 个分类 chips、5 个分区、≥18 张卡片、`data-category`/`data-nav-testid`、卡片圆角 14px、搜索/自定义/恢复默认按钮。
+1. 默认首页为仪表盘（dashboard）；点击 nav-hub 进入功能大全 Hub：`view-hub`/`hub-root`、5 个快捷项 + `nav-more`、`nav-storage` 不平铺、常用胶囊（仪表盘/终端/文件管理/软件中心/Nginx）、7 个分类 chips、5 个分区、≥18 张卡片、`data-category`/`data-nav-testid`、卡片圆角 14px、搜索/自定义/恢复默认按钮。
 2. 分类切换 `hub-category-web` → 仅 Web 服务 6 张卡片（建站向导/SSL 证书/访问统计/应用管理/计划任务/Docker）。
 3. 搜索 `docker` → 仅 Docker 1 张；无结果 → `hub-empty`。
 4. 点击 Nginx 卡片 → `view-plugin-nginx`、`plugin-panel-nginx-nginx` 渲染、`nav-current-view` 占位 chip 显示 Nginx；「更多」菜单含 6 个内置 `nav-*` + 9 个 `nav-plugin-*`（唯一）。
@@ -276,7 +276,7 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `01-hub.png` | 默认首页功能大全 Hub（1440×900） |
+| `01-hub.png` | 功能大全 Hub（经 nav-hub 进入，1440×900） |
 | `02-category-web.png` | Web 服务分类筛选 |
 | `03-search.png` | 搜索 `docker` 过滤结果 |
 | `03b-search-empty.png` | 搜索无结果空状态 |

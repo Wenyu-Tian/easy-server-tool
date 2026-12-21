@@ -1,10 +1,15 @@
 {
-  "passed": 17,
+  "passed": 18,
   "failed": 0,
-  "total": 17,
+  "total": 18,
   "results": [
     {
-      "name": "默认首页为功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）",
+      "name": "默认首页为仪表盘（data-view=dashboard、view-dashboard 可见，无 lastView 时）",
+      "status": "passed",
+      "detail": "默认首页 dashboard · view-dashboard 可见"
+    },
+    {
+      "name": "功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）",
       "status": "passed",
       "detail": "卡片 19 张 · 快捷项 5 个 + 更多下拉 · 常用 常用（可固定 / 拖拽排序） 仪表盘 终端 文件管理 软件中心 Nginx"
     },
@@ -39,9 +44,9 @@
       "detail": "刷新后仍为 plugin-panel:nginx:nginx"
     },
     {
-      "name": "非法 lastView（已下线插件面板）回退到 hub",
+      "name": "非法 lastView（已下线插件面板）回退到默认首页 dashboard",
       "status": "passed",
-      "detail": "插件面板不存在 → 回退 hub"
+      "detail": "插件面板不存在 → 回退 dashboard"
     },
     {
       "name": "自定义布局：隐藏卡片、固定卡片、按钮+拖拽排序 → 刷新后配置保留",
@@ -106,5 +111,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "finishedAt": "2026-12-21T08:55:57.395Z"
+  "finishedAt": "2026-12-21T09:38:02.397Z"
 }
