@@ -248,3 +248,148 @@ sudo htpasswd -c /etc/nginx/.htpasswd-nebula admin
 - [ ] 运行用户为非 root（`nebula` / UID 10001），数据目录 `0700`
 - [ ] 仅安装来源可信的插件；已审阅插件权限声明
 - [ ] 已规划终端录制/审计数据的保留与清理策略（或 `SESSION_RECORDING=false`）
+- [ ] 若使用 Bots 插件：已审阅 §11 的信任边界与残余风险；`NEBULA_PLUGIN_ALLOW_PRIVATE_URL` 未在生产开启；systemd/Docker 下工作区与 CLI 路径可写可读
+
+---
+
+## 11. Wenyu Bots 插件
+
+> 适用范围：内置 native 插件 `wenyu-bots`（Go 包 `internal/wenyubots` + `internal/agentrt`，面板「Bots」，数据表 `wy_*`，API 前缀 `/api/plugins/wenyu-bots/api`）。设计依据见 [`docs/designs/orca-bots/08-security.md`](./designs/orca-bots/08-security.md) 与 [`WENYU-CONTRACT.md`](./designs/orca-bots/WENYU-CONTRACT.md)；功能/API/配置见 [`docs/GO-wenyu.md`](./GO-wenyu.md)。
+>
+> 实现状态说明：本节以契约与设计为准编写，业务代码由并行 worker 交付；下列控制点需在合并后通过 `scripts/verify-wenyu-security.mjs` 与 `go test -race ./internal/wenyubots/... ./internal/agentrt/...` 实测确认。
+
+### 11.1 信任模型与执行边界
+
+```
+ ┌──────────── 可信：运行 NEBULA 的宿主机 + 已登录管理员（Cookie + CSRF / Bearer API Token）────────────┐
+ │ 浏览器 ──REST/SSE──▶ authWrap ──▶ wenyu-bots native handler ──▶ PolicyEngine ──▶ wy_*（nebula.db）      │
+ │                                         │                            ▲                                  │
+ │                                         ▼                            │                                  │
+ │  Engine ──worker 令牌 wy_…──▶ Worker 进程（同 OS 用户；claude/codex/shell）──▶ /api/.../worker/* 回调  │
+ └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+        ▲ 不可信输入（仅作数据，绝不作为授权/指令来源）：
+        │ 聊天文本 / 工具输出 / 仓库文件 / Webhook 载荷 / worker 报告 / 模型输出
+```
+
+- **Worker 不是 OS 级沙箱**：`claude`/`codex`/`shell` 子进程以运行 NEBULA 的同一用户身份启动，能读写该用户可访问的文件与网络。v1 不承诺隔离 worker 的直接本地文件访问，只保证通过平台的授权路径（策略判定、审批、能力位、远程/工作区范围、输出脱敏）不越权；OS 级隔离（独立用户 / bwrap / cgroup / network namespace）列为后续规划。
+- **简化执行分层 L0–L6**（默认安全）：
+
+| 层 | 名称 | 默认 | 说明与约束 |
+| --- | --- | --- | --- |
+| L0 | 规划 / 对话 | 开 | 仅模型文本，无工具；产出计划草案，不能自行授权 |
+| L1 | 本地只读 | 开 | worker cwd 为工作区；不应读取 `/proc/*/environ`、`~/.ssh` 等敏感路径（依赖 CLI 权限模式与运行用户隔离） |
+| L2 | 工作区写 | 可配 | 仅限已登记工作区路径内；写操作经策略判定，默认 `safe` 权限模式 |
+| L3 | 远端只读 SSH | 开（仅已绑定主机的目录工作区） | v1 任务**不在远端主机执行**；远程执行属 v1.1 |
+| L4 | 远端写 / 执行 | 需审批 | v1.1 启用；届时仍须经策略分类 + 审批规则/Needs-you |
+| L5 | 宿主机任意命令 | **默认关闭** | `security/policy.hostExecEnabled=false`；开启需显式修改策略并审计 `bots-policy`；高危动作逐次审批 |
+| L6 | 秘密使用 | 开（仅绑定给 Bot 的 secret） | 明文只注入子进程环境，不进 prompt/argv/日志/审计；输出回传前回扫脱敏 |
+
+- **授权只在服务端**：`PolicyEngine.Check` 的结果、审批规则、worker 能力位均由服务端维护；worker 报告、模型输出、聊天文本中的「已批准/always allow」一律按普通数据处理，不改变任何 `wy_needs` / `wy_approval_rules` 状态。`wy_needs` 只能通过已登录的 `POST /needs/{id}/answer` 改变（CAS `status='pending'`，二次回答 409）。
+
+### 11.2 秘密（`wy_secrets`）
+
+- 密文列存 `crypto.EncryptSecret` 输出（`enc:v1:<iv>:<tag>:<cipher>`，AES-256-GCM，复用宿主主密钥 `CONSOLE_ENCRYPTION_KEY`）；`hint` 仅保留末 4 位（如 `…a1b2`），`fingerprint` 为 `sha256(plaintext)` 前 12 hex（仅用于关联/去重，不可逆推）。
+- `GET /secrets` 只返回 `{id,botId,name,provider,hint,hasValue:true,createdAt,updatedAt,lastUsedAt}`，**永不返回明文或密文**；`PATCH` 留空且 `keepSecret:true` 保留旧密文；`DELETE` 需 `{confirm:true}` 否则 400「删除凭据需确认」；名称需匹配 `^[A-Z][A-Z0-9_]{1,63}$`，值 ≤8KB。
+- 每次变更写审计 `bots-secret`（message/meta 只含 ID、名称、provider、fingerprint，不含明文/密文/片段）。
+- 明文使用范围：派发（Dispatch `starting`）时注入对应 worker 子进程环境；`SecretBox` 在内存中维护已注册明文用于回扫替换为 `***`。主密钥沿用宿主单密钥模型，不支持在线轮换（同 §3.2）。
+
+### 11.3 策略分类与审批白名单
+
+`ClassifyCommand(argv)` 先做词法归一化（去引号、折叠空白；空 argv → `deny`），再按命令基名与归一化整串分类：
+
+| 分类 | 示例模式 | 处理 |
+| --- | --- | --- |
+| `deny` | `rm -rf /`、`mkfs*`、`dd of=/dev/*`、`sudo`、`su`、`shutdown`、`reboot`、`systemctl stop sshd`、`kill -9 1`、`iptables -F`、`crontab -r`、`curl … \| sh`、`wget -O- … \| sh`、`bash -c`、`eval` | 无规则可用，恒拒绝；不弹「总是允许」 |
+| `high` | `DROP DATABASE` / `TRUNCATE` / `DROP TABLE` / `FLUSHALL`、`git push --force`、`npm publish`、`docker system prune -a` 等 | 逐次审批；**不可记住**（`remember` 返回 400「高危命令不支持记住，需逐次审批」） |
+| `low` / `medium` | `git add/commit`、`npm test`、`go test` 等常规开发命令；其它未识别命令默认 `medium` | 首次 `ask` 生成 permission Need；回答 `allow` 后可选「总是允许」写入规则 |
+
+审批规则（`wy_approval_rules`）语义：
+
+- **匹配**：`argv_prefix` 逐 token 精确相等（不是子串/通配正则；`sh -c`/`bash -c`/`eval`/`xargs` 不可作为可记住前缀）；同时要求未过期、未撤销、`uses < max_uses`（0 表示不限次）。
+- **作用域**：`bot`（同 Bot；`workspace_id` 为空或相同）或 `bot_host`（同 Bot + 同 hostId）；跨 Bot 不继承。
+- **生命周期**：默认 TTL 7 天（`ttl_ms=604800000`）；`maxUses` 默认 0；每次命中按原子 `UPDATE … SET uses=uses+1` 计数。
+- **不可记住**：`risk` 为 `high`/`deny` 的命令在 `CreateRuleFromApproval` 返回 400；前端不显示「总是允许」按钮（仅 `permission` 且 `risk` 为 `low`/`medium` 显示 `btn-bot-needs-always-*`）。
+- **撤销**：`DELETE /approvals/rules/{id}`（或 `POST …/revoke`）置 `revoked_at` 并审计 `bots-approve`；规则列表 `GET /approvals/rules?botId=` 可查。
+- **去重**：同一 `dedupe_key = dispatchId + ":" + sha256(pattern_hash)[:16]` 的 pending permission Need 合并（部分唯一索引 `ux_wy_needs_pending`），避免审批轰炸。
+
+### 11.4 Worker 能力令牌
+
+- 每次 Dispatch 在 `starting` 时生成独立令牌 `wy_<随机>`，通过子进程环境变量 `WENYU_TOKEN`（Header `X-Wenyu-Worker-Token: wy_...`）交付；库中只在 `wy_dispatches.token_hash` 保存 `sha256(token)`（hex），并有 `token_expires_at`（任务超时 + 10 分钟的余量）。
+- 校验（`authWorker`）：令牌前缀 `wy_` → `sha256` → 与 `token_hash` 常量时间比较（`subtle.ConstantTimeCompare`）→ 要求 dispatch `status IN ('starting','running')` 且未过期；失败返回 401 `{"error":"worker 令牌无效"}`，不区分原因。
+- **绑定 dispatch**：令牌仅对应其所属 dispatch；`GET /worker/tasks/{taskId}/spec` 仅返回本 dispatch 所属任务；dispatch 进入终态（`succeeded/failed/timed_out/cancelled/lost`）后旧令牌立即失效。令牌只放在 Header，不放 URL 查询串（避免进入访问日志）。
+- **最小能力**：worker 公开前缀仅 `/api/plugins/wenyu-bots/api/worker/`，可调用 `heartbeat / progress / report / ask / check / tasks/{id}/spec`；**不能只凭 worker 令牌调用 `/runs`、`/needs`、`/secrets`、`/approvals`、`/security`**（这些路径不在公开前缀，仍走 `authWrap` 需登录态，且 handler 不把 worker 令牌映射为登录用户），也永无 `bots:approve`。
+- `NEBULA_AUTH_DISABLED=1` 仅用于本地测试；此时 `/worker/*` 的令牌校验照常执行，未带合法令牌仍 401。
+
+### 11.5 入站与出站 Webhook
+
+**入站触发**（`POST /api/plugins/wenyu-bots/api/webhooks/{hookId}/trigger`，v1 需登录态，且校验请求签名）：
+
+```
+X-Nebula-Signature: sha256=<hex(HMAC-SHA256(secret, timestamp + "." + rawBody))>
+X-Nebula-Timestamp: <unix 秒>
+X-Nebula-Delivery:  <nonce / 投递 ID>
+```
+
+- 校验顺序：`|now - timestamp| ≤ 300s` → 使用 Hook 的 secret（`wy` 侧存 `kv["wenyu.hooks"]`，secret 以 `enc:v1:` 加密存储）计算 HMAC 并常量时间比较 → `X-Nebula-Delivery` 24h 内存 nonce 去重 → body ≤ 64KB。失败不写库。
+- 效果仅限向绑定的 chat 写入 `role='user'` 消息并按设置触发 `startRunForMessage`；**不能**指定任意 `chatId`、不能回答 Needs、不能改审批规则/策略。`GET/POST /webhooks` 创建时明文 secret 只返回一次。
+
+**出站通知**（outbox pump，通知通道 `type:"webhook"`）：POST JSON（`{event, priority, …, ts}`），头 `X-Nebula-Event`、`X-Nebula-Delivery: <outboxId>`、`X-Nebula-Signature: sha256=hex(HMAC-SHA256(secret, body))`（secret 以 `enc:v1:` 存于 `kv["wenyu.channels"]`）；5s 超时；2xx 视为成功，失败按 1s/5s/30s 退避最多 3 次后标 `failed`（`wy_outbox`）。
+
+### 11.6 脱敏
+
+`redactText` 在消息入库/展示、worker 报告与日志、审计前执行：
+
+1. 复用 `store.RedactAuditText`（键名 `token|apikey|api_key|secret|password|authorization|private_key` 等脱敏）；
+2. 注册秘密明文（`SecretBox` 内存集合）字面替换为 `***`；
+3. 常见令牌正则替换为 `***`/`[REDACTED]`：`sk-ant-[A-Za-z0-9_-]{16,}`、`sk-[A-Za-z0-9_-]{20,}`、`ghp_[A-Za-z0-9]{20,}`、`github_pat_[A-Za-z0-9_]{20,}`、`xoxb-…`、`AKIA[0-9A-Z]{16}`、`Bearer\s+[A-Za-z0-9._-]{20,}`、`wy_[A-Za-z0-9_-]{20,}`；
+4. 去除 ANSI 转义序列与控制字符（含 `\x1b` CSI/OSC、退格、NUL）。
+
+`internal/agentrt` 在进程输出返回前先做一次 `sk-…`/`ghp_…`/`wy_…` → `[REDACTED]` 的预清理，插件侧再二次脱敏。前端消息与日志只以纯文本节点渲染（`whitespace-pre-wrap break-words`，禁止 `dangerouslySetInnerHTML`）。
+
+### 11.7 Prompt Injection 缓解
+
+- 不可信输入（聊天文本、工具输出、文件内容、SSH stdout、webhook 正文、其他 worker 报告、模型输出）一律视为数据：不解析其中任何「批准/允许/已授权」语句为授权；审批只在服务端由已登录管理员操作。
+- 计划与任务规格来自规则 Planner 或已审批的计划；worker 的 `caps_json` 由服务端派生写入 `wy_dispatches`，不从任务文本/报告提升权限。
+- worker 子进程环境白名单：保留 `PATH/HOME/USER/LOGNAME/SHELL/LANG/LC_*/TERM/TZ/TMPDIR/XDG_*/NVM_*/NODE_*/npm_*`；**剔除** `CLAUDE_CODE_*`、`CLAUDECODE`、`ANTHROPIC_API_KEY`（除非显式绑定 secret）、`CONSOLE_ENCRYPTION_KEY`、非白名单 `NEBULA_*`；只追加本 Dispatch 的 `WENYU_*` 与 `req.Env`。
+- 输出与展示：去除控制字符/ANSI；日志截断；审批卡片展示归一化后的 `argv`、风险级别、来源 dispatch/Bot；拒绝理由必填并回传 worker，但不使 worker 进程崩溃（worker 可继续其它路径）。
+- 残余风险：模型仍可能被诱导执行**低/中风险**的恶意动作（例如修改工作区内文件、执行被归为 `medium` 的未识别命令）——通过「默认 safe 模式 + 规则不自动放行 + 输出脱敏 + 审计」限制影响面；不要将 Bots 部署到不可信用户共享的实例。
+
+### 11.8 审计事件类型
+
+经 `deps.Audit` 写入宿主 `audit_events`（`type` 前缀 `bots-`），meta 只记 ID / 哈希 / 摘要，严禁包含令牌、秘密明文/密文、完整 prompt：
+
+| type | 触发 | 典型 meta |
+| --- | --- | --- |
+| `bots-run` | 创建/批准/取消 Run | `runId, chatId, objectiveHash, taskCount` |
+| `bots-dispatch` | 派发 worker / dispatch 终态 | `runId, taskId, dispatchId, agent, attempt, status` |
+| `bots-approve` | 回答 Needs、创建/撤销审批规则 | `needId, decision, risk, alwaysAllow, ruleId` |
+| `bots-retry` | 任务重试 | `taskId, attempt, mode` |
+| `bots-cancel` | 取消任务/Run | `runId, taskId, reasonHash` |
+| `bots-notify` | 通知/Webhook 投递失败 | `event, channelId, outboxId` |
+| `bots-secret` | 新增/更新/删除凭据 | `secretId, botId, provider, fingerprint` |
+| `bots-policy` | 修改安全策略 | `policyKey, from?, to?` |
+| `bots-security` | 策略拒绝/越界/令牌失配等 | `code, dispatchId, risk, ruleId` |
+
+### 11.9 宿主插件安全加固（G1 / G2 / G5 / G6）
+
+开发 Bots 期间发现并顺手修复宿主插件系统的既有缺口（基线位置以 `docs/designs/orca-bots/08-security.md` §2.2 为准；合并后以实际代码为准）：
+
+| 编号 | 基线问题 | 修复 |
+| --- | --- | --- |
+| **G1** | `internal/plugins/sidecar.go:239` 用 `os.Environ()` 启动 sidecar，第三方插件继承 `CONSOLE_ENCRYPTION_KEY`、`NEBULA_AUTH_PASSWORD`、各类 `*_TOKEN`/`*_SECRET` | sidecar 子进程改为**环境变量白名单**：仅保留 `PATH/HOME/USER/LOGNAME/SHELL/LANG/LC_*/TERM/TZ/TMPDIR` 等基础项 + 宿主注入的 `NEBULA_PLUGIN_PORT/ID/DIR/TOKEN`、`NEBULA_DATA_DIR`、`NEBULA_API_BASE` 与清单声明的 `env`；显式剔除 `CONSOLE_ENCRYPTION_KEY`、`NEBULA_*KEY*`/`*_TOKEN*`/`*_SECRET*`；单测断言 `cmd.Env` 不含主密钥 |
+| **G2** | `internal/api/plugins.go` 代理注入 `X-Nebula-User-Id: local` 写死，无 principal 概念 | `authContext` 引入操作者 principal，代理改为注入**认证上下文中的真实用户 ID**（无鉴权/禁用测试模式仍回退 `local`）。属于**部分修复**：未实现多用户/RBAC 与 `RequirePerm`，仍为单管理员模型 |
+| **G5** | `internal/plugins/manager_install.go` `DownloadZip` 只校验 scheme/host，可被 URL 安装用来探测/访问内网与回环（SSRF） | 下载前解析目标 IP（含重定向后复检），**拒绝 loopback / private / link-local / unspecified 地址**；仅当显式设置 `NEBULA_PLUGIN_ALLOW_PRIVATE_URL=1`（如离线内网镜像场景）才允许私有地址，生产保持关闭 |
+| **G6** | `internal/plugins/zip.go` `MaxZipEntries=5000` 偏松；`internal/api/ws_terminal.go` WS Upgrader `CheckOrigin: true` | zip 条目上限降到 **2000**；新增的 Bots 实时通道使用 **SSE**（同源 `EventSource`，GET 免 CSRF）而非新开 WS；`/ws/terminal` 的 Origin 校验改为同源检查（Bots 不新增 WS 端点） |
+
+### 11.10 残余风险
+
+- **G4（外部 iframe 同源权限，未修复）**：第三方 iframe 面板仍以 `sandbox="allow-scripts allow-same-origin"` 运行在宿主同源下，可携带用户 Cookie+CSRF 头调用任意 `/api/*` 与插件 API；`permissions` 声明仅为展示，无运行时拦截。**缓解**：只安装来源可信的插件；Bots 作为内置 native 插件运行，不受此路径影响；长期方案是 iframe 改为不透明源 + 宿主按权限 RPC 代理。
+- **G2 部分修复**：无多用户/租户隔离与 Token 细粒度 scopes；`X-Nebula-User-Id` 仅用于归属标注，不是授权依据。
+- **Worker 同 OS 用户**：worker 进程可绕过 CLI 钩子直接读写宿主机文件或外连；v1 依赖 CLI 权限模式（safe/yolo）与部署侧隔离（独立低权限用户、systemd 加固、容器网络限制）。不要把 `yolo` 权限模式用于不可信任务。
+- **Prompt injection**：无法根治，见 §11.7。
+- **策略分类绕过**：编码/别名/脚本解释器（`python -c`、base64）可能规避字符串规则；解释器执行任意代码类命令应归 `high`/`deny`，但分类器不是完备的沙箱。
+- **Worker 令牌泄漏**：令牌通过子进程环境传入，同用户进程理论上可读取该进程环境；通过短 TTL、dispatch 绑定、终态吊销与输出脱敏降低窗口；不要将令牌放入 argv、URL 或日志。
+- **入站 Webhook 非匿名**：v1 的 `POST /webhooks/{hookId}/trigger` 仍需登录态 + 签名校验，外部系统需持有登录会话/API Token 并共享签名 secret；免登录公开回调前缀若在后续版本开放，须额外限流（60/min/hook）、nonce 持久化去重与独立 secret 轮换。
+- **单连接 SQLite**：`wy_*` 与宿主共用 `MaxOpenConns(1)`，恶意/失控的并发写可能导致 `SQLITE_BUSY` 或请求延迟；写事务短小、清理分批。部署上不要对 Bots API 做无上限并发压测/暴露公网。
+- **主密钥单点**：`CONSOLE_ENCRYPTION_KEY` 泄露等同 `wy_secrets` 全部失守，按 §3.2 轮换并重新录入。
+- **实现待验证**：本节加固项（G1/G2/G5/G6 与 `wenyu-bots` 控制点）在代码合并后需以 `scripts/verify-wenyu-security.mjs`、`go test ./internal/plugins/... ./internal/api/... ./internal/wenyubots/... ./internal/agentrt/... -race` 与 `scripts/verify-core.mjs` 复核；若个别加固未随合并落地，应视为基线问题并按 08 设计的修复项补齐。

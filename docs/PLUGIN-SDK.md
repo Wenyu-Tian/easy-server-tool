@@ -356,7 +356,292 @@ echo '<!doctype html><h1>Hello from my-plugin</h1>' > my-plugin/ui/index.html
 
 ---
 
-## 10. 内置插件注册（Go 侧）
+## 10. 内置 native 插件范例：wenyu-bots（Bots）
+
+`wenyu-bots`（包 `internal/wenyubots`，面板「Bots」，仿 Orca 的 Bots / 主聊天 / 项目工作区 / 任务编排面板）是首个**完整使用宿主扩展能力的 native 插件**：它通过 `Deps.DB` 直接读写主库 `wy_*` 表，通过 `Lifecycle` 管理后台引擎，通过 `RegisterPublicAPI` 开放 worker 回调前缀，并通过 `Panel.FullBleed` 占满主区。下文以它为范例说明内置 native 插件的宿主扩展接口；功能与 API 见 [`GO-wenyu.md`](./GO-wenyu.md)，安全见 [`SECURITY.md`](./SECURITY.md)。
+
+> 说明：宿主扩展 API 的签名以 [`WENYU-CONTRACT.md`](./designs/orca-bots/WENYU-CONTRACT.md) §1 为准（由 W01 在 `internal/plugins/builtin/builtin.go`、`internal/plugins/manifest.go`、`internal/plugins/manager.go`、`internal/api/{builtin_db,auth_middleware,server,obs,stub_misc}.go`、`internal/store` 中实现）。现有内置插件（如 `nginx`）无需改动，新字段零值安全。
+
+### 10.1 宿主 `builtin` 扩展接口
+
+```go
+// internal/plugins/builtin/builtin.go（扩展后）
+type Panel struct {
+    ID          string `json:"id"`
+    Title       string `json:"title"`
+    Description string `json:"description,omitempty"`
+    Category    string `json:"category,omitempty"`
+    Icon        string `json:"icon,omitempty"`
+    Type        string `json:"type"`  // "iframe" | "native"
+    Entry       string `json:"entry"`
+    Order       int    `json:"order,omitempty"`
+    FullBleed   bool   `json:"fullBleed,omitempty"` // 仅内置 native 面板允许
+}
+
+// DBHandle 由 internal/api 的 builtinDB 实现（每次调用取当前 *store.Store，备份恢复后自动指向新库）
+type DBHandle interface {
+    ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+    QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+    BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error)
+    Generation() uint64 // 数据库文件被恢复替换后递增
+}
+
+type Deps struct {
+    HostCreds func(id string) (any, error) // 已解密 *models.HostRecord
+    Audit     func(typ, message, hostID, hostName string, meta map[string]any)
+    DataDir   string
+    Version   string
+    DB        DBHandle                  // 新增：主库句柄（单连接，短事务）
+    BaseURL   string                    // 新增：http://127.0.0.1:<port>（worker 回调基址）
+    Runtime   any                       // 新增：可选，由插件断言
+    Events    func(kind string, payload any) // 新增：可选，宿主事件回调
+}
+
+type Lifecycle struct {
+    Start   func(ctx context.Context, d Deps) error
+    Stop    func(ctx context.Context) error
+    Refresh func(ctx context.Context) error
+    Health  func() map[string]any
+}
+func RegisterLifecycle(id string, lc Lifecycle)
+func LifecycleStart(ctx context.Context, id string) error // 未注册返回 nil
+func LifecycleStop(ctx context.Context, id string) error
+func LifecycleStopAll(ctx context.Context)
+func LifecycleRefresh(ctx context.Context)
+func LifecycleHealth(id string) map[string]any
+
+func RegisterPublicAPI(pluginID, prefix string, guard func(*http.Request) bool)
+func PublicAPIAllowed(r *http.Request) (pluginID string, ok bool) // 路径匹配 prefix 且 guard(r) 为真
+```
+
+- **`Deps.DB` / `Generation()`**：`internal/api/builtin_db.go` 的 `builtinDB` 实现 `DBHandle`，每次调用 `s.DB.DB`（恢复后自动换到新库）；`store.Store.Generation()` 在 `RestoreBackup` 成功后递增。插件不应缓存 `*sql.DB` 指针，而应每次用 `a.db` 并在 `schemaGen != a.db.Generation()` 时重跑幂等 schema（`ensureSchema`）。
+- **`Deps.BaseURL`**：由 `initPlugins` 注入 `fmt.Sprintf("http://127.0.0.1:%d", cfg.Port)`；插件用它拼 worker 回调前缀 `BaseURL + "/api/plugins/wenyu-bots/api"`（注入子进程的 `WENYU_API`）。
+- **`Deps.Runtime` / `Deps.Events`**：可选扩展点（如跨插件事件、宿主运行期对象）；使用前必须类型断言并容错（`nil` 安全）。
+- **注入时机**：`builtin.SetDeps` 由 `api.New` 调用；`RegisterNative` 的工厂 `func(Deps) http.Handler` 在 deps 就绪后（或注册时立即）调用。因此依赖 `Deps` 的插件应在工厂里创建实例并保存到包级变量，Lifecycle 回调再使用该实例，不要在 `init()` 里调用 `GetDeps()`。
+
+### 10.2 注册范例（`internal/wenyubots/builtin.go`）
+
+```go
+package wenyubots
+
+const PluginID = "wenyu-bots"
+const WorkerTokenHeader = "X-Wenyu-Worker-Token"
+const WorkerTokenPrefix = "wy_"
+
+var (
+    instanceMu sync.Mutex
+    instance   *App
+)
+
+func init() {
+    builtin.Register(builtin.Definition{
+        ID: "wenyu-bots", Name: "Bots", Version: "1.0.0",
+        Description: "仿 Orca 的 Bots / 主聊天 / 项目与工作区面板：多 bot 会话、任务编排、Needs you 待办与运行状态。",
+        Author: "Nebula Console", Icon: "Bot", Color: "#22d3ee", Category: "ai",
+        Permissions: []string{"hosts:read", "api:proxy", "notifications", "ssh:exec", "bots:admin"},
+        Backend: &builtin.Backend{Mode: "native"},
+        Contributes: builtin.Contributes{
+            Panels: []builtin.Panel{{
+                ID: "wenyu-bots", Title: "Bots", Icon: "Bot", Type: "native", Entry: "WenyuBotsPanel",
+                Order: 72, Category: "extension", Description: "多 bot 会话 · 项目工作区 · 任务编排 · Needs you",
+                FullBleed: true,
+            }},
+        },
+    })
+    builtin.RegisterNative(PluginID, func(deps builtin.Deps) http.Handler {
+        a := NewApp(deps)
+        instanceMu.Lock()
+        instance = a
+        instanceMu.Unlock()
+        return a
+    })
+    builtin.RegisterLifecycle(PluginID, builtin.Lifecycle{
+        Start:   func(ctx context.Context, d builtin.Deps) error { return currentApp().Start(ctx) },
+        Stop:    func(ctx context.Context) error { return currentApp().Stop(ctx) },
+        Refresh: func(ctx context.Context) error { return currentApp().Refresh(ctx) },
+        Health:  func() map[string]any { return currentApp().Health() },
+    })
+    builtin.RegisterPublicAPI(PluginID, "/api/plugins/wenyu-bots/api/worker/", func(r *http.Request) bool {
+        return r.Header.Get(WorkerTokenHeader) != ""
+    })
+}
+```
+
+宿主以 `internal/api/wenyubots_builtin.go` 一行空白 import 链接该包：
+
+```go
+package api
+
+import _ "github.com/nebula-console/nebula/internal/wenyubots"
+```
+
+### 10.3 Lifecycle 语义
+
+插件管理器（`internal/plugins/manager.go`）对**内置且无 sidecar** 的条目调用生命周期钩子（锁外执行）：
+
+| 钩子 | 触发时机 | `wenyu-bots` 实现 |
+| --- | --- | --- |
+| `Start(ctx, deps)` | `StartAllAsync` 对已启用内置插件、`Enable`、`Restart`（先 Stop 再 Start）；宿主 `rootCtx` 可取消 | `ensureSchema` → 构造 `bus`/`policy`/`secrets` → `engine.Start(ctx)`（调度循环 + `Recover()` 孤儿清理）→ `startBackground(ctx)`（needs 过期 ticker + outbox pump） |
+| `Stop(ctx)` | `Disable`、`Restart`、`StopAll`（`Shutdown()` 先调 `LifecycleStopAll`，3s 超时）、宿主取消 `rootCtx` | `engine.Stop` + `bus.Close`（结束所有 SSE 连接）+ `cancel`；幂等 |
+| `Refresh(ctx)` | 备份恢复后 `resetCachesAfterRestore()` 调用 `LifecycleRefresh` | 比较 `db.Generation()` 重跑幂等 schema、`engine.Recover()`、`bus.Publish` snapshot 让前端全量刷新 |
+| `Health()` | `GET /api/plugins/{id}/health`（或 `GET /api/plugins` 的 `Health` 合并） | 返回 `{ok, schemaVersion, sseClients, ...}`；宿主合并进返回 map，`ok` 取 `lc["ok"]` |
+
+约定：
+
+- 所有钩子必须**幂等**且对未初始化实例安全（返回中文错误或 `503`，不 panic）；`Health()` 在未启动/已停止时返回 `{ok:false, ...}`。
+- 未注册 `Lifecycle` 的插件在 `LifecycleStart/Stop/Refresh` 时返回 `nil`（兼容现有 9 个内置插件）。
+- 禁用插件后其 native API 经宿主代理返回 `409`；启用后 `Start` 重新拉起引擎，数据仍在 `nebula.db`。
+- 关闭宿主时 `Shutdown()` 在 `httpSrv.Shutdown` 之前调用 `LifecycleStopAll(ctx 3s)`，保证 SSE/worker 进程组不会拖满关停超时。
+
+### 10.4 RegisterPublicAPI 与 worker 回调
+
+worker（`claude`/`codex`/`shell` 子进程）无法携带浏览器 Cookie/CSRF 头，因此本插件在 `authWrap` 中开一个精确前缀的免登录通道，但**令牌校验始终在 handler 内完成**：
+
+```go
+// builtin.go：前缀精确到 /worker/，且仅当请求带 worker 令牌头时才命中 guard
+builtin.RegisterPublicAPI(PluginID, "/api/plugins/wenyu-bots/api/worker/", func(r *http.Request) bool {
+    return r.Header.Get(WorkerTokenHeader) != ""
+})
+
+// internal/api/auth_middleware.go authWrap（步骤 4 之前）
+if _, ok := builtin.PublicAPIAllowed(r); ok {
+    next.ServeHTTP(w, r) // handler 自验 worker 令牌
+    return
+}
+```
+
+```go
+// internal/wenyubots/worker_auth.go（handler 内强制校验）
+func (a *App) authWorker(r *http.Request) (dispatchID string, token string, ok bool) {
+    tok := r.Header.Get(WorkerTokenHeader)
+    if !strings.HasPrefix(tok, WorkerTokenPrefix) {
+        return "", "", false
+    }
+    sum := sha256.Sum256([]byte(tok))
+    // 查 wy_dispatches.token_hash，subtle.ConstantTimeCompare 比较；
+    // 要求 status IN ('starting','running') 且 token_expires_at 未过期
+    ...
+}
+```
+
+- 路径在插件 handler 中看到的仍是去前缀后的 `/worker/heartbeat`、`/worker/report` 等；不匹配前缀的请求继续走 `authWrap` 正常鉴权，`PublicAPIAllowed` 返回 false 时未登录访问返回 401。
+- **`NEBULA_AUTH_DISABLED=1` 时 guard 仍不影响语义**：handler 的令牌校验不依赖 `s.auth`，测试环境同样不能无令牌调用 `/worker/*`。
+- 公开前缀只有 `/worker/`；`/runs`、`/needs`、`/secrets`、`/approvals`、`/security` 等其他端点始终要求 Cookie/Bearer，worker 令牌不能用于它们。
+
+### 10.5 FullBleed 面板与 ConsoleShell 渲染
+
+`Panel.FullBleed` 仅允许**内置且 `type: "native"`** 的面板使用；第三方 manifest 或 iframe 面板声明 `fullBleed: true` 在 `ValidateManifest` 返回 `400`（`PanelSpec` 新增 `FullBleed bool json:"fullBleed,omitempty"`）。
+
+- 前端 `PluginPanelSpec` 增加 `fullBleed?: boolean`；`ConsoleShell` 计算 `const fullBleed = Boolean(activePluginPanel?.fullBleed)`。
+- 当 `fullBleed` 且桌面 `lg+` 时（`view === "plugin-panel:wenyu-bots:wenyu-bots"`）：
+  - 宿主原有 300px 主机侧栏隐藏，改为 **48px rail** 形态（复用 `sidebarRail` 分支），rail 上新增按钮 `btn-host-sidebar-open`（`PanelLeftOpen` 图标）；
+  - 点击该按钮打开宿主主机侧栏**抽屉**（`hostRailOpen`，宽 300px 可关闭，内部渲染 `<Sidebar />`）；
+  - 主区容器 `p-0`，面板组件占满 `h-full min-h-0`（Bots 自己的 `bots-rail` 默认 320px + 右侧详情区）。
+- 移动端保持不变：`<=1024px` 由面板自身处理左栏抽屉，`<=640px` 主区全屏 + `bots-mobile-back`。
+- `onNavigate`、`onOpenHost` 经 `PluginPanelHost` 透传给 native 面板（`WenyuBotsPanel` 可跳转到宿主文件/终端视图或打开主机终端）；顶栏铃铛在 `pluginPanels` 含 `wenyu-bots` 时用 `useWenyuState()` 显示 `needsYou` 计数红点并跳转 Bots 视图。
+- 面板元数据：`Category: "extension"`、`Order: 72`、`Icon: "Bot"`、`Color: "#22d3ee"`；Hub 卡片 key `hub-card-plugin-panel:wenyu-bots:wenyu-bots`，`PLUGIN_PANEL_DEFAULTS["wenyu-bots"]`、`PLUGIN_ICONS.Bot`、`CommandPalette` 图标表需同步补 `Bot`。
+
+### 10.6 新权限标签
+
+`internal/plugins/manifest.go` 的 `PermissionLabels`（白名单）与 `components/plugins/types.ts` 的 `PERMISSION_LABELS` 同步新增：
+
+| 权限 | 后端标签 | 说明 |
+| --- | --- | --- |
+| `ssh:exec` | 远程 SSH 执行命令 | 通过宿主在已保存主机执行命令（强于 `hosts:read`） |
+| `hosts:write` | 修改主机记录 | 预留 |
+| `bots:read` | 读取 Bots 数据 | 读 bot/chat/run/task/needs/logs（脱敏后） |
+| `bots:write` | 创建/修改 Bots 数据 | 建/改 bot、项目、工作区等 |
+| `bots:run` | 触发 Bot 运行 | 发起/取消/重试 run |
+| `bots:approve` | 审批 Bot 权限请求 | 回答 Needs、管理审批规则 |
+| `bots:secrets` | 管理 Bot 凭据 | 只写/列掩码，永不读明文 |
+| `bots:admin` | Bots 插件完整管理权限 | 以上 `bots:*` 的完整管理标签 |
+
+`wenyu-bots` 声明 `["hosts:read","api:proxy","notifications","ssh:exec","bots:admin"]`。注意：v1 权限仍为**声明式**（用于 UI 展示与安装审阅），宿主不做运行时拦截；实际访问控制由登录态、策略引擎、worker 令牌与内置插件身份保证。外部插件声明 `bots:*` 不获得内置插件能力。
+
+### 10.7 native handler 中的 SSE
+
+Bots 面板的实时推送走 SSE（`GET /api/plugins/wenyu-bots/api/events`），不用 WebSocket（避免 `CheckOrigin` 问题并复用 Cookie GET 免 CSRF）。宿主 `apiJSONWriter` 实现了 `Flush()` 与 `Unwrap()`，native handler 应通过 `http.ResponseController` 获取 Flusher（兼容包装 writer）：
+
+```go
+func (a *App) handleEvents(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+    w.Header().Set("Cache-Control", "no-cache")
+    w.Header().Set("Connection", "keep-alive")
+    w.Header().Set("X-Accel-Buffering", "no")
+
+    rc := http.NewResponseController(w)
+    if _, err := io.WriteString(w, "retry: 3000\n\n"); err != nil {
+        return
+    }
+    if err := rc.Flush(); err != nil {
+        writeErr(w, 500, "当前连接不支持流式响应")
+        return
+    }
+    ch, cancel := a.bus.Subscribe()
+    defer cancel()
+    for {
+        select {
+        case ev, ok := <-ch:
+            if !ok { return } // 慢客户端被总线踢出，浏览器会自动重连并带 Last-Event-ID
+            fmt.Fprintf(w, "id: %d\nevent: %s\ndata: %s\n\n", ev.Seq, ev.Kind, mustJSON(ev))
+            if rc.Flush() != nil { return }
+        case <-r.Context().Done():
+            return
+        }
+    }
+}
+```
+
+- `bus.Publish` 非阻塞：订阅者 chan 容量 64，满则标记 lag 并关闭该订阅；重连后按 `Last-Event-ID` 从 `wy_events` 回放（最多 512 条），若 seq 跳号先发 `event: resync` + `data: {"seq":<latest>}` 让前端补拉快照。
+- 每 15s 写 `: ping\n\n` 注释保活；每个连接 `defer cancel()` 并递减 `sseClients`（`Health()` 可观测）。
+- 浏览器端检测到 45s 无帧或 `onerror` 时降级为 5s `GET /sidebar`（`If-None-Match` → 304）轮询。
+
+### 10.8 路由与前缀约定
+
+- 宿主路径：`ANY /api/plugins/wenyu-bots/api/{path...}` 经 `handlePluginAPIProxy`：若插件为内置或 `mode == "native"`，取 `builtin.NativeHandler(id)`，剥去 `/api/plugins/wenyu-bots/api` 前缀后交给 handler（`.../api` → `/`），并注入 `X-Nebula-Plugin-Id`、`X-Nebula-User-Id`；查询串、方法、请求体原样透传。
+- handler 内部使用 `http.NewServeMux()` 注册**相对路径**（Go 1.22 方法+路径模式）：
+
+```go
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    mux := http.NewServeMux()
+    a.registerCore(mux)     // /sidebar /events /bots... /chats... /messages... /projects /workspaces /search /settings /doctor
+    a.registerEngine(mux)   // /runs /tasks /dispatches
+    a.registerNeeds(mux)    // /needs /items /notify /worker/*
+    a.registerSecurity(mux) // /secrets /approvals /policy /security/policy /webhooks
+    mux.ServeHTTP(w, r)
+}
+```
+
+  未命中返回 `404 {"error":"接口不存在"}`；`GET /` 返回 `{plugin:"wenyu-bots",version:"1.0.0",endpoints:[...]}`。所有错误为 `{"error":"中文"}`, 请求体用 `decodeJSON` 限制 1MB（worker `report` ≤256KB、入站 webhook ≤64KB），响应带 `Cache-Control: no-store`。
+- 前缀不匹配 `wenyu-bots` 的插件请求不会进入本 handler。
+
+### 10.9 测试
+
+```bash
+# 单元测试（无需真实 CLI / SSH / 外网；-race）
+go test -race ./internal/wenyubots/... ./internal/agentrt/...
+go test -race ./internal/plugins/... ./internal/api/... ./internal/store/...
+
+# 端到端验证脚本（自动发现，独立端口 + 临时 DATA_DIR + NEBULA_AUTH_DISABLED=1）
+node scripts/verify-wenyu.mjs              # 3091 注册/CRUD/SSE/编排/Needs/通知/webhook/审计/鉴权
+node scripts/verify-wenyu-data.mjs         # 3092 wy_* schema / 备份恢复 / FTS / ETag / 洁净数据目录
+node scripts/verify-wenyu-runtime.mjs      # 3093 internal/agentrt 超时/取消/env 白名单/脱敏/doctor
+node scripts/verify-wenyu-security.mjs     # 3094 秘密/策略/审批/worker 令牌/webhook HMAC/CSRF
+node scripts/verify-wenyu-ui.mjs           # 3430 Playwright 真实浏览器 + 4 档响应式 + 截图
+node scripts/verify-all.mjs --only=wenyu,wenyu-data,wenyu-runtime,wenyu-security
+```
+
+测试要点与可复用模式：
+
+- **无宿主依赖的 handler 单测**：用 `httptest.NewRecorder()` + `App.ServeHTTP`；注入一个内存/临时 SQLite 的假 `builtin.DBHandle`（`Generation()` 可手控递增以测试 `Refresh`），不需要启动完整宿主。
+- **公开前缀守卫单测**：在 `internal/plugins` / `internal/api` 测试 `RegisterPublicAPI` + `PublicAPIAllowed`：带 `X-Wenyu-Worker-Token` 命中 guard 放行，无头 → 401；未知前缀不匹配。
+- **FullBleed 校验单测**：`ValidateManifest` 对内置 native + `fullBleed:true` 通过；第三方 manifest / iframe 面板 + `fullBleed:true` → 400 中文错误。
+- **SSE**：用 `httptest.NewServer`（真实 Flusher）验证首帧 `retry: 3000`、事件 `id:` 顺序、`Last-Event-ID` 回放与 `: ping`；用 `ResponseController` 避免直接类型断言 `http.Flusher` 在包装 writer 下失败。
+- **UI**：沿用 `scripts/verify-plugins-ui.mjs` 的 `findChromium` / `attachPageListeners`（console error / pageerror / failedRequests），截图输出到 `docs/screenshots/wenyu/`；测试用 `shell` agent 与假 worker，不依赖 `claude`/`codex`。
+
+---
+
+## 11. 内置插件注册（Go 侧）
 
 内置插件编译进二进制，通过 `internal/plugins/builtin` 注册（在插件包自己的 `init()` 中调用，并由 `internal/api` 以空白 import 链接）：
 
@@ -396,7 +681,7 @@ API：
 
 ---
 
-## 11. 限制与注意事项
+## 12. 限制与注意事项
 
 - 插件与宿主同用户运行；Sidecar 可执行任意命令（受 `command[0]` 白名单/相对路径约束，但脚本内容不受限）。
 - 插件工具仅支持 `npm` / `nvm` / `apt` 三种安装方式，且 `bin`、`versionCmd`、`pkg` 受严格字符集限制；不支持自定义安装脚本（避免在远端主机执行任意命令）。
