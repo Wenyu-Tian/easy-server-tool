@@ -13,6 +13,7 @@ import {
   ArrowDown,
   ArrowUp,
   BarChart3,
+  Bot,
   Boxes,
   CalendarClock,
   Cloud,
@@ -210,11 +211,13 @@ const PLUGIN_PANEL_DEFAULTS: Record<string, { title?: string; desc: string; cate
   "docker-manager": { desc: "容器 / 镜像 / 网络 / 卷 可视化管理", category: "web", color: "#f472b6", icon: Container },
   "database-manager": { desc: "PostgreSQL / MySQL · SQL 控制台 · 备份", category: "data", color: "#22d3ee", icon: Database },
   "monitor-center": { title: "监控告警", desc: "指标趋势 · 阈值规则 · Webhook 通知", category: "monitor", color: "#a78bfa", icon: Activity },
+  "wenyu-bots": { title: "Bots", desc: "多 bot 会话 · 项目工作区 · 任务编排 · Needs you", category: "extension", color: "#22d3ee", icon: Bot },
 };
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Activity,
   BarChart3,
+  Bot,
   Boxes,
   CalendarClock,
   Cloud,

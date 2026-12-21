@@ -21,6 +21,8 @@ export interface NativePanelProps {
   hosts?: HostPublic[];
   hostId?: string;
   onNotify?: (msg: string, type?: "info" | "success" | "error") => void;
+  onNavigate?: (view: string) => void;
+  onOpenHost?: (hostId: string) => void;
   onOpenPluginPanel?: (pluginId: string, panelId?: string) => void;
 }
 
@@ -106,6 +108,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
   CronManagerPanel: lazyNative<NativePanelProps>("CronManagerPanel", () =>
     import("@/components/panels/cronmgr/CronManagerPanel").then((m) => ({
       default: m.CronManagerPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
+  WenyuBotsPanel: lazyNative<NativePanelProps>("WenyuBotsPanel", () =>
+    import("@/components/panels/wenyubots/WenyuBotsPanel").then((m) => ({
+      default: m.WenyuBotsPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
 };

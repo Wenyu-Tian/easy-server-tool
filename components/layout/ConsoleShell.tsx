@@ -5,6 +5,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Bot,
   Boxes,
   CalendarClock,
   Check,
@@ -28,6 +29,7 @@ import {
   Sparkles,
   Terminal,
   Wand2,
+  X,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -79,6 +81,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ensureUiPrefsLoaded, flushUiPrefsSave, getUiPref, setUiPref } from "@/lib/ui-prefs";
+import { ensureWenyuSync, requestWenyuFocus, useWenyuState } from "@/lib/panels/wenyubots/store";
 
 export type ViewKey =
   | "hub"
@@ -141,6 +144,7 @@ function isViewKey(v: unknown): v is ViewKey {
 const PLUGIN_ICONS: Record<string, LucideIcon> = {
   Activity,
   BarChart3,
+  Bot,
   Boxes,
   CalendarClock,
   Container,
@@ -355,6 +359,8 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const [tabs, setTabs] = React.useState<TerminalTab[]>([]);
   const [activeTabId, setActiveTabId] = React.useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
+  /** Bots 全宽面板在桌面端折叠宿主侧栏后，点击 rail 按钮打开的主机侧栏抽屉 */
+  const [hostRailOpen, setHostRailOpen] = React.useState(false);
   const [wsConnected, setWsConnected] = React.useState(true);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [terminalBroadcast, setTerminalBroadcast] = React.useState(false);
@@ -368,6 +374,8 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   // 已启用插件贡献的面板（动态导航）
   const [pluginPanels, setPluginPanels] = React.useState<PanelContribution[]>([]);
   const [pluginPanelsLoaded, setPluginPanelsLoaded] = React.useState(false);
+  // Bots 面板状态（未安装/禁用时仅为初始空状态；Hook 必须无条件调用）
+  const wenyuState = useWenyuState();
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
   const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
@@ -469,6 +477,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     setView(next);
     setViewRestored(true);
     setMobileNavOpen(false);
+    setHostRailOpen(false);
     if (next !== "terminal") setFocusMode(false);
   }, []);
 
@@ -783,11 +792,62 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     setViewRestored(true);
   }, [pendingPluginLastView, pluginPanelsLoaded, pluginPanels]);
 
-  // 视图变化时持久化 lastView（恢复完成前不写入）
+  /* ---------------- 深度链接 ?view=<viewKey>（优先于 lastView，恢复完成后生效） ---------------- */
+  const [pendingDeepLinkView, setPendingDeepLinkView] = React.useState<ViewKey | null>(null);
+  const deepLinkRead = React.useRef(false);
   React.useEffect(() => {
-    if (!viewRestored) return;
+    if (!viewRestored || pendingPluginLastView || deepLinkRead.current) return;
+    deepLinkRead.current = true;
+    let raw: string | null = null;
+    try {
+      raw = new URLSearchParams(window.location.search).get("view");
+    } catch {
+      raw = null;
+    }
+    if (!raw || !isViewKey(raw)) return;
+    const parsed = parsePluginPanelView(raw);
+    if (parsed) {
+      // 插件面板需要等待贡献列表加载后校验是否存在
+      setPendingDeepLinkView(raw);
+      return;
+    }
+    setView(raw);
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch {
+      /* ignore */
+    }
+  }, [viewRestored, pendingPluginLastView]);
+
+  React.useEffect(() => {
+    if (!pendingDeepLinkView || !pluginPanelsLoaded) return;
+    const parsed = parsePluginPanelView(String(pendingDeepLinkView));
+    const exists = Boolean(parsed && pluginPanels.some((p) => p.pluginId === parsed.pluginId && p.id === parsed.panelId));
+    if (exists) setView(pendingDeepLinkView);
+    setPendingDeepLinkView(null);
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch {
+      /* ignore */
+    }
+  }, [pendingDeepLinkView, pluginPanelsLoaded, pluginPanels]);
+
+  /* ---------------- Wenyu Bots：存在面板时确保 SSE/轮询同步（供顶栏铃铛显示未处理数） ---------------- */
+  const hasWenyuPanel = pluginPanels.some((p) => p.pluginId === "wenyu-bots");
+  React.useEffect(() => {
+    if (!hasWenyuPanel) return;
+    try {
+      ensureWenyuSync();
+    } catch {
+      /* 插件禁用或同步初始化失败时静默 */
+    }
+  }, [hasWenyuPanel]);
+
+  // 视图变化时持久化 lastView（恢复完成前不写入；待处理的 ?view= 深链解析前也不写入）
+  React.useEffect(() => {
+    if (!viewRestored || pendingDeepLinkView || pendingPluginLastView) return;
     if (getUiPref<string>("lastView", "") !== view) setUiPref("lastView", view);
-  }, [view, viewRestored]);
+  }, [view, viewRestored, pendingDeepLinkView, pendingPluginLastView]);
 
   React.useEffect(() => {
     void fetchPluginPanels();
@@ -1067,7 +1127,27 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     testId: "",
   };
   const hideChrome = view === "terminal" && focusMode;
-  const sidebarRail = view === "terminal" && !hideChrome && terminalLayout.sidebarCollapsed;
+  // 全宽面板（如 Bots）：桌面端折叠宿主侧栏为 48px 轨道，主区去除内边距占满工作区
+  const fullBleedPanel = Boolean(activePluginPanel?.fullBleed);
+  const isWenyuView = Boolean(pluginPanelMatch && pluginPanelMatch.pluginId === "wenyu-bots");
+  const fullBleedActive = isWenyuView && fullBleedPanel;
+  const sidebarRail =
+    (view === "terminal" && !hideChrome && terminalLayout.sidebarCollapsed) || (isWenyuView && fullBleedPanel);
+
+  // 离开 Bots 全宽视图 / 进入专注模式时自动关闭主机抽屉
+  React.useEffect(() => {
+    if (!fullBleedActive || hideChrome) setHostRailOpen(false);
+  }, [fullBleedActive, hideChrome]);
+
+  // Escape 关闭主机抽屉
+  React.useEffect(() => {
+    if (!hostRailOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHostRailOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hostRailOpen]);
 
   // 浏览器标签关闭/刷新时尽量优雅断开远程会话
   React.useEffect(() => {
@@ -1186,6 +1266,44 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     [hosts, openNewTerminalTab, duplicateTab, closeTab, closeTabsWhere, openFilesForHost, runForHost, openSoftwareForHost],
   );
 
+  /* ---------------- 共享侧栏 props（桌面常驻侧栏与 Bots 全宽模式的主机抽屉复用同一份） ---------------- */
+  const desktopSidebarProps = {
+    hosts,
+    loading: loadingHosts,
+    error: loadError,
+    selectedHostId: validSelectedHostId,
+    openHostIds,
+    testingIds,
+    onSelectHost: (h: HostPublic) => setSelectedHostId(h.id),
+    onConnect: openTerminal,
+    onFiles: (h: HostPublic) => openFilesForHost(h.id),
+    onTest: (h: HostPublic) => void testHost(h),
+    onEdit: (h: HostPublic) => {
+      setEditingHost(h);
+      setDialogOpen(true);
+    },
+    onDelete: (h: HostPublic) => setDeleteTarget(h),
+    onHostContextMenu: hostContextMenu,
+    onAdd: openNewHostDialog,
+    onRetry: () => void fetchHosts(),
+    onRefresh: () => {
+      void fetchHosts(true);
+      toast.success("主机列表已刷新");
+    },
+    onImportHosts: () => {
+      setMobileNavOpen(false);
+      setImportHostsOpen(true);
+    },
+    onExportHosts: () => {
+      setMobileNavOpen(false);
+      setExportHostsOpen(true);
+    },
+    onImportBackup: () => {
+      setMobileNavOpen(false);
+      setImportBackupOpen(true);
+    },
+  };
+
   /* ---------------- 渲染 ---------------- */
   return (
     <TooltipProvider delayDuration={300}>
@@ -1216,6 +1334,23 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
           authUser={auth?.userName ?? null}
           onLogout={auth?.onLogout}
           onSignedOut={auth?.onSignedOut}
+          notificationCount={
+            hasWenyuPanel
+              ? (wenyuState.snapshot?.counts?.needsYou ?? wenyuState.needs.filter((n: { status?: string }) => n.status === "pending").length)
+              : 0
+          }
+          onNotificationsClick={
+            hasWenyuPanel
+              ? () => {
+                  try {
+                    requestWenyuFocus({ tab: "needs" } as never);
+                  } catch {
+                    /* 面板未挂载时仍可导航，焦点请求失败静默 */
+                  }
+                  navigate(pluginPanelViewKey("wenyu-bots", "wenyu-bots"));
+                }
+              : undefined
+          }
         />
         )}
 
@@ -1223,16 +1358,33 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
           {/* 侧栏（桌面常驻；终端视图可折叠为窄条，专注模式隐藏） */}
           {!hideChrome && sidebarRail && (
             <div className="hidden w-12 shrink-0 flex-col items-center gap-3 border-r border-[rgba(148,178,255,0.1)] bg-[#070c1a]/85 py-3 backdrop-blur-xl lg:flex" data-testid="sidebar-rail">
-              <button
-                type="button"
-                onClick={() => toggleSidebarCollapsed()}
-                data-testid="btn-sidebar-rail-expand"
-                aria-label="展开主机侧栏 (Alt+B)"
-                title="展开主机侧栏 (Alt+B)"
-                className="flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-              >
-                <PanelLeftOpen className="size-4" />
-              </button>
+              {fullBleedActive ? (
+                <button
+                  type="button"
+                  onClick={() => setHostRailOpen((v) => !v)}
+                  data-testid="btn-host-sidebar-open"
+                  aria-label="展开主机侧栏"
+                  aria-expanded={hostRailOpen}
+                  title="展开主机侧栏"
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60",
+                    hostRailOpen && "bg-cyan-400/15 text-cyan-100",
+                  )}
+                >
+                  <PanelLeftOpen className="size-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => toggleSidebarCollapsed()}
+                  data-testid="btn-sidebar-rail-expand"
+                  aria-label="展开主机侧栏 (Alt+B)"
+                  title="展开主机侧栏 (Alt+B)"
+                  className="flex size-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-cyan-400/15 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                >
+                  <PanelLeftOpen className="size-4" />
+                </button>
+              )}
               <span className="h-px w-6 bg-[rgba(148,178,255,0.12)]" aria-hidden />
               <span className="mono flex flex-col items-center gap-1 text-[10px] text-slate-500" title={`${hosts.length} 台主机 · ${onlineCount} 在线`}>
                 <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
@@ -1242,42 +1394,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
           )}
           {!hideChrome && !sidebarRail && (
             <div className="hidden w-[300px] shrink-0 lg:block">
-              <Sidebar
-                hosts={hosts}
-                loading={loadingHosts}
-                error={loadError}
-                selectedHostId={validSelectedHostId}
-                openHostIds={openHostIds}
-                testingIds={testingIds}
-                onSelectHost={(h) => setSelectedHostId(h.id)}
-                onConnect={openTerminal}
-                onFiles={(h) => openFilesForHost(h.id)}
-                onTest={(h) => void testHost(h)}
-                onEdit={(h) => {
-                  setEditingHost(h);
-                  setDialogOpen(true);
-                }}
-                onDelete={(h) => setDeleteTarget(h)}
-                onHostContextMenu={hostContextMenu}
-                onAdd={openNewHostDialog}
-                onRetry={() => void fetchHosts()}
-                onRefresh={() => {
-                  void fetchHosts(true);
-                  toast.success("主机列表已刷新");
-                }}
-                onImportHosts={() => {
-                  setMobileNavOpen(false);
-                  setImportHostsOpen(true);
-                }}
-                onExportHosts={() => {
-                  setMobileNavOpen(false);
-                  setExportHostsOpen(true);
-                }}
-                onImportBackup={() => {
-                  setMobileNavOpen(false);
-                  setImportBackupOpen(true);
-                }}
-              />
+              <Sidebar {...desktopSidebarProps} />
             </div>
           )}
 
@@ -1447,7 +1564,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
               </nav>
             )}
 
-            <div className={cn("min-h-0 flex-1", hideChrome ? "p-0" : "p-3 sm:p-4")} data-testid="workspace">
+            <div className={cn("min-h-0 flex-1", hideChrome || fullBleedActive ? "p-0" : "p-3 sm:p-4")} data-testid="workspace">
               {!viewRestored && (
                 <div className="h-full min-h-[320px] overflow-hidden" data-testid="workspace-restoring" aria-busy="true">
                   <PanelLoading label="工作区" />
@@ -1631,6 +1748,13 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                     onNavigate={(v) => {
                       if (isViewKey(v)) navigate(v);
                     }}
+                    onOpenHost={(hostId) => {
+                      const h = hosts.find((x) => x.id === hostId);
+                      setMobileNavOpen(false);
+                      setHostRailOpen(false);
+                      if (h) openTerminal(h);
+                      else toast.error("未找到主机");
+                    }}
                     onOpenPluginPanel={(pluginId, panelId) => {
                       void fetchPluginPanels();
                       navigate(pluginPanelViewKey(pluginId, panelId || pluginId));
@@ -1650,6 +1774,34 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
             </div>
           </main>
         </div>
+
+        {/* Bots 全宽模式：桌面端主机侧栏抽屉（由 48px rail 的 btn-host-sidebar-open 打开） */}
+        {hostRailOpen && fullBleedActive && !hideChrome && (
+          <div className="fixed inset-0 z-[55] hidden lg:block" role="dialog" aria-modal="true" aria-label="主机侧栏" data-testid="host-rail-drawer">
+            <div
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+              onClick={() => setHostRailOpen(false)}
+              data-testid="host-rail-backdrop"
+            />
+            <div className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] animate-slide-in-right">
+              <div className="relative h-full">
+                <button
+                  type="button"
+                  onClick={() => setHostRailOpen(false)}
+                  data-testid="btn-host-sidebar-close"
+                  aria-label="关闭主机侧栏"
+                  title="关闭主机侧栏"
+                  className="absolute left-full top-3 z-20 ml-2 flex size-8 items-center justify-center rounded-lg border border-[rgba(148,178,255,0.14)] bg-[#070c1a]/90 text-slate-400 transition-colors hover:border-cyan-400/40 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+                >
+                  <X className="size-3.5" />
+                </button>
+                <div className="h-full" onClick={(e) => e.stopPropagation()}>
+                  <Sidebar {...desktopSidebarProps} />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 移动端抽屉侧栏 */}
         {mobileNavOpen && !hideChrome && (

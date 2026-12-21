@@ -11,6 +11,8 @@ export interface PluginPanelSpec {
   type: "iframe" | "native";
   entry: string;
   order?: number;
+  /** 仅内置 native 面板可用：渲染时隐藏宿主侧栏（折叠为窄条）并去除主区内边距，占满整个工作区 */
+  fullBleed?: boolean;
 }
 
 export interface PluginToolBrief {
@@ -133,6 +135,13 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "ssh:exec": "远程 SSH 执行",
   "host:read": "读取主机",
   "audit:write": "写入审计",
+  "hosts:write": "修改主机记录",
+  "bots:read": "读取 Bots 数据",
+  "bots:write": "写入 Bots 数据",
+  "bots:run": "触发 Bot 运行",
+  "bots:approve": "审批 Bot 请求",
+  "bots:secrets": "管理 Bot 凭据",
+  "bots:admin": "Bots 管理",
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
