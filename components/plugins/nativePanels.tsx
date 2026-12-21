@@ -103,6 +103,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.DatabaseManagerPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  CronManagerPanel: lazyNative<NativePanelProps>("CronManagerPanel", () =>
+    import("@/components/panels/cronmgr/CronManagerPanel").then((m) => ({
+      default: m.CronManagerPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {
