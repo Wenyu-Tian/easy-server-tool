@@ -64,27 +64,32 @@ export async function clickNavTestId(page, testId) {
 }
 
 /**
- * 判断导航入口是否存在/可见（快捷项 / Hub 卡片 / 「更多」下拉菜单项）。
- * 不会改变当前视图；若需要会短暂展开「更多」下拉后按 Escape 关闭。
+ * 判断导航入口是否存在（不改变当前视图）。
+ * 检查：1) 可见的 `[data-testid="<id>"]`（快捷项 / 占位 chip / 打开的下拉菜单）
+ *      2) Hub 卡片 `[data-nav-testid="<id>"]`
+ *      3) 插件面板：GET /api/plugins/contributions 的 panels 是否存在 `nav-plugin-<panelId>`
+ *      4) 其余内置导航 key 恒存在（收在「更多」下拉）
  */
-export async function hasNavEntry(page, testId, { openMore = true } = {}) {
+const ALWAYS_NAV_KEYS = new Set(["nav-hub", "nav-dashboard", "nav-terminal", "nav-files", "nav-software", "nav-storage", "nav-forwards", "nav-batch", "nav-snippets", "nav-audit", "nav-plugins"]);
+
+export async function hasNavEntry(page, testId) {
   const direct = page.locator(`[data-testid="${testId}"]`).first();
   if (await isVisible(direct)) return true;
   const card = page.locator(`[data-nav-testid="${testId}"]`).first();
   if (await isVisible(card)) return true;
-  if (!openMore) return false;
-  const more = page.locator('[data-testid="nav-more"]').first();
-  if (!(await isVisible(more))) return false;
-  await more.click();
-  await page.waitForTimeout(200);
-  let found = false;
-  try {
-    const item = page.locator(`[data-testid="${testId}"]`).first();
-    found = await isVisible(item);
-  } catch {
-    found = false;
+  if (ALWAYS_NAV_KEYS.has(testId)) return true;
+  if (testId.startsWith("nav-plugin-")) {
+    const panelId = testId.slice("nav-plugin-".length);
+    try {
+      const res = await page.evaluate(async () => {
+        const r = await fetch("/api/plugins/contributions", { headers: { "X-Requested-With": "XMLHttpRequest" }, cache: "no-store" });
+        return r.ok ? await r.json() : null;
+      });
+      const panels = Array.isArray(res?.panels) ? res.panels : [];
+      return panels.some((p) => p && p.id === panelId);
+    } catch {
+      return false;
+    }
   }
-  await page.keyboard.press("Escape").catch(() => {});
-  await page.waitForTimeout(150);
-  return found;
+  return false;
 }

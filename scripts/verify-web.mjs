@@ -205,12 +205,19 @@ async function main() {
     /* ---------------- 2. 导航项可进入（顶栏快捷项 + Hub 卡片 + 「更多」下拉） ---------------- */
     const { clickNavTestId } = await import("./lib/nav-compat.mjs");
     await check("10 个内置视图导航入口均可达（快捷项 / Hub 卡片 / 更多菜单）", async () => {
+      // 回到 Hub 检查卡片入口（其余内置 key 同时在「更多」下拉中保留 nav-*）
+      await page.locator('[data-testid="nav-hub"]').first().click();
+      await page.locator('[data-testid="hub-root"]').waitFor({ state: "visible", timeout: 8000 });
+      await page.waitForTimeout(400);
       const missing = [];
       for (const n of NAVS) {
+        if (n.key === "hub") {
+          const quick = page.locator('[data-testid="nav-hub"]').first();
+          if (!(await quick.isVisible().catch(() => false))) missing.push(n.key);
+          continue;
+        }
         const card = page.locator(`[data-nav-testid="nav-${n.key}"]`).first();
-        const quick = page.locator(`[data-testid="nav-${n.key}"]`).first();
-        const ok = (await quick.isVisible().catch(() => false)) || (await card.isVisible().catch(() => false));
-        if (!ok) missing.push(n.key);
+        if (!(await card.isVisible().catch(() => false))) missing.push(n.key);
       }
       assert(missing.length === 0, `不可见：${missing.join(", ")}`);
       return NAVS.map((n) => n.key).join(", ");

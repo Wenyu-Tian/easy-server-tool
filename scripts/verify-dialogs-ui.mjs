@@ -717,11 +717,12 @@ async function main() {
       await clickNav(page, "storage");
       await page.locator('[data-testid="storage-root"]').first().waitFor({ state: "visible", timeout: 10000 });
       await page.waitForTimeout(600);
-      // 若当前不在浏览 tab 则切回
-      const browseTab = page.locator('[data-testid="storage-tab-browser"]');
+      // 若当前不在浏览 tab 则切回（面板 Tab 现已持久化，上一轮可能停留在「定时备份」；
+      // 旧脚本误写 storage-tab-browser，实际 testid 为 storage-tab-browse）
+      const browseTab = page.locator('[data-testid="storage-tab-browse"], [data-testid="storage-tab-browser"]').first();
       if ((await browseTab.count()) > 0) {
         await browseTab.click();
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(600);
       }
       const upName = `dialog-verify-${Date.now() % 100000}.txt`;
       const upPath = path.join(os.tmpdir(), upName);

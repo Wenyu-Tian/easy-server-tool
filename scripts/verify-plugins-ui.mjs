@@ -562,8 +562,13 @@ async function main() {
       await page.locator('[data-testid="plugin-card-hello-panel"]').waitFor({ state: "detached", timeout: 8000 });
       await page.waitForTimeout(500);
       assert(!(await hasNavId(page, "nav-plugin-hello")), "卸载后导航仍显示 Hello 面板");
+      // 兼容基线：当前版本内置插件共 9 个（nginx + 随后合并的 8 个内置面板插件），
+      // 均带 plugin-builtin-badge-*；非内置（示例）卡片卸载 hello-panel 后应剩 2 个（theme-neon + 已禁用的 sysinfo-sidecar）。
       const cards = await page.locator('[data-testid^="plugin-card-"]').count();
-      assert(cards === 3, `卸载后应剩 3 个插件（nginx + theme-neon + 已禁用的 sysinfo-sidecar），实际 ${cards}`);
+      const builtinCards = await page.locator('[data-testid^="plugin-card-"]:has([data-testid^="plugin-builtin-badge-"])').count();
+      const thirdPartyCards = cards - builtinCards;
+      assert(thirdPartyCards === 2, `卸载后非内置插件应剩 2 个（theme-neon + sysinfo-sidecar），实际 ${thirdPartyCards}（卡片总数 ${cards}，内置 ${builtinCards}）`);
+      assert(builtinCards >= 9, `内置插件卡片应 ≥ 9，实际 ${builtinCards}`);
       assert((await page.locator('[data-testid="plugin-card-sysinfo-sidecar"]').getAttribute("data-status")) === "stopped", "sysinfo-sidecar 应为已停止状态");
       assert((await page.locator('[data-testid="plugin-card-hello-panel"]').count()) === 0, "hello-panel 卡片应移除");
       return `剩余卡片 ${cards} 个（hello-panel 已移除）`;
