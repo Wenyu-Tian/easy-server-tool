@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/obs"
+	"github.com/nebula-console/nebula/internal/plugins/builtin"
 	"github.com/nebula-console/nebula/internal/store"
 )
 
@@ -212,6 +214,7 @@ func (s *Server) handleRestoreBackup(w http.ResponseWriter, r *http.Request) {
 func resetCachesAfterRestore() {
 	clearTmuxStatusCache()
 	clearInstallVersionCacheHook()
+	builtin.LifecycleRefresh(context.Background())
 }
 
 /* ---------------- GET /api/system/info ---------------- */
