@@ -258,6 +258,17 @@ function attachPageListeners(page) {
   });
 }
 
+async function clearToasts(page) {
+  // 等待 sonner toast 自动消失（不直接操作 React 管理的 DOM），避免遮挡弹窗底部按钮
+  const deadline = Date.now() + 7000;
+  while (Date.now() < deadline) {
+    const n = await page.locator("[data-sonner-toast]").count().catch(() => 0);
+    if (n === 0) break;
+    await sleep(200);
+  }
+  await page.waitForTimeout(120);
+}
+
 async function shot(page, name) {
   const filename = `${name}.png`;
   await page.screenshot({ path: path.join(SHOTS_DIR, filename), animations: "disabled", timeout: 30000, caret: "hide" });
@@ -451,9 +462,11 @@ async function main() {
       assert(/nginx\/\d+/.test(version), `版本=${version}`);
       const rootBox = await page.locator('[data-testid="nginx-root"]').boundingBox();
       assert(rootBox && rootBox.width > 900 && rootBox.height > 500, `nginx-root 尺寸异常：${JSON.stringify(rootBox)}`);
-      for (const id of ["nginx-host-select", "btn-nginx-refresh", "btn-nginx-start", "btn-nginx-stop", "btn-nginx-restart", "btn-nginx-reload", "btn-nginx-test", "nginx-tab-sites", "nginx-tab-config", "nginx-tab-logs", "nginx-tab-upstreams", "btn-nginx-new-site"]) {
+      for (const id of ["nginx-host-select", "btn-nginx-refresh", "btn-nginx-restart", "btn-nginx-reload", "btn-nginx-test", "nginx-tab-sites", "nginx-tab-config", "nginx-tab-logs", "nginx-tab-upstreams", "btn-nginx-new-site"]) {
         assert((await page.locator(`[data-testid="${id}"]`).count()) > 0, `缺少 data-testid=${id}`);
       }
+      const powerBtn = (await page.locator('[data-testid="btn-nginx-stop"]').count()) + (await page.locator('[data-testid="btn-nginx-start"]').count());
+      assert(powerBtn > 0, "缺少启动/停止按钮（btn-nginx-start|stop）");
       return `state=${state} version=${version} root=${Math.round(rootBox.width)}x${Math.round(rootBox.height)}`;
     });
     await page.waitForTimeout(400);
@@ -472,6 +485,7 @@ async function main() {
       await page.locator('[data-testid="nginx-site-name"]').fill(SITE_NAME);
       await setTextarea(page, "nginx-site-content", SITE_CONF);
       await page.waitForTimeout(200);
+      await clearToasts(page);
       await shot(page, "02-site-dialog");
       const dialogBox = await dialog.boundingBox();
       assert(dialogBox && dialogBox.height <= 900 * 0.88 + 2, `对话框高度超出 88vh：${dialogBox?.height}`);
@@ -512,7 +526,8 @@ async function main() {
       assert(errText.includes("配置校验失败，已回滚"), `错误面板文本=${errText.slice(0, 120)}`);
       const details = await page.locator('[data-testid="nginx-site-error-details"]').innerText();
       assert(details.length > 0, "缺少 nginx -t 输出 details");
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(400);
+      await clearToasts(page);
       await shot(page, "04-site-validation-error");
       // 改回合法配置并保存
       await setTextarea(page, "nginx-site-content", SITE_CONF);
@@ -559,6 +574,7 @@ async function main() {
       const dlgText = await dlg.innerText();
       assert(dlgText.includes(SITE_NAME), `删除确认框缺少站点名：${dlgText.slice(0, 80)}`);
       await page.waitForTimeout(250);
+      await clearToasts(page);
       await shot(page, "06-site-delete-confirm");
       await page.locator('[data-testid="btn-nginx-site-delete-confirm"]').click();
       await dlg.waitFor({ state: "hidden", timeout: 15000 });
@@ -601,6 +617,7 @@ async function main() {
       }
       assert(saved, "主配置保存后未显示已保存状态");
       await page.waitForTimeout(300);
+      await clearToasts(page);
       await shot(page, "08-config-tab");
       // 恢复原始主配置（去掉测试注释）
       await setTextarea(page, "nginx-config-editor", content);
@@ -628,6 +645,7 @@ async function main() {
       await page.locator('[data-testid="nginx-log-lines"]').selectOption("100");
       await page.waitForTimeout(500);
       await page.waitForTimeout(250);
+      await clearToasts(page);
       await shot(page, "09-logs-tab");
       return `access=${logPath} · error=${errPath}`;
     });
@@ -653,6 +671,7 @@ async function main() {
       assert(txt.includes("backup") && txt.includes("down"), `upstream 卡片缺少 backup/down 徽标：${txt}`);
       assert(txt.includes(UPSTREAM_SITE), `upstream 卡片缺少所在站点：${txt}`);
       await page.waitForTimeout(300);
+      await clearToasts(page);
       await shot(page, "10-upstreams-tab");
       const del = await apiReq("POST", "/api/plugins/nginx/api/sites/delete", { hostId, name: UPSTREAM_SITE, scope: "conf.d", reload: true });
       assert(del.status === 200 && del.data?.ok, `删除 upstream 临时站点失败：${del.status} ${del.text}`);
@@ -720,6 +739,7 @@ async function main() {
       assert(info.root && info.root.left >= 0 && info.root.right <= info.innerWidth + 1, `nginx-root 超出视口：${JSON.stringify(info)}`);
       assert(info.docOverflow <= 1, `页面横向溢出 ${info.docOverflow}px`);
       await page.waitForTimeout(250);
+      await clearToasts(page);
       await shot(page, "13-mobile-nginx");
       // 打开新建站点对话框
       const newBtn = page.locator('[data-testid="btn-nginx-new-site"]:visible').first();
@@ -728,8 +748,9 @@ async function main() {
       await dialog.waitFor({ state: "visible", timeout: 6000 });
       await page.waitForTimeout(400);
       const dbox = await dialog.boundingBox();
-      assert(dbox && dbox.left >= -1 && dbox.left + dbox.width <= 391, `窄屏对话框超出视口：${JSON.stringify(dbox)}`);
-      assert(dbox.height <= 844, `窄屏对话框高度超出视口：${dbox.height}`);
+      assert(dbox && dbox.x >= -1 && dbox.x + dbox.width <= 391, `窄屏对话框超出视口：${JSON.stringify(dbox)}`);
+      assert(dbox.y >= -1 && dbox.y + dbox.height <= 845, `窄屏对话框高度超出视口：${JSON.stringify(dbox)}`);
+      await clearToasts(page);
       await shot(page, "13b-mobile-site-dialog");
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden", timeout: 5000 });

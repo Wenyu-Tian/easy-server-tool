@@ -185,8 +185,8 @@ go vet ./...                    # 通过
 | --- | --- |
 | `/api/plugins` 含内置插件 nginx（builtin=true, native, enabled） | PASS |
 | `/api/plugins/contributions` 含 nginx 工具（apt/nginx/needsSudo）与 native 面板（NginxPanel） | PASS |
-| `/api/install/tools` 含插件贡献的 nginx 工具 | 见「已知限制 / 集成状态」（依赖 PK 合并 `plugin_tools.go` 到 catalog） |
-| `/api/install/run {toolId:"nginx"}` 真实安装（NDJSON ok=true，版本 nginx/1.18.x） | 见「集成状态」；本机 nginx 已通过 apt 安装（1.18.0-6ubuntu14.25）并保留 |
+| `/api/install/tools` 含插件贡献的 nginx 工具（`id=nginx bin=nginx method=apt category=ops`） | PASS |
+| `/api/install/run {toolId:"nginx"}` 真实安装（NDJSON ok=true，`nginx version: nginx/1.18.0 (Ubuntu)`，85 条事件，约 15.6s） | PASS（测试前本机 nginx 已 purge，验证后保留已安装的 nginx） |
 | `/status`：installed / version / running / activeState / pid / configTest.ok / ports / siteCount | PASS |
 | `/service` stop → running=false；start → running=true；reload；test（输出含 successful） | PASS |
 | `/sites/save` 创建 `nebula-e2e`（sites-available, enabled=true）→ ok/tested/reloaded；curl 18088 返回 `nebulanginxok` | PASS |
@@ -200,10 +200,17 @@ go vet ./...                    # 通过
 | 错误场景：缺 hostId 400、不存在 hostId 404、非法站点名（`../evil`,`a/b`,`a;b`,`$(id)`）400、非法日志类型 400、不存在站点 404 | PASS |
 | 审计 `/api/audit` 含 Nginx 操作（type=plugin：启动/停止/重载/保存站点/启用/停用/删除/保存主配置等 ≥ 5 条） | PASS |
 
-清理：删除测试站点与临时主机、重载 nginx、清理临时目录与进程；**保留已安装的 nginx**（`/usr/sbin/nginx`，nginx/1.18.0 Ubuntu，systemd active）。
+清理：删除测试站点与临时主机、重载 nginx、清理临时目录与进程；**保留已安装的 nginx**（`/usr/sbin/nginx`，nginx/1.18.0 Ubuntu，systemd active）。测试后 `/etc/nginx/sites-available` 仅剩 `default`，`sites-enabled/default` 指向它，`conf.d` 为空，`nginx -t` 通过。
 
-### 6.3 UI 验收 `node scripts/verify-nginx-ui.mjs`
-见 `docs/screenshots/nginx/report.json`；截图清单：
+### 6.3 其它回归
+- `go build ./...`、`go vet ./...`、`go test ./internal/...`：通过。
+- `npx tsc --noEmit`、`npm run build:web`：通过。
+- `node scripts/verify-settings-ui.mjs --skip-build`：18/18 PASS（导航未坏）。
+- `node scripts/verify-core.mjs`：26 PASS / 2 FAIL，两项失败均为「数据目录仅含 nebula.db*」，原因是插件框架在 DATA_DIR 下创建了 `plugins/` 目录（属于 PK 插件系统，不是 nginx 插件文件；需 PK 调整核心脚本或把 `plugins/` 纳入允许列表）。
+
+### 6.3 UI 验收 `node scripts/verify-nginx-ui.mjs`（12/12 PASS）
+临时 DATA_DIR + 端口 3321，Playwright Chromium 1440×900 + 390×844；console error 0 / pageerror 0 / 未预期失败请求 0。
+覆盖：导航 `nav-plugin-nginx` 进入面板（状态 running、版本、宿主 root 1108×764）、新建站点（反向代理模板 → 保存 → 卡片出现）、编辑非法配置 → 红色 nginx -t 错误面板（不关闭对话框，详情含 `invalid port in "99999"`）→ 改回合法保存、启用开关关闭/开启（未启用徽标）、删除确认框 → 删除、主配置读取+保存+恢复、日志 access/error 查看器、上游标签页（3 后端 weight=2 / backup / down）、测试配置与重载 toast、未安装空状态（页面上下文拦截 `/status` 返回 installed:false 的 mock 展示）、窄屏 390×844 面板（366×716，docOverflow=0）与站点对话框（358×743）。结果见 `docs/screenshots/nginx/report.json`；截图清单：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -231,4 +238,5 @@ go vet ./...                    # 通过
 - 模板预设为示例配置（占位域名/端口），保存前需用户替换为真实值；HTTPS 模板引用的证书路径需已存在否则 `nginx -t` 会失败并提示。
 - `nginx -v` 写到 stderr；依赖 installer 的 `2>&1` 捕获（已确认 `BuildCheckCommand`/`BuildVerifyCommand` 使用 `2>&1`）。
 - 站点启用/停用仅支持 `sites-available`（symlink）与 `conf.d`（`.conf` ↔ `.conf.disabled` 改名）；其它目录（如 `modules-enabled`）不处理。
-- 未安装时的一键安装依赖宿主软件中心的 `/api/install/run` 对插件工具的支持（PK/V 合并）。
+- 未安装时的一键安装依赖宿主软件中心的 `/api/install/run` 对插件工具的支持（PK/V 合并已完成，实测通过）。
+- 宿主根目录 `scripts/verify-core.mjs` 中「DATA_DIR 仅含 nebula.db*」两条断言因插件系统创建的 `plugins/` 目录失败（非 nginx 插件问题，需 PK 侧处理）。

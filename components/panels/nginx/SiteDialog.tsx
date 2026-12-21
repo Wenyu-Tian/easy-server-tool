@@ -75,6 +75,7 @@ export function SiteDialog({ open, onOpenChange, hostId, hostName, site, templat
   const [saveDetails, setSaveDetails] = React.useState<string | null>(null);
   const [activeTpl, setActiveTpl] = React.useState<string | null>(null);
   const loadedKeyRef = React.useRef<string>("");
+  const errorRef = React.useRef<HTMLDivElement | null>(null);
 
   // 打开时初始化 / 编辑时加载详情
   React.useEffect(() => {
@@ -164,6 +165,9 @@ export function SiteDialog({ open, onOpenChange, hostId, hostName, site, templat
       setSaveError(errMsg(err));
       const detail = e?.details || e?.output || (e?.data && typeof e.data.details === "string" ? (e.data.details as string) : undefined);
       setSaveDetails(detail || null);
+      window.setTimeout(() => {
+        errorRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }, 60);
     } finally {
       setSaving(false);
     }
@@ -229,7 +233,7 @@ export function SiteDialog({ open, onOpenChange, hostId, hostName, site, templat
                       disabled={disabled}
                       onClick={() => setScope(sc)}
                       className={cn(
-                        "mono h-full flex-1 rounded-md px-2 text-[11px] transition-all",
+                        "mono h-full flex-1 whitespace-nowrap rounded-md px-2 text-[10.5px] transition-all",
                         active ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/35" : "text-slate-400 hover:text-slate-200",
                         disabled && "cursor-not-allowed opacity-70",
                       )}
@@ -245,9 +249,9 @@ export function SiteDialog({ open, onOpenChange, hostId, hostName, site, templat
           {/* 模板预设 */}
           <div className="mt-4">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <Sparkles className="size-3.5 text-emerald-300" />
-              模板预设
-              <span className="font-normal text-slate-500">（点击填充示例配置，请替换占位域名 / 端口）</span>
+              <Sparkles className="size-3.5 shrink-0 text-emerald-300" />
+              <span className="shrink-0">模板预设</span>
+              <span className="hidden font-normal text-slate-500 sm:inline">（点击填充示例配置，请替换占位域名 / 端口）</span>
             </div>
             <div className="flex flex-wrap gap-1.5" data-testid="nginx-site-templates">
               {tplList.map((tpl) => {
@@ -350,6 +354,7 @@ export function SiteDialog({ open, onOpenChange, hostId, hostName, site, templat
           {/* 校验失败 / 保存错误面板 */}
           {saveError ? (
             <div
+              ref={errorRef}
               data-testid="nginx-site-error"
               role="alert"
               className="mt-4 overflow-hidden rounded-xl border border-rose-400/35 bg-rose-500/10"

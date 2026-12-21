@@ -1,0 +1,87 @@
+{
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [
+    {
+      "name": "导航 nav-plugin-nginx 打开 Nginx 运维面板并加载状态",
+      "status": "passed",
+      "detail": "state=running version=nginx version: nginx/1.18.0 (Ubuntu) root=1108x764"
+    },
+    {
+      "name": "新建站点对话框：选择反向代理模板 → 保存成功 → 卡片出现",
+      "status": "passed",
+      "detail": "站点 nebula-ui-e2e 已创建并启用，卡片解析出域名与端口"
+    },
+    {
+      "name": "编辑站点写入非法配置 → 红色 nginx -t 错误面板、对话框不关闭 → 改回合法保存",
+      "status": "passed",
+      "detail": "错误面板展示 details（nginx: [emerg] invalid port in \"99999\" of the \"listen\" directive in /e…），修复后保存成功"
+    },
+    {
+      "name": "站点启用开关：关闭 → 未启用 → 开启恢复",
+      "status": "passed",
+      "detail": "禁用 → 未启用徽标 → 启用恢复"
+    },
+    {
+      "name": "删除确认对话框 → 确认删除 → 卡片消失",
+      "status": "passed",
+      "detail": "确认删除后卡片移除"
+    },
+    {
+      "name": "主配置标签页：读取 /etc/nginx/nginx.conf 并保存成功",
+      "status": "passed",
+      "detail": "读取 1447B，加注释保存成功并恢复原配置"
+    },
+    {
+      "name": "日志标签页：access / error 日志查看器可用",
+      "status": "passed",
+      "detail": "access=/var/log/nginx/access.log · error=/var/log/nginx/error.log"
+    },
+    {
+      "name": "上游标签页：解析 upstream 卡片（weight / backup / down 徽标）",
+      "status": "passed",
+      "detail": "upstream 卡片含 3 个后端、weight=2、backup、down 徽标与来源站点"
+    },
+    {
+      "name": "服务操作：测试配置与重载成功并显示 toast",
+      "status": "passed",
+      "detail": "test 与 reload 均 toast 成功，状态保持 running"
+    },
+    {
+      "name": "未安装空状态（页面上下文拦截 /status 返回 installed:false 的 mock 展示）",
+      "status": "passed",
+      "detail": "空状态卡显示图标/标题/一键安装按钮（mock）"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出，站点对话框可用",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 dialog=358x743"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-nginx-dashboard.png",
+    "02-site-dialog.png",
+    "03-site-created.png",
+    "04-site-validation-error.png",
+    "05-site-toggled.png",
+    "06-site-delete-confirm.png",
+    "07-after-delete.png",
+    "08-config-tab.png",
+    "09-logs-tab.png",
+    "10-upstreams-tab.png",
+    "11-service-test.png",
+    "12-not-installed-empty-state.png",
+    "13-mobile-nginx.png",
+    "13b-mobile-site-dialog.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T03:34:12.613Z"
+}
