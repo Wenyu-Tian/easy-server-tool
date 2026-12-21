@@ -11,17 +11,17 @@
     {
       "name": "趋势图：hover tooltip、范围切换（1h/6h/12h）与主机切换",
       "status": "passed",
-      "detail": "tooltip=12-21 13:35:31 CPU % 64.1 内存 % 17.8 磁盘 % 9.2"
+      "detail": "tooltip=12-21 14:44:18 CPU % 0.2 内存 % 12.7 磁盘 % 9.5"
     },
     {
       "name": "告警规则 Tab：新建规则对话框（进程不存在）→ 校验错误 → 保存成功 → 立即采集触发",
       "status": "passed",
-      "detail": "规则 rule_64214c829758583a 创建并触发，上次触发：12-21 13:35:44"
+      "detail": "规则 rule_f53a3fc182f4c5eb 创建并触发，上次触发：12-21 14:44:31"
     },
     {
       "name": "通知渠道 Tab：新建 webhook 渠道并发送测试成功（本地接收服务收到 nebula.test）",
       "status": "passed",
-      "detail": "渠道 ch_1d350688054d3f04 测试成功，webhook 收到 event=nebula.test"
+      "detail": "渠道 ch_f384c8bdacfd20d6 测试成功，webhook 收到 event=nebula.test"
     },
     {
       "name": "告警历史 Tab：显示触发的告警（级别徽章/消息/通知结果 ok 图标）与筛选、搜索",
@@ -63,5 +63,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "finishedAt": "2026-12-21T05:36:06.328Z"
+  "finishedAt": "2026-12-21T06:44:52.642Z"
 }

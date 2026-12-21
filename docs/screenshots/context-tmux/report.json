@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:09:33.255Z",
+  "generatedAt": "2026-12-21T06:37:37.312Z",
   "baseUrl": "http://127.0.0.1:3187",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -15,7 +15,7 @@
     {
       "name": "侧栏主机项右键打开自定义主机菜单（阻止原生菜单）",
       "status": "passed",
-      "detail": "菜单 205×508，首个可用项已聚焦（ctx-host-open-terminal）"
+      "detail": "菜单 231×569，首个可用项已聚焦（ctx-host-open-terminal）"
     },
     {
       "name": "主机菜单 tmux 分组异步检测完成：显示版本与会话列表",
@@ -25,7 +25,7 @@
     {
       "name": "主机菜单 tmux 会话子菜单：hover 展开 attach / 重命名 / kill；Esc 逐级关闭",
       "status": "passed",
-      "detail": "子菜单 attach / 重命名 / kill 齐备；Esc 逐级关闭并归还焦点（host-item-connect-host_0b63a91fd1bf4fa6）"
+      "detail": "子菜单 attach / 重命名 / kill 齐备；Esc 逐级关闭并归还焦点（host-item-connect-host_9eaad7c9a3723c08）"
     },
     {
       "name": "主机菜单「复制 SSH 命令」写入剪贴板并关闭菜单",
@@ -35,7 +35,7 @@
     {
       "name": "主机菜单「打开终端（新标签）」：新建终端标签并连接就绪",
       "status": "passed",
-      "detail": "终端已连接（terminal-pane-tab_00mpt1ly）"
+      "detail": "终端已连接（terminal-pane-tab_twipg1hp）"
     },
     {
       "name": "终端输出文本并选中，为右键菜单做准备",
@@ -45,7 +45,7 @@
     {
       "name": "终端区域右键显示自定义终端菜单（剪贴板 / 终端 / 外观 / 标签 / tmux / 快捷命令）",
       "status": "passed",
-      "detail": "菜单 284×824 @ (637,9)，剪贴板/终端/外观/快捷命令/标签/tmux 齐全"
+      "detail": "菜单 281×816 @ (637,17)，剪贴板/终端/外观/快捷命令/标签/tmux 齐全"
     },
     {
       "name": "终端菜单「复制选中」：剪贴板为选中文本并提示",
@@ -85,7 +85,7 @@
     {
       "name": "工具栏 btn-term-tmux 高亮并打开 tmux 菜单（会话 / 新建 / 快捷操作）",
       "status": "passed",
-      "detail": "tmux 菜单 241×516，会话 nebula-ui-1 显示已连接"
+      "detail": "tmux 菜单 241×484，会话 nebula-ui-1 显示已连接"
     },
     {
       "name": "tmux 快捷操作：水平分屏 tmux split-window -h",

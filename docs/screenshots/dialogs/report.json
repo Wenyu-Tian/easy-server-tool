@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T02:49:19.180Z",
+  "generatedAt": "2026-12-21T06:40:20.445Z",
   "baseUrl": "http://127.0.0.1:3320",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -30,7 +30,7 @@
     {
       "name": "填写并测试连接/保存（1440×900，逻辑保持可用）",
       "status": "passed",
-      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · id=scn_b5a99c9ae6d4f6da · 680×720"
+      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · id=scn_ed0e477fe1a45e9d · 680×720"
     },
     {
       "name": "编辑已有连接（回填 + 自动展开更多选项）1440×900",

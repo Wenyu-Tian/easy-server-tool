@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T04:27:39.877Z",
+  "generatedAt": "2026-12-21T06:51:33.791Z",
   "base": "http://127.0.0.1:3177",
   "passed": 16,
   "failed": 0,
@@ -62,7 +62,7 @@
     {
       "name": "导出主机对话框：开启含密钥 → 设置口令 → 下载加密备份 JSON",
       "status": "passed",
-      "detail": "nebula-hosts-backup-20261221-1227.nebula.json (1857B, count=2)"
+      "detail": "nebula-hosts-backup-20261221-1450.nebula.json (1857B, count=2)"
     },
     {
       "name": "导入备份对话框：选择加密备份 → 错误口令中文报错 → 正确口令恢复（skip 已存在）→ 摘要",

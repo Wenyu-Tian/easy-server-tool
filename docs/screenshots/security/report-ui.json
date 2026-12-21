@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T04:34:23.190Z",
+  "generatedAt": "2026-12-21T06:49:28.272Z",
   "port": 3172,
   "passed": 11,
   "failed": 0,
@@ -27,7 +27,7 @@
     {
       "name": "插件 iframe（若分支已含插件系统则验证；当前基线无插件路由则跳过）",
       "status": "passed",
-      "detail": "SKIP：当前分支基线未合并插件系统（/api/plugins/contributions 404）；CSP 已为 /api/plugins/{id}/assets/* 预留放宽策略（pluginCSP）"
+      "detail": "SKIP：无声明前端面板的插件"
     },
     {
       "name": "HostDialog 编辑 127.0.0.1 主机显示指纹状态（已信任 ✓）与指纹文本",

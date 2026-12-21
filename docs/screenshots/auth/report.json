@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:46:37.832Z",
+  "generatedAt": "2026-12-21T06:36:37.275Z",
   "base": "http://127.0.0.1:3171",
   "total": 14,
   "passed": 14,
@@ -38,7 +38,7 @@
     {
       "name": "API 令牌：创建并一次性显示明文 + 复制",
       "status": "passed",
-      "detail": "prefix=nb_9b21e7d8… 已复制"
+      "detail": "prefix=nb_8852ed83… 已复制"
     },
     {
       "name": "活跃会话对话框列出当前会话",

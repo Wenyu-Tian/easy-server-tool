@@ -6,22 +6,22 @@
     {
       "name": "仪表盘底部显示「数据备份」卡片（最近备份/策略/立即备份按钮）",
       "status": "passed",
-      "detail": "rows=1 last=刚刚（2026-12-21 11:57:20）"
+      "detail": "rows=1 last=刚刚（2026-12-21 14:50:00）"
     },
     {
       "name": "点击「立即备份」→ 出现新备份行 + 成功 toast",
       "status": "passed",
-      "detail": "rows 1 -> 2 (nebula-20261221-115723.db)"
+      "detail": "rows 1 -> 2 (nebula-20261221-145002.db)"
     },
     {
       "name": "恢复确认对话框：显示备份信息 → 取消关闭",
       "status": "passed",
-      "detail": "dialogH=317"
+      "detail": "dialogH=318"
     },
     {
       "name": "系统信息对话框：运行环境/计数/最近日志 → 关闭",
       "status": "passed",
-      "detail": "logLines=17"
+      "detail": "logLines=20"
     },
     {
       "name": "窄屏 390×844：备份卡片不溢出、按钮可点击",
@@ -43,5 +43,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "finishedAt": "2026-12-21T03:57:29.420Z"
+  "finishedAt": "2026-12-21T06:50:08.072Z"
 }

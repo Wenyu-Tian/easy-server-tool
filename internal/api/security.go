@@ -125,6 +125,17 @@ func (w *apiJSONWriter) Write(p []byte) (int, error) {
 	return w.ResponseWriter.Write(p)
 }
 
+// Flush forwards http.Flusher so streaming handlers (NDJSON install logs,
+// SSE, zip downloads) still flush through the wrapper.
+func (w *apiJSONWriter) Flush() {
+	if f, ok := w.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+// Unwrap exposes the underlying writer (http.ResponseController support).
+func (w *apiJSONWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
 // isBodyTooLarge reports whether err was produced by http.MaxBytesReader and
 // returns the Chinese error message to show to the client.
 func isBodyTooLarge(err error) (string, bool) {

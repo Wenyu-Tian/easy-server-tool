@@ -1,22 +1,110 @@
 {
-  "generatedAt": "2026-12-21T02:22:39.700Z",
+  "generatedAt": "2026-12-21T06:34:44.804Z",
   "baseUrl": "http://127.0.0.1:3317",
-  "only": [
-    "c"
-  ],
+  "only": null,
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
-    "total": 15,
-    "passed": 15,
+    "total": 83,
+    "passed": 83,
     "failed": 0,
     "skipped": 0,
-    "screenshots": 17,
+    "screenshots": 89,
     "consoleErrors": 0,
     "pageErrors": 0,
     "failedRequests": 0,
-    "allowedExpectedErrors": 0
+    "allowedExpectedErrors": 2
   },
   "results": [
+    {
+      "name": "首页加载并渲染外壳（shell-root / 标题 / lang）",
+      "status": "passed",
+      "detail": "title=NEBULA Console · 星云终端管理控制台 · lang=zh-CN"
+    },
+    {
+      "name": "侧栏空状态与仪表盘空主机引导可见",
+      "status": "passed",
+      "detail": "侧栏与仪表盘均显示空状态引导"
+    },
+    {
+      "name": "桌面端无横向溢出（空状态）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "仪表盘统计卡片存在（5 张）",
+      "status": "passed",
+      "detail": "5 张统计卡片可见"
+    },
+    {
+      "name": "仪表盘趋势图渲染（CPU/内存/磁盘 SVG）",
+      "status": "passed",
+      "detail": "3 个 SVG 趋势图"
+    },
+    {
+      "name": "CPU/内存/磁盘数值非空且含百分比",
+      "status": "passed",
+      "detail": "CPU 使用率 9.1 % 16 核 · 负载 0.99 | 内存使用率 13.3 % 4.2 GB / 31.3 GB"
+    },
+    {
+      "name": "最近会话、快捷入口与主机健康区域存在",
+      "status": "passed",
+      "detail": "3 个卡片区域可见"
+    },
+    {
+      "name": "系统指标显示 Go 运行时版本（非 Node）",
+      "status": "passed",
+      "detail": "Go go1.27.5（API godVersion=go1.27.5）"
+    },
+    {
+      "name": "桌面端无横向溢出（仪表盘）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "主机表单校验：空提交显示错误提示",
+      "status": "passed",
+      "detail": "请检查表单中标红的字段"
+    },
+    {
+      "name": "主机表单校验：非法端口/私钥格式",
+      "status": "passed",
+      "detail": "端口与私钥格式均有友好提示"
+    },
+    {
+      "name": "填写合法私钥主机并保存",
+      "status": "passed",
+      "detail": "主机「本地测试主机」已添加 凭据已使用 AES-256-GCM 加密存储"
+    },
+    {
+      "name": "API 可读取主机且不泄露明文密钥",
+      "status": "passed",
+      "detail": "id=host_4bed94a48de8e239 · hasKey=true"
+    },
+    {
+      "name": "点击测试连接显示成功提示",
+      "status": "passed",
+      "detail": "「本地测试主机」连接成功 延迟 41 ms · Linux 5.15.0-128-generic"
+    },
+    {
+      "name": "错误凭证主机已保存",
+      "status": "passed",
+      "detail": "host_5579fd43cea143bf"
+    },
+    {
+      "name": "测试错误凭证主机显示友好报错",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "编辑主机并保存",
+      "status": "passed",
+      "detail": "名称已更新"
+    },
+    {
+      "name": "删除主机弹出确认框，可取消与确认",
+      "status": "passed",
+      "detail": "主机「已编辑的错误主机」已删除"
+    },
     {
       "name": "空终端工作区显示引导与快捷连接",
       "status": "passed",
@@ -40,7 +128,7 @@
     {
       "name": "状态栏心跳保活指示可见且计数增长",
       "status": "passed",
-      "detail": "心跳保活 · 每 3s (0) → 心跳保活 · 每 3s (2)"
+      "detail": "心跳保活 · 每 3s (0) → 心跳保活 · 每 3s (1)"
     },
     {
       "name": "调整视口尺寸后终端自适应（1200×800）",
@@ -65,7 +153,7 @@
     {
       "name": "快捷命令：新建、发送到活动终端并在终端回显执行",
       "status": "passed",
-      "detail": "id=snip_fe79b93f9c8a798f"
+      "detail": "id=snip_03a9c760be6d5b6c"
     },
     {
       "name": "Ctrl+K 命令面板：打开 / 过滤 / 键盘选择 / 关闭",
@@ -76,6 +164,256 @@
       "name": "桌面端无横向溢出（终端视图）",
       "status": "passed",
       "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "进入文件管理并加载主目录列表",
+      "status": "passed",
+      "detail": "27 个条目"
+    },
+    {
+      "name": "路径跳转到 /tmp、进入目录并通过面包屑返回",
+      "status": "passed",
+      "detail": "已进入子目录并通过面包屑返回 /tmp"
+    },
+    {
+      "name": "新建文件夹（mkdir 对话框）并进入空目录查看空状态",
+      "status": "passed",
+      "detail": "/tmp/nebula-ui-50802"
+    },
+    {
+      "name": "上传文件到空目录，出现进度面板与列表条目",
+      "status": "passed",
+      "detail": "nebula-ui-verify-1797834763856.txt"
+    },
+    {
+      "name": "下载文件触发 download 事件",
+      "status": "passed",
+      "detail": "nebula-ui-verify-1797834763856.txt"
+    },
+    {
+      "name": "重命名文件（对话框）",
+      "status": "passed",
+      "detail": "nebula-ui-verify-1797834763856-renamed.txt"
+    },
+    {
+      "name": "删除确认对话框不友好输入校验与删除文件",
+      "status": "passed",
+      "detail": "已删除并回到空目录状态"
+    },
+    {
+      "name": "错误路径显示友好错误提示并可重试返回",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "清理测试目录",
+      "status": "passed",
+      "detail": "/tmp/nebula-ui-50802"
+    },
+    {
+      "name": "桌面端无横向溢出（文件管理）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "选择目标主机并展示工具卡片",
+      "status": "passed",
+      "detail": "15 个工具卡片"
+    },
+    {
+      "name": "全部检测：显示已安装徽标与版本（Claude Code / Codex / Node / npm / git 等）",
+      "status": "passed",
+      "detail": "15 个已安装 · 已检测 15/15 · 已安装 15 · 未安装 0 · 14:33:09"
+    },
+    {
+      "name": "对已安装工具执行校验安装：实时日志输出与成功状态条",
+      "status": "passed",
+      "detail": "安装成功 · 安装完成 Claude Code 2.1.352 (Claude Code) · 耗时 00:01 完成 · 日志 14 行"
+    },
+    {
+      "name": "安装未安装的小工具并看到实时日志与成功状态（若存在未安装工具）",
+      "status": "passed",
+      "detail": "跳过：全部工具已安装"
+    },
+    {
+      "name": "桌面端无横向溢出（软件中心）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "网盘空状态友好显示",
+      "status": "passed",
+      "detail": "空状态与新建连接按钮可见"
+    },
+    {
+      "name": "新建对象存储连接：自定义预设、测试连接成功、保存",
+      "status": "passed",
+      "detail": "连接「本地 S3RVER」已添加 Secret Access Key 已使用 A · test=连接成功 · 延迟 19 ms · 可见 1 个 Bucket nebula-test"
+    },
+    {
+      "name": "浏览对象（空桶）并上传文件后列表出现",
+      "status": "passed",
+      "detail": "nebula-ui-98500.txt"
+    },
+    {
+      "name": "下载对象触发 download 事件",
+      "status": "passed",
+      "detail": "nebula-ui-98500.txt"
+    },
+    {
+      "name": "分享链接对话框：生成预签名 URL 并可复制",
+      "status": "passed",
+      "detail": "URL 438 字符"
+    },
+    {
+      "name": "远程传输面板：主机 → 网盘 启动并看到进度/日志/成功",
+      "status": "passed",
+      "detail": "主机 → 网盘 成功 job_7556eac4d7a395a6 本地测试主机 ↔ 本地 S3RVER · 刚刚 本地测试主机:/tmp/nebula-ui-verify-transfer-src → nebula-test/ui-verif"
+    },
+    {
+      "name": "定时备份：创建任务、立即运行、状态变为成功",
+      "status": "passed",
+      "detail": "备份任务「UI 校验定时备份」已创建 下次运行：2026-12-21 14:34 · 启用 UI 校验定时备份 成功 每 1 分钟 下次：刚刚 本地测试主机 :/tmp/nebula-ui-verify-transfer-src → 本地 S3RVER /nebula-test/ui-verify/backup/ 上次运行："
+    },
+    {
+      "name": "连接列表标签页：卡片展示（含状态徽标、Path Style 开、Secret 已加密）",
+      "status": "passed",
+      "detail": "连接卡片信息完整"
+    },
+    {
+      "name": "桌面端无横向溢出（网盘视图）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "端口转发空状态友好显示",
+      "status": "passed",
+      "detail": "空状态与新建规则按钮可见"
+    },
+    {
+      "name": "新建本地转发规则（-L）：选择主机、填写端口并保存",
+      "status": "passed",
+      "detail": "已创建转发规则「内网 Web 调试」 · id=fwd_838e09bfaa07be49"
+    },
+    {
+      "name": "启动本地转发：运行中状态、链路可视化、流量统计增长",
+      "status": "passed",
+      "detail": "通过转发访问 echo 成功 · 连接数 1 · 入 75 B / 出 187 B"
+    },
+    {
+      "name": "停止本地转发：状态回到已停止且端口释放",
+      "status": "passed",
+      "detail": "已停止，端口已释放"
+    },
+    {
+      "name": "新建动态 SOCKS5 规则（-D），显示 SOCKS5 链接可视化",
+      "status": "passed",
+      "detail": "id=fwd_a70a1a7dff806751"
+    },
+    {
+      "name": "删除动态规则：确认框（取消 + 确认）",
+      "status": "passed",
+      "detail": "取消与确认删除流程正常"
+    },
+    {
+      "name": "批量执行初始状态：主机多选列表与命令输入区",
+      "status": "passed",
+      "detail": "2 台主机可选"
+    },
+    {
+      "name": "多选主机、输入命令并运行：进度与结果汇总/stdout 展示",
+      "status": "passed",
+      "detail": "成功 1 · stdout 含 batch-ok-42 / Linux"
+    },
+    {
+      "name": "失败与超时样例：不可达主机 + 短超时命令，结果分类展示",
+      "status": "passed",
+      "detail": "失败 0 / 超时 2 · 不可达主机 timeout"
+    },
+    {
+      "name": "历史执行列表与详情回看",
+      "status": "passed",
+      "detail": "2 条历史记录，详情可回看"
+    },
+    {
+      "name": "桌面端无横向溢出（批量执行）",
+      "status": "passed",
+      "detail": "无横向溢出（1440px）"
+    },
+    {
+      "name": "会话记录显示连接/文件/安装/转发/批量等事件",
+      "status": "passed",
+      "detail": "30 条可见事件 · 类型：host, command, forward, disconnect, connect, storage, file-download, file-upload, install, delete"
+    },
+    {
+      "name": "会话记录按类型筛选",
+      "status": "passed",
+      "detail": "类型 connect：4 条"
+    },
+    {
+      "name": "会话记录搜索与关键词过滤",
+      "status": "passed",
+      "detail": "关键词「主机」匹配 30 条"
+    },
+    {
+      "name": "自动刷新捕获新审计事件（5 秒内）",
+      "status": "passed",
+      "detail": "UI 校验自动刷新-49480"
+    },
+    {
+      "name": "清空记录确认框可弹出并取消",
+      "status": "passed",
+      "detail": "确认框弹出并可取消"
+    },
+    {
+      "name": "快捷命令：加载示例命令",
+      "status": "passed",
+      "detail": "11 条快捷命令"
+    },
+    {
+      "name": "快捷命令：搜索与分类筛选",
+      "status": "passed",
+      "detail": "搜索「磁盘」命中 1 条"
+    },
+    {
+      "name": "快捷命令：复制到剪贴板",
+      "status": "passed",
+      "detail": "已复制「实时进程」"
+    },
+    {
+      "name": "快捷命令：编辑并保存",
+      "status": "passed",
+      "detail": "编辑成功"
+    },
+    {
+      "name": "快捷命令：删除确认并删除",
+      "status": "passed",
+      "detail": "已删除"
+    },
+    {
+      "name": "窄屏（390×844）仪表盘无横向溢出且可读",
+      "status": "passed",
+      "detail": "无横向溢出（390px） · 移动端导航按钮可见"
+    },
+    {
+      "name": "窄屏（390×844）快捷命令无横向溢出",
+      "status": "passed",
+      "detail": "无横向溢出（390px）"
+    },
+    {
+      "name": "窄屏移动端侧栏抽屉可打开且无横向溢出",
+      "status": "passed",
+      "detail": "无横向溢出（390px）"
+    },
+    {
+      "name": "窄屏命令面板可打开且宽度不溢出",
+      "status": "passed",
+      "detail": "无横向溢出（390px）"
+    },
+    {
+      "name": "清理：删除测试主机并确认空状态",
+      "status": "passed",
+      "detail": "测试主机已清理"
     },
     {
       "name": "无 console error",
@@ -90,10 +428,22 @@
     {
       "name": "无 4xx/5xx 资源请求（预期业务错误除外）",
       "status": "passed",
-      "detail": "0 条（已忽略预期错误请求 0 条）"
+      "detail": "0 条（已忽略预期错误请求 2 条）"
     }
   ],
   "screenshots": [
+    "A-01-empty-state.png",
+    "A-02-dashboard.png",
+    "B-01-host-dialog-empty.png",
+    "B-02-host-dialog-validation.png",
+    "B-03-host-dialog-filled.png",
+    "B-04-host-created.png",
+    "B-05-host-test-success.png",
+    "B-06-host-test-failure.png",
+    "B-07-host-edit-dialog.png",
+    "B-08-host-edited.png",
+    "B-09-host-delete-confirm.png",
+    "B-10-host-deleted.png",
     "C-01-terminal-empty.png",
     "C-02-terminal-connected.png",
     "C-03-terminal-echo-hello.png",
@@ -110,9 +460,81 @@
     "C-14-terminal-received-snippet.png",
     "C-15-command-palette-filter.png",
     "C-16-command-palette-hosts.png",
-    "C-17-terminal-multitab-final.png"
+    "C-17-terminal-multitab-final.png",
+    "D-01-files-list.png",
+    "D-02-files-directory.png",
+    "D-03-files-mkdir-dialog.png",
+    "D-04-files-empty-dir.png",
+    "D-05-files-uploading.png",
+    "D-06-files-uploaded.png",
+    "D-07-files-rename-dialog.png",
+    "D-08-files-delete-confirm.png",
+    "D-09-files-after-delete.png",
+    "D-10-files-error-path.png",
+    "E-01-software-grid.png",
+    "E-02-software-checked.png",
+    "E-03-software-verify-running.png",
+    "E-04-software-verify-success.png",
+    "F-01-storage-empty.png",
+    "F-02-storage-connection-dialog.png",
+    "F-03-storage-test-success.png",
+    "F-04-storage-connection-created.png",
+    "F-05-storage-browse-empty.png",
+    "F-06-storage-uploaded.png",
+    "F-07-storage-share-dialog.png",
+    "F-08-storage-transfer-form.png",
+    "F-09-storage-transfer-running.png",
+    "F-10-storage-transfer-done.png",
+    "F-11-storage-backup-dialog.png",
+    "F-12-storage-backup-created.png",
+    "F-13-storage-backup-run.png",
+    "F-14-storage-connections-tab.png",
+    "F-15-storage-final.png",
+    "G-01-forwards-empty.png",
+    "G-02-forward-dialog-local.png",
+    "G-03-forward-created.png",
+    "G-04-forward-running.png",
+    "G-05-forward-stopped.png",
+    "G-06-forward-dialog-dynamic.png",
+    "G-07-forward-dynamic-created.png",
+    "G-08-forward-delete-confirm.png",
+    "G-09-forward-dynamic-deleted.png",
+    "G-10-batch-initial.png",
+    "G-11-batch-selected-command.png",
+    "G-12-batch-results.png",
+    "G-13-batch-advanced-timeout.png",
+    "G-14-batch-failed-timeout.png",
+    "G-15-batch-failed-filter.png",
+    "G-16-batch-history.png",
+    "G-17-batch-history-detail.png",
+    "H-01-audit-log.png",
+    "H-02-audit-filtered.png",
+    "H-03-audit-search.png",
+    "H-04-audit-auto-refresh.png",
+    "H-05-audit-clear-confirm.png",
+    "H-06-snippets-list.png",
+    "H-07-snippets-search.png",
+    "H-08-snippets-edit-dialog.png",
+    "H-09-snippets-delete-confirm.png",
+    "H-10-snippets-after-delete.png",
+    "H-11-mobile-dashboard.png",
+    "H-12-mobile-snippets.png",
+    "H-13-mobile-sidebar.png",
+    "H-14-mobile-command-palette.png"
   ],
   "screenshotsThisRun": [
+    "A-01-empty-state.png",
+    "A-02-dashboard.png",
+    "B-01-host-dialog-empty.png",
+    "B-02-host-dialog-validation.png",
+    "B-03-host-dialog-filled.png",
+    "B-04-host-created.png",
+    "B-05-host-test-success.png",
+    "B-06-host-test-failure.png",
+    "B-07-host-edit-dialog.png",
+    "B-08-host-edited.png",
+    "B-09-host-delete-confirm.png",
+    "B-10-host-deleted.png",
     "C-01-terminal-empty.png",
     "C-02-terminal-connected.png",
     "C-03-terminal-echo-hello.png",
@@ -129,11 +551,85 @@
     "C-14-terminal-received-snippet.png",
     "C-15-command-palette-filter.png",
     "C-16-command-palette-hosts.png",
-    "C-17-terminal-multitab-final.png"
+    "C-17-terminal-multitab-final.png",
+    "D-01-files-list.png",
+    "D-02-files-directory.png",
+    "D-03-files-mkdir-dialog.png",
+    "D-04-files-empty-dir.png",
+    "D-05-files-uploading.png",
+    "D-06-files-uploaded.png",
+    "D-07-files-rename-dialog.png",
+    "D-08-files-delete-confirm.png",
+    "D-09-files-after-delete.png",
+    "D-10-files-error-path.png",
+    "E-01-software-grid.png",
+    "E-02-software-checked.png",
+    "E-03-software-verify-running.png",
+    "E-04-software-verify-success.png",
+    "F-01-storage-empty.png",
+    "F-02-storage-connection-dialog.png",
+    "F-03-storage-test-success.png",
+    "F-04-storage-connection-created.png",
+    "F-05-storage-browse-empty.png",
+    "F-06-storage-uploaded.png",
+    "F-07-storage-share-dialog.png",
+    "F-08-storage-transfer-form.png",
+    "F-09-storage-transfer-running.png",
+    "F-10-storage-transfer-done.png",
+    "F-11-storage-backup-dialog.png",
+    "F-12-storage-backup-created.png",
+    "F-13-storage-backup-run.png",
+    "F-14-storage-connections-tab.png",
+    "F-15-storage-final.png",
+    "G-01-forwards-empty.png",
+    "G-02-forward-dialog-local.png",
+    "G-03-forward-created.png",
+    "G-04-forward-running.png",
+    "G-05-forward-stopped.png",
+    "G-06-forward-dialog-dynamic.png",
+    "G-07-forward-dynamic-created.png",
+    "G-08-forward-delete-confirm.png",
+    "G-09-forward-dynamic-deleted.png",
+    "G-10-batch-initial.png",
+    "G-11-batch-selected-command.png",
+    "G-12-batch-results.png",
+    "G-13-batch-advanced-timeout.png",
+    "G-14-batch-failed-timeout.png",
+    "G-15-batch-failed-filter.png",
+    "G-16-batch-history.png",
+    "G-17-batch-history-detail.png",
+    "H-01-audit-log.png",
+    "H-02-audit-filtered.png",
+    "H-03-audit-search.png",
+    "H-04-audit-auto-refresh.png",
+    "H-05-audit-clear-confirm.png",
+    "H-06-snippets-list.png",
+    "H-07-snippets-search.png",
+    "H-08-snippets-edit-dialog.png",
+    "H-09-snippets-delete-confirm.png",
+    "H-10-snippets-after-delete.png",
+    "H-11-mobile-dashboard.png",
+    "H-12-mobile-snippets.png",
+    "H-13-mobile-sidebar.png",
+    "H-14-mobile-command-palette.png"
   ],
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "allowedRequests": [],
+  "allowedRequests": [
+    {
+      "tag": "desktop",
+      "url": "http://127.0.0.1:3317/api/files/list?hostId=host_4bed94a48de8e239&showHidden=1&path=%2Fnonexistent-nebula-ui-path-xyz",
+      "method": "GET",
+      "status": 404,
+      "ts": "2026-12-21T06:32:49.698Z"
+    },
+    {
+      "tag": "desktop",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "ts": "2026-12-21T06:32:49.698Z"
+    }
+  ],
   "notes": []
 }

@@ -369,10 +369,12 @@ async function main() {
     await step("GET /api/install/tools 含 versioned/versionKind/versionLabel/versionPlaceholder/defaultVersion", async () => {
       const r = await jsonReq("GET", "/api/install/tools");
       assert(r.status === 200, `HTTP ${r.status}: ${r.text.slice(0, 160)}`);
-      assert(Array.isArray(r.data?.tools) && r.data.tools.length === 13, `工具数 ${r.data?.tools?.length}`);
-      assert(r.data.tools.map((t) => t.id).join(",") === EXPECTED_TOOLS.join(","), "工具顺序/ID 不符");
+      const allTools = Array.isArray(r.data?.tools) ? r.data.tools : [];
+      assert(allTools.length >= 13, `工具数 ${allTools.length}（期望至少 13 个内置 + 插件贡献）`);
+      const builtinTools = allTools.slice(0, EXPECTED_TOOLS.length);
+      assert(builtinTools.map((t) => t.id).join(",") === EXPECTED_TOOLS.join(","), "内置工具顺序/ID 不符");
       const labels = { npm: "npm 版本", nvm: "Node 版本 (nvm)", apt: "apt 版本" };
-      for (const t of r.data.tools) {
+      for (const t of allTools) {
         assert(t.versioned === true, `${t.id}.versioned=${t.versioned}`);
         assert(t.versionKind === t.method, `${t.id}.versionKind=${t.versionKind} (method=${t.method})`);
         assert(t.versionLabel === labels[t.method], `${t.id}.versionLabel=${t.versionLabel}`);

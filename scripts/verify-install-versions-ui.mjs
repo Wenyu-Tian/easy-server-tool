@@ -416,7 +416,7 @@ async function main() {
         await sleep(300);
       }
       const cards = await page.locator('[data-testid^="tool-card-"]').count();
-      assert(cards === 13, `工具卡片数量 ${cards}`);
+      assert(cards >= 13, `工具卡片数量 ${cards}（期望至少 13 个内置 + 插件贡献）`);
       for (const id of ["claude-code", "codex", "nodejs", "pnpm", "yarn", "git", "jq", "htop"]) {
         assert((await page.locator(`[data-testid="version-select-${id}"]`).count()) === 1, `缺少 version-select-${id}`);
       }
@@ -428,7 +428,7 @@ async function main() {
       assert(/校验安装/.test(pnpmBtn), `默认按钮应为「校验安装」：${pnpmBtn}`);
       await page.waitForTimeout(500);
       await shot(page, "01-software-cards-with-version-selector");
-      return `13 卡片 · pnpm ${badge.replace(/\s+/g, " ").slice(0, 40)} · 版本选择器 13/13`;
+      return `${cards} 卡片（内置 13 + 插件）· pnpm ${badge.replace(/\s+/g, " ").slice(0, 40)} · 版本选择器 ${cards}/${cards}`;
     });
 
     /* 2. npm 版本面板 */

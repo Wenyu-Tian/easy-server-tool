@@ -148,13 +148,16 @@ async function main() {
   const privateKey = fs.readFileSync(SSH_KEY, "utf8");
 
   /* ---------- 1. 工具清单 ---------- */
-  await step("GET /api/install/tools 返回 13 个工具与分类计数", async () => {
+  await step("GET /api/install/tools 返回 13 个内置工具 + 插件贡献工具与分类计数", async () => {
     const r = await jsonReq("GET", "/api/install/tools");
     assert(r.status === 200, `HTTP ${r.status}: ${r.text.slice(0, 160)}`);
     assert(Array.isArray(r.data?.tools), "tools 不是数组");
-    assert(r.data.tools.length === 13, `期望 13 个工具，实际 ${r.data.tools.length}`);
+    assert(r.data.tools.length >= 13, `期望至少 13 个工具（含插件贡献），实际 ${r.data.tools.length}`);
     const ids = r.data.tools.map((t) => t.id);
-    assert(ids.join(",") === EXPECTED_TOOLS.join(","), `工具顺序/ID 不符: ${ids.join(",")}`);
+    assert(EXPECTED_TOOLS.every((id) => ids.includes(id)), `缺少内置工具: ${ids.join(",")}`);
+    assert(ids.slice(0, EXPECTED_TOOLS.length).join(",") === EXPECTED_TOOLS.join(","), `内置工具顺序/ID 不符: ${ids.join(",")}`);
+    // 插件（内置 nginx / monitor-center）会额外贡献工具（tool 带 pluginId 字段）
+    assert(r.data.tools.filter((t) => t.pluginId).length >= 1, "应包含插件贡献的工具（带 pluginId）");
     const first = r.data.tools[0];
     for (const key of [
       "id",
@@ -183,8 +186,12 @@ async function main() {
     assert(git.needsSudo === true && git.featured === false && git.needsNode === false, "git 标志位异常");
     const cats = r.data.categories;
     assert(Array.isArray(cats) && cats.length === 6, "categories 应为 6 项");
+    // 分类计数 = 内置工具计数 + 已启用插件贡献的工具（如 nginx / fail2ban 均为 ops）
+    const pluginToolCounts = {};
+    for (const t of r.data.tools) if (t.pluginId) pluginToolCounts[t.category] = (pluginToolCounts[t.category] || 0) + 1;
     for (const c of cats) {
-      assert(EXPECTED_COUNTS[c.id] === c.count, `分类 ${c.id} 计数 ${c.count}，期望 ${EXPECTED_COUNTS[c.id]}`);
+      const expected = EXPECTED_COUNTS[c.id] + (pluginToolCounts[c.id] || 0);
+      assert(expected === c.count, `分类 ${c.id} 计数 ${c.count}，期望 ${expected}（内置 ${EXPECTED_COUNTS[c.id]} + 插件 ${pluginToolCounts[c.id] || 0}）`);
       assert(typeof c.label === "string" && c.label.length > 0, `分类 ${c.id} 缺少 label`);
     }
     return `${ids.length} 个工具 / ${cats.map((c) => `${c.id}:${c.count}`).join(" ")}`;
@@ -226,10 +233,10 @@ async function main() {
     assert(p.pkgManager === "apt", `pkgManager=${p.pkgManager}`);
     assert(p.user === SSH_USER, `platform.user=${p.user}`);
     assert(p.sudo === "passwordless" || p.sudo === "root", `platform.sudo=${p.sudo}`);
-    assert(Array.isArray(r.data.checks) && r.data.checks.length === 13, `checks 数量 ${r.data.checks?.length}`);
+    assert(Array.isArray(r.data.checks) && r.data.checks.length >= 13, `checks 数量 ${r.data.checks?.length}`);
     assert(
-      r.data.checks.map((c) => c.id).join(",") === EXPECTED_TOOLS.join(","),
-      "checks 顺序应与清单一致",
+      r.data.checks.slice(0, EXPECTED_TOOLS.length).map((c) => c.id).join(",") === EXPECTED_TOOLS.join(","),
+      "内置 checks 顺序应与清单一致",
     );
     checkMap = Object.fromEntries(r.data.checks.map((c) => [c.id, c]));
     const node = checkMap.nodejs;
@@ -415,6 +422,8 @@ async function main() {
       "wget",
       "curl",
       "git",
+      "nginx",
+      "fail2ban",
     ];
     const missingTool = candidateOrder.find((id) => map[id] && !map[id].installed) || null;
 
