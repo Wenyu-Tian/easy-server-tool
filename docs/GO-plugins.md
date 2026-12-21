@@ -74,6 +74,7 @@ internal/api/plugins.go
 
 | 文件 | 改动 |
 | --- | --- |
+| `components/context/TerminalContextMenu.tsx` | 终端右键菜单追加「插件命令」分组（`terminalMenu` 贡献，最多 8 项，`ctx-plugin-menu-<pluginId>-<id>`），未连接终端时禁用 |
 | `components/layout/ConsoleShell.tsx` | `ViewKey` 增加 `"plugins"` 与 `` `plugin-panel:${string}` ``；`VIEWS` 新增「插件」(`nav-plugins`)；拉取 `/api/plugins/contributions` 动态追加 `nav-plugin-<panelId>`；渲染 `view-plugins`（`PluginsPanel`）与 `view-plugin-<panelId>`（`PluginPanelHost`）；监听 `nebula:plugins-changed` 与 `nebula:navigate` 的 `plugin-panel:` 形式；当前插件面板被禁用/卸载时自动回到插件管理 |
 | `components/terminal/TerminalAppearance.ts` | 插件主题注册表：`setPluginTerminalThemes`、`getPluginTerminalThemes`、`getAllThemePresets`、`usePluginThemePresets`、`ensurePluginThemesLoaded`；`normalizeAppearance` 接受插件主题 id；启动加载时先拉取插件主题；当前插件主题被移除时回退 `nebula` |
 | `components/settings/TerminalSettingsPanel.tsx` | 主题网格渲染内置 + 插件主题，并显示插件主题数量提示（`plugin-themes-hint`） |
@@ -201,13 +202,13 @@ internal/api/plugins.go
 ### 回归
 
 - `go test ./internal/...` 全通过（含 V 的 installer 版本选择测试、M 的 tmux 测试、NG 的 nginx 测试）。
-- `node scripts/verify-core.mjs`（核心 API 回归，见提交前执行记录）。
-- `node scripts/verify-settings-ui.mjs`（终端外观设置回归，见提交前执行记录）。
+- `node scripts/verify-core.mjs --no-build`：**27/27 PASS**（首次运行发现数据目录多出空的 `plugins/` 目录，已改为按需惰性创建，重启后数据目录仅含 `nebula.db*`）。
+- `node scripts/verify-settings-ui.mjs --skip-build`：**18/18 PASS**（10 张截图，无 console error / pageerror / 失败请求）。
 
 ## 6. 已知限制与遗留
 
 - 插件与宿主同用户运行，非操作系统级沙箱；iframe 使用 `allow-scripts allow-same-origin`（与宿主同源）以便直接调用 `/api/plugins/<id>/api/*`，适合本地可信插件。
 - 插件主题的滚动条颜色未在调色板中声明时使用默认半透明值。
-- 终端右键菜单的 `terminalMenu` 贡献目前仅通过 `/api/plugins/contributions` API 暴露并记录在 SDK 文档中，尚未追加到 M worker 的终端右键菜单（可选后续增强，不阻塞）。
+- 终端右键菜单已追加「插件命令」分组（`components/context/TerminalContextMenu.tsx`，读取 `/api/plugins/contributions` 的 `terminalMenu`，最多显示 8 项，`ctx-plugin-menu-<pluginId>-<id>`）。
 - Sidecar 日志仅保存在内存（最近 200 行），宿主重启后清空。
 - 插件目录 `<DATA_DIR>/plugins/` 不随 SQLite 备份。
