@@ -362,7 +362,7 @@ async function sectionItems() {
     // 直读 DB 核对
     const db = openDb(true);
     try {
-      const n = db.prepare("SELECT COUNT(*) AS c FROM wy_item_events WHERE item_uid=? AND kind='commented'").get().c;
+      const n = db.prepare("SELECT COUNT(*) AS c FROM wy_item_events WHERE item_uid=? AND kind='commented'").get(uid).c;
       assert(n >= 1, `wy_item_events commented 数量=${n}`);
       const data = db.prepare("SELECT data_json FROM wy_item_events WHERE item_uid=? AND kind='commented' ORDER BY seq DESC").get();
       if (data?.data_json) {
@@ -389,7 +389,7 @@ async function sectionItems() {
       const row = db.prepare("SELECT status, closed_at, last_event_seq FROM wy_items WHERE uid=?").get(uid);
       assert(row?.status === "done", `DB status=${row?.status}`);
       assert(row?.closed_at && String(row.closed_at).length > 0, `DB closed_at 为空`);
-      const n = db.prepare("SELECT COUNT(*) AS c FROM wy_item_events WHERE item_uid=? AND kind='status'").get().c;
+      const n = db.prepare("SELECT COUNT(*) AS c FROM wy_item_events WHERE item_uid=? AND kind='status'").get(uid).c;
       assert(n >= 1, "DB 无 status 事件");
       // 过滤列表支持 status
       const list = await api("GET", "/items?status=done&botId=" + encodeURIComponent(state.itemsBotId));
