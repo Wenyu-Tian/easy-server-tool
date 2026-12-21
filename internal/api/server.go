@@ -204,6 +204,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/install/check", s.handleInstallCheck)
 	m.HandleFunc("POST /api/install/check", s.handleInstallCheck)
 	m.HandleFunc("POST /api/install/run", s.handleInstallRun)
+	m.HandleFunc("GET /api/install/versions", s.handleInstallVersions)
 
 	// forwards
 	m.HandleFunc("GET /api/forward/rules", s.handleForwardListRules)

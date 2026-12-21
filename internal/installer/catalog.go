@@ -34,22 +34,27 @@ type InstallerTool struct {
 
 // ToolPublicInfo is the public view returned by GET /api/install/tools.
 type ToolPublicInfo struct {
-	ID            string `json:"id"`
-	Name          string `json:"name"`
-	Tagline       string `json:"tagline"`
-	Description   string `json:"description"`
-	Category      string `json:"category"`
-	CategoryLabel string `json:"categoryLabel"`
-	Icon          string `json:"icon"`
-	Color         string `json:"color"`
-	Bin           string `json:"bin"`
-	Method        string `json:"method"`
-	Pkg           string `json:"pkg"`
-	Featured      bool   `json:"featured"`
-	NeedsNode     bool   `json:"needsNode"`
-	NeedsSudo     bool   `json:"needsSudo"`
-	Eta           string `json:"eta"`
-	Note          string `json:"note,omitempty"`
+	ID                 string `json:"id"`
+	Name               string `json:"name"`
+	Tagline            string `json:"tagline"`
+	Description        string `json:"description"`
+	Category           string `json:"category"`
+	CategoryLabel      string `json:"categoryLabel"`
+	Icon               string `json:"icon"`
+	Color              string `json:"color"`
+	Bin                string `json:"bin"`
+	Method             string `json:"method"`
+	Pkg                string `json:"pkg"`
+	Featured           bool   `json:"featured"`
+	NeedsNode          bool   `json:"needsNode"`
+	NeedsSudo          bool   `json:"needsSudo"`
+	Eta                string `json:"eta"`
+	Note               string `json:"note,omitempty"`
+	Versioned          bool   `json:"versioned"`
+	VersionKind        string `json:"versionKind"`
+	VersionLabel       string `json:"versionLabel"`
+	VersionPlaceholder string `json:"versionPlaceholder"`
+	DefaultVersion     string `json:"defaultVersion"`
 }
 
 // ToolCategory is one entry of the categories list.
@@ -296,22 +301,60 @@ func GetTool(id string) *InstallerTool {
 func ToPublicTool(t InstallerTool) ToolPublicInfo {
 	note := t.Note
 	return ToolPublicInfo{
-		ID:            t.ID,
-		Name:          t.Name,
-		Tagline:       t.Tagline,
-		Description:   t.Description,
-		Category:      t.Category,
-		CategoryLabel: toolCategoryLabels[t.Category],
-		Icon:          t.Icon,
-		Color:         t.Color,
-		Bin:           t.Bin,
-		Method:        t.Method,
-		Pkg:           t.Pkg,
-		Featured:      t.Featured,
-		NeedsNode:     t.NeedsNode,
-		NeedsSudo:     t.NeedsSudo,
-		Eta:           t.Eta,
-		Note:          note,
+		ID:                 t.ID,
+		Name:               t.Name,
+		Tagline:            t.Tagline,
+		Description:        t.Description,
+		Category:           t.Category,
+		CategoryLabel:      toolCategoryLabels[t.Category],
+		Icon:               t.Icon,
+		Color:              t.Color,
+		Bin:                t.Bin,
+		Method:             t.Method,
+		Pkg:                t.Pkg,
+		Featured:           t.Featured,
+		NeedsNode:          t.NeedsNode,
+		NeedsSudo:          t.NeedsSudo,
+		Eta:                t.Eta,
+		Note:               note,
+		Versioned:          true,
+		VersionKind:        t.Method,
+		VersionLabel:       versionLabelFor(t.Method),
+		VersionPlaceholder: versionPlaceholderFor(t.Method),
+		DefaultVersion:     defaultVersionFor(t.Method),
+	}
+}
+
+func versionLabelFor(method string) string {
+	switch method {
+	case "npm":
+		return "npm 版本"
+	case "nvm":
+		return "Node 版本 (nvm)"
+	default:
+		return "apt 版本"
+	}
+}
+
+func versionPlaceholderFor(method string) string {
+	switch method {
+	case "npm":
+		return "如 1.2.3、latest、next、^18"
+	case "nvm":
+		return "如 lts/*、lts/iron、22、20.11.1、node"
+	default:
+		return "如指定 apt 源中可用版本（可留空=仓库最新）"
+	}
+}
+
+func defaultVersionFor(method string) string {
+	switch method {
+	case "npm":
+		return "latest"
+	case "nvm":
+		return "lts/*"
+	default:
+		return ""
 	}
 }
 

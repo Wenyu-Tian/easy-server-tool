@@ -273,6 +273,12 @@ export interface ToolPublicInfo {
   needsSudo: boolean;
   eta: string;
   note?: string;
+  /** 是否支持版本选择（npm / nvm / apt 工具均为 true） */
+  versioned: boolean;
+  versionKind: InstallMethod;
+  versionLabel: string;
+  versionPlaceholder: string;
+  defaultVersion: string;
 }
 
 export function toPublicTool(t: InstallerTool): ToolPublicInfo {
@@ -293,7 +299,51 @@ export function toPublicTool(t: InstallerTool): ToolPublicInfo {
     needsSudo: Boolean(t.needsSudo),
     eta: t.eta,
     note: t.note,
+    versioned: true,
+    versionKind: t.method,
+    versionLabel: t.method === "npm" ? "npm 版本" : t.method === "nvm" ? "Node 版本 (nvm)" : "apt 版本",
+    versionPlaceholder:
+      t.method === "npm"
+        ? "如 1.2.3、latest、next、^18"
+        : t.method === "nvm"
+          ? "如 lts/*、lts/iron、22、20.11.1、node"
+          : "如指定 apt 源中可用版本（可留空=仓库最新）",
+    defaultVersion: t.method === "npm" ? "latest" : t.method === "nvm" ? "lts/*" : "",
   };
+}
+
+/** GET /api/install/versions 响应 */
+export interface VersionOption {
+  version: string;
+  tag?: string;
+  codename?: string;
+  repo?: string;
+  isLatest?: boolean;
+  isLTS?: boolean;
+  isLatestLts?: boolean;
+}
+
+export interface LTSLine {
+  name: string;
+  major: number;
+  label: string;
+}
+
+export interface VersionsResponse {
+  toolId: string;
+  hostId: string;
+  source: string;
+  latest?: string;
+  tags?: Record<string, string>;
+  versions: VersionOption[];
+  quickOptions?: string[];
+  ltsNames?: LTSLine[];
+  candidate?: string;
+  total: number;
+  cached?: boolean;
+  fetchedAt: string;
+  error?: string;
+  note?: string;
 }
 
 export interface ToolCheck {
@@ -308,5 +358,16 @@ export interface ToolCheck {
 export type InstallStreamEvent =
   | { type: "status"; phase: "connect" | "check" | "prep" | "install" | "verify" | "done" | "error" | "cancel"; message: string; ts: number }
   | { type: "log"; stream: "stdout" | "stderr" | "system"; line: string; ts: number }
-  | { type: "meta"; toolId: string; toolName: string; target: string; ts: number }
-  | { type: "done"; ok: boolean; toolId: string; installed: boolean; version?: string; durationMs: number; error?: string; cancelled?: boolean; ts: number };
+  | { type: "meta"; toolId: string; toolName: string; target: string; versionRequested?: string; version?: string; ts: number }
+  | {
+      type: "done";
+      ok: boolean;
+      toolId: string;
+      installed: boolean;
+      version?: string;
+      versionRequested?: string;
+      durationMs: number;
+      error?: string;
+      cancelled?: boolean;
+      ts: number;
+    };

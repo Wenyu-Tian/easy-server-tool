@@ -11,6 +11,7 @@ export interface LogLine {
 export interface InstallRunResult {
   ok: boolean;
   version?: string;
+  versionRequested?: string;
   error?: string;
   cancelled?: boolean;
   durationMs: number;
@@ -22,6 +23,8 @@ export async function runInstallStream(
   handlers: {
     onEvent: (ev: InstallStreamEvent) => void;
     signal: AbortSignal;
+    /** 可选目标版本；空/"latest"/"lts/*" 表示默认行为 */
+    version?: string;
   },
 ): Promise<InstallRunResult> {
   const startedAt = Date.now();
@@ -30,7 +33,7 @@ export async function runInstallStream(
     response = await fetch("/api/install/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hostId, toolId }),
+      body: JSON.stringify(handlers.version ? { hostId, toolId, version: handlers.version } : { hostId, toolId }),
       signal: handlers.signal,
     });
   } catch (err) {
@@ -67,6 +70,7 @@ export async function runInstallStream(
       final = {
         ok: ev.ok,
         version: ev.version,
+        versionRequested: ev.versionRequested,
         error: ev.error,
         cancelled: ev.cancelled,
         durationMs: ev.durationMs,

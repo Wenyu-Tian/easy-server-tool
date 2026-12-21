@@ -24,6 +24,45 @@ func (s *Server) handleInstallTools(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+/* ---------------- GET /api/install/versions ---------------- */
+
+func (s *Server) handleInstallVersions(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	host, status, msg := s.requireHostPublic(q.Get("hostId"))
+	if status != 0 {
+		writeErr(w, status, msg)
+		return
+	}
+	toolID := strings.TrimSpace(q.Get("toolId"))
+	if toolID == "" {
+		writeErr(w, 400, "缺少 toolId 参数")
+		return
+	}
+	tool := installer.GetTool(toolID)
+	if tool == nil {
+		writeErr(w, 400, "未知工具：不在允许安装的白名单中")
+		return
+	}
+	conn, _, err := s.dialHost(host.ID, 15*time.Second)
+	if err != nil {
+		msg := sshpkg.DescribeError(err)
+		if err.Error() == "主机不存在" {
+			writeErr(w, 404, "主机不存在")
+			return
+		}
+		writeErr(w, 502, "连接主机失败："+msg)
+		return
+	}
+	defer conn.Close()
+	refresh := q.Get("refresh") == "1" || strings.EqualFold(q.Get("refresh"), "true")
+	res := installer.QueryVersions(conn, host.ID, tool, refresh)
+	if qv := strings.TrimSpace(q.Get("q")); qv != "" {
+		res.Versions = installer.FilterVersionOptions(res.Versions, qv)
+		res.Total = len(res.Versions)
+	}
+	writeJSON(w, 200, res)
+}
+
 /* ---------------- GET|POST /api/install/check ---------------- */
 
 type installCheckRequest struct {
@@ -133,8 +172,9 @@ func (s *Server) handleInstallCheck(w http.ResponseWriter, r *http.Request) {
 /* ---------------- POST /api/install/run ---------------- */
 
 type installRunRequest struct {
-	HostID any    `json:"hostId"`
-	ToolID string `json:"toolId"`
+	HostID  any    `json:"hostId"`
+	ToolID  string `json:"toolId"`
+	Version string `json:"version"`
 }
 
 type ndjsonWriter struct {
@@ -204,6 +244,11 @@ func (s *Server) handleInstallRun(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "未知工具：不在允许安装的白名单中")
 		return
 	}
+	versionRequested := strings.TrimSpace(body.Version)
+	if err := installer.ValidateVersion(versionRequested); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
 
 	flusher, _ := w.(http.Flusher)
 	w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
@@ -235,7 +280,7 @@ func (s *Server) handleInstallRun(w http.ResponseWriter, r *http.Request) {
 	startedAt := time.Now()
 	ctx := r.Context()
 
-	s.finishInstallRun(ctx, out, statusEvent, logEvent, startedAt, hostID, hostName, username, hostAddr, port, toolID, tool, flusher)
+	s.finishInstallRun(ctx, out, statusEvent, logEvent, startedAt, hostID, hostName, username, hostAddr, port, toolID, tool, versionRequested, flusher)
 	// Ensure the client sees the final flushed bytes.
 	if flusher != nil {
 		flusher.Flush()
@@ -252,8 +297,20 @@ func (s *Server) finishInstallRun(
 	port int,
 	toolID string,
 	tool *installer.InstallerTool,
+	versionRequested string,
 	flusher http.Flusher,
 ) {
+	// versionSwitch is the concrete version to install/switch to; empty when
+	// the request asked for the default (omitted / "" / "latest" npm / "lts/*").
+	versionSwitch := ""
+	if versionRequested != "" && !installer.IsDefaultVersion(tool.Method, versionRequested) {
+		versionSwitch = versionRequested
+	}
+	auditVersionReq := versionRequested
+	if auditVersionReq == "" {
+		auditVersionReq = "default"
+	}
+	_ = versionSwitch
 	finished := false
 	finish := func(ok bool, installed *bool, version, errMsg string, cancelled bool) {
 		if finished {
@@ -286,12 +343,13 @@ func (s *Server) finishInstallRun(
 			statusEvent("error", "安装失败："+e)
 		}
 		doneEv := map[string]any{
-			"type":       "done",
-			"ok":         ok,
-			"toolId":     toolID,
-			"installed":  installedVal,
-			"durationMs": durationMs,
-			"ts":         nowMs(),
+			"type":             "done",
+			"ok":               ok,
+			"toolId":           toolID,
+			"installed":        installedVal,
+			"durationMs":       durationMs,
+			"versionRequested": auditVersionReq,
+			"ts":               nowMs(),
 		}
 		if version != "" {
 			doneEv["version"] = version
@@ -320,10 +378,11 @@ func (s *Server) finishInstallRun(
 			auditMsg = "安装 " + tool.Name + " 失败：" + e
 		}
 		meta := map[string]any{
-			"toolId":     toolID,
-			"ok":         ok,
-			"durationMs": durationMs,
-			"cancelled":  cancelled,
+			"toolId":           toolID,
+			"ok":               ok,
+			"durationMs":       durationMs,
+			"cancelled":        cancelled,
+			"versionRequested": auditVersionReq,
 		}
 		if version != "" {
 			meta["version"] = version
@@ -332,13 +391,18 @@ func (s *Server) finishInstallRun(
 	}
 
 	// meta + connect phase
-	out.send(map[string]any{
-		"type":     "meta",
-		"toolId":   toolID,
-		"toolName": tool.Name,
-		"target":   fmt.Sprintf("%s@%s:%d", username, hostAddr, port),
-		"ts":       nowMs(),
-	})
+	metaEv := map[string]any{
+		"type":             "meta",
+		"toolId":           toolID,
+		"toolName":         tool.Name,
+		"target":           fmt.Sprintf("%s@%s:%d", username, hostAddr, port),
+		"versionRequested": auditVersionReq,
+		"ts":               nowMs(),
+	}
+	if versionSwitch != "" {
+		metaEv["version"] = versionSwitch
+	}
+	out.send(metaEv)
 	statusEvent("connect", fmt.Sprintf("正在连接 %s@%s:%d …", username, hostAddr, port))
 	logEvent(fmt.Sprintf("$ ssh %s@%s -p %d", username, hostAddr, port), "system")
 	if ctx.Err() != nil {
@@ -379,6 +443,16 @@ func (s *Server) finishInstallRun(
 	}
 	defer conn.Close()
 	logEvent("✔ SSH 连接已建立", "system")
+
+	verLabel := func(v string) string {
+		if tool.Method == "apt" {
+			return v
+		}
+		return installer.DisplayVersion(v)
+	}
+	if versionSwitch != "" {
+		logEvent("目标版本："+tool.Name+" "+verLabel(versionSwitch), "system")
+	}
 
 	// Platform detection
 	statusEvent("check", "检测系统环境与当前安装状态…")
@@ -470,8 +544,41 @@ func (s *Server) finishInstallRun(
 		return false, after.Version, hint, false
 	}
 
-	// Already installed with a readable version: skip download and just verify.
-	if before.Installed && before.Version != "" {
+	// Explicit version requested on an already-installed tool:
+	//   - same version already installed → verify only;
+	//   - different version → perform a real switch (npm install pkg@ver /
+	//     nvm install spec / apt-get install pkg=ver).
+	if before.Installed && before.Version != "" && versionSwitch != "" {
+		// apt's version command only reports the upstream version (e.g. "jq-1.6")
+		// while the requested spec is the full package version; always let
+		// apt-get verify / apply the exact package version instead of skipping.
+		if tool.Method != "apt" && installer.VersionMatches(before.Version, versionSwitch) {
+			ok, version, detail, cancelled := doVerify()
+			if cancelled {
+				finish(false, nil, "", "用户已取消安装", true)
+				return
+			}
+			if !ok {
+				d := detail
+				if d == "" {
+					d = "版本验证未通过"
+				}
+				finish(false, boolPtr(false), "", "当前安装状态异常："+d, false)
+				return
+			}
+			logEvent("✔ 已安装目标版本 "+verLabel(versionSwitch)+"，无需重复安装", "system")
+			finish(true, boolPtr(true), version, "", false)
+			return
+		}
+		if tool.Method == "apt" {
+			statusEvent("install", "安装指定版本："+tool.Name+" "+verLabel(versionSwitch))
+			logEvent("安装指定版本："+tool.Name+" "+verLabel(versionSwitch)+"（当前 "+before.Version+"）", "system")
+		} else {
+			statusEvent("install", "切换版本："+tool.Name+" "+verLabel(versionSwitch))
+			logEvent("切换版本："+tool.Name+" "+before.Version+" → "+verLabel(versionSwitch), "system")
+		}
+	} else if before.Installed && before.Version != "" {
+		// Already installed with a readable version: skip download and just verify.
 		ok, version, detail, cancelled := doVerify()
 		if cancelled {
 			finish(false, nil, "", "用户已取消安装", true)
@@ -493,7 +600,7 @@ func (s *Server) finishInstallRun(
 		return
 	}
 
-	plan, err := installer.BuildInstallPlan(toolID, platform)
+	plan, err := installer.BuildInstallPlan(toolID, platform, versionSwitch)
 	if err != nil {
 		installed := boolPtr(before.Installed)
 		finish(false, installed, before.Version, err.Error(), false)
@@ -563,6 +670,11 @@ func (s *Server) finishInstallRun(
 	}
 	if tool.Method == "nvm" || tool.NeedsNode {
 		logEvent("提示：通过 nvm 安装的 Node 在新交互式终端中会自动加载；如未生效请执行 `source ~/.nvm/nvm.sh`。", "system")
+	}
+	if versionSwitch != "" && version != "" && tool.Method != "apt" && !installer.VersionMatches(version, versionSwitch) {
+		// An nvm alias such as "lts/*", "node" or major "22" verifies to the
+		// concrete resolved version, so only flag a genuine mismatch.
+		logEvent("提示：已请求版本 "+verLabel(versionSwitch)+"，当前实际版本为 "+version+"。", "system")
 	}
 	finish(true, boolPtr(true), version, "", false)
 }

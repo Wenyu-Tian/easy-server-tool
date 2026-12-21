@@ -35,6 +35,7 @@ import {
   Server,
   Sparkles,
   Square,
+  Tag,
   Terminal,
   TriangleAlert,
   Wifi,
@@ -59,6 +60,14 @@ import {
   type ToolPublicInfo,
 } from "@/lib/panels/installer-catalog";
 import { runInstallStream, type InstallRunResult, type LogLine } from "./install-stream";
+import { VersionDialog } from "./VersionDialog";
+import {
+  defaultOptionLabel,
+  formatVersion,
+  isConcreteVersion,
+  normalizeSelection,
+  versionMatches,
+} from "./version-utils";
 
 export interface SoftwareCenterProps {
   hosts?: HostPublic[];
@@ -124,8 +133,34 @@ interface RunRecord {
   startedAt: number;
   endedAt?: number;
   version?: string;
+  versionRequested?: string;
+  mismatch?: string;
   error?: string;
   result?: InstallRunResult;
+}
+
+const VERSION_STORE_KEY = "nebula:install-versions:v1";
+
+function versionKey(hostId: string, toolId: string): string {
+  return `${hostId}::${toolId}`;
+}
+
+function loadStoredVersions(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(VERSION_STORE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === "string" && v.trim()) out[k] = v.trim();
+      }
+      return out;
+    }
+  } catch {
+    /* ignore */
+  }
+  return {};
 }
 
 function formatElapsed(ms: number): string {
@@ -311,6 +346,9 @@ function ToolCard({
   tool,
   check,
   state,
+  selectedVersion,
+  onSelectVersion,
+  onClearVersion,
   onInstall,
   onOpenLog,
   highlight,
@@ -318,6 +356,9 @@ function ToolCard({
   tool: ToolPublicInfo;
   check?: ToolCheck;
   state: InstallState;
+  selectedVersion: string;
+  onSelectVersion: () => void;
+  onClearVersion: () => void;
   onInstall: () => void;
   onOpenLog: () => void;
   highlight?: boolean;
@@ -326,6 +367,45 @@ function ToolCard({
   const installed = Boolean(check?.installed);
   const running = state === "running";
   const checking = !check;
+  const selectedNorm = normalizeSelection(tool, selectedVersion);
+  const selectedConcrete = selectedNorm !== "" && isConcreteVersion(selectedNorm);
+  const installedMatchesSelected = Boolean(installed && selectedNorm && check?.version && versionMatches(check.version, selectedNorm));
+  const switching = Boolean(installed && selectedNorm && !installedMatchesSelected);
+  const targeted = selectedNorm !== "";
+  const versionTargetLabel = selectedNorm
+    ? selectedConcrete
+      ? formatVersion(selectedNorm)
+      : selectedNorm
+    : defaultOptionLabel(tool);
+  const installLabel = running
+    ? "安装中…"
+    : switching
+      ? "切换版本"
+      : targeted && !installed
+        ? selectedConcrete
+          ? `安装 ${formatVersion(selectedNorm)}`
+          : "安装指定版本"
+        : installed
+          ? "校验安装"
+          : "一键安装";
+  const installTitle = running
+    ? "正在执行安装任务"
+    : switching
+      ? `通过 SSH 将 ${tool.name} 切换为 ${versionTargetLabel}（当前 ${check?.version || "未知"}）`
+      : targeted && !installed
+        ? `通过 SSH 在目标主机上安装 ${tool.name} ${versionTargetLabel}`
+        : installed
+          ? "重新验证安装状态与版本（已安装则不会重复下载）"
+          : "通过 SSH 在目标主机上安装最新版本";
+  const installAria = running
+    ? `正在安装 ${tool.name}`
+    : switching
+      ? `切换 ${tool.name} 版本到 ${versionTargetLabel}`
+      : targeted && !installed
+        ? `安装 ${tool.name} ${versionTargetLabel}`
+        : installed
+          ? `校验 ${tool.name} 安装状态`
+          : `一键安装 ${tool.name}`;
 
   return (
     <div
@@ -415,43 +495,111 @@ function ToolCard({
             未安装
           </span>
         )}
+        {targeted ? (
+          <span
+            data-testid={`version-badge-${tool.id}`}
+            className={cn(
+              "inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+              switching
+                ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
+                : installedMatchesSelected
+                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                  : "border-cyan-400/30 bg-cyan-400/10 text-cyan-200",
+            )}
+            title={`已选版本：${selectedNorm}`}
+          >
+            <span className="shrink-0">已选:</span>
+            <span className="mono truncate">{formatVersion(selectedNorm)}</span>
+            <button
+              type="button"
+              data-testid={`version-clear-${tool.id}`}
+              aria-label={`清除 ${tool.name} 已选版本，恢复默认`}
+              title="清除已选版本，恢复默认"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClearVersion();
+              }}
+              className="-mr-0.5 rounded-full p-0.5 text-current/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X className="size-2.5" />
+            </button>
+          </span>
+        ) : null}
         <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[10px] text-slate-500" title="预计耗时">
           <Clock className="size-3" />
           {tool.eta.replace(/^约\s*/, "")}
         </span>
       </div>
 
+      {/* 版本选择 */}
+      <div className="mt-3 flex items-center gap-2 border-t border-white/[0.06] pt-3">
+        <button
+          type="button"
+          data-testid={`version-select-${tool.id}`}
+          onClick={onSelectVersion}
+          disabled={running}
+          aria-haspopup="dialog"
+          aria-label={`选择 ${tool.name} 安装版本，当前 ${versionTargetLabel}`}
+          title={tool.versionLabel + "：点击选择要安装或切换的版本"}
+          className={cn(
+            "group/ver flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg border px-2 text-left text-[11px] transition-all",
+            targeted
+              ? switching
+                ? "border-amber-400/35 bg-amber-400/[0.07] text-amber-100 hover:border-amber-400/55"
+                : "border-cyan-400/40 bg-cyan-400/[0.08] text-cyan-100 hover:border-cyan-400/60"
+              : "border-white/[0.08] bg-white/[0.025] text-slate-300 hover:border-white/[0.2] hover:bg-white/[0.05]",
+            running && "cursor-not-allowed opacity-55",
+          )}
+        >
+          <Tag className="size-3 shrink-0 text-slate-500" />
+          <span className="shrink-0 text-slate-500">版本</span>
+          <span className="mono min-w-0 flex-1 truncate font-medium">{versionTargetLabel}</span>
+          {installedMatchesSelected ? <Check className="size-3 shrink-0 text-emerald-400" /> : null}
+          <ChevronDown className="size-3 shrink-0 text-slate-500 transition-transform group-hover/ver:translate-y-px" />
+        </button>
+      </div>
+
       {/* 底部操作 */}
-      <div className="mt-3.5 flex items-center gap-2 border-t border-white/[0.06] pt-3">
+      <div className="mt-2 flex items-center gap-2">
         <Button
           size="sm"
-          variant={installed && !running ? "secondary" : "default"}
-          className="h-8 flex-1"
+          variant={installed && !running && !switching ? "secondary" : "default"}
+          className="h-8 min-w-0 flex-1"
           onClick={onInstall}
           disabled={running}
           data-testid={`tool-install-${tool.id}`}
-          title={installed ? "重新验证安装状态与版本（已安装则不会重复下载）" : "通过 SSH 在目标主机上安装"}
-          aria-label={installed ? `校验 ${tool.name} 安装状态` : `一键安装 ${tool.name}`}
+          title={installTitle}
+          aria-label={installAria}
         >
           {running ? (
             <>
-              <Loader2 className="size-3.5 animate-spin" />
-              安装中…
+              <Loader2 className="size-3.5 shrink-0 animate-spin" />
+              <span className="truncate">安装中…</span>
+            </>
+          ) : switching ? (
+            <>
+              <RotateCcw className="size-3.5 shrink-0" />
+              <span className="truncate">切换版本</span>
+            </>
+          ) : targeted && !installed ? (
+            <>
+              <Zap className="size-3.5 shrink-0" />
+              <span className="truncate">{installLabel}</span>
             </>
           ) : installed ? (
             <>
-              <ShieldCheck className="size-3.5" />
-              校验安装
+              <ShieldCheck className="size-3.5 shrink-0" />
+              <span className="truncate">校验安装</span>
             </>
           ) : (
             <>
-              <Zap className="size-3.5" />
-              一键安装
+              <Zap className="size-3.5 shrink-0" />
+              <span className="truncate">一键安装</span>
             </>
           )}
         </Button>
         {state === "success" || state === "error" || state === "cancelled" ? (
-          <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs text-slate-300" onClick={onOpenLog} title="查看安装日志">
+          <Button size="sm" variant="ghost" className="h-8 shrink-0 px-2.5 text-xs text-slate-300" onClick={onOpenLog} title="查看安装日志">
             <History className="size-3.5" />
             日志
           </Button>
@@ -561,13 +709,42 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
   const checkSeq = React.useRef(0);
 
   const runCheckRef = React.useRef<(hid: string, opts?: { silent?: boolean }) => Promise<void>>(async () => {});
-  const startInstallRef = React.useRef<(tool: ToolPublicInfo) => Promise<void>>(async () => {});
+  const startInstallRef = React.useRef<(tool: ToolPublicInfo, versionOverride?: string) => Promise<void>>(async () => {});
   const [runs, setRuns] = React.useState<RunRecord[]>([]);
+  const [selectedVersions, setSelectedVersions] = React.useState<Record<string, string>>(() => loadStoredVersions());
+  const [versionDialogToolId, setVersionDialogToolId] = React.useState<string | null>(null);
   const [activeRunId, setActiveRunId] = React.useState<number | null>(null);
   const [logOpen, setLogOpen] = React.useState(false);
   const [autoScroll, setAutoScroll] = React.useState(true);
   const [copiedLog, setCopiedLog] = React.useState(false);
   const [elapsedTick, setElapsedTick] = React.useState(0);
+
+  // 持久化每个主机+工具上次选择的版本到 localStorage（非必须，纯便利）
+  const setToolVersion = React.useCallback(
+    (hostId: string, toolId: string, version: string) => {
+      setSelectedVersions((prev) => {
+        const key = versionKey(hostId, toolId);
+        const next = { ...prev };
+        if (version) next[key] = version;
+        else delete next[key];
+        try {
+          localStorage.setItem(VERSION_STORE_KEY, JSON.stringify(next));
+        } catch {
+          /* ignore quota / disabled storage */
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  const clearToolVersion = React.useCallback(
+    (toolId: string) => {
+      if (!activeHostId) return;
+      setToolVersion(activeHostId, toolId, "");
+    },
+    [activeHostId, setToolVersion],
+  );
 
   const abortRef = React.useRef<AbortController | null>(null);
   const runIdRef = React.useRef(1);
@@ -582,6 +759,7 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
   }, []);
 
   const activeRun = runs.find((r) => r.id === activeRunId) || null;
+  const hasCurrentChecks = Boolean(checkedHostId) && checkedHostId === activeHostId;
   const runningRun = runs.find((r) => r.state === "running") || null;
   const runningToolId = runningRun?.toolId || null;
 
@@ -676,7 +854,7 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
   }, []);
 
   const startInstall = React.useCallback(
-    async (tool: ToolPublicInfo) => {
+    async (tool: ToolPublicInfo, versionOverride?: string) => {
       if (!activeHostId || !activeHost) {
         notify("请先选择目标主机", "error");
         return;
@@ -694,6 +872,17 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
         });
         return;
       }
+      const rawVersion =
+        versionOverride !== undefined ? versionOverride : selectedVersions[versionKey(activeHostId, tool.id)] || "";
+      const versionSel = normalizeSelection(tool, rawVersion);
+      const curCheck = hasCurrentChecks ? checks[tool.id] : undefined;
+      const installedVer = curCheck?.installed ? curCheck.version : undefined;
+      const isVerifyOnly = versionSel
+        ? Boolean(installedVer && versionMatches(installedVer, versionSel))
+        : Boolean(installedVer);
+      const isSwitch = Boolean(versionSel && installedVer && !versionMatches(installedVer, versionSel));
+      const verb = isSwitch ? "切换版本" : isVerifyOnly ? "校验" : "安装";
+      const versionSuffix = versionSel ? ` ${formatVersion(versionSel)}` : "";
       const id = runIdRef.current++;
       const controller = new AbortController();
       abortRef.current = controller;
@@ -705,8 +894,14 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
         hostName: activeHost.name,
         state: "running",
         phase: "准备连接…",
+        versionRequested: versionSel || undefined,
         lines: [
-          { id: 1, ts: Date.now(), kind: "phase", text: `开始安装 ${tool.name} → ${activeHost.username}@${activeHost.host}` },
+          {
+            id: 1,
+            ts: Date.now(),
+            kind: "phase",
+            text: `开始${verb} ${tool.name}${versionSuffix} → ${activeHost.username}@${activeHost.host}`,
+          },
         ],
         startedAt: Date.now(),
       };
@@ -747,7 +942,11 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
         }
       };
 
-      const result = await runInstallStream(activeHostId, tool.id, { onEvent, signal: controller.signal });
+      const result = await runInstallStream(activeHostId, tool.id, {
+        onEvent,
+        signal: controller.signal,
+        version: versionSel || undefined,
+      });
       if (abortRef.current === controller) abortRef.current = null;
       if (!mountedRef.current) return;
 
@@ -766,8 +965,16 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
       })());
 
       if (result.ok) {
-        toast.success(`${tool.name} 安装成功${result.version ? ` · ${result.version}` : ""}`, {
-          description: `目标主机：${activeHost.name}`,
+        const mismatch =
+          versionSel && isConcreteVersion(versionSel) && result.version && !versionMatches(result.version, versionSel)
+            ? `请求版本 ${formatVersion(versionSel)}，实际检测到 ${result.version}`
+            : undefined;
+        if (mismatch) {
+          updateRun(id, { mismatch });
+          appendLine(id, { kind: "stderr", text: `! 版本提示：${mismatch}` });
+        }
+        toast.success(`${tool.name} ${isSwitch ? "版本切换成功" : "安装成功"}${result.version ? ` · ${result.version}` : ""}`, {
+          description: mismatch ? `${mismatch}（目标主机：${activeHost.name}）` : `目标主机：${activeHost.name}`,
           action: {
             label: "重新检测",
             onClick: () => void runCheck(activeHostId, { silent: true }),
@@ -788,13 +995,13 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
           description: result.error || "请查看实时日志了解详情",
           action: {
             label: "重试",
-            onClick: () => void startInstallRef.current(tool),
+            onClick: () => void startInstallRef.current(tool, versionSel),
           },
         });
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeHostId, activeHost, runningRun, notify, appendLine, updateRun, runCheck],
+    [activeHostId, activeHost, runningRun, notify, appendLine, updateRun, runCheck, selectedVersions, checks, hasCurrentChecks],
   );
 
   React.useEffect(() => {
@@ -810,7 +1017,7 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
 
   const retryRun = (run: RunRecord) => {
     const tool = tools.find((t) => t.id === run.toolId);
-    if (tool) void startInstall(tool);
+    if (tool) void startInstall(tool, run.versionRequested);
   };
 
   const copyLog = async () => {
@@ -846,7 +1053,8 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
     });
   }, [tools, category, search, onlyMissing, checks]);
 
-  const hasCheckData = Boolean(checkedHostId) && checkedHostId === activeHostId;
+  const versionDialogTool = versionDialogToolId ? tools.find((t) => t.id === versionDialogToolId) || null : null;
+  const hasCheckData = hasCurrentChecks;
   const installedCount = hasCheckData ? tools.filter((t) => checks[t.id]?.installed).length : 0;
   const missingCount = hasCheckData ? tools.filter((t) => checks[t.id] && !checks[t.id].installed).length : 0;
   const checkProgress = hasCheckData ? tools.filter((t) => checks[t.id]).length : 0;
@@ -1145,6 +1353,9 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
                   tool={tool}
                   check={hasCheckData ? checks[tool.id] : undefined}
                   state={runningToolId === tool.id ? "running" : activeRun && activeRun.toolId === tool.id && activeRun.hostId === activeHostId ? activeRun.state : "idle"}
+                  selectedVersion={selectedVersions[versionKey(activeHostId, tool.id)] || ""}
+                  onSelectVersion={() => setVersionDialogToolId(tool.id)}
+                  onClearVersion={() => clearToolVersion(tool.id)}
                   onInstall={() => void startInstall(tool)}
                   onOpenLog={() => {
                     const latest = [...runs].reverse().find((r) => r.toolId === tool.id);
@@ -1176,7 +1387,12 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
               <div className="ml-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-100">
                   <Terminal className="size-3.5 shrink-0 text-cyan-300" />
-                  <span className="truncate">{activeRun.toolName} · 安装日志</span>
+                  <span className="truncate">
+                    {activeRun.toolName}
+                    {activeRun.versionRequested ? <span className="mono text-cyan-200"> · {formatVersion(activeRun.versionRequested)}</span> : null}
+                    {" · "}
+                    {activeRun.versionRequested && activeRun.state === "success" ? "版本日志" : "安装日志"}
+                  </span>
                 </div>
                 <div className="mono truncate text-[10px] text-slate-500">
                   {activeRun.hostName} · {new Date(activeRun.startedAt).toLocaleTimeString("zh-CN", { hour12: false })}
@@ -1316,6 +1532,11 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
                     {activeRun.toolName}
                     {activeRun.version ? ` ${activeRun.version}` : ""} · 耗时 {runElapsed(activeRun)}
                   </div>
+                  {activeRun.mismatch ? (
+                    <div className="mt-0.5 truncate text-[10px] text-amber-200" data-testid="install-version-mismatch" title={activeRun.mismatch}>
+                      ! {activeRun.mismatch}
+                    </div>
+                  ) : null}
                 </div>
                 <Button size="sm" variant="secondary" className="h-7 px-2.5 text-xs" onClick={() => setLogOpen(false)}>
                   完成
@@ -1358,6 +1579,19 @@ export function SoftwareCenter({ hosts: hostsProp, hostId, defaultHostId, onNoti
           </div>
         ) : null}
       </div>
+
+      {/* 版本选择面板 */}
+      {versionDialogTool && activeHostId ? (
+        <VersionDialog
+          tool={versionDialogTool}
+          hostId={activeHostId}
+          hostName={activeHost?.name}
+          check={hasCheckData ? checks[versionDialogTool.id] : undefined}
+          currentSelected={selectedVersions[versionKey(activeHostId, versionDialogTool.id)] || ""}
+          onClose={() => setVersionDialogToolId(null)}
+          onConfirm={(v) => setToolVersion(activeHostId, versionDialogTool.id, normalizeSelection(versionDialogTool, v))}
+        />
+      ) : null}
 
       {/* 收起日志时的状态悬浮条 */}
       {!logOpen && activeRun ? (

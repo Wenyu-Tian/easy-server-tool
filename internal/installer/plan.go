@@ -24,10 +24,23 @@ type InstallPlan struct {
 }
 
 func aptInstallCommand(pkg string) string {
+	return aptInstallCommandVersion(pkg, "")
+}
+
+// aptInstallCommandVersion builds the apt-get command. When version is
+// non-empty the package is pinned as pkg=version with --allow-downgrades so
+// switching to an older repository version works as well.
+func aptInstallCommandVersion(pkg, version string) string {
+	pkgSpec := pkg
+	downgrade := ""
+	if version != "" {
+		pkgSpec = pkg + "=" + version
+		downgrade = " --allow-downgrades"
+	}
 	return ShellPrefix +
 		`if [ "$(id -u)" = "0" ]; then SUDO=''; else SUDO='sudo -n'; fi; ` +
 		`$SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq && ` +
-		`$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold ` + Quote(pkg)
+		`$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq` + downgrade + ` -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold ` + Quote(pkgSpec)
 }
 
 func nvmSnippet(versionSpec string) string {
@@ -43,6 +56,12 @@ func nvmSnippet(versionSpec string) string {
 }
 
 func npmInstallCommand(pkg string, platform HostPlatform) (command string, warnings []string) {
+	return npmInstallCommandVersion(pkg, "", platform)
+}
+
+// npmInstallCommandVersion builds the npm global install command for pkgSpec
+// (already validated; e.g. "pnpm@9.15.0" or "pnpm").
+func npmInstallCommandVersion(pkgSpec string, _ string, platform HostPlatform) (command string, warnings []string) {
 	base := ShellPrefix
 	// 1) root or passwordless sudo: install globally to the system prefix.
 	if platform.Sudo != "none" {
@@ -50,28 +69,45 @@ func npmInstallCommand(pkg string, platform HostPlatform) (command string, warni
 		if platform.Sudo != "root" {
 			sudo = `sudo -n env PATH="$PATH" `
 		}
-		return base + sudo + `npm install -g --no-audit --no-fund ` + Quote(pkg), nil
+		return base + sudo + `npm install -g --no-audit --no-fund ` + Quote(pkgSpec), nil
 	}
 	// 2) no sudo, npm global prefix is writable by the current user.
 	if platform.NpmPrefixWritable != "" {
-		return base + `npm install -g --no-audit --no-fund ` + Quote(pkg), nil
+		return base + `npm install -g --no-audit --no-fund ` + Quote(pkgSpec), nil
 	}
 	// 3) fallback to ~/.npm-global and export PATH via ~/.bashrc.
 	warnings = append(warnings, "当前用户无免密 sudo，已安装到用户目录 ~/.npm-global/bin（已自动加入 PATH 与 ~/.bashrc）")
 	command = base +
 		`NPM_GLOBAL="$HOME/.npm-global"; mkdir -p "$NPM_GLOBAL"; ` +
 		`export NPM_CONFIG_PREFIX="$NPM_GLOBAL"; export PATH="$NPM_GLOBAL/bin:$PATH"; ` +
-		`npm install -g --no-audit --no-fund ` + Quote(pkg) + ` && ` +
+		`npm install -g --no-audit --no-fund ` + Quote(pkgSpec) + ` && ` +
 		`if ! grep -q 'npm-global/bin' "$HOME/.bashrc" 2>/dev/null; then printf '\nexport PATH="$HOME/.npm-global/bin:$PATH"\n' >> "$HOME/.bashrc"; fi`
 	return command, warnings
 }
 
 // BuildInstallPlan mirrors buildInstallPlan in installer.ts. Commands only
-// incorporate whitelisted static values and detected platform facts.
-func BuildInstallPlan(toolID string, platform HostPlatform) (*InstallPlan, error) {
+// incorporate whitelisted static values, validated version specs and detected
+// platform facts. An optional version argument selects a specific version:
+//   - npm: <pkg>@<version> (e.g. pnpm@9.15.0, pnpm@next, pnpm@^9)
+//   - nvm: nvm install <spec> (lts/*, lts/jod, 22, 22.11.0, node)
+//   - apt: apt-get install --allow-downgrades <pkg>=<version>
+//
+// Empty version (or "latest" for npm / "lts/*" for nvm) keeps the legacy
+// default behaviour.
+func BuildInstallPlan(toolID string, platform HostPlatform, versionArg ...string) (*InstallPlan, error) {
 	tool := GetTool(toolID)
 	if tool == nil {
 		return nil, errors.New("未知工具")
+	}
+	version := ""
+	if len(versionArg) > 0 {
+		version = strings.TrimSpace(versionArg[0])
+	}
+	if err := ValidateVersion(version); err != nil {
+		return nil, err
+	}
+	if IsDefaultVersion(tool.Method, version) {
+		version = ""
 	}
 	plan := &InstallPlan{Tool: tool, Platform: platform}
 	effectiveNode := platform.Node
@@ -92,37 +128,55 @@ func BuildInstallPlan(toolID string, platform HostPlatform) (*InstallPlan, error
 
 	switch tool.Method {
 	case "nvm":
+		spec := "lts/*"
 		label := "通过 nvm 安装 Node.js LTS"
 		if platform.Node != "" {
 			label = "通过 nvm 确认 / 升级 Node.js LTS"
 		}
+		if version != "" {
+			spec = version
+			label = "通过 nvm 安装 Node.js " + spec
+		}
 		plan.Steps = append(plan.Steps, PlanStep{
 			Phase:     "install",
 			Label:     label,
-			Command:   nvmSnippet("lts/*"),
+			Command:   nvmSnippet(spec),
 			TimeoutMs: 480000,
 		})
 	case "npm":
 		p := platform
 		p.Node = effectiveNode
-		cmd, warns := npmInstallCommand(tool.Pkg, p)
+		pkgSpec := tool.Pkg
+		label := "npm 全局安装 " + tool.Pkg
+		if version != "" {
+			pkgSpec = tool.Pkg + "@" + version
+			label = "npm 全局安装 " + pkgSpec
+		}
+		cmd, warns := npmInstallCommandVersion(pkgSpec, version, p)
 		plan.Warnings = append(plan.Warnings, warns...)
 		plan.Steps = append(plan.Steps, PlanStep{
 			Phase:     "install",
-			Label:     "npm 全局安装 " + tool.Pkg,
+			Label:     label,
 			Command:   cmd,
 			TimeoutMs: 420000,
 		})
 	case "apt":
+		if version != "" && platform.PkgManager != "apt" {
+			return nil, errors.New("当前系统使用 " + platform.PkgManager + " 包管理器，暂不支持指定版本安装；请留空版本使用默认安装。")
+		}
 		switch platform.PkgManager {
 		case "apt":
 			if platform.Sudo == "none" {
 				return nil, errors.New("该工具需要通过 apt-get 安装，但当前用户没有 root 权限且 sudo 需要密码。请为管理员配置免密 sudo，或手动以 root 身份安装。")
 			}
+			label := "apt-get 安装 " + tool.Pkg
+			if version != "" {
+				label = "apt-get 安装 " + tool.Pkg + "=" + version
+			}
 			plan.Steps = append(plan.Steps, PlanStep{
 				Phase:     "install",
-				Label:     "apt-get 安装 " + tool.Pkg,
-				Command:   aptInstallCommand(tool.Pkg),
+				Label:     label,
+				Command:   aptInstallCommandVersion(tool.Pkg, version),
 				TimeoutMs: 480000,
 			})
 		case "dnf", "yum":

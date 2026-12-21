@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-21T03:01:07.376Z",
+  "baseUrl": "http://127.0.0.1:3189",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "screenshots": 8,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "打开软件中心：工具卡片带版本选择器，检测完成显示已安装版本",
+      "status": "passed",
+      "detail": "13 卡片 · pnpm 已安装 12.30.1 · 版本选择器 13/13"
+    },
+    {
+      "name": "pnpm 版本面板：加载 npm 版本列表、latest 标记与搜索过滤",
+      "status": "passed",
+      "detail": "44 个版本 · 搜索 9.15 → 1 条 · latest=12.30.1 latest 当前已安装"
+    },
+    {
+      "name": "Node.js 版本面板：快速选项 chips + LTS 版本列表",
+      "status": "passed",
+      "detail": "10 个快速选项（lts/* 最新 LTS / lts/lithium v26 (Lithium LTS) / lts/krypton v24 (Krypton LTS) / lts/jod v22 (Jod LTS) / lts/iron v20 (Iron LTS)）· 35 个具体版本"
+    },
+    {
+      "name": "jq 版本面板（apt）：Candidate 与可用版本列表",
+      "status": "passed",
+      "detail": "2 个 apt 版本 · 当前已安装标记 0 处"
+    },
+    {
+      "name": "pnpm 自定义版本 9.15.0：确定后按钮变为「切换版本」并显示已选徽标",
+      "status": "passed",
+      "detail": "按钮「切换版本」· 已选徽标 v9.15.0 · 非法输入被拦截"
+    },
+    {
+      "name": "执行 pnpm@9.15.0 版本切换：日志显示目标版本，完成并更新卡片",
+      "status": "passed",
+      "detail": "日志 21 行 · 卡片版本 已安装 9.15.0 · 按钮「校验安装」"
+    },
+    {
+      "name": "恢复 pnpm 到原始版本（通过 /api/install/run version=<原始版本>）",
+      "status": "passed",
+      "detail": "pnpm 12.30.1（version=12.30.1）"
+    },
+    {
+      "name": "窄屏 390×844：版本面板自适应、无横向溢出、内容可滚动",
+      "status": "passed",
+      "detail": "面板 348×646 @ (21,99) · 列表可滚动"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-software-cards-with-version-selector.png",
+    "02-version-dialog-npm.png",
+    "03-version-dialog-node.png",
+    "04-version-dialog-apt.png",
+    "05-version-selected-custom.png",
+    "06-install-version-running.png",
+    "07-install-version-done.png",
+    "08-mobile-version-dialog.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}
