@@ -1,0 +1,8 @@
+{"type":"thread.started","thread_id":"thread-abc"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"ls -la","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"ls -la","aggregated_output":"file1\nfile2\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_2","type":"reasoning","text":"thinking about it"}}
+{"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"All done."}}
+{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":20,"output_tokens":12}}
+{"type":"brand_new_event","x":1}

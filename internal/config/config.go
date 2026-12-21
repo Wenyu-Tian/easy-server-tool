@@ -36,6 +36,9 @@ type Config struct {
 	SSHHostKeyPolicy string
 	// TestHooks enables non-production test-only API hooks (NEBULA_TEST_HOOKS=1).
 	TestHooks bool
+	// Wenyu bots agent runtime settings.
+	WenyuMaxAgents int    // WENYU_MAX_AGENTS; 0 = derived/default (8)
+	WenyuAgentRoot string // WENYU_AGENT_ROOT; optional root for agent binaries
 }
 
 func getenv(key, def string) string {
@@ -145,6 +148,8 @@ func Load(dataDirOverride string) *Config {
 		CookieSecure:         isTruthy(getenv("NEBULA_COOKIE_SECURE", "")),
 		SSHHostKeyPolicy:     NormalizeSSHHostKeyPolicy(getenv("SSH_HOST_KEY_POLICY", "accept-new")),
 		TestHooks:            getenv("NEBULA_TEST_HOOKS", "") == "1" || strings.EqualFold(getenv("NEBULA_TEST_HOOKS", ""), "true"),
+		WenyuMaxAgents:       getenvInt("WENYU_MAX_AGENTS", 0),
+		WenyuAgentRoot:       getenv("WENYU_AGENT_ROOT", ""),
 	}
 }
 
