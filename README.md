@@ -369,4 +369,4 @@ sudo install -m 0644 deploy/systemd/nebula.service /etc/systemd/system/nebula.se
 
 ## 📄 许可
 
-内部项目示例，仅用于演示与自用。
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 Wenyu-Tian。可自由使用、修改、分发与商用，须保留版权声明与许可声明。

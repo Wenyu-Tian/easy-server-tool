@@ -2,6 +2,8 @@
   "name": "nebula-terminal-console",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "Wenyu-Tian",
   "type": "module",
   "description": "NEBULA Console — 高科技风格的 Web SSH 终端管理控制台 (Vite + React 19 + xterm.js，Go 后端)",
   "scripts": {
