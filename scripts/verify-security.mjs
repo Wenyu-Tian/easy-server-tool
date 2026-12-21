@@ -85,6 +85,7 @@ async function startServer({ policy, testHooks = false }) {
     DATA_DIR: dataDir,
     PORT: String(PORT),
     HOST: "127.0.0.1",
+    NEBULA_AUTH_DISABLED: "1",
     SSH_HOST_KEY_POLICY: policy,
     NEBULA_WEB_DIR: path.join(ROOT, "dist", "web"),
   };

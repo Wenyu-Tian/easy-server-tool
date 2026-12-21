@@ -135,6 +135,7 @@ async function startServer() {
     env: {
       ...process.env,
       SESSION_RECORDING: "true",
+      NEBULA_AUTH_DISABLED: "1",
       SSH_HOST_KEY_POLICY: "accept-new",
       NEBULA_WEB_DIR: path.join(ROOT, "dist", "web"),
       NEBULA_TEST_HOOKS: "1",
