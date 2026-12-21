@@ -491,9 +491,9 @@ async function seedData() {
 /* ------------------------------ 主流程 ------------------------------ */
 
 async function openStatsPanel(page) {
-  const nav = page.locator('[data-testid="nav-plugin-nginx-stats"]').first();
-  await nav.waitFor({ state: "visible", timeout: 12000 });
-  await nav.click();
+  // Hub 导航瘦身兼容：插件面板入口在 Hub 卡片（data-nav-testid）或「更多」下拉中
+  const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+  await clickNavTestId(page, "nav-plugin-nginx-stats");
   await page.locator('[data-testid="stats-root"]').waitFor({ state: "visible", timeout: 12000 });
 }
 

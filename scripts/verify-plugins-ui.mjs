@@ -84,6 +84,17 @@ async function withExpectedError(fn) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* Hub 导航瘦身兼容：统一通过 scripts/lib/nav-compat.mjs 点击/检测导航入口 */
+async function clickNavId(page, testId) {
+  const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+  await clickNavTestId(page, testId);
+  await page.waitForTimeout(200);
+}
+async function hasNavId(page, testId) {
+  const { hasNavEntry } = await import("./lib/nav-compat.mjs");
+  return hasNavEntry(page, testId);
+}
+
 /* ------------------------------ 浏览器 / 进程 ------------------------------ */
 
 function findChromium() {
@@ -348,9 +359,7 @@ async function main() {
 
     /* 1. 进入插件视图 */
     await check("主导航存在「插件」入口 nav-plugins，进入插件管理视图", async () => {
-      const nav = page.locator('[data-testid="nav-plugins"]').first();
-      await nav.waitFor({ state: "visible", timeout: 8000 });
-      await nav.click();
+      await clickNavId(page, "nav-plugins");
       await page.locator('[data-testid="plugins-root"]').waitFor({ state: "visible", timeout: 8000 });
       await waitCard(page, "nginx");
       const txt = await page.locator('[data-testid="plugins-root"]').innerText();
@@ -424,11 +433,14 @@ async function main() {
       await page.locator('[data-testid="plugin-install-dialog"]').waitFor({ state: "hidden", timeout: 12000 });
       await waitCard(page, "hello-panel");
       // 动态导航出现
-      const nav = page.locator('[data-testid="nav-plugin-hello"]').first();
-      await nav.waitFor({ state: "visible", timeout: 8000 });
-      const navText = (await nav.innerText()).trim();
-      assert(navText.includes("Hello"), `导航标签=${navText}`);
-      await nav.click();
+      // Hub 导航瘦身：插件面板入口在 Hub 卡片（data-nav-testid）与顶栏「更多」下拉中
+      await page.locator('[data-testid="nav-hub"]').first().click();
+      await page.locator('[data-testid="hub-root"]').waitFor({ state: "visible", timeout: 8000 });
+      const card = page.locator('[data-testid="hub-card-plugin-panel:hello-panel:hello"]').first();
+      await card.waitFor({ state: "visible", timeout: 8000 });
+      const navText = (await card.innerText()).trim();
+      assert(navText.includes("Hello"), `Hub 卡片标签=${navText}`);
+      await card.click();
       await page.locator('[data-testid="view-plugin-hello"]').waitFor({ state: "visible", timeout: 8000 });
       const frameEl = page.locator('[data-testid="plugin-iframe-hello-panel"]').first();
       await frameEl.waitFor({ state: "visible", timeout: 8000 });
@@ -452,7 +464,7 @@ async function main() {
 
     /* 5. 安装 sysinfo-sidecar → 运行中 → 面板数据 → 日志 */
     await check("示例一键安装 sysinfo-sidecar → 状态 running + 分配端口", async () => {
-      await page.locator('[data-testid="nav-plugins"]').first().click();
+      await clickNavId(page, "nav-plugins");
       await page.locator('[data-testid="plugins-root"]').waitFor({ state: "visible", timeout: 8000 });
       await page.locator('[data-testid="btn-install-plugin"]').first().click();
       await page.locator('[data-testid="plugin-install-dialog"]').waitFor({ state: "visible", timeout: 6000 });
@@ -468,9 +480,7 @@ async function main() {
     await shot(page, "05-sidecar-running");
 
     await check("打开 sysinfo 面板 → iframe 经宿主代理读取 sidecar 数据（hostname / pid）", async () => {
-      const nav = page.locator('[data-testid="nav-plugin-sysinfo"]').first();
-      await nav.waitFor({ state: "visible", timeout: 8000 });
-      await nav.click();
+      await clickNavId(page, "nav-plugin-sysinfo");
       await page.locator('[data-testid="view-plugin-sysinfo"]').waitFor({ state: "visible", timeout: 8000 });
       const frame = page.frameLocator('[data-testid="plugin-iframe-sysinfo-sidecar"]');
       await frame.locator('[data-testid="sysinfo-hostname"]').waitFor({ state: "visible", timeout: 10000 });
@@ -496,7 +506,7 @@ async function main() {
     await shot(page, "06-sidecar-panel");
 
     await check("返回插件页，打开日志对话框 → 显示 Sidecar stdout/stderr 日志行", async () => {
-      await page.locator('[data-testid="nav-plugins"]').first().click();
+      await clickNavId(page, "nav-plugins");
       await page.locator('[data-testid="plugins-root"]').waitFor({ state: "visible", timeout: 8000 });
       await page.locator('[data-testid="btn-plugin-logs-sysinfo-sidecar"]').click();
       await page.locator('[data-testid="plugin-logs-dialog"]').waitFor({ state: "visible", timeout: 6000 });
@@ -527,7 +537,7 @@ async function main() {
       assert(/已禁用|已停止/.test(statusText), `状态文本=${statusText}`);
       // 动态导航中消失
       await page.waitForTimeout(500);
-      assert((await page.locator('[data-testid="nav-plugin-sysinfo"]').count()) === 0, "禁用后导航仍显示 sysinfo 面板");
+      assert(!(await hasNavId(page, "nav-plugin-sysinfo")), "禁用后导航仍显示 sysinfo 面板");
       const cs = await apiJson(page, "/api/plugins/contributions");
       assert(!(cs.data.panels || []).some((p) => p.pluginId === "sysinfo-sidecar"), "禁用后 contributions 仍含 sysinfo");
       return `状态：${statusText}，导航已移除`;
@@ -551,7 +561,7 @@ async function main() {
       await page.locator('[data-testid="plugin-uninstall-dialog"]').waitFor({ state: "hidden", timeout: 8000 });
       await page.locator('[data-testid="plugin-card-hello-panel"]').waitFor({ state: "detached", timeout: 8000 });
       await page.waitForTimeout(500);
-      assert((await page.locator('[data-testid="nav-plugin-hello"]').count()) === 0, "卸载后导航仍显示 Hello 面板");
+      assert(!(await hasNavId(page, "nav-plugin-hello")), "卸载后导航仍显示 Hello 面板");
       const cards = await page.locator('[data-testid^="plugin-card-"]').count();
       assert(cards === 3, `卸载后应剩 3 个插件（nginx + theme-neon + 已禁用的 sysinfo-sidecar），实际 ${cards}`);
       assert((await page.locator('[data-testid="plugin-card-sysinfo-sidecar"]').getAttribute("data-status")) === "stopped", "sysinfo-sidecar 应为已停止状态");
@@ -567,16 +577,15 @@ async function main() {
       assert(card.includes("内置") && card.includes("Nginx"), "nginx 卡片内容异常");
       assert(card.includes("面板 1") && card.includes("工具 1"), `nginx 贡献摘要异常：${card.slice(0, 160)}`);
       assert(await page.locator('[data-testid="btn-plugin-uninstall-nginx"]').isDisabled(), "nginx 卸载按钮应禁用");
-      const nav = page.locator('[data-testid="nav-plugin-nginx"]').first();
-      await nav.waitFor({ state: "visible", timeout: 8000 });
-      // 打开 nginx 原生面板确认可渲染
-      await nav.click();
+      assert(await hasNavId(page, "nav-plugin-nginx"), "导航缺少 nginx 插件面板入口");
+      // 打开 nginx 原生面板确认可渲染（Hub 卡片 / 更多菜单兼容 helper）
+      await clickNavId(page, "nav-plugin-nginx");
       await page.locator('[data-testid="view-plugin-nginx"]').waitFor({ state: "visible", timeout: 8000 });
       await page.locator('[data-testid="plugin-panel-nginx-nginx"]').waitFor({ state: "visible", timeout: 10000 });
       await page.waitForTimeout(700);
       const panelText = await page.locator('[data-testid="plugin-panel-nginx-nginx"]').innerText();
       assert(panelText.length > 10, "nginx 原生面板内容为空");
-      await page.locator('[data-testid="nav-plugins"]').first().click();
+      await clickNavId(page, "nav-plugins");
       await page.locator('[data-testid="plugins-root"]').waitFor({ state: "visible", timeout: 8000 });
       return `内置 nginx 面板已渲染（${panelText.length} 字符）`;
     });
@@ -605,7 +614,7 @@ async function main() {
     await page.waitForTimeout(300);
 
     await check("快捷命令面板：显示插件贡献的只读快捷命令（来源筛选 + 只读标记，无编辑/删除按钮）", async () => {
-      await page.locator('[data-testid="nav-snippets"]').first().click();
+      await clickNavId(page, "nav-snippets");
       await page.locator('[data-testid="snippets-root"]').waitFor({ state: "visible", timeout: 8000 });
       await page.waitForTimeout(700);
       const list = page.locator('[data-testid="snippets-list"]');
@@ -626,7 +635,7 @@ async function main() {
 
     /* 10. 窄屏 */
     await check("窄屏 390×844：插件列表与安装对话框自适应无横向溢出", async () => {
-      await page.locator('[data-testid="nav-plugins"]').first().click();
+      await clickNavId(page, "nav-plugins");
       await page.locator('[data-testid="plugins-root"]').waitFor({ state: "visible", timeout: 8000 });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(700);

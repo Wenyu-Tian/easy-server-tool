@@ -377,8 +377,10 @@ async function main() {
         ["nav-snippets", "view-snippets"],
         ["nav-audit", "view-audit"],
       ];
+      const { clickNavTestId } = await import("./lib/nav-compat.mjs");
       for (const [nav, view] of views) {
-        await page.locator(`[data-testid="${nav}"]:visible`).first().click();
+        // Hub 导航瘦身兼容：快捷项 / Hub 卡片 / 「更多」下拉
+        await clickNavTestId(page, nav);
         await page.locator(`[data-testid="${view}"]`).waitFor({ state: "visible", timeout: 8000 });
         await page.waitForTimeout(350);
       }

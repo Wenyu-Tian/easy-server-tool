@@ -382,9 +382,9 @@ async function main() {
 
     /* 1. 导航进入建站向导 */
     await check("导航 nav-plugin-nginx-wizard 打开建站向导面板并加载运行环境", async () => {
-      const nav = page.locator('[data-testid="nav-plugin-nginx-wizard"]').first();
-      await nav.waitFor({ state: "visible", timeout: 10000 });
-      await nav.click();
+      // Hub 导航瘦身兼容：插件面板入口在 Hub 卡片（data-nav-testid）或「更多」下拉中
+      const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+      await clickNavTestId(page, "nav-plugin-nginx-wizard");
       await page.locator('[data-testid="nginxwiz-root"]').waitFor({ state: "visible", timeout: 12000 });
       await page.locator('[data-testid="wizard-runtime-bar"]').waitFor({ state: "visible", timeout: 8000 });
       // 等待运行环境检测完成（nginx 徽标出现）

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
+import { useUiPref } from "@/lib/ui-prefs";
 
 export interface SidebarProps {
   hosts: HostPublic[];
@@ -55,10 +56,37 @@ export function Sidebar({
   onExportHosts,
   onImportBackup,
 }: SidebarProps) {
+  // 搜索词不持久化；筛选与分组折叠持久化到 settings.ui.sidebar
   const [query, setQuery] = React.useState("");
-  const [group, setGroup] = React.useState<string>("__all__");
-  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
-  const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>({});
+  const [groupPref, setGroupPref] = useUiPref<string>("sidebar.group", "__all__");
+  const [statusPref, setStatusPref] = useUiPref<StatusFilter>("sidebar.statusFilter", "all");
+  const [collapsedPref, setCollapsedPref] = useUiPref<Record<string, boolean>>("sidebar.collapsedGroups", {});
+  const group = typeof groupPref === "string" && groupPref ? groupPref : "__all__";
+  const setGroup = React.useCallback(
+    (next: string) => {
+      setGroupPref(next);
+    },
+    [setGroupPref],
+  );
+  const statusFilter: StatusFilter =
+    statusPref === "online" || statusPref === "offline" || statusPref === "unknown" || statusPref === "all" ? statusPref : "all";
+  const setStatusFilter = React.useCallback(
+    (next: StatusFilter) => {
+      setStatusPref(next);
+    },
+    [setStatusPref],
+  );
+  const collapsed = React.useMemo<Record<string, boolean>>(
+    () => (collapsedPref && typeof collapsedPref === "object" && !Array.isArray(collapsedPref) ? collapsedPref : {}),
+    [collapsedPref],
+  );
+  const setCollapsed = React.useCallback(
+    (updater: (prev: Record<string, boolean>) => Record<string, boolean>) => {
+      const prev = collapsedPref && typeof collapsedPref === "object" && !Array.isArray(collapsedPref) ? collapsedPref : {};
+      setCollapsedPref(updater(prev));
+    },
+    [collapsedPref, setCollapsedPref],
+  );
 
   const groups = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -310,6 +338,9 @@ export function Sidebar({
                     <button
                       type="button"
                       onClick={() => setCollapsed((c) => ({ ...c, [g]: !c[g] }))}
+                      data-testid={`sidebar-group-toggle-${g}`}
+                      data-collapsed={isCollapsed ? "true" : "false"}
+                      aria-expanded={!isCollapsed}
                       className="mb-1 flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-slate-500 transition-colors hover:text-slate-300"
                     >
                       {isCollapsed ? <ChevronRight className="size-3" /> : <ChevronDown className="size-3" />}

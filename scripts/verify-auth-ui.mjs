@@ -289,7 +289,8 @@ async function fillLogin(page, username, password) {
 
 async function waitLoggedIn(page) {
   await page.waitForSelector('[data-testid="shell-root"]', { timeout: 20000 });
-  await page.waitForSelector('[data-testid="view-dashboard"]', { timeout: 20000 }).catch(() => {});
+  // 登录后的首页为「功能大全」Hub（view-hub）
+  await page.waitForSelector('[data-testid="view-hub"]', { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(700);
 }
 
@@ -363,16 +364,16 @@ async function main() {
     await page.waitForTimeout(300);
     await shot(page, "02-login-error");
 
-    await check("正确密码登录进入仪表盘（回车提交）", async () => {
+    await check("正确密码登录进入功能大全首页（回车提交）", async () => {
       await fillLogin(page, "admin", INITIAL_PASSWORD);
       await page.locator('[data-testid="input-login-password"]').press("Enter");
       await waitLoggedIn(page);
       assert((await page.locator('[data-testid="login-screen"]').count()) === 0, "登录后仍显示登录页");
-      assert((await page.locator('[data-testid="view-dashboard"]').count()) > 0, "未渲染仪表盘视图");
+      assert((await page.locator('[data-testid="view-hub"]').count()) > 0, "未渲染功能大全首页视图（view-hub）");
       const cookie = (await context.cookies()).find((c) => c.name === "nebula_session");
       assert(cookie && cookie.httpOnly, "Cookie 应存在且为 HttpOnly");
       assert(cookie.sameSite === "Lax", `SameSite=${cookie.sameSite}`);
-      return "已进入仪表盘，Cookie httpOnly/SameSite=Lax";
+      return "已进入功能大全首页（view-hub），Cookie httpOnly/SameSite=Lax";
     });
     await page.waitForTimeout(600);
     await shot(page, "03-logged-in");

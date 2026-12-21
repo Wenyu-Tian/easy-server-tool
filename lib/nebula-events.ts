@@ -3,7 +3,7 @@
  * 纯常量与工具函数，浏览器端安全；SSR 时调用会自动忽略。
  */
 
-export type NebulaView = "dashboard" | "terminal" | "files" | "software" | "snippets" | "audit";
+export type NebulaView = "hub" | "dashboard" | "terminal" | "files" | "software" | "storage" | "forwards" | "batch" | "snippets" | "audit" | "plugins";
 
 export const NEBULA_EVENTS = {
   /** detail: { view: NebulaView }（也兼容字符串） */
@@ -21,12 +21,17 @@ export const NEBULA_EVENTS = {
 } as const;
 
 export const NEBULA_VIEW_LABELS: Record<NebulaView, string> = {
+  hub: "功能大全",
   dashboard: "仪表盘",
   terminal: "终端",
   files: "文件管理",
   software: "软件中心",
+  storage: "网盘",
+  forwards: "端口转发",
+  batch: "批量执行",
   snippets: "快捷命令",
   audit: "会话记录",
+  plugins: "插件",
 };
 
 function canDispatch(): boolean {

@@ -456,9 +456,9 @@ async function waitToast(page, pattern, timeout = 12000) {
 }
 
 async function clickNav(page, view) {
-  const nav = page.locator(`[data-testid="nav-${view}"]`).first();
-  await nav.scrollIntoViewIfNeeded().catch(() => {});
-  await nav.click({ timeout: 6000 });
+  // Hub 导航瘦身兼容：快捷项 / Hub 卡片 / 「更多」下拉 → 统一经 nav-compat helper
+  const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+  await clickNavTestId(page, `nav-${view}`);
   await page.waitForTimeout(250);
 }
 
@@ -709,6 +709,11 @@ async function stageA(page, freshStart) {
     assert(!/[\uFFFD\u25A1]/.test(await page.locator("body").innerText()), "页面出现乱码/方框字符");
     return `title=${info.title} · lang=${info.lang}`;
   });
+
+  // 新首页默认是「功能大全」Hub：先经 Hub 卡片/顶栏快捷项进入仪表盘（旧脚本兼容）
+  await page.locator('[data-testid="view-hub"]').first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+  await clickNav(page, "dashboard");
+  await page.waitForTimeout(400);
 
   await check("侧栏空状态与仪表盘空主机引导可见", async () => {
     const sidebar = await visibleText(page, '[data-testid="sidebar-empty"]');

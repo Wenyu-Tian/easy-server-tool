@@ -340,9 +340,9 @@ async function createTestHost() {
 }
 
 async function openDbPanel(page) {
-  const nav = page.locator('[data-testid="nav-plugin-database-manager"]').first();
-  await nav.waitFor({ state: "visible", timeout: 10000 });
-  await nav.click();
+  // Hub 导航瘦身兼容：插件面板入口在 Hub 卡片（data-nav-testid）或「更多」下拉中
+  const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+  await clickNavTestId(page, "nav-plugin-database-manager");
   await page.locator('[data-testid="db-root"]').waitFor({ state: "visible", timeout: 12000 });
   await page.locator('[data-testid="db-engine-postgresql"]').waitFor({ state: "visible", timeout: 10000 });
 }

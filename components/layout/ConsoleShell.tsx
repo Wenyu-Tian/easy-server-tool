@@ -4,10 +4,18 @@ import * as React from "react";
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
+  Boxes,
+  CalendarClock,
+  Check,
+  ChevronDown,
   Cloud,
+  Container,
+  Database,
   FolderOpen,
   Globe,
   LayoutDashboard,
+  LayoutGrid,
   ListChecks,
   Loader2,
   Network,
@@ -16,8 +24,10 @@ import {
   Puzzle,
   ScrollText,
   Server,
+  ShieldCheck,
   Sparkles,
   Terminal,
+  Wand2,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -59,8 +69,19 @@ import { NEBULA_EVENTS } from "@/lib/nebula-events";
 import { PluginsPanel } from "@/components/panels/plugins/PluginsPanel";
 import { PluginPanelHost } from "@/components/plugins/PluginPanelHost";
 import { PLUGINS_CHANGED_EVENT, type PanelContribution } from "@/components/plugins/types";
+import { HubView } from "@/components/hub/HubView";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ensureUiPrefsLoaded, flushUiPrefsSave, getUiPref, setUiPref } from "@/lib/ui-prefs";
 
 export type ViewKey =
+  | "hub"
   | "dashboard"
   | "terminal"
   | "files"
@@ -73,9 +94,10 @@ export type ViewKey =
   | "plugins"
   | `plugin-panel:${string}`;
 
-const BASE_VIEW_KEYS: string[] = ["dashboard", "terminal", "files", "software", "storage", "forwards", "batch", "snippets", "audit", "plugins"];
+const BASE_VIEW_KEYS: string[] = ["hub", "dashboard", "terminal", "files", "software", "storage", "forwards", "batch", "snippets", "audit", "plugins"];
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: React.ComponentType<{ className?: string }>; desc: string; testId: string }[] = [
+  { key: "hub", label: "功能大全", short: "功能大全", icon: LayoutGrid, desc: "全部功能与应用入口 · 搜索 / 常用 / 自定义", testId: "nav-hub" },
   { key: "dashboard", label: "仪表盘", short: "仪表盘", icon: LayoutDashboard, desc: "全局态势与系统指标", testId: "nav-dashboard" },
   { key: "terminal", label: "终端", short: "终端", icon: Terminal, desc: "交互式 SSH 会话", testId: "nav-terminal" },
   { key: "files", label: "文件管理", short: "文件", icon: FolderOpen, desc: "SFTP 上传下载", testId: "nav-files" },
@@ -89,6 +111,12 @@ const VIEWS: { key: ViewKey; label: string; short: string; icon: React.Component
 ];
 
 const VIEW_KEYS: string[] = VIEWS.map((v) => String(v.key));
+
+/** 顶栏快捷入口（Alt+1..5）：功能大全 / 仪表盘 / 终端 / 文件管理 / 软件中心 */
+const QUICK_VIEW_KEYS: ViewKey[] = ["hub", "dashboard", "terminal", "files", "software"];
+const QUICK_VIEWS = QUICK_VIEW_KEYS.map((k) => VIEWS.find((v) => v.key === k)!);
+/** 其余内置视图：收进「更多」下拉菜单 */
+const MORE_VIEWS = VIEWS.filter((v) => !QUICK_VIEW_KEYS.includes(v.key));
 
 const PLUGIN_PANEL_PREFIX = "plugin-panel:";
 
@@ -110,7 +138,24 @@ function isViewKey(v: unknown): v is ViewKey {
 }
 
 /** 插件面板图标名 → lucide 图标（未知回退 Puzzle）。 */
-const PLUGIN_ICONS: Record<string, LucideIcon> = { Activity, Globe, Palette, Puzzle, Sparkles, Terminal, Zap, Package: PackageOpen, Server };
+const PLUGIN_ICONS: Record<string, LucideIcon> = {
+  Activity,
+  BarChart3,
+  Boxes,
+  CalendarClock,
+  Container,
+  Database,
+  Globe,
+  Palette,
+  Puzzle,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  Wand2,
+  Zap,
+  Package: PackageOpen,
+  Server,
+};
 
 /* ---------------- 懒加载面板（由 Worker B / C 提供，文件缺失时不会导致构建失败） ---------------- */
 
@@ -287,7 +332,17 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const [hosts, setHosts] = React.useState<HostPublic[]>([]);
   const [loadingHosts, setLoadingHosts] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
-  const [view, setView] = React.useState<ViewKey>("dashboard");
+  // 同步从本地备份初始化（避免闪烁错误视图）；服务端设置加载后再校验/校正
+  const [view, setView] = React.useState<ViewKey>(() => {
+    const saved = getUiPref<unknown>("lastView", "");
+    if (typeof saved === "string") {
+      if (BASE_VIEW_KEYS.includes(saved)) return saved as ViewKey;
+      if (parsePluginPanelView(saved)) return "hub";
+    }
+    return "hub";
+  });
+  /** 上次视图是否已完成恢复（避免在面板列表加载前渲染/保存错误视图） */
+  const [viewRestored, setViewRestored] = React.useState(false);
   const [selectedHostId, setSelectedHostId] = React.useState<string | null>(null);
   const [filesHostId, setFilesHostId] = React.useState<string | null>(null);
   const [softwareHostId, setSoftwareHostId] = React.useState<string | null>(null);
@@ -312,6 +367,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const { layout: terminalLayout, focusMode } = useTerminalLayout();
   // 已启用插件贡献的面板（动态导航）
   const [pluginPanels, setPluginPanels] = React.useState<PanelContribution[]>([]);
+  const [pluginPanelsLoaded, setPluginPanelsLoaded] = React.useState(false);
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
   const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
@@ -411,6 +467,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   /* ---------------- 导航 ---------------- */
   const navigate = React.useCallback((next: ViewKey) => {
     setView(next);
+    setViewRestored(true);
     setMobileNavOpen(false);
     if (next !== "terminal") setFocusMode(false);
   }, []);
@@ -677,8 +734,59 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
       setPluginPanels(panels.filter((p) => p && p.id && !BASE_VIEW_KEYS.includes(p.id)));
     } catch {
       /* 插件接口不可用时静默忽略：仅无动态导航 */
+    } finally {
+      setPluginPanelsLoaded(true);
     }
   }, []);
+
+  /* ---------------- 上次视图恢复（settings.ui.lastView） ---------------- */
+  const [pendingPluginLastView, setPendingPluginLastView] = React.useState<ViewKey | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    const timeout = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 3000);
+    });
+    void Promise.race([ensureUiPrefsLoaded(), timeout]).then(() => {
+      if (cancelled) return;
+      const saved = getUiPref<unknown>("lastView", "");
+      if (typeof saved !== "string" || !saved || saved === "hub") {
+        setView("hub");
+        setViewRestored(true);
+        return;
+      }
+      if (BASE_VIEW_KEYS.includes(saved)) {
+        setView(saved as ViewKey);
+        setViewRestored(true);
+        return;
+      }
+      const parsed = parsePluginPanelView(saved);
+      if (parsed) {
+        // 插件面板需要等待贡献列表加载后再校验是否存在
+        setPendingPluginLastView(saved as ViewKey);
+        return;
+      }
+      setView("hub");
+      setViewRestored(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!pendingPluginLastView || !pluginPanelsLoaded) return;
+    const parsed = parsePluginPanelView(String(pendingPluginLastView));
+    const exists = Boolean(parsed && pluginPanels.some((p) => p.pluginId === parsed.pluginId && p.id === parsed.panelId));
+    setView(exists ? pendingPluginLastView : "hub");
+    setPendingPluginLastView(null);
+    setViewRestored(true);
+  }, [pendingPluginLastView, pluginPanelsLoaded, pluginPanels]);
+
+  // 视图变化时持久化 lastView（恢复完成前不写入）
+  React.useEffect(() => {
+    if (!viewRestored) return;
+    if (getUiPref<string>("lastView", "") !== view) setUiPref("lastView", view);
+  }, [view, viewRestored]);
 
   React.useEffect(() => {
     void fetchPluginPanels();
@@ -697,6 +805,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     const onPageHide = () => {
       flushTerminalAppearanceSave();
       flushTerminalLayoutSave();
+      void flushUiPrefsSave();
     };
     window.addEventListener(TERMINAL_SETTINGS_EVENT, onOpenSettings);
     window.addEventListener("pagehide", onPageHide);
@@ -944,10 +1053,10 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     : null;
   // 插件被禁用/卸载后若当前正停留在其面板视图，自动回到插件管理并刷新列表
   React.useEffect(() => {
-    if (pluginPanelMatch && !activePluginPanel) {
+    if (viewRestored && pluginPanelMatch && !activePluginPanel && pluginPanelsLoaded) {
       setView("plugins");
     }
-  }, [pluginPanelMatch, activePluginPanel]);
+  }, [viewRestored, pluginPanelMatch, activePluginPanel, pluginPanelsLoaded]);
   const currentViewMeta = VIEWS.find((v) => v.key === view) || {
     key: view,
     label: activePluginPanel?.title || "插件面板",
@@ -974,7 +1083,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, []);
 
-  // 全局快捷键：Ctrl/Cmd+K 打开命令面板，Alt+1..9 切换视图，Alt+B 折叠侧栏，Ctrl+Shift+Enter 专注模式
+  // 全局快捷键：Ctrl/Cmd+K 打开命令面板，Alt+1..5 切换快捷视图（Hub/仪表盘/终端/文件/软件），Alt+B 折叠侧栏，Ctrl+Shift+Enter 专注模式
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
@@ -1001,9 +1110,9 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
         return;
       }
       const idx = Number(e.key) - 1;
-      if (idx >= 0 && idx < VIEWS.length) {
+      if (idx >= 0 && idx < QUICK_VIEWS.length) {
         e.preventDefault();
-        navigate(VIEWS[idx].key);
+        navigate(QUICK_VIEWS[idx].key);
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -1180,7 +1289,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                 aria-label="主导航"
                 data-testid="view-tabs"
               >
-                {VIEWS.map((v, i) => {
+                {QUICK_VIEWS.map((v, i) => {
                   const Icon = v.icon;
                   const active = view === v.key;
                   const badge =
@@ -1206,7 +1315,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                           )}
                         >
                           <Icon className={cn("size-4 transition-colors", active ? "text-cyan-300" : "text-slate-500 group-hover:text-cyan-300/80")} />
-                          <span>{v.label}</span>
+                          <span className={cn(v.key !== "hub" && "hidden sm:inline")}>{v.label}</span>
                           {badge !== null && (
                             <span
                               className={cn(
@@ -1229,43 +1338,107 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                     </Tooltip>
                   );
                 })}
-                {pluginPanels.map((p) => {
-                  const key = pluginPanelViewKey(p.pluginId, p.id);
-                  const active = view === key;
-                  const Icon = PLUGIN_ICONS[p.icon || ""] || Puzzle;
-                  return (
-                    <Tooltip key={key}>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          onClick={() => navigate(key)}
+
+                {/* 当前非快捷视图（更多功能 / 插件面板）：高亮占位 chip，点击回到功能大全 */}
+                {!QUICK_VIEW_KEYS.includes(view) && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => navigate("hub")}
+                        data-testid="nav-current-view"
+                        data-view-key={view}
+                        data-active="true"
+                        aria-current="page"
+                        className="group relative inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-400/16 to-violet-400/10 px-2.5 py-1.5 text-[13px] font-medium text-cyan-50 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.32)] xl:gap-2 xl:px-3"
+                      >
+                        {(() => {
+                          const Icon = currentViewMeta.icon;
+                          return <Icon className="size-4 shrink-0 text-cyan-300" />;
+                        })()}
+                        <span className="max-w-[140px] truncate">{currentViewMeta.label}</span>
+                        {pluginPanelMatch && (
+                          <span className="mono rounded-full bg-violet-400/15 px-1.5 py-px text-[9px] uppercase tracking-wide text-violet-200/80">插件</span>
+                        )}
+                        <span className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="flex items-center gap-2">
+                      <span>{currentViewMeta.desc}</span>
+                      <span>点击返回功能大全</span>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+
+                {/* 「更多」下拉：其余内置视图 + 全部插件面板（保留旧 data-testid=nav-* / nav-plugin-*） */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      data-testid="nav-more"
+                      data-active={!QUICK_VIEW_KEYS.includes(view) && !pluginPanelMatch ? "true" : "false"}
+                      aria-label="更多功能"
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200",
+                        !QUICK_VIEW_KEYS.includes(view) && !pluginPanelMatch
+                          ? "bg-gradient-to-r from-cyan-400/16 to-violet-400/10 text-cyan-50 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.32)]"
+                          : "text-slate-400 hover:bg-[rgba(148,178,255,0.06)] hover:text-slate-100",
+                      )}
+                    >
+                      <span>更多</span>
+                      <ChevronDown className="size-3.5 opacity-70" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="scrollbar-thin max-h-[70vh] w-56 overflow-y-auto" data-testid="nav-more-menu">
+                    <DropdownMenuLabel className="px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-slate-500">更多功能</DropdownMenuLabel>
+                    {MORE_VIEWS.map((v) => {
+                      const Icon = v.icon;
+                      const active = view === v.key;
+                      const badge = v.key === "terminal" && tabs.length > 0 ? tabs.length : null;
+                      return (
+                        <DropdownMenuItem
+                          key={v.key}
+                          onSelect={() => navigate(v.key)}
+                          data-testid={v.testId}
+                          data-active={active ? "true" : "false"}
+                          className={cn(active && "bg-cyan-400/12 text-cyan-100")}
+                        >
+                          <Icon className={cn("size-4", active ? "text-cyan-300" : "text-slate-400")} />
+                          <span className="flex-1">{v.label}</span>
+                          {badge !== null && <span className="mono text-[10px] text-slate-400">{badge}</span>}
+                          {active && <Check className="size-3.5 text-cyan-300" />}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                    {pluginPanels.length > 0 && <DropdownMenuSeparator />}
+                    {pluginPanels.length > 0 && (
+                      <DropdownMenuLabel className="px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-slate-500">插件面板</DropdownMenuLabel>
+                    )}
+                    {pluginPanels.map((p) => {
+                      const key = pluginPanelViewKey(p.pluginId, p.id);
+                      const active = view === key;
+                      const Icon = PLUGIN_ICONS[p.icon || ""] || Puzzle;
+                      return (
+                        <DropdownMenuItem
+                          key={key}
+                          onSelect={() => navigate(key)}
                           data-testid={`nav-plugin-${p.id}`}
                           data-plugin-id={p.pluginId}
                           data-active={active ? "true" : "false"}
-                          aria-current={active ? "page" : undefined}
-                          className={cn(
-                            "group relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200 xl:gap-2 xl:px-3",
-                            active
-                              ? "bg-gradient-to-r from-violet-400/16 to-cyan-400/10 text-violet-50 shadow-[inset_0_0_0_1px_rgba(167,139,250,0.36)]"
-                              : "text-slate-400 hover:bg-[rgba(148,178,255,0.06)] hover:text-slate-100",
-                          )}
+                          className={cn(active && "bg-violet-400/12 text-violet-100")}
                         >
-                          <Icon className={cn("size-4 transition-colors", active ? "text-violet-300" : "text-slate-500 group-hover:text-violet-300/80")} />
-                          <span>{p.title}</span>
+                          <Icon className={cn("size-4", active ? "text-violet-300" : "text-slate-400")} />
+                          <span className="flex-1 truncate">{p.title}</span>
                           <span className="mono rounded-full bg-violet-400/15 px-1.5 py-px text-[9px] uppercase tracking-wide text-violet-200/80">插件</span>
-                          {active && (
-                            <span className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-gradient-to-r from-violet-400 via-sky-400 to-cyan-400 shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
-                          )}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="flex items-center gap-2">
-                        <span>
-                          {p.pluginName} · {p.type === "native" ? "内置原生面板" : "沙箱 iframe 面板"}
-                        </span>
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                })}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                    {pluginPanels.length === 0 && (
+                      <div className="px-2.5 py-1.5 text-[11px] text-slate-500">暂无已启用插件面板</div>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <div className="ml-auto hidden shrink-0 items-center gap-2 pl-3 text-[11px] text-slate-500 2xl:flex">
                   <Sparkles className="size-3 text-violet-300/80" />
                   <span>{currentViewMeta.desc}</span>
@@ -1274,6 +1447,26 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
             )}
 
             <div className={cn("min-h-0 flex-1", hideChrome ? "p-0" : "p-3 sm:p-4")} data-testid="workspace">
+              {!viewRestored && (
+                <div className="h-full min-h-[320px] overflow-hidden" data-testid="workspace-restoring" aria-busy="true">
+                  <PanelLoading label="工作区" />
+                </div>
+              )}
+              {viewRestored && (
+              <>
+              {/* 功能大全（功能入口 Hub） */}
+              {view === "hub" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-hub">
+                  <HubView
+                    pluginPanels={pluginPanels}
+                    view={view}
+                    hosts={hosts}
+                    onNavigate={(v) => navigate(v)}
+                    onOpenTerminalSettings={() => setTerminalSettingsOpen(true)}
+                  />
+                </div>
+              )}
+
               {/* 仪表盘 */}
               {view === "dashboard" && (
                 <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-dashboard">
@@ -1450,6 +1643,8 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                 <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-audit">
                   <AuditPanel initialHostId={auditHostId ?? undefined} />
                 </div>
+              )}
+              </>
               )}
             </div>
           </main>

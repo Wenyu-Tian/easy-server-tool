@@ -83,6 +83,7 @@ async function check(name, fn) {
 }
 
 const NAVS = [
+  { key: "hub", view: "view-hub" },
   { key: "dashboard", view: "view-dashboard" },
   { key: "terminal", view: "view-terminal" },
   { key: "files", view: "view-files" },
@@ -161,7 +162,28 @@ async function main() {
     await page.locator('[data-testid="shell-root"]').waitFor({ state: "visible", timeout: 15000 });
     pass("shell-root 可见");
 
-    // 等待仪表盘接口数据渲染
+    // 默认首页为「功能大全」Hub：先等待 Hub 渲染
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-testid="view-hub"]');
+        return el && el.textContent && el.textContent.length > 200;
+      },
+      null,
+      { timeout: 15000 },
+    ).catch(() => {});
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(SHOTS_DIR, "W-01-hub.png") });
+
+    await check("功能大全 Hub 渲染（卡片网格 / 搜索 / 分类）", async () => {
+      const text = await page.locator('[data-testid="hub-root"]').innerText();
+      assert(text.includes("功能大全"), "Hub 标题缺失");
+      assert(text.includes("仪表盘") || text.includes("终端"), "Hub 卡片缺失");
+      assert((await page.locator('[data-testid^="hub-card-"]').count()) >= 10, "Hub 卡片数量不足");
+      return `view-hub 文本长度 ${text.length}`;
+    });
+
+    // 进入仪表盘等待接口数据渲染
+    await page.locator('[data-testid="nav-dashboard"]').first().click();
     await page.waitForFunction(
       () => {
         const el = document.querySelector('[data-testid="view-dashboard"]');
@@ -170,7 +192,7 @@ async function main() {
       null,
       { timeout: 15000 },
     ).catch(() => {});
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(SHOTS_DIR, "W-01-dashboard.png") });
 
     await check("仪表盘渲染（主机/系统指标）", async () => {
@@ -180,13 +202,15 @@ async function main() {
       return `view-dashboard 文本长度 ${text.length}`;
     });
 
-    /* ---------------- 2. 9 个导航项 ---------------- */
-    await check("9 个导航项均可见", async () => {
+    /* ---------------- 2. 导航项可进入（顶栏快捷项 + Hub 卡片 + 「更多」下拉） ---------------- */
+    const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+    await check("10 个内置视图导航入口均可达（快捷项 / Hub 卡片 / 更多菜单）", async () => {
       const missing = [];
       for (const n of NAVS) {
-        const loc = page.locator(`[data-testid="nav-${n.key}"]`).first();
-        const visible = await loc.isVisible().catch(() => false);
-        if (!visible) missing.push(n.key);
+        const card = page.locator(`[data-nav-testid="nav-${n.key}"]`).first();
+        const quick = page.locator(`[data-testid="nav-${n.key}"]`).first();
+        const ok = (await quick.isVisible().catch(() => false)) || (await card.isVisible().catch(() => false));
+        if (!ok) missing.push(n.key);
       }
       assert(missing.length === 0, `不可见：${missing.join(", ")}`);
       return NAVS.map((n) => n.key).join(", ");
@@ -197,7 +221,7 @@ async function main() {
     let shotIdx = 2;
     const viewProblems = [];
     for (const n of NAVS) {
-      await page.locator(`[data-testid="nav-${n.key}"]`).first().click();
+      await clickNavTestId(page, `nav-${n.key}`);
       await page.waitForTimeout(700);
       // 等待懒加载面板落地（Suspense fallback 消失）
       await page

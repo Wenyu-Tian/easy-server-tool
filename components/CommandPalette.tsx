@@ -17,6 +17,20 @@ import * as React from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
+  Boxes,
+  CalendarClock,
+  Cloud,
+  Container,
+  Database,
+  Globe,
+  LayoutGrid,
+  ListChecks,
+  Network,
+  Puzzle,
+  ShieldCheck,
+  Wand2,
+  BarChart3,
+  Activity,
   Check,
   Command as CommandIcon,
   Copy,
@@ -54,7 +68,7 @@ export interface CommandPaletteProps {
   /** 受控打开状态；不传则为非受控（自动监听 Ctrl/Cmd+K） */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onNavigate?: (view: NebulaView) => void;
+  onNavigate?: (view: NebulaView | `plugin-panel:${string}`) => void;
   onOpenHost?: (hostId: string) => void;
   onNewHost?: () => void;
   onSendCommand?: (cmd: string, options?: { appendEnter?: boolean; mode?: "send" | "insert" }) => void;
@@ -117,13 +131,42 @@ export function useCommandPalette(initialOpen = false): { open: boolean; setOpen
 }
 
 const NAV_ITEMS: { view: NebulaView; label: string; desc: string; keywords: string; icon: React.ReactNode; accent: string }[] = [
+  { view: "hub", label: "功能大全", desc: "全部功能与应用的卡片入口", keywords: "hub home 功能大全 首页 入口 应用 卡片 全部", icon: <LayoutGrid className="size-4" />, accent: "#22d3ee" },
   { view: "dashboard", label: "仪表盘", desc: "系统负载、统计卡片与最近会话", keywords: "dashboard overview home 首页 仪表 概览", icon: <LayoutDashboard className="size-4" />, accent: "#22d3ee" },
   { view: "terminal", label: "终端", desc: "打开 SSH 交互式终端", keywords: "terminal ssh shell console 控制台", icon: <Terminal className="size-4" />, accent: "#38bdf8" },
   { view: "files", label: "文件管理", desc: "SFTP 浏览、上传与下载", keywords: "files sftp ftp explorer 文件 目录", icon: <FolderTree className="size-4" />, accent: "#a78bfa" },
   { view: "software", label: "软件中心", desc: "一键检测与安装常用工具", keywords: "software install package tools 安装 软件", icon: <Package className="size-4" />, accent: "#34d399" },
+  { view: "storage", label: "网盘 / 对象存储", desc: "S3 兼容网盘、远程互传与定时备份", keywords: "storage s3 网盘 对象存储 备份", icon: <Cloud className="size-4" />, accent: "#34d399" },
+  { view: "forwards", label: "端口转发", desc: "本地 / 远程 / 动态端口隧道", keywords: "forwards tunnel 端口转发 隧道 socks", icon: <Network className="size-4" />, accent: "#60a5fa" },
+  { view: "batch", label: "批量执行", desc: "多主机并发命令与结果汇总", keywords: "batch 批量执行 多主机 命令", icon: <ListChecks className="size-4" />, accent: "#22d3ee" },
   { view: "snippets", label: "快捷命令", desc: "常用命令片段库", keywords: "snippets commands library 命令 片段", icon: <Zap className="size-4" />, accent: "#fbbf24" },
   { view: "audit", label: "会话记录", desc: "操作审计与事件时间线", keywords: "audit logs history sessions 审计 日志 记录", icon: <History className="size-4" />, accent: "#c084fc" },
+  { view: "plugins", label: "插件管理", desc: "安装 / 启用插件、主题与工具扩展", keywords: "plugins 插件 扩展 主题 sdk", icon: <Puzzle className="size-4" />, accent: "#a78bfa" },
 ];
+
+/** 插件面板图标名 → 命令面板图标（未知回退 Puzzle） */
+const PALETTE_PLUGIN_ICONS: Record<string, React.ReactNode> = {
+  Activity: <Activity className="size-4" />,
+  BarChart3: <BarChart3 className="size-4" />,
+  Boxes: <Boxes className="size-4" />,
+  CalendarClock: <CalendarClock className="size-4" />,
+  Container: <Container className="size-4" />,
+  Database: <Database className="size-4" />,
+  Globe: <Globe className="size-4" />,
+  ShieldCheck: <ShieldCheck className="size-4" />,
+  Wand2: <Wand2 className="size-4" />,
+};
+
+interface PalettePluginPanel {
+  pluginId: string;
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  icon?: string;
+  color?: string;
+  pluginName?: string;
+}
 
 function isMacPlatform(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -188,6 +231,7 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [hosts, setHosts] = React.useState<HostPublic[]>([]);
   const [snippets, setSnippets] = React.useState<Snippet[]>([]);
+  const [pluginPanels, setPluginPanels] = React.useState<PalettePluginPanel[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [loadedOnce, setLoadedOnce] = React.useState(false);
@@ -238,9 +282,10 @@ export function CommandPalette({
     setLoading(true);
     setLoadError(null);
     try {
-      const [hostRes, snippetRes] = await Promise.allSettled([
+      const [hostRes, snippetRes, panelRes] = await Promise.allSettled([
         api<{ hosts: HostPublic[] }>("/api/hosts"),
         api<{ snippets: Snippet[] }>("/api/snippets"),
+        api<{ panels?: PalettePluginPanel[] }>("/api/plugins/contributions"),
       ]);
       if (!aliveRef.current) return;
       let okCount = 0;
@@ -251,6 +296,10 @@ export function CommandPalette({
       if (snippetRes.status === "fulfilled") {
         setSnippets(Array.isArray(snippetRes.value.snippets) ? snippetRes.value.snippets : []);
         okCount += 1;
+      }
+      if (panelRes.status === "fulfilled") {
+        const panels = Array.isArray(panelRes.value?.panels) ? panelRes.value.panels : [];
+        setPluginPanels(panels.filter((p) => p && p.id && p.pluginId));
       }
       if (okCount === 0) setLoadError("无法加载主机与快捷命令数据");
       else if (hostRes.status === "rejected" || snippetRes.status === "rejected") setLoadError("部分数据加载失败");
@@ -295,9 +344,10 @@ export function CommandPalette({
   }, [setOpen]);
 
   const navigate = React.useCallback(
-    (view: NebulaView) => {
+    (view: NebulaView | `plugin-panel:${string}`) => {
       if (onNavigate) onNavigate(view);
-      else emitNavigate(view);
+      else if (!String(view).startsWith("plugin-panel:")) emitNavigate(view as NebulaView);
+      else emitNavigate("hub");
     },
     [onNavigate],
   );
@@ -352,6 +402,21 @@ export function CommandPalette({
       accent: n.accent,
       run: () => navigate(n.view),
     }));
+    const pluginNavItems: PaletteItem[] = pluginPanels.map((p) => {
+      const view = `plugin-panel:${p.pluginId}:${p.id}` as const;
+      const accent = p.color && /^#[0-9a-fA-F]{3,8}$/.test(p.color) ? p.color : "#a78bfa";
+      return {
+        key: `nav:plugin:${p.pluginId}:${p.id}`,
+        kind: "nav",
+        group: "页面导航",
+        label: p.title || p.id,
+        sublabel: p.description || `${p.pluginName || "插件"} 提供的插件面板`,
+        keywords: `plugin 插件 面板 ${p.id} ${p.pluginId} ${p.title || ""} ${p.description || ""}`,
+        icon: (p.icon && PALETTE_PLUGIN_ICONS[p.icon]) || <Puzzle className="size-4" />,
+        accent,
+        run: () => navigate(view),
+      };
+    });
 
     const hostItems: PaletteItem[] = hosts.slice(0, 30).map((h) => ({
       key: `host:${h.id}`,
@@ -460,7 +525,7 @@ export function CommandPalette({
     ];
 
     const all: PaletteGroup[] = [
-      { id: "nav", title: "页面导航", items: navItems },
+      { id: "nav", title: "页面导航", items: [...navItems, ...pluginNavItems] },
       { id: "hosts", title: "快速连接主机", items: hostItems },
       { id: "snippets", title: "快捷命令", items: snippetItems },
       { id: "actions", title: "动作", items: actionItems },
@@ -479,7 +544,7 @@ export function CommandPalette({
     });
     filtered = filtered.filter((g) => g.items.length > 0);
     return filtered;
-  }, [query, hosts, snippets, copiedKey, isMac, navigate, openHost, sendCommand, newHost, loadData, copyCommand]);
+  }, [query, hosts, snippets, pluginPanels, copiedKey, isMac, navigate, openHost, sendCommand, newHost, loadData, copyCommand]);
 
   const flatItems = React.useMemo(() => groups.flatMap((g) => g.items), [groups]);
 

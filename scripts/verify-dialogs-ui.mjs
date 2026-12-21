@@ -337,7 +337,9 @@ async function waitToast(page, pattern, timeout = 12000) {
 }
 
 async function clickNav(page, view) {
-  await page.locator(`[data-testid="nav-${view}"]`).first().click();
+  // Hub 导航瘦身兼容：快捷项 / Hub 卡片 / 「更多」下拉 → 统一经 nav-compat helper
+  const { clickNavTestId } = await import("./lib/nav-compat.mjs");
+  await clickNavTestId(page, `nav-${view}`);
   await page.waitForTimeout(500);
 }
 
