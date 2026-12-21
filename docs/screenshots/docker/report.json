@@ -1,0 +1,101 @@
+{
+  "passed": 14,
+  "failed": 0,
+  "total": 14,
+  "results": [
+    {
+      "name": "导航 nav-plugin-docker-manager 打开 Docker 面板：状态概览 + 容器列表含 ai-oss-postgres（只读）",
+      "status": "passed",
+      "detail": "engine=running Docker 29.10.2 · ai-oss-postgres running（只读）"
+    },
+    {
+      "name": "运行容器对话框：镜像/名称/端口/环境变量（值切换眼睛）→ 创建 nebula-dtest-ui 成功 → running 卡片",
+      "status": "passed",
+      "detail": "容器 nebula-dtest-ui 已创建（busybox:latest，127.0.0.1:18102→5432）"
+    },
+    {
+      "name": "日志对话框：打开 nebula-dtest-ui 日志、切换行数/时间戳、刷新、复制/下载按钮",
+      "status": "passed",
+      "detail": "日志对话框正常：容器名/状态徽章/行数选择/时间戳/刷新/复制/下载"
+    },
+    {
+      "name": "详情对话框：基本信息/端口与网络/挂载/环境变量脱敏（POSTGRES_PASSWORD=***）/标签/原始 JSON",
+      "status": "passed",
+      "detail": "详情分区齐全，env 与原始 JSON 均脱敏为 ***"
+    },
+    {
+      "name": "运行中容器的删除确认框：显示强制删除（-f）开关，未开启时确认按钮禁用（查看后取消）",
+      "status": "passed",
+      "detail": "强制删除开关展示，确认按钮随开关启用/禁用，取消后容器保持 running"
+    },
+    {
+      "name": "停止按钮 → 容器 exited 状态徽章 → 06-container-stopped.png",
+      "status": "passed",
+      "detail": "state=已停止 status=Exited (137) Less than a second ago"
+    },
+    {
+      "name": "删除确认框（停止态）→ 确认删除 → 卡片消失 → 07-container-removed.png",
+      "status": "passed",
+      "detail": "确认删除后卡片移除；ai-oss-postgres 仍 running"
+    },
+    {
+      "name": "镜像 Tab：镜像列表（postgres:16 使用数）、拉取镜像对话框",
+      "status": "passed",
+      "detail": "镜像列表/使用数徽标/拉取对话框/非法引用校验通过"
+    },
+    {
+      "name": "网络 Tab：bridge/host/none 内置标记 + 新建网络对话框创建 nebula-dtest-ui-net → 删除",
+      "status": "passed",
+      "detail": "bridge/host/none 内置 · 创建 nebula-dtest-ui-net → 删除成功"
+    },
+    {
+      "name": "卷 Tab：列表（ai-oss-pgdata 使用中）+ 新建卷 nebula-dtest-ui-vol → 删除",
+      "status": "passed",
+      "detail": "ai-oss-pgdata 使用中 · 创建 nebula-dtest-ui-vol → 删除成功"
+    },
+    {
+      "name": "未安装空状态（mock /status installed:false → 引导软件中心/apt 安装）",
+      "status": "passed",
+      "detail": "未安装空状态卡显示引导（mock）"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出，运行容器对话框可用",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 dialog=358x717"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    },
+    {
+      "name": "清理与保护确认：nebula-dtest-* 资源已清理，ai-oss-postgres 指纹未变化",
+      "status": "passed",
+      "detail": "ai-oss-postgres 全程只读未触碰"
+    }
+  ],
+  "screenshots": [
+    "01-docker-overview.png",
+    "02-docker-run-dialog.png",
+    "03-container-created.png",
+    "04-container-logs.png",
+    "05-container-detail.png",
+    "07a-remove-dialog-force.png",
+    "06-container-stopped.png",
+    "07b-remove-dialog.png",
+    "07-container-removed.png",
+    "08-images-tab.png",
+    "08b-pull-dialog.png",
+    "09a-network-create-dialog.png",
+    "09-networks-tab.png",
+    "10a-volume-create-dialog.png",
+    "10-volumes-tab.png",
+    "11b-not-installed.png",
+    "11-mobile.png",
+    "11c-mobile-run-dialog.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T05:45:56.484Z"
+}
