@@ -1,0 +1,71 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "total": 10,
+  "results": [
+    {
+      "name": "导航 nav-plugin-nginx-ssl 打开「SSL 证书」面板并加载概览（含无 SSL 测试站点）",
+      "status": "passed",
+      "detail": "site-card 状态=no-ssl · root=1108x764"
+    },
+    {
+      "name": "签发对话框 ssl-issue-dialog：选择自签 → 提交成功 → 列表显示有效徽章与剩余天数",
+      "status": "passed",
+      "detail": "status=valid · 剩余 364 天"
+    },
+    {
+      "name": "切换强制 HTTPS 开关 switch-ssl-force-https → 启用并显示「强制 HTTPS」徽章",
+      "status": "passed",
+      "detail": "开关 checked · 徽章显示 · curl http → 301 Location https://"
+    },
+    {
+      "name": "上传自定义证书对话框 ssl-upload-dialog（10 天有效期）→ 成功 → 显示自定义上传与即将到期",
+      "status": "passed",
+      "detail": "自定义上传 → 即将到期 · 剩余 9 天 · DOM 无私钥"
+    },
+    {
+      "name": "证书详情对话框 ssl-detail-dialog：主题/颁发者/序列号/SAN/日期/PEM 摘要",
+      "status": "passed",
+      "detail": "详情含主题/颁发者/序列号/SAN/日期/SHA-256 指纹/路径"
+    },
+    {
+      "name": "到期提醒：ssl-expiry-banner 显示即将到期站点并可跳转",
+      "status": "passed",
+      "detail": "横幅：证书到期提醒：1 个将在 30 天内到期，请及时续期或重新签发。 ssl-ui-site · 剩余 9 天…"
+    },
+    {
+      "name": "移除确认对话框 ssl-remove-dialog 打开、取消后站点保留",
+      "status": "passed",
+      "detail": "确认框含站点名与删除文件勾选；取消后保留"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出，卡片/按钮可见",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 viewOverflow=0"
+    },
+    {
+      "name": "确认移除：卡片恢复未启用 SSL，远端证书目录删除",
+      "status": "passed",
+      "detail": "卡片 no-ssl · 远端目录 GONE · HTTP 200"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-overview.png",
+    "02-issued.png",
+    "03-force-https.png",
+    "04-upload-custom.png",
+    "05-cert-detail.png",
+    "06-expiring-warning.png",
+    "07-remove-confirm.png",
+    "08-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T06:12:02.478Z"
+}
