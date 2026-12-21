@@ -163,20 +163,21 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/bin/nebula-windows-amd64.exe ./cmd/nebula
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H=windowsgui -s -w -X main.version=$VERSION" -o dist/bin/nebula-console-windows-amd64.exe ./cmd/nebula-desktop
-      - name: Optional native WebView2 launcher (CGO + MinGW)
-        continue-on-error: true
+      - name: Native WebView2 desktop launcher (CGO + MinGW)
         shell: bash
         run: |
-          if command -v gcc >/dev/null 2>&1 || [ -d /c/msys64/mingw64/bin ]; then
-            export PATH="/c/msys64/mingw64/bin:$PATH"
-            CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -trimpath -tags desktop \
-              -ldflags "-H=windowsgui -s -w -X main.version=$VERSION" \
-              -o dist/bin/nebula-console-windows-amd64-webview.exe ./cmd/nebula-desktop
-            if [ -f dist/bin/nebula-console-windows-amd64-webview.exe ]; then
-              cp dist/bin/nebula-console-windows-amd64-webview.exe dist/bin/nebula-console-windows-amd64.exe
-            fi
-          else
-            echo "MinGW gcc not found; using pure-Go Edge --app launcher"
+          # 原生桌面窗口（WebView2）而非浏览器版：CGO + -tags desktop + MinGW-w64
+          if [ -d /c/msys64/mingw64/bin ]; then export PATH="/c/msys64/mingw64/bin:$PATH"; fi
+          MINGW_INC="$(pwd -W 2>/dev/null || pwd)/packaging/windows/mingw-include"
+          export CGO_ENABLED=1 GOOS=windows GOARCH=amd64
+          export CXX="g++ -I$MINGW_INC"
+          go build -trimpath -tags desktop \
+            -ldflags "-H=windowsgui -s -w -X main.version=$VERSION" \
+            -o dist/bin/nebula-console-windows-amd64.exe ./cmd/nebula-desktop
+          cp dist/bin/nebula-console-windows-amd64.exe dist/bin/NEBULA-Console-Windows-x64.exe
+          # 校验：编入 WebView2 启动符号（原生窗口而非浏览器回退）
+          if ! LC_ALL=C grep -aq "CreateCoreWebView2EnvironmentWithOptions" dist/bin/nebula-console-windows-amd64.exe; then
+            echo "ERROR: WebView2 code not linked into desktop exe" >&2; exit 1
           fi
       - name: Install Inno Setup
         shell: pwsh

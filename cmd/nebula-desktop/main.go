@@ -274,6 +274,9 @@ func main() {
 	}()
 	if err := runWebview(url, "NEBULA Console"); err != nil {
 		log.Printf("webview 启动失败 (%v)，回退到浏览器模式", err)
+		if webviewTag {
+			notifyWebviewStartFailed(err.Error())
+		}
 		close(done)
 		if oerr := openAppURL(url); oerr != nil {
 			log.Printf("无法自动打开浏览器 (%v)；请手动访问 %s", oerr, url)

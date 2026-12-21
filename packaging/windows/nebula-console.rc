@@ -1,0 +1,37 @@
+// NEBULA Console — Windows 可执行文件资源（图标 / 版本信息 / 清单）
+// 由 x86_64-w64-mingw32-windres 编译为 .syso 后随 cmd/nebula-desktop 链接。
+#include <winver.h>
+
+1 ICON "packaging/icons/nebula.ico"
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404b0"
+    BEGIN
+      VALUE "CompanyName", "NEBULA Console"
+      VALUE "FileDescription", "NEBULA Console — 星云 SSH 终端管理控制台（桌面版）"
+      VALUE "FileVersion", "1.0.0.0"
+      VALUE "InternalName", "nebula-console"
+      VALUE "LegalCopyright", "Copyright (c) NEBULA Console"
+      VALUE "OriginalFilename", "NEBULA-Console-Windows-x64.exe"
+      VALUE "ProductName", "NEBULA Console"
+      VALUE "ProductVersion", "1.0.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0804, 1200
+  END
+END
+
+// 启用带 ComCtl32 v6 的现代控件外观 + Per-Monitor V2 DPI 感知（WebView2 在 4K/缩放屏下清晰）
+1 24 "packaging/windows/nebula-console.manifest"
