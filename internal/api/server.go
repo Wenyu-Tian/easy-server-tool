@@ -22,11 +22,11 @@ import (
 
 // Server holds shared dependencies for all handlers.
 type Server struct {
-	Cfg      *config.Config
-	DB       *store.Store
-	WebFS    fs.FS
-	Mux      *http.ServeMux
-	started  time.Time
+	Cfg     *config.Config
+	DB      *store.Store
+	WebFS   fs.FS
+	Mux     *http.ServeMux
+	started time.Time
 	// extension state (forward, batch, storage)
 	fwd    *forwardManager
 	ops    *opsState
@@ -158,6 +158,11 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "version": s.Cfg.Version, "godVersion": runtime.Version(), "uptimeSec": int(time.Since(s.started).Seconds()), "dataDir": s.Cfg.DataDir, "dbPath": s.DB.Path})
 	})
+	// settings
+	m.HandleFunc("GET /api/settings", s.handleGetSettings)
+	m.HandleFunc("PATCH /api/settings", s.handleUpdateSettings)
+	m.HandleFunc("PUT /api/settings", s.handleUpdateSettings)
+
 	m.HandleFunc("GET /api/hosts", s.handleListHosts)
 	m.HandleFunc("POST /api/hosts", s.handleCreateHost)
 	m.HandleFunc("GET /api/hosts/{id}", s.handleGetHost)

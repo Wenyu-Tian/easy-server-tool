@@ -25,6 +25,13 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { HostDialog } from "@/components/hosts/HostDialog";
 import { ConfirmDialog } from "@/components/hosts/ConfirmDialog";
 import { TerminalWorkspace, type TerminalTab } from "@/components/terminal/TerminalWorkspace";
+import { TerminalSettingsPanel } from "@/components/settings/TerminalSettingsPanel";
+import {
+  TERMINAL_SETTINGS_EVENT,
+  ensureTerminalAppearanceLoaded,
+  flushTerminalAppearanceSave,
+  useTerminalAppearance,
+} from "@/components/terminal/TerminalAppearance";
 import { SessionClient, type SessionMeta } from "@/components/terminal/sessionClient";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -231,6 +238,8 @@ export function ConsoleShell() {
   const [wsConnected, setWsConnected] = React.useState(true);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [busyHint, setBusyHint] = React.useState<string | null>(null);
+  const [terminalSettingsOpen, setTerminalSettingsOpen] = React.useState(false);
+  const { appearance: terminalAppearance } = useTerminalAppearance();
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
   const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
@@ -451,6 +460,19 @@ export function ConsoleShell() {
           /* ignore */
         }
       }
+    };
+  }, []);
+
+  /* ---------------- 终端外观设置：启动加载 / 全局入口 / 卸载前保存 ---------------- */
+  React.useEffect(() => {
+    void ensureTerminalAppearanceLoaded();
+    const onOpenSettings = () => setTerminalSettingsOpen(true);
+    const onPageHide = () => flushTerminalAppearanceSave();
+    window.addEventListener(TERMINAL_SETTINGS_EVENT, onOpenSettings);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener(TERMINAL_SETTINGS_EVENT, onOpenSettings);
+      window.removeEventListener("pagehide", onPageHide);
     };
   }, []);
 
@@ -682,7 +704,13 @@ export function ConsoleShell() {
   /* ---------------- 渲染 ---------------- */
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="relative flex h-screen w-full flex-col overflow-hidden" data-testid="shell-root" data-view={view}>
+      <div
+        className="relative flex h-screen w-full flex-col overflow-hidden"
+        data-testid="shell-root"
+        data-view={view}
+        data-terminal-theme={terminalAppearance.theme}
+        data-terminal-font-size={terminalAppearance.fontSize}
+      >
         {/* 氛围背景 */}
         <div className="app-backdrop" aria-hidden />
         <div className="grid-bg pointer-events-none fixed inset-0 z-0" aria-hidden />
@@ -696,6 +724,7 @@ export function ConsoleShell() {
           activeSessionCount={activeSessionCount}
           wsConnected={wsConnected}
           onOpenPalette={() => setPaletteOpen(true)}
+          onOpenTerminalSettings={() => setTerminalSettingsOpen(true)}
           onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
           mobileNavOpen={mobileNavOpen}
         />
@@ -991,6 +1020,9 @@ export function ConsoleShell() {
           loading={deleting}
           onConfirm={confirmDeleteHost}
         />
+
+        {/* 终端外观设置面板（右侧滑出，所有终端标签实时生效） */}
+        <TerminalSettingsPanel open={terminalSettingsOpen} onOpenChange={setTerminalSettingsOpen} />
 
         {/* 全局命令面板（Ctrl+K） */}
         <CommandPaletteLazy

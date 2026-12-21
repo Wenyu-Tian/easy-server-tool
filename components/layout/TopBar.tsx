@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bell, Command, Cpu, Gauge, HardDrive, Menu, Radio, Search, ShieldCheck, Terminal, Wifi, WifiOff } from "lucide-react";
+import { Bell, Command, Cpu, Gauge, HardDrive, Menu, Palette, Radio, Search, ShieldCheck, Terminal, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatDateTime, formatUptime } from "@/lib/utils";
@@ -13,6 +13,7 @@ export interface TopBarProps {
   activeSessionCount: number;
   wsConnected: boolean;
   onOpenPalette: () => void;
+  onOpenTerminalSettings?: () => void;
   onToggleMobileNav: () => void;
   mobileNavOpen: boolean;
 }
@@ -34,6 +35,7 @@ export function TopBar({
   activeSessionCount,
   wsConnected,
   onOpenPalette,
+  onOpenTerminalSettings,
   onToggleMobileNav,
   mobileNavOpen,
 }: TopBarProps) {
@@ -219,6 +221,21 @@ export function TopBar({
           </>
         )}
       </div>
+
+      {/* 终端外观设置入口（全局可用，无需先打开终端标签） */}
+      {onOpenTerminalSettings && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpenTerminalSettings}
+          data-testid="btn-open-terminal-settings"
+          aria-label="终端外观设置"
+          title="终端外观设置（字体 / 主题 / 光标）"
+          className="size-9 text-slate-300 hover:text-cyan-200"
+        >
+          <Palette className="size-4" />
+        </Button>
+      )}
 
       {/* 命令面板触发器 */}
       <button

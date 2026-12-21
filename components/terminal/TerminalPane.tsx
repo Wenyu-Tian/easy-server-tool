@@ -6,12 +6,25 @@ import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
-import { Activity, AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, HeartPulse, Loader2, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
+import { Activity, AlertTriangle, ArrowDown, ArrowUp, ClipboardPaste, Copy, Eraser, HeartPulse, Loader2, Palette, Plug, PlugZap, Radio, RefreshCw, Search, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn, copyToClipboard, formatDuration } from "@/lib/utils";
 import type { ConnectionState, HostLite, SessionClient, SessionClientEvents } from "./sessionClient";
+import {
+  FONT_SIZE_MAX,
+  FONT_SIZE_MIN,
+  applyAppearanceToTerminal,
+  getTerminalAppearance,
+  hexToRgba,
+  isLightColor,
+  openTerminalSettings,
+  resolveFontFamily,
+  resolveTerminalTheme,
+  useTerminalAppearance,
+  zoomTerminalFont,
+} from "./TerminalAppearance";
 
 export interface TerminalPaneProps {
   client: SessionClient;
@@ -25,34 +38,6 @@ export interface TerminalPaneProps {
   onDuplicate?: () => void;
 }
 
-const TERMINAL_THEME = {
-  background: "#050914",
-  foreground: "#dbe7f7",
-  cursor: "#22d3ee",
-  cursorAccent: "#050914",
-  selectionBackground: "rgba(34, 211, 238, 0.28)",
-  selectionForeground: "#f0fdff",
-  selectionInactiveBackground: "rgba(34, 211, 238, 0.16)",
-  scrollbarSliderBackground: "rgba(34, 211, 238, 0.22)",
-  scrollbarSliderHoverBackground: "rgba(34, 211, 238, 0.4)",
-  scrollbarSliderActiveBackground: "rgba(34, 211, 238, 0.55)",
-  black: "#1b2236",
-  red: "#fb7185",
-  green: "#34d399",
-  yellow: "#fbbf24",
-  blue: "#60a5fa",
-  magenta: "#c084fc",
-  cyan: "#22d3ee",
-  white: "#d7e2f2",
-  brightBlack: "#5b6b8c",
-  brightRed: "#fda4af",
-  brightGreen: "#6ee7b7",
-  brightYellow: "#fde68a",
-  brightBlue: "#93c5fd",
-  brightMagenta: "#d8b4fe",
-  brightCyan: "#67e8f9",
-  brightWhite: "#f4f8ff",
-};
 
 const STATE_META: Record<ConnectionState, { label: string; dot: string; badge: "default" | "success" | "warning" | "destructive" | "secondary" }> = {
   idle: { label: "待机", dot: "status-unknown", badge: "secondary" },
@@ -71,6 +56,9 @@ const LIVE_BUFFER_LIMIT = 8192;
 
 export function TerminalPane({ client, host, active, visible = true, onActivate, onClose, onDuplicate }: TerminalPaneProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const { appearance } = useTerminalAppearance();
+  const activeTheme = React.useMemo(() => resolveTerminalTheme(appearance), [appearance]);
+  const themeIsLight = React.useMemo(() => isLightColor(activeTheme.background), [activeTheme.background]);
   const liveBufferRef = React.useRef<HTMLPreElement | null>(null);
   const liveTextRef = React.useRef<string>("");
   const termRef = React.useRef<XTerm | null>(null);
@@ -294,19 +282,21 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
     const el = containerRef.current;
     if (!el) return;
 
+    const initAppearance = getTerminalAppearance();
     const term = new XTerm({
       // xterm 6 的 registerDecoration（addon-search 的匹配高亮装饰）属于 proposed API，必须显式开启
       allowProposedApi: true,
-      cursorBlink: true,
-      cursorStyle: "bar",
+      cursorBlink: initAppearance.cursorBlink,
+      cursorStyle: initAppearance.cursorStyle,
       cursorInactiveStyle: "outline",
-      fontFamily: '"JetBrains Mono Variable", "Geist Mono", ui-monospace, "Noto Sans Mono CJK SC", "WenQuanYi Zen Hei Mono", monospace',
-      fontSize: 14,
-      lineHeight: 1.25,
-      letterSpacing: 0,
-      scrollback: 5000,
+      fontFamily: resolveFontFamily(initAppearance),
+      fontSize: initAppearance.fontSize,
+      fontWeight: initAppearance.fontWeight,
+      lineHeight: initAppearance.lineHeight,
+      letterSpacing: initAppearance.letterSpacing,
+      scrollback: initAppearance.scrollback,
       allowTransparency: false,
-      theme: TERMINAL_THEME,
+      theme: resolveTerminalTheme(initAppearance),
       macOptionIsMeta: true,
       rightClickSelectsWord: false,
       smoothScrollDuration: 80,
@@ -490,6 +480,60 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
       searchRef.current = null;
     };
   }, [client, openSearch, showCopyTip]);
+
+  /* ---------------- 外观设置实时生效（所有已打开标签，无需重连） ---------------- */
+  React.useEffect(() => {
+    const term = termRef.current;
+    if (!term) return;
+    applyAppearanceToTerminal(term, appearance);
+    // 字体/字号/行高/字间距变化会改变字符网格尺寸：重新 fit 并向远端发送 resize
+    const t1 = window.setTimeout(() => {
+      if (shownRef.current) {
+        fitAndSync();
+        try {
+          term.refresh(0, Math.max(0, term.rows - 1));
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 30);
+    return () => window.clearTimeout(t1);
+  }, [appearance, fitAndSync]);
+
+  /* ---------------- 字号缩放快捷键：Ctrl+= / Ctrl+- / Ctrl+0（兼容 Cmd 与数字键盘） ---------------- */
+  React.useEffect(() => {
+    if (!active || !visible) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
+      const target = ev.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isXtermTextarea = target?.classList?.contains("xterm-helper-textarea");
+      if (!isXtermTextarea && (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable)) return;
+      if (target?.closest?.('[data-testid="terminal-settings-panel"]')) return;
+      let action: "in" | "out" | "reset" | null = null;
+      if (ev.key === "=" || ev.key === "+" || ev.code === "NumpadAdd") action = "in";
+      else if (ev.key === "-" || ev.key === "_" || ev.code === "NumpadSubtract") action = "out";
+      else if (ev.key === "0" || ev.code === "Numpad0") action = "reset";
+      if (!action) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const before = getTerminalAppearance().fontSize;
+      if (action === "reset") {
+        zoomTerminalFont(0);
+        showCopyTip(`字号已重置为 ${getTerminalAppearance().fontSize}px`);
+      } else {
+        zoomTerminalFont(action === "in" ? 1 : -1);
+        const after = getTerminalAppearance().fontSize;
+        if (after === before && (after === FONT_SIZE_MIN || after === FONT_SIZE_MAX)) {
+          showCopyTip(`字号已达${after === FONT_SIZE_MAX ? "上限" : "下限"} ${after}px`);
+        } else {
+          showCopyTip(`字号 ${after}px（Ctrl+= / Ctrl+- / Ctrl+0）`);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [active, visible, showCopyTip]);
 
   /* ---------------- 尺寸监听 ---------------- */
   React.useEffect(() => {
@@ -676,6 +720,18 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
             <Copy className="size-3.5" />
             <span className="hidden 2xl:inline">复制</span>
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={openTerminalSettings}
+            data-testid="btn-term-appearance"
+            title="终端外观设置"
+            aria-label="终端外观设置"
+            className="h-8 px-2.5 text-slate-300"
+          >
+            <Palette className="size-3.5" />
+            <span className="hidden 2xl:inline">外观</span>
+          </Button>
           <Button variant="ghost" size="sm" onClick={handlePaste} data-testid="btn-term-paste" title="粘贴剪贴板内容" className="h-8 px-2.5 text-slate-300">
             <ClipboardPaste className="size-3.5" />
             <span className="hidden 2xl:inline">粘贴</span>
@@ -729,9 +785,22 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
         </div>
       </div>
 
-      {/* 终端主体 */}
-      <div className="terminal-shell relative min-h-0 flex-1">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex h-7 items-center justify-between px-3 text-[10px] uppercase tracking-[0.2em] text-slate-500">
+      {/* 终端主体：容器背景 / 描边跟随当前配色主题 */}
+      <div
+        className="terminal-shell relative min-h-0 flex-1"
+        data-testid={`terminal-shell-${client.tabId}`}
+        data-terminal-theme={appearance.theme}
+        style={{
+          backgroundColor: activeTheme.background,
+          backgroundImage: `radial-gradient(600px 200px at 0% 0%, ${hexToRgba(activeTheme.cursor, 0.08)}, transparent 70%)`,
+          borderColor: hexToRgba(activeTheme.cursor, 0.32),
+          boxShadow: `0 0 0 1px ${hexToRgba(activeTheme.cursor, 0.08)} inset, 0 0 36px -12px ${hexToRgba(activeTheme.cursor, 0.35)}, 0 24px 60px -30px rgba(0,0,0,0.9)`,
+        }}
+      >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex h-7 items-center justify-between px-3 text-[10px] uppercase tracking-[0.2em]"
+          style={{ color: themeIsLight ? hexToRgba(activeTheme.foreground, 0.65) : hexToRgba(activeTheme.foreground, 0.5) }}
+        >
           <span className="flex items-center gap-2">
             <span className={cn("status-dot", liveDot)} data-static="true" />
             <span className="mono">{host.username}@{host.host}</span>
@@ -742,6 +811,7 @@ export function TerminalPane({ client, host, active, visible = true, onActivate,
           ref={containerRef}
           className="terminal-host absolute inset-x-0 bottom-0 top-7"
           data-testid={`terminal-container-${client.tabId}`}
+          style={{ backgroundColor: activeTheme.background }}
           onClick={() => {
             if (!searchOpenRef.current) termRef.current?.focus();
           }}

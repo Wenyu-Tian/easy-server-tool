@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Command, FileCode2, FolderOpen, LayoutGrid, Loader2, MonitorPlay, Plus, Server, Sparkles, X, Zap } from "lucide-react";
+import { Command, FileCode2, FolderOpen, LayoutGrid, Loader2, MonitorPlay, Palette, Plus, Server, Sparkles, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
 import { SessionClient, type ConnectionState, type SessionMeta } from "./sessionClient";
 import { TerminalPane } from "./TerminalPane";
+import { openTerminalSettings } from "./TerminalAppearance";
 
 export interface TerminalTab {
   tabId: string;
@@ -121,6 +122,16 @@ export function TerminalWorkspace({
                 >
                   <Sparkles className="size-4" />
                   前往软件中心
+                </Button>
+                <Button
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={openTerminalSettings}
+                  data-testid="btn-empty-terminal-settings"
+                  title="终端外观设置（字体 / 字号 / 主题 / 光标）"
+                >
+                  <Palette className="size-4" />
+                  终端外观
                 </Button>
               </>
             }
@@ -240,6 +251,17 @@ export function TerminalWorkspace({
               <FolderOpen className="size-4" />
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="终端外观设置（字体 / 字号 / 主题 / 光标）"
+            aria-label="终端外观设置"
+            data-testid="btn-workspace-appearance"
+            onClick={openTerminalSettings}
+            className="size-8"
+          >
+            <Palette className="size-4" />
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
