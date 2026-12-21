@@ -68,6 +68,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.NginxPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  NginxWizardPanel: lazyNative<NativePanelProps>("NginxWizardPanel", () =>
+    import("@/components/panels/nginxwiz/NginxWizardPanel").then((m) => ({
+      default: m.NginxWizardPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {

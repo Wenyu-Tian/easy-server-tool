@@ -1,0 +1,60 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [
+    {
+      "name": "导航 nav-plugin-nginx-wizard 打开建站向导面板并加载运行环境",
+      "status": "passed",
+      "detail": "runtime bar=\"运行环境 Nginx nginx/1.18.0 (Ubuntu) · 运行中 PHP 未安装 Node v24.24.0 Java 未安装 Go 可用 Python3 3.10.12 systemd 可用 sudo pa\" root=1108x764"
+    },
+    {
+      "name": "选择 Node.js 应用类型 → 填表（名称/域名/端口/启动命令/环境变量）→ 预览配置",
+      "status": "passed",
+      "detail": "预览文件 4 个，含配置/单元/env/命令"
+    },
+    {
+      "name": "一键创建 Node 站点 → 成功结果卡（URL/服务运行中/steps）→ curl 返回 wiz-ui-ok",
+      "status": "passed",
+      "detail": "url=http://wiz-ui.local:18111 steps=4 service=active curl=wiz-ui-ok"
+    },
+    {
+      "name": "批量管理 Tab：站点表显示 wiz-ui-node → 勾选 → 批量禁用 → 逐项结果与状态徽标更新",
+      "status": "passed",
+      "detail": "结果=操作结果（禁用） wiz-ui-node · curl 不通"
+    },
+    {
+      "name": "备份还原 Tab：立即备份全部站点 → 列表出现 → 删除站点 → 恢复（覆盖）→ 站点回来且可访问",
+      "status": "passed",
+      "detail": "backup=20261221T054909Z 恢复后 curl=wiz-ui-ok"
+    },
+    {
+      "name": "非法输入校验：名称含 ; 与端口 70000 → 错误面板 + 回滚说明（details 可展开）",
+      "status": "passed",
+      "detail": "名称错误=\"站点名称不合法：仅支持字母、数字、下划线和连字符，须以字母或数字开头，最长 41\" · 端口错误=\"监听端口不合法：70000（范围 1-65535）\""
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-wizard-init.png",
+    "02-wizard-plan.png",
+    "03-wizard-created.png",
+    "04-batch.png",
+    "05-backup-restore.png",
+    "06-wizard-validation.png",
+    "07-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T05:49:25.313Z"
+}
