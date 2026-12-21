@@ -1,0 +1,60 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [
+    {
+      "name": "导航 nav-plugin-nginx-stats 打开「访问统计」面板，加载测试主机日志",
+      "status": "passed",
+      "detail": "PV=90 · 来源=/var/log/nginx/nebula-stats-ui.access.log · root=1108x764"
+    },
+    {
+      "name": "切换时间范围 1h → 24h → 7d → 全部，指标与趋势桶随范围更新",
+      "status": "passed",
+      "detail": "PV 1h=90 · 24h=180 · 7d=320 · all=374"
+    },
+    {
+      "name": "Top 路径表（搜索/排序/显示更多）、UA 表、IP 表（含私有标记）与 Referer 表渲染",
+      "status": "passed",
+      "detail": "路径行=10 · UA 含 chrome/firefox/curl/bot · IP 含私有标记 · Referer 已渲染"
+    },
+    {
+      "name": "错误日志二级 Tab：level 徽章、Top 模板聚合、最近错误行等宽列表",
+      "status": "passed",
+      "detail": "级别统计含 error/warn/crit；Top 模板聚合含 open()；最近行含 ERROR 文本"
+    },
+    {
+      "name": "悬停趋势图显示自定义 tooltip（请求/错误/流量/UV），状态码图例与明细 chips 可交互",
+      "status": "passed",
+      "detail": "tooltip=2026-12-21 05:00:00 请求 5 错误 1 流量 134.5 KB 独立访客 5"
+    },
+    {
+      "name": "空/无数据状态（页面上下文 mock /analyze 返回 available:false 与空趋势）",
+      "status": "passed",
+      "detail": "空状态显示友好提示，撤销 mock 后恢复图表"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应、无横向溢出",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 viewOverflow=0"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-stats-overview.png",
+    "02-range-24h.png",
+    "03-top-tables.png",
+    "04-error-logs.png",
+    "05-chart-detail.png",
+    "06-empty.png",
+    "07-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T05:59:09.931Z"
+}
