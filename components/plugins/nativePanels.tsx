@@ -68,6 +68,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.NginxPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  MonitorCenterPanel: lazyNative<NativePanelProps>("MonitorCenterPanel", () =>
+    import("@/components/panels/monitor/MonitorCenterPanel").then((m) => ({
+      default: m.MonitorCenterPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {
