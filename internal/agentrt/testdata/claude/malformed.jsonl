@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init","session_id":"sess-m"}
+not json at all
+{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"partial ok"}}}
+{"broken": 
+[1,2,3]
+{"type":"result","result":"partial ok","session_id":"sess-m"}

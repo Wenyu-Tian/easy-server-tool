@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","session_id":"sess-err"}
+{"type":"assistant","session_id":"sess-err","message":{"content":[{"type":"text","text":"API Error: 401 Unauthorized"}]}}
+{"type":"result","subtype":"success","is_error":true,"result":"API Error: 401 Unauthorized","session_id":"sess-err"}
