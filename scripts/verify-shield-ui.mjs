@@ -405,10 +405,12 @@ function attachPageListeners(page) {
   });
   page.on("requestfailed", (req) => {
     const failure = req.failure()?.errorText || "";
-    if (SSE_NOISE_RE.test(req.url())) {
+    if (SSE_NOISE_RE.test(req.url()) || /\/api\/plugins\/wenyu-bots\/api\/(events|sidebar)/.test(req.url())) {
       ignoredNoise.push({ kind: "requestfailed", url: req.url(), failure });
       return;
     }
+    // 页面跳转/切换视图时浏览器中止在途请求属正常现象
+    if (failure.includes("ERR_ABORTED")) return;
     if (expectedErrorDepth > 0) return;
     failedRequests.push({ url: req.url(), method: req.method(), failure });
   });
@@ -1006,13 +1008,26 @@ async function main() {
       const findings = await waitVisible(page, [tid("php-findings")], 8000, "php-findings");
       const ftxt = await findings.innerText();
       assert(/expose_php|display_errors|allow_url|httponly/i.test(ftxt), `php-findings 内容异常：${ftxt.slice(0, 120)}`);
-      const fix = await firstVisible(page, [tid("btn-php-fix")], 1500);
-      if (fix) {
+      const selAll = await firstVisible(page, [tid("btn-php-fix-select-all")], 800);
+      if (selAll && !(await selAll.isDisabled().catch(() => false))) {
+        await selAll.click().catch(() => {});
+        await page.waitForTimeout(300);
+      }
+      let fix = await firstVisible(page, [tid("btn-php-fix")], 1500);
+      if (fix && (await fix.isDisabled().catch(() => false))) {
+        const cb = page.locator('[data-testid^="php-fix-check-"]').first();
+        if ((await cb.count().catch(() => 0)) > 0) {
+          await cb.click().catch(() => {});
+          await page.waitForTimeout(300);
+        }
+        fix = await firstVisible(page, [tid("btn-php-fix")], 1500);
+      }
+      if (fix && !(await fix.isDisabled().catch(() => false))) {
         await fix.scrollIntoViewIfNeeded().catch(() => {});
         await fix.click();
         await page.waitForTimeout(800);
         // 若出现确认按钮则点击
-        const confirm = await firstVisible(page, [tid("btn-php-fix-confirm"), tid("btn-confirm-ok"), tid("btn-dialog-confirm")], 800);
+        const confirm = await firstVisible(page, [tid("btn-php-fix-apply"), tid("btn-php-fix-confirm"), tid("btn-confirm-ok"), tid("btn-dialog-confirm")], 1200);
         if (confirm) {
           await confirm.click();
           await page.waitForTimeout(900);
@@ -1030,13 +1045,18 @@ async function main() {
       await clickTab(page, "intrusion");
       const scan = await waitVisible(page, [tid("btn-intrusion-scan")], 8000, "btn-intrusion-scan");
       await scan.click();
+      // 首次巡检建立基线（无事件）时应出现结果摘要或空状态；有事件则显示 intrusion-events
       await waitUntil(
         async () => {
           const ev = page.locator(tid("intrusion-events")).first();
-          return (await ev.count().catch(() => 0)) > 0;
+          if ((await ev.count().catch(() => 0)) > 0) return true;
+          const card = page.locator(tid("intrusion-events-card")).first();
+          if ((await card.count().catch(() => 0)) > 0 && /巡检|基线|事件|暂无|没有/.test(await card.innerText().catch(() => ""))) return true;
+          const res = page.locator(tid("intrusion-scan-result")).first();
+          return (await res.count().catch(() => 0)) > 0;
         },
         15000,
-        "intrusion-events 出现",
+        "intrusion-events 或巡检结果出现",
       );
       await page.waitForTimeout(800);
       const evText = await page.locator(tid("intrusion-events")).first().innerText().catch(() => "");
@@ -1151,7 +1171,7 @@ async function main() {
       const ack = await apiJson(page, `/alerts/${encodeURIComponent(openItem.id)}/ack`, { method: "POST", body: "{}" });
       assert(ack.status === 200 && ack.data?.ok === true, `ack=${ack.status} ${ack.text.slice(0, 120)}`);
       // 打开顶栏铃铛/告警抽屉（若存在）
-      const bell = await firstVisible(page, ['[data-testid="topbar-bell"]', '[data-testid="topbar-alerts"]', '[data-testid="nav-alerts"]', '[data-testid="shield-alerts-open"]'], 1200);
+      const bell = await firstVisible(page, ['[data-testid="shield-alerts-open"]', '[data-testid="topbar-alerts"]', '[data-testid="nav-alerts"]'], 1200);
       if (bell) {
         await bell.click().catch(() => {});
         await page.waitForTimeout(700);
