@@ -46,6 +46,7 @@ import {
   Search,
   Send,
   Server,
+  ShieldAlert,
   Terminal,
   Zap,
 } from "lucide-react";
@@ -155,6 +156,7 @@ const PALETTE_PLUGIN_ICONS: Record<string, React.ReactNode> = {
   Container: <Container className="size-4" />,
   Database: <Database className="size-4" />,
   Globe: <Globe className="size-4" />,
+  ShieldAlert: <ShieldAlert className="size-4" />,
   ShieldCheck: <ShieldCheck className="size-4" />,
   Wand2: <Wand2 className="size-4" />,
 };

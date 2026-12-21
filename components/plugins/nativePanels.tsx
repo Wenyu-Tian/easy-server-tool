@@ -115,6 +115,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.WenyuBotsPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  ShieldPanel: lazyNative<NativePanelProps>("ShieldPanel", () =>
+    import("@/components/panels/servershield/ShieldPanel").then((m) => ({
+      default: m.ShieldPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {

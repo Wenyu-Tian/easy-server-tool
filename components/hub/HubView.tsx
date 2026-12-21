@@ -38,6 +38,7 @@ import {
   Search,
   Server,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -213,6 +214,7 @@ const PLUGIN_PANEL_DEFAULTS: Record<string, { title?: string; desc: string; cate
   "database-manager": { desc: "PostgreSQL / MySQL · SQL 控制台 · 备份", category: "data", color: "#22d3ee", icon: Database },
   "monitor-center": { title: "监控告警", desc: "指标趋势 · 阈值规则 · Webhook 通知", category: "monitor", color: "#a78bfa", icon: Activity },
   "wenyu-bots": { title: "Bots", desc: "多 bot 会话 · 项目工作区 · 任务编排 · Needs you", category: "extension", color: "#22d3ee", icon: Bot },
+  "server-shield": { title: "安全卫士", desc: "防火墙 · SSH · 安全评分 · 网站/PHP 安全 · 入侵防御 · 系统加固 · 扫描感知", category: "monitor", color: "#f43f5e", icon: ShieldAlert },
 };
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -239,6 +241,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   ScrollText,
   Server,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Terminal,

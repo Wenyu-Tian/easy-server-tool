@@ -17,6 +17,7 @@ import (
 	_ "github.com/nebula-console/nebula/internal/nginxwiz"
 	_ "github.com/nebula-console/nebula/internal/ngssl"
 	_ "github.com/nebula-console/nebula/internal/ngstats"
+	_ "github.com/nebula-console/nebula/internal/servershield"
 	_ "github.com/nebula-console/nebula/internal/wenyubots"
 )
 
@@ -38,7 +39,7 @@ func newTestManager(t *testing.T) *plugins.Manager {
 }
 
 // TestBuiltinPanelsMetadata verifies built-in plugin panels carry description
-// and category through Contributions(), and that the 10 built-in panels match
+// and category through Contributions(), and that the 11 built-in panels match
 // the documented category mapping (order/icon/color/title included).
 func TestBuiltinPanelsMetadata(t *testing.T) {
 	// 自定义内置插件须在 manager 初始化前注册（New 时枚举 builtin.All）。
@@ -77,6 +78,7 @@ func TestBuiltinPanelsMetadata(t *testing.T) {
 		"monitor-center":   {"monitor", "指标趋势 · 阈值规则 · Webhook 通知", 68, "Activity", "#f43f5e", "监控告警"},
 		"database-manager": {"data", "PostgreSQL / MySQL · SQL 控制台 · 备份", 70, "Database", "#22d3ee", "数据库"},
 		"wenyu-bots":       {"extension", "多 bot 会话 · 项目工作区 · 任务编排 · Needs you", 72, "Bot", "#22d3ee", "Bots"},
+		"server-shield":    {"monitor", "防火墙 · SSH · 安全评分 · 网站/PHP 安全 · 入侵防御 · 系统加固 · 扫描感知", 74, "ShieldAlert", "#f43f5e", "安全卫士"},
 	}
 	got := map[string]plugins.PanelContribution{}
 	panels := m.EnabledPanels()
