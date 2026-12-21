@@ -170,6 +170,7 @@ async function startServer(extraEnv = {}) {
     cwd: ROOT,
     env: {
       ...process.env,
+      NEBULA_AUTH_DISABLED: "1",
       BACKUP_KEEP: "2",
       BACKUP_INTERVAL_MINUTES: "60",
       LOG_FORMAT: "text",
