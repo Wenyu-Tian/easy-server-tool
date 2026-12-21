@@ -95,6 +95,9 @@ const KNOWN = {
   "wenyu-runtime": { mode: "self", timeoutSec: 420 },
   "wenyu-security": { mode: "self", timeoutSec: 420 },
   "wenyu-ui": { mode: "self", timeoutSec: 720 },
+  shield: { mode: "self", timeoutSec: 420 },
+  "shield-ui": { mode: "self", timeoutSec: 720 },
+  "shield-install": { mode: "self", timeoutSec: 240 },
   desktop: { category: "desktop", timeoutSec: 1200 },
 };
 
@@ -123,6 +126,9 @@ const ORDER = [
   "wenyu-runtime",
   "wenyu-security",
   "wenyu-ui",
+  "shield",
+  "shield-install",
+  "shield-ui",
   "web",
   "ui-verify",
   "desktop",

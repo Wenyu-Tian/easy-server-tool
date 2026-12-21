@@ -329,6 +329,7 @@ node scripts/verify-all.mjs --quiet         # 仅输出汇总
 
 - **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**：裸机二进制 + systemd（`deploy/systemd/nebula.service`、`nebula.env.example`）、Docker / Docker Compose（多阶段构建、非 root 10001、`/data` 卷、健康检查）、Nginx HTTPS 反向代理示例（WebSocket 升级 + `X-Forwarded-Proto`）、桌面端安装包、数据目录与备份、升级步骤、完整环境变量表、故障排查。
 - **[docs/SECURITY.md](docs/SECURITY.md)**：威胁模型与安全边界、AES-256-GCM 与主密钥管理、凭据不出服务端、SSH 主机密钥策略（基线使用 `InsecureIgnoreHostKey`，W2 分支已计划/实现指纹记录与 TOFU 校验，合并后默认 `SSH_HOST_KEY_POLICY=accept-new`）、登录鉴权（W1 分支合并后默认开启；合并前部署到非可信网络须加反代 `auth_basic` + HTTPS 或 VPN）、插件安全、日志脱敏、漏洞报告与自检清单。
+- **[docs/GO-server-shield.md](docs/GO-server-shield.md)**：内置「安全卫士」插件 `server-shield`（宿主机安全防护 10 页签：防火墙 / SSH 管理 / 安全评分 / 网站安全 / 安全检测 / 违规词 / PHP / 入侵防御 / 系统加固 / 扫描感知）、架构与 `ss_*` 数据表、API 摘要、安全边界、Linux 一键安装（`scripts/install-linux.sh`、`deploy/systemd/nebula-shield.service`、`scripts/build-linux-install.sh` 产出 `.deb`/`.tar.gz`）、Windows 降级与验证/截图清单。
 - **[docs/CI.md](docs/CI.md)**：`.github/workflows/ci.yml`（`go`：gofmt/vet/build/test -race；`web`：tsc/build:web；`integration`：本地 sshd + nginx/tmux/jq + Playwright Chromium 运行 `verify-all.mjs`，核心套件阻塞、扩展套件非阻塞并上传报告/截图 artifacts）与 `desktop-release.yml` 三平台发布说明，以及本地复现命令。
 
 ```bash

@@ -1,0 +1,2 @@
+# Benign-looking cron fixture used by detect baseline (not malicious)
+*/5 * * * * root /usr/local/bin/healthcheck.sh

@@ -1,0 +1,11 @@
+port 22
+permitrootlogin yes
+passwordauthentication yes
+pubkeyauthentication yes
+maxauthtries 6
+maxsessions 10
+clientaliveinterval 0
+clientalivecountmax 3
+logingracetime 120
+usedns no
+x11forwarding yes

@@ -1,0 +1,2 @@
+# fixture root crontab
+0 3 * * * /usr/local/bin/rotate-logs.sh

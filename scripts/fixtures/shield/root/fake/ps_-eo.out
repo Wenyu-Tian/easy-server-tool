@@ -1,0 +1,13 @@
+    PID USER       COMMAND
+      1 root       /sbin/init
+    700 root       /sbin/dhclient -1 -v -pf /run/dhclient.eth0.pid eth0
+    812 root       sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+   1100 root       nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+   1101 www-data   nginx: worker process
+   1102 www-data   nginx: worker process
+   1150 root       php-fpm: master process (/etc/php/8.1/fpm/php-fpm.conf)
+   1151 www-data   php-fpm: pool www
+   1210 mysql      /usr/sbin/mysqld
+   1220 redis      redis-server 127.0.0.1:6379
+   1230 root       dockerd -H tcp://0.0.0.0:2375
+   1500 root       /opt/nebula/bin/nebula -host 127.0.0.1 -port 3000 -data-dir /var/lib/nebula

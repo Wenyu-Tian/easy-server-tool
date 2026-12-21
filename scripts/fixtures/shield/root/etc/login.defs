@@ -1,0 +1,20 @@
+# Fixture /etc/login.defs (Ubuntu 22.04 defaults)
+MAIL_DIR        /var/mail
+#FAILLOG_ENAB
+#LASTLOG_ENAB
+#LOGIN_RETRIES
+#LOGIN_TIMEOUT
+ENCRYPT_METHOD SHA512
+#ENCRYPT_METHOD DES
+#MD5_CRYPT_ENAB
+PASS_MAX_DAYS   99999
+PASS_MIN_DAYS   0
+PASS_WARN_AGE   7
+#PASS_MIN_LEN    5
+UID_MIN                  1000
+UID_MAX                 60000
+SYS_UID_MIN               100
+SYS_UID_MAX               999
+CREATE_HOME     yes
+UMASK           022
+USERGROUPS_ENAB yes

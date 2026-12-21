@@ -1,0 +1,98 @@
+# NEBULA Console — systemd unit（完整权限 / 宿主机安全防护 "server-shield"）
+#
+# 与 deploy/systemd/nebula.service（非 root 的「纯远程模式」单元）的区别：
+#   * 本单元以 root 运行，用于「宿主机即服务器」场景：内置插件 server-shield
+#     （安全卫士）需要读写宿主机配置并调用系统工具，例如
+#       - /etc/ssh/sshd_config 与 /etc/ssh/sshd_config.d/        （SSH 管理）
+#       - /etc/nginx、/etc/php                                    （网站 / PHP 安全）
+#       - /etc/sysctl.d、/etc/login.defs、/etc/pam.d、/etc/audit/rules.d（系统加固）
+#       - /etc/systemd/journald.conf.d、/etc/cron.d、/etc/shadow  （检测 / 入侵防御）
+#       - ufw / iptables / nftables / fail2ban / sshd -t / nginx -t / systemctl / journalctl
+#   * scripts/install-linux.sh（以及 build-linux-install.sh 产出的 .deb/.tar.gz）
+#     默认把本文件安装为 /etc/systemd/system/nebula.service；加 --unprivileged
+#     则安装旧的 deploy/systemd/nebula.service（以 nebula 用户运行；此时
+#     server-shield 的只读接口可降级工作，写操作需 sudo -n 且通常不可用）。
+#
+# 安装（推荐直接使用一键脚本，见 docs/GO-server-shield.md）：
+#   sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64
+# 手动安装：
+#   sudo install -d -m 0700 /var/lib/nebula /etc/nebula
+#   sudo install -d -m 0755 /opt/nebula/bin
+#   sudo install -m 0755 nebula /opt/nebula/bin/nebula
+#   sudo install -m 0644 deploy/systemd/nebula-shield.service /etc/systemd/system/nebula.service
+#   sudo install -m 0640 deploy/systemd/nebula.env.example /etc/nebula/nebula.env
+#   sudo editor /etc/nebula/nebula.env        # 设置 CONSOLE_ENCRYPTION_KEY 等
+#   sudo systemctl daemon-reload && sudo systemctl enable --now nebula
+#   curl -fsS http://127.0.0.1:3000/api/health
+#
+# ⚠ 安全边界：本服务以 root 运行且可写宿主机关键配置，面板登录口令一旦泄露
+#   等价于宿主机 root。请务必：保持默认 127.0.0.1 监听并通过 HTTPS 反代访问、
+#   启用登录鉴权与 TOTP、仅授予可信管理员。详见 docs/GO-server-shield.md
+#   「安全边界」与 docs/SECURITY.md。
+
+[Unit]
+Description=NEBULA Console — host security center (server-shield, full-privilege)
+Documentation=https://github.com/nebula-console/nebula/blob/main/docs/GO-server-shield.md
+Documentation=https://github.com/nebula-console/nebula/blob/main/docs/DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+# 不硬性 Requires sshd/nginx/fail2ban：宿主机上它们可能不存在或由本面板启停。
+After=ssh.service sshd.service nginx.service
+
+[Service]
+Type=simple
+# server-shield 以宿主机 root 身份执行写操作（sshd_config / sysctl / ufw /
+# fail2ban / nginx -t / useradd / chpasswd 等），必须 root。
+User=root
+Group=root
+
+# 默认仅监听回环，由 HTTPS 反代（nginx/caddy）对外。需要直接对外时可在
+# /etc/nebula/nebula.env 中设置 HOST=0.0.0.0 —— 但请先启用鉴权 + HTTPS。
+# 命令行参数优先于环境变量；-data-dir 固定为 /var/lib/nebula。
+ExecStart=/opt/nebula/bin/nebula -host ${HOST} -port ${PORT} -data-dir /var/lib/nebula
+
+# 机密与覆盖项：CONSOLE_ENCRYPTION_KEY、HOST、PORT、NEBULA_AUTH_*、NEBULA_SHIELD_*、
+# LOG_* 等；文件缺失不报错（首次启动会生成随机管理员密码写入数据目录）。
+EnvironmentFile=-/etc/nebula/nebula.env
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+
+# 数据目录 /var/lib/nebula（root 所有，0700）：nebula.db、backups、shield/backups、
+# shield/webbak、shield/quarantine、logs、initial-admin-password.txt。
+StateDirectory=nebula
+StateDirectoryMode=0700
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+LimitNOFILE=65536
+
+# ── 加固策略（有意放宽的部分）──────────────────────────────────────────────
+# 必须保持关闭/放宽的沙箱项及原因：
+#   * ProtectSystem=false：默认 strict/read-only 会阻止写入 /etc/ssh/sshd_config.d、
+#     /etc/sysctl.d、/etc/nginx、/etc/php、/etc/audit/rules.d、/etc/pam.d、
+#     /etc/login.defs、/etc/cron.d、/etc/systemd/journald.conf.d 等宿主机配置。
+#   * ProtectHome=false：需要读取 /root/.ssh/authorized_keys（root 密钥管理）。
+#   * ProtectKernelTunables=false：系统加固需要执行 sysctl --system / 写 /proc/sys。
+#   * NoNewPrivileges=false（默认）：子进程需要 setuid 工具（useradd/chpasswd/su 等）。
+#   * PrivateTmp 关闭：避免与宿主机工具（fail2ban/nginx 临时文件）产生路径歧义。
+# 如只需要只读/远程功能，请改用 deploy/systemd/nebula.service（非 root）。
+# 进阶：若只希望开放 server-shield 实际用到的目录，可自行覆盖为
+#   ProtectSystem=strict
+#   ReadWritePaths=/var/lib/nebula /etc/ssh/sshd_config.d /etc/sysctl.d /etc/nginx/conf.d /etc/php
+#   ReadWritePaths=/etc/audit/rules.d /etc/pam.d /etc/cron.d /etc/systemd/journald.conf.d
+#   ReadOnlyPaths=/usr /boot /etc/ssl
+#   ProtectHome=read-only
+# （需按所用发行版的真实配置路径调整；修改后 systemctl daemon-reload && restart）
+ProtectSystem=false
+ProtectHome=false
+ProtectKernelTunables=false
+NoNewPrivileges=false
+PrivateTmp=false
+RestrictSUIDSGID=false
+# 以 root 运行时已具备全部 capability，不额外设置 CapabilityBoundingSet
+# （收窄它会破坏 systemctl / useradd / chpasswd / firewall 等子工具）。
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

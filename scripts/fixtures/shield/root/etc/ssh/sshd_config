@@ -1,0 +1,23 @@
+# Fixture sshd_config for server-shield verification (mirrors Ubuntu 22.04 default)
+Include /etc/ssh/sshd_config.d/*.conf
+
+#Port 22
+#AddressFamily any
+#ListenAddress 0.0.0.0
+
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+PermitRootLogin yes
+#PubkeyAuthentication yes
+#PasswordAuthentication yes
+MaxAuthTries 6
+MaxSessions 10
+#ClientAliveInterval 0
+ClientAliveCountMax 3
+LoginGraceTime 120
+UseDNS no
+X11Forwarding yes
+
+Subsystem sftp /usr/lib/openssh/sftp-server
