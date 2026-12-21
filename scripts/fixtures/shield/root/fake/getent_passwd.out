@@ -1,0 +1,7 @@
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin
+deploy:x:1000:1000:Deploy User,,,:/home/deploy:/bin/bash
+alice:x:1001:1001:Alice Admin,,,:/home/alice:/bin/bash
+bob:x:1002:1002:Bob Dev,,,:/home/bob:/bin/bash

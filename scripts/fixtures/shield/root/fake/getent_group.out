@@ -1,0 +1,6 @@
+root:x:0:
+sudo:x:27:deploy,alice
+www-data:x:33:
+deploy:x:1000:
+alice:x:1001:
+bob:x:1002:

@@ -431,3 +431,38 @@ sudo nginx -t && sudo systemctl reload nginx
 | tmux 右键操作失败 | 目标主机未安装 tmux | 在软件中心安装 tmux，或 `apt-get install -y tmux` |
 
 更多运行日志：`journalctl -u nebula -f`（systemd）、`docker logs -f nebula`（容器）、合并 W3 后 `<DATA_DIR>/logs/nebula.log` 或 `LOG_FORMAT=json LOG_LEVEL=debug` 排查。
+
+---
+
+## 11. Linux 一键安装（含安全卫士）
+
+面向 Linux 服务器（Ubuntu/Debian/RHEL/Rocky/Alma/Fedora/Arch/Alpine，amd64/arm64）的「宿主机即服务器」场景：一条命令安装 NEBULA Console 并以**完整权限**运行，内置 `server-shield`（安全卫士）插件即可管理本机防火墙、SSH、网站/PHP 安全、系统加固、入侵防御与扫描感知，无需先添加 SSH 主机。完整说明见 **[GO-server-shield.md](GO-server-shield.md)**。
+
+```bash
+# 1) 构建发布二进制与安装包（产出 dist/bin/ 与 dist/desktop/*.tar.gz / *.deb）
+scripts/build-linux-install.sh --arch amd64
+#    或直接使用发布产物 nebula-console_<ver>_linux_amd64.tar.gz（内含 nebula、install.sh、nebula.service、README.txt）
+
+# 2) 一键安装（需 root；自动生成 /etc/nebula/nebula.env 的 CONSOLE_ENCRYPTION_KEY，创建 /var/lib/nebula 0700）
+sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64 --port 3000
+#    或使用 .deb（postinst 自动 daemon-reload + enable --now）
+sudo dpkg -i dist/desktop/nebula-console_1.0.0_linux_amd64.deb
+
+# 3) 首次登录
+#    管理员密码：sudo cat /var/lib/nebula/initial-admin-password.txt  或  journalctl -u nebula | grep -i '初始\|initial'
+curl -fsS http://127.0.0.1:3000/api/health
+```
+
+> **运行单元区别**：默认安装 `deploy/systemd/nebula-shield.service` 为 `/etc/systemd/system/nebula.service`（`User=root`，`ProtectSystem=false`，允许安全卫士读写 `/etc/ssh`、`/etc/nginx`、`/etc/php`、`/etc/sysctl.d`、`/etc/pam.d` 等并调用 `ufw`/`fail2ban`/`sshd -t` 等）；旧的 `deploy/systemd/nebula.service`（`User=nebula`、`ProtectSystem=strict`）保留给纯远程模式，可用 `scripts/install-linux.sh --unprivileged` 安装。完整权限面板的口令等价于宿主机 root，请保持默认 `127.0.0.1` 监听 + HTTPS 反代 + 登录鉴权/TOTP，详见 [GO-server-shield.md](GO-server-shield.md) §4。
+
+```bash
+# 仅预览/暂存（不调用 systemctl、不触碰宿主目录）
+scripts/install-linux.sh --dry-run --prefix /tmp/nebula-stage --binary dist/bin/nebula-linux-amd64
+# 升级（保留 nebula.env 与 /var/lib/nebula，旧二进制备份为 /opt/nebula/bin/nebula.bak）
+sudo scripts/install-linux.sh --binary /path/to/new/nebula
+# 卸载（默认保留数据与配置；--purge 一并删除）
+sudo scripts/install-linux.sh --uninstall
+sudo scripts/install-linux.sh --uninstall --purge
+# 安装/打包验证
+node scripts/verify-shield-install.mjs
+```

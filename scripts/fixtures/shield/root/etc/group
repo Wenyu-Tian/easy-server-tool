@@ -1,0 +1,15 @@
+root:x:0:
+daemon:x:1:
+bin:x:2:
+sys:x:3:
+adm:x:4:syslog,deploy
+tty:x:5:
+disk:x:6:
+sudo:x:27:deploy,alice
+www-data:x:33:
+shadow:x:42:
+users:x:100:
+systemd-network:x:102:
+deploy:x:1000:
+alice:x:1001:
+bob:x:1002:
