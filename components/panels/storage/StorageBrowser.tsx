@@ -1548,15 +1548,15 @@ export function StorageBrowser({ connection, notify, onNotify, onConnectionPatch
 
       {/* 分享链接对话框 */}
       <Dialog open={Boolean(share)} onOpenChange={closeShare}>
-        <DialogContent className="max-w-xl" data-testid="storage-share-dialog">
+        <DialogContent className="max-h-[min(85dvh,720px)] max-w-lg gap-3 overflow-y-auto scrollbar-thin" data-testid="storage-share-dialog">
           <DialogHeader>
-            <div className="mb-2 flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300">
-                <Share2 className="size-5" />
+            <div className="flex items-center gap-3">
+              <div className="icon-tile size-9 shrink-0 rounded-xl text-cyan-300">
+                <Share2 className="size-4" />
               </div>
               <div className="min-w-0">
-                <DialogTitle>生成分享链接</DialogTitle>
-                <DialogDescription className="truncate">
+                <DialogTitle className="text-base">生成分享链接</DialogTitle>
+                <DialogDescription className="truncate text-xs">
                   <span className="mono">{share?.name}</span>
                 </DialogDescription>
               </div>
@@ -1564,7 +1564,7 @@ export function StorageBrowser({ connection, notify, onNotify, onConnectionPatch
           </DialogHeader>
 
           {share ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="storage-share-expires">有效期</Label>

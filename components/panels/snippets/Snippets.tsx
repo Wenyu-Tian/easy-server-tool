@@ -26,10 +26,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -797,27 +799,28 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
           }
         }}
       >
-        <DialogContent data-testid="snippet-dialog" className="max-h-[92vh] max-w-xl overflow-y-auto scrollbar-thin">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-300">
-                {editing ? <Pencil className="size-4" /> : <Plus className="size-4" />}
-              </span>
-              {editing ? "编辑快捷命令" : "新建快捷命令"}
-            </DialogTitle>
-            <DialogDescription>
-              {editing ? "修改命令正文、默认动作与标签，保存后立即生效。" : "保存一条常用 Shell 命令，设置默认动作（发送到终端 / 仅复制）与是否自动回车。"}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogPanel data-testid="snippet-dialog" className="max-w-lg">
+          <div className="flex shrink-0 items-center gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 py-2.5">
+            <span className="icon-tile size-9 shrink-0 rounded-xl text-amber-300">
+              {editing ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+            </span>
+            <DialogHeader className="min-w-0 flex-1">
+              <DialogTitle className="text-base">{editing ? "编辑快捷命令" : "新建快捷命令"}</DialogTitle>
+              <DialogDescription className="truncate text-xs">
+                {editing ? "修改命令正文、默认动作与标签，保存后立即生效。" : "保存一条常用 Shell 命令，设置默认动作与是否自动回车。"}
+              </DialogDescription>
+            </DialogHeader>
+          </div>
 
           <form
-            className="space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(e) => {
               e.preventDefault();
               void handleSave();
             }}
           >
-            <div className="space-y-1.5">
+            <DialogBody className="space-y-2 px-5 py-2.5">
+            <div className="space-y-1">
               <Label htmlFor="snippet-name" className="flex items-center gap-1">
                 命令名称 <span className="text-rose-400">*</span>
               </Label>
@@ -850,13 +853,13 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                   setFormError(null);
                 }}
                 placeholder="例如：uptime && free -m"
-                rows={4}
+                rows={3}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mono min-h-[104px] resize-y border-cyan-400/20 bg-[#050a16] text-[13px] leading-relaxed text-cyan-100 focus-visible:border-cyan-400/60"
+                className="mono min-h-[60px] resize-y border-cyan-400/20 bg-[#050a16] text-[13px] leading-relaxed text-cyan-100 focus-visible:border-cyan-400/60"
               />
-              <p className="text-[11px] text-slate-500">支持多行命令；发送到终端时会按行写入并逐行执行。</p>
+              <p className="text-[11px] text-slate-500">支持多行命令；发送到终端时逐行执行。</p>
             </div>
 
             {/* Orca 风格：动作类型 + 执行时自动回车 */}
@@ -908,7 +911,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                 <Label className="flex items-center gap-1">执行选项</Label>
                 <label
                   className={cn(
-                    "flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors",
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 transition-colors",
                     form.actionMode === "copy"
                       ? "border-white/[0.06] bg-white/[0.015] opacity-55"
                       : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]",
@@ -933,7 +936,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                     className="scale-90"
                   />
                 </label>
-                <p className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10.5px] text-slate-500">
+                <p className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500">
                   <span className="inline-flex items-center gap-1">
                     <kbd className="kbd">Enter</kbd>
                     发送{"/"}复制
@@ -965,7 +968,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                     <option key={c} value={c} />
                   ))}
                 </datalist>
-                <div className="flex flex-wrap gap-1 pt-0.5">
+                <div className="flex flex-wrap gap-1">
                   {CATEGORY_SUGGESTIONS.slice(0, 6).map((c) => (
                     <button
                       key={c}
@@ -993,7 +996,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                   placeholder="用逗号分隔，如 disk, ops"
                   autoComplete="off"
                 />
-                <p className="pt-0.5 text-[11px] text-slate-500">最多 10 个标签，每个不超过 20 个字符。</p>
+                <p className="text-[11px] text-slate-500">最多 10 个标签，每个 ≤ 20 字符。</p>
                 {form.tags.trim() ? (
                   <div className="flex flex-wrap gap-1">
                     {parseTags(form.tags).map((t) => (
@@ -1016,7 +1019,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                 placeholder="简要说明这条命令的用途"
                 rows={2}
                 maxLength={300}
-                className="min-h-[64px] resize-y"
+                className="min-h-[40px] resize-y"
               />
             </div>
 
@@ -1031,7 +1034,9 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
               </div>
             ) : null}
 
-            <DialogFooter>
+            </DialogBody>
+
+            <DialogFooter className="mt-0 shrink-0 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-5 py-2.5 backdrop-blur">
               <Button
                 type="button"
                 variant="ghost"
@@ -1046,7 +1051,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
               </Button>
             </DialogFooter>
           </form>
-        </DialogContent>
+        </DialogPanel>
       </Dialog>
 
       {/* ============ 删除确认对话框 ============ */}

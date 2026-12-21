@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -212,21 +212,22 @@ export function RemotePathPicker({ open, onOpenChange, hostId, hostName, initial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0" data-testid="remote-path-picker">
-        <div className="flex items-start gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 pb-3.5 pt-4">
-          <div className="icon-tile size-9 shrink-0 text-cyan-300">
+      <DialogPanel data-testid="remote-path-picker">
+        <div className="flex shrink-0 items-center gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 pb-3 pt-4">
+          <div className="icon-tile size-9 shrink-0 rounded-xl text-cyan-300">
             <Server className="size-4" />
           </div>
           <DialogHeader className="min-w-0 flex-1">
-            <DialogTitle className="text-base">{title || "选择远程路径"}</DialogTitle>
-            <DialogDescription className="truncate">
+            <DialogTitle className="truncate text-base">{title || "选择远程路径"}</DialogTitle>
+            <DialogDescription className="truncate text-xs">
               {hostName ? `${hostName} · ` : ""}
               <span className="mono">{path}</span>
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 px-5">
+        <DialogBody className="space-y-2.5 px-5 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -267,7 +268,7 @@ export function RemotePathPicker({ open, onOpenChange, hostId, hostName, initial
           </Button>
         </div>
 
-        <div className="scrollbar-thin mx-5 h-[300px] overflow-y-auto rounded-xl border border-white/[0.07] bg-black/20">
+        <div className="scrollbar-thin h-[min(300px,40dvh)] min-h-[180px] overflow-y-auto rounded-xl border border-white/[0.07] bg-black/20">
           {error ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center" role="alert">
               <AlertTriangle className="size-5 text-rose-300" />
@@ -320,8 +321,9 @@ export function RemotePathPicker({ open, onOpenChange, hostId, hostName, initial
             </ul>
           )}
         </div>
+        </DialogBody>
 
-        <DialogFooter className="border-t border-[rgba(148,178,255,0.08)] px-5 py-3">
+        <DialogFooter className="shrink-0 border-t border-[rgba(148,178,255,0.08)] bg-[#070c1a]/60 px-5 py-3 backdrop-blur">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             取消
           </Button>
@@ -333,7 +335,7 @@ export function RemotePathPicker({ open, onOpenChange, hostId, hostName, initial
             选择当前目录
           </Button>
         </DialogFooter>
-      </DialogContent>
+      </DialogPanel>
     </Dialog>
   );
 }

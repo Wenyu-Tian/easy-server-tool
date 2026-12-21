@@ -3,12 +3,11 @@
 import * as React from "react";
 import { AlertCircle, Check, Eye, EyeOff, FolderPlus, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, Terminal } from "lucide-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { api, errorMessage } from "@/lib/api";
 import { HOST_COLORS, cn } from "@/lib/utils";
 import type { AuthType, HostInput, HostPublic } from "@/lib/types";
@@ -180,45 +179,46 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
   const secretKept = isEdit && keepSecret && host?.authType === form.authType;
 
   return (
-      <DialogContent className="max-w-2xl p-0" data-testid="host-dialog" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <DialogPanel className="max-w-xl" data-testid="host-dialog" onOpenAutoFocus={(e) => e.preventDefault()}>
         {/* 头部 */}
-        <div className="relative flex items-start gap-3.5 border-b border-[rgba(148,178,255,0.1)] px-6 pb-4 pt-5">
-          <div className="icon-tile size-11 shrink-0 rounded-xl text-cyan-300" style={{ boxShadow: `0 0 22px -8px ${form.color}` }}>
-            {isEdit ? <Server className="size-5" /> : <Terminal className="size-5" />}
+        <div className="relative flex shrink-0 items-center gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 pb-3 pt-4">
+          <div className="icon-tile size-9 shrink-0 rounded-xl text-cyan-300" style={{ boxShadow: `0 0 22px -8px ${form.color}` }}>
+            {isEdit ? <Server className="size-4" /> : <Terminal className="size-4" />}
           </div>
           <DialogHeader className="min-w-0 flex-1">
-            <DialogTitle className="text-lg">{isEdit ? "编辑 SSH 主机" : "添加 SSH 主机"}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-base">{isEdit ? "编辑 SSH 主机" : "添加 SSH 主机"}</DialogTitle>
+            <DialogDescription className="truncate text-xs">
               {isEdit ? "修改连接信息；不填写密钥字段时将保留已加密保存的凭据。" : "录入一台可通过 SSH 访问的服务器，凭据将在服务端加密存储。"}
             </DialogDescription>
           </DialogHeader>
-          <div className="mr-7 hidden shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300 sm:flex">
+          <div className="mr-6 hidden shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300 sm:flex">
             <Lock className="size-3" />
             加密存储
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-h-[calc(100vh-12rem)] space-y-5 overflow-y-auto px-6 pb-0 pt-5 scrollbar-thin" noValidate>
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+          <DialogBody className="space-y-3.5 px-5 py-3.5">
           {/* 错误提示 */}
           {error && (
             <div
-              className="flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200 animate-fade-in"
+              className="flex items-start gap-2.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200 animate-fade-in"
               role="alert"
               data-testid="host-form-error"
             >
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* 基本信息 */}
-          <fieldset className="space-y-3.5">
-            <legend className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300/80">
+          <fieldset className="m-0 min-w-0 space-y-2.5 border-0 p-0">
+            <legend className="mb-0.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300/80">
               <span className="h-px w-4 bg-cyan-400/50" />
               连接信息
             </legend>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
                 <Label htmlFor="host-name">
                   主机名称 <span className="text-rose-400">*</span>
                 </Label>
@@ -234,9 +234,9 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                   maxLength={60}
                   autoComplete="off"
                 />
-                {fieldErrors.name && <p className="text-xs text-rose-300">{fieldErrors.name}</p>}
+                {fieldErrors.name && <p className="text-[11px] text-rose-300">{fieldErrors.name}</p>}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="host-group">分组 / 标签</Label>
                 <Input
                   id="host-group"
@@ -254,14 +254,14 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                   ))}
                 </datalist>
                 {groups.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-1">
                     {groups.slice(0, 5).map((g) => (
                       <button
                         key={g}
                         type="button"
                         onClick={() => update("group", g)}
                         className={cn(
-                          "rounded-full border px-2 py-0.5 text-[11px] transition-colors",
+                          "rounded-full border px-2 py-0.5 text-[10.5px] transition-colors",
                           form.group === g
                             ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
                             : "border-[rgba(148,178,255,0.16)] bg-[rgba(148,178,255,0.05)] text-slate-400 hover:border-cyan-400/40 hover:text-cyan-200",
@@ -275,8 +275,8 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_7.5rem]">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_7.5rem]">
+              <div className="space-y-1">
                 <Label htmlFor="host-address">
                   主机地址 <span className="text-rose-400">*</span>
                 </Label>
@@ -291,9 +291,9 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                   autoComplete="off"
                   spellCheck={false}
                 />
-                {fieldErrors.host && <p className="text-xs text-rose-300">{fieldErrors.host}</p>}
+                {fieldErrors.host && <p className="text-[11px] text-rose-300">{fieldErrors.host}</p>}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="host-port">
                   SSH 端口 <span className="text-rose-400">*</span>
                 </Label>
@@ -308,90 +308,76 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                   className={cn("mono", fieldErrors.port ? "border-rose-400/60" : "")}
                   autoComplete="off"
                 />
-                {fieldErrors.port && <p className="text-xs text-rose-300">{fieldErrors.port}</p>}
+                {fieldErrors.port && <p className="text-[11px] text-rose-300">{fieldErrors.port}</p>}
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="host-username">
-                登录用户名 <span className="text-rose-400">*</span>
-              </Label>
-              <Input
-                id="host-username"
-                value={form.username}
-                onChange={(e) => update("username", e.target.value)}
-                placeholder="root / ubuntu"
-                data-testid="input-host-username"
-                aria-invalid={Boolean(fieldErrors.username)}
-                className={cn("mono", fieldErrors.username ? "border-rose-400/60" : "")}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              {fieldErrors.username && <p className="text-xs text-rose-300">{fieldErrors.username}</p>}
-            </div>
-          </fieldset>
-
-          {/* 认证方式 */}
-          <fieldset className="space-y-3.5">
-            <legend className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-300/80">
-              <span className="h-px w-4 bg-violet-400/50" />
-              身份认证
-            </legend>
-
-            <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="认证方式">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={form.authType === "password"}
-                onClick={() => update("authType", "password")}
-                data-testid="btn-auth-password"
-                className={cn(
-                  "group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
-                  form.authType === "password"
-                    ? "border-cyan-400/60 bg-cyan-400/10 shadow-[0_0_24px_-10px_rgba(34,211,238,0.8)]"
-                    : "border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.03)] hover:border-[rgba(148,178,255,0.3)]",
-                )}
-              >
-                <div className={cn("icon-tile size-9 rounded-lg", form.authType === "password" ? "text-cyan-300" : "text-slate-400")}>
-                  <Lock className="size-4" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="host-username">
+                  登录用户名 <span className="text-rose-400">*</span>
+                </Label>
+                <Input
+                  id="host-username"
+                  value={form.username}
+                  onChange={(e) => update("username", e.target.value)}
+                  placeholder="root / ubuntu"
+                  data-testid="input-host-username"
+                  aria-invalid={Boolean(fieldErrors.username)}
+                  className={cn("mono", fieldErrors.username ? "border-rose-400/60" : "")}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                {fieldErrors.username && <p className="text-[11px] text-rose-300">{fieldErrors.username}</p>}
+              </div>
+              <div className="space-y-1">
+                <Label>身份认证</Label>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="认证方式">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={form.authType === "password"}
+                    onClick={() => update("authType", "password")}
+                    data-testid="btn-auth-password"
+                    className={cn(
+                      "group flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-left text-xs transition-all duration-200",
+                      form.authType === "password"
+                        ? "border-cyan-400/60 bg-cyan-400/10 text-cyan-100 shadow-[0_0_24px_-10px_rgba(34,211,238,0.8)]"
+                        : "border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.03)] text-slate-300 hover:border-[rgba(148,178,255,0.3)]",
+                    )}
+                  >
+                    <Lock className={cn("size-3.5 shrink-0", form.authType === "password" ? "text-cyan-300" : "text-slate-400")} />
+                    <span className="truncate font-medium">密码认证</span>
+                    {form.authType === "password" && <Check className="size-3.5 shrink-0 text-cyan-300" />}
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={form.authType === "privateKey"}
+                    onClick={() => update("authType", "privateKey")}
+                    data-testid="btn-auth-privateKey"
+                    className={cn(
+                      "group flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-left text-xs transition-all duration-200",
+                      form.authType === "privateKey"
+                        ? "border-violet-400/60 bg-violet-400/10 text-violet-100 shadow-[0_0_24px_-10px_rgba(167,139,250,0.8)]"
+                        : "border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.03)] text-slate-300 hover:border-[rgba(148,178,255,0.3)]",
+                    )}
+                  >
+                    <KeyRound className={cn("size-3.5 shrink-0", form.authType === "privateKey" ? "text-violet-300" : "text-slate-400")} />
+                    <span className="truncate font-medium">私钥认证</span>
+                    {form.authType === "privateKey" && <Check className="size-3.5 shrink-0 text-violet-300" />}
+                  </button>
                 </div>
-                <div className="min-w-0">
-                  <div className={cn("text-sm font-medium", form.authType === "password" ? "text-cyan-100" : "text-slate-200")}>密码认证</div>
-                  <div className="text-[11px] text-slate-400">用户名 + 密码</div>
-                </div>
-                {form.authType === "password" && <Check className="ml-auto size-4 shrink-0 text-cyan-300" />}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={form.authType === "privateKey"}
-                onClick={() => update("authType", "privateKey")}
-                data-testid="btn-auth-privateKey"
-                className={cn(
-                  "group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
-                  form.authType === "privateKey"
-                    ? "border-violet-400/60 bg-violet-400/10 shadow-[0_0_24px_-10px_rgba(167,139,250,0.8)]"
-                    : "border-[rgba(148,178,255,0.14)] bg-[rgba(148,178,255,0.03)] hover:border-[rgba(148,178,255,0.3)]",
-                )}
-              >
-                <div className={cn("icon-tile size-9 rounded-lg", form.authType === "privateKey" ? "text-violet-300" : "text-slate-400")}>
-                  <KeyRound className="size-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className={cn("text-sm font-medium", form.authType === "privateKey" ? "text-violet-100" : "text-slate-200")}>私钥认证</div>
-                  <div className="text-[11px] text-slate-400">PEM / OpenSSH 私钥</div>
-                </div>
-                {form.authType === "privateKey" && <Check className="ml-auto size-4 shrink-0 text-violet-300" />}
-              </button>
+              </div>
             </div>
 
             {isEdit && host?.authType === form.authType && (host.hasPassword || host.hasKey) && (
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3.5 py-2.5">
-                <span className="flex items-center gap-2.5 text-sm text-slate-200">
-                  <ShieldCheck className="size-4 text-emerald-300" />
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2">
+                <span className="flex items-center gap-2 text-xs text-slate-200">
+                  <ShieldCheck className="size-4 shrink-0 text-emerald-300" />
                   <span>
                     保留已保存的{form.authType === "password" ? "密码" : "私钥"}
-                    <span className="ml-1.5 text-xs text-slate-400">（留空则继续使用现有加密凭据）</span>
+                    <span className="ml-1.5 text-[11px] text-slate-400">（留空则继续使用现有加密凭据）</span>
                   </span>
                 </span>
                 <input
@@ -405,7 +391,7 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
             )}
 
             {form.authType === "password" ? (
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="host-password">
                   登录密码 {secretKept && <span className="ml-1 font-normal text-emerald-300">（已保存，留空保持不变）</span>}
                 </Label>
@@ -431,11 +417,11 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
-                {fieldErrors.password && <p className="text-xs text-rose-300">{fieldErrors.password}</p>}
+                {fieldErrors.password && <p className="text-[11px] text-rose-300">{fieldErrors.password}</p>}
               </div>
             ) : (
               <>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="host-private-key">
                     私钥内容 {secretKept && <span className="ml-1 font-normal text-emerald-300">（已保存，留空保持不变）</span>}
                   </Label>
@@ -450,17 +436,17 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
                     }
                     data-testid="input-host-private-key"
                     aria-invalid={Boolean(fieldErrors.privateKey)}
-                    className={cn("mono min-h-[108px] resize-y text-xs leading-relaxed", fieldErrors.privateKey ? "border-rose-400/60" : "")}
+                    className={cn("mono min-h-[84px] resize-y text-xs leading-relaxed", fieldErrors.privateKey ? "border-rose-400/60" : "")}
                     spellCheck={false}
                     autoComplete="off"
                   />
                   {fieldErrors.privateKey ? (
-                    <p className="text-xs text-rose-300">{fieldErrors.privateKey}</p>
+                    <p className="text-[11px] text-rose-300">{fieldErrors.privateKey}</p>
                   ) : (
                     <p className="text-[11px] text-slate-500">私钥仅保存在服务端并加密，浏览器不会再次读取到明文。</p>
                   )}
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="host-passphrase">私钥密码 Passphrase（可选）</Label>
                   <Input
                     id="host-passphrase"
@@ -477,58 +463,58 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
             )}
           </fieldset>
 
-          {/* 外观与备注 */}
-          <fieldset className="space-y-3.5">
-            <legend className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          {/* 标记与备注 */}
+          <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
+            <legend className="mb-0.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
               <span className="h-px w-4 bg-slate-500/50" />
               标记与备注
             </legend>
-            <div className="space-y-2">
-              <Label>标识颜色</Label>
-              <div className="flex flex-wrap items-center gap-2">
-                {HOST_COLORS.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    title={c.name}
-                    aria-label={c.name}
-                    aria-pressed={form.color === c.value}
-                    onClick={() => update("color", c.value)}
-                    data-testid={`host-color-${c.value.replace("#", "")}`}
-                    className={cn(
-                      "relative size-7 rounded-full border-2 transition-transform duration-150 hover:scale-110",
-                      form.color === c.value ? "border-white" : "border-transparent",
-                    )}
-                    style={{ backgroundColor: c.value, boxShadow: `0 0 14px -2px ${c.value}` }}
-                  >
-                    {form.color === c.value && <Check className="absolute inset-0 m-auto size-3.5 text-[#05070f]" strokeWidth={3} />}
-                  </button>
-                ))}
-                <Badge variant="secondary" className="ml-1">
-                  预览
-                </Badge>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(148,178,255,0.14)] bg-[rgba(7,12,26,0.6)] px-2.5 py-1 text-xs">
-                  <span className="size-2 rounded-full" style={{ backgroundColor: form.color, boxShadow: `0 0 8px ${form.color}` }} />
-                  <span className="text-slate-200">{form.name.trim() || "主机名称"}</span>
-                  <span className="mono text-slate-500">{form.username || "user"}@{form.host || "host"}</span>
-                </span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_1fr]">
+              <div className="space-y-1">
+                <Label>标识颜色</Label>
+                <div className="flex h-9 flex-wrap items-center gap-1.5">
+                  {HOST_COLORS.map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      title={c.name}
+                      aria-label={c.name}
+                      aria-pressed={form.color === c.value}
+                      onClick={() => update("color", c.value)}
+                      data-testid={`host-color-${c.value.replace("#", "")}`}
+                      className={cn(
+                        "relative size-5 rounded-full border-2 transition-transform duration-150 hover:scale-110",
+                        form.color === c.value ? "border-white" : "border-transparent",
+                      )}
+                      style={{ backgroundColor: c.value, boxShadow: `0 0 14px -2px ${c.value}` }}
+                    >
+                      {form.color === c.value && <Check className="absolute inset-0 m-auto size-3 text-[#05070f]" strokeWidth={3} />}
+                    </button>
+                  ))}
+                  <span className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-[rgba(148,178,255,0.14)] bg-[rgba(7,12,26,0.6)] px-2 py-1 text-[11px]">
+                    <span className="size-1.5 rounded-full" style={{ backgroundColor: form.color, boxShadow: `0 0 8px ${form.color}` }} />
+                    <span className="max-w-[88px] truncate text-slate-200">{form.name.trim() || "主机名称"}</span>
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="host-notes">备注（可选）</Label>
-              <Textarea
-                id="host-notes"
-                value={form.notes}
-                onChange={(e) => update("notes", e.target.value)}
-                placeholder="例如：部署环境、用途、负责人等"
-                data-testid="input-host-notes"
-                className="min-h-[64px] resize-y"
-                maxLength={500}
-              />
+              <div className="space-y-1">
+                <Label htmlFor="host-notes">备注（可选）</Label>
+                <Textarea
+                  id="host-notes"
+                  value={form.notes}
+                  onChange={(e) => update("notes", e.target.value)}
+                  placeholder="例如：部署环境、用途、负责人等"
+                  data-testid="input-host-notes"
+                  className="min-h-[52px] resize-y text-xs"
+                  maxLength={500}
+                />
+              </div>
             </div>
           </fieldset>
 
-          <DialogFooter className="sticky bottom-0 z-10 -mx-6 mt-1 border-t border-[rgba(148,178,255,0.1)] bg-[#0b1326] px-6 py-4">
+          </DialogBody>
+
+          <DialogFooter className="mt-0 shrink-0 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-5 py-3 backdrop-blur">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-host">
               取消
             </Button>
@@ -538,6 +524,6 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPanel>
   );
 }

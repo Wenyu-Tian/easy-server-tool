@@ -28,7 +28,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -547,22 +547,26 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
 
   return (
     <Dialog open={open} onOpenChange={(next) => (!saving ? onOpenChange(next) : undefined)}>
-      <DialogContent className="scrollbar-thin max-h-[92vh] max-w-2xl overflow-y-auto" data-testid="forward-dialog">
-        <DialogHeader>
-          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-cyan-300/80">
-            <Waypoints className="size-3.5" />
-            {editing ? "Edit Tunnel" : "New Tunnel"}
+      <DialogPanel className="max-w-xl" data-testid="forward-dialog">
+        <div className="flex shrink-0 items-center gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 py-2.5">
+          <div className="icon-tile size-9 shrink-0 rounded-xl text-cyan-300">
+            <Waypoints className="size-4" />
           </div>
-          <DialogTitle>{editing ? `编辑转发规则「${editing.name}」` : "新建端口转发规则"}</DialogTitle>
-          <DialogDescription>
-            通过已保存的 SSH 主机建立安全隧道：本地转发 -L、远程转发 -R 或动态 SOCKS5 代理 -D。
-            {editing ? " 修改运行中的规则会自动停止并按新配置重启。" : ""}
-          </DialogDescription>
-        </DialogHeader>
+          <DialogHeader className="min-w-0 flex-1">
+            <div className="mb-0.5 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-cyan-300/80">
+              {editing ? "Edit Tunnel" : "New Tunnel"}
+            </div>
+            <DialogTitle className="truncate text-base">{editing ? `编辑转发规则「${editing.name}」` : "新建端口转发规则"}</DialogTitle>
+            <DialogDescription className="truncate text-xs">
+              通过已保存的 SSH 主机建立安全隧道：本地转发 -L、远程转发 -R 或动态 SOCKS5 代理 -D。
+              {editing ? " 修改运行中的规则会自动停止并按新配置重启。" : ""}
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-        <div className="space-y-4">
+        <DialogBody className="space-y-2 px-5 py-2.5">
           {/* 名称 */}
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label htmlFor="forward-name">规则名称</Label>
             <Input
               id="forward-name"
@@ -574,11 +578,11 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
               aria-invalid={Boolean(errors.name)}
               className={cn(errors.name && "border-rose-400/60 focus-visible:border-rose-400")}
             />
-            {errors.name ? <p className="text-xs text-rose-300">{errors.name}</p> : null}
+            {errors.name ? <p className="text-[11px] text-rose-300">{errors.name}</p> : null}
           </div>
 
           {/* 类型 */}
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label>转发类型</Label>
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="转发类型">
               {(Object.keys(TYPE_META) as ForwardType[]).map((t) => {
@@ -593,41 +597,31 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
                     aria-checked={active}
                     data-testid={`select-forward-type-${t}`}
                     onClick={() => selectType(t)}
+                    title={meta.desc}
                     className={cn(
-                      "group relative flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition-all duration-200",
+                      "group relative flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition-all duration-200",
                       active
                         ? "border-cyan-400/55 bg-cyan-400/[0.08] shadow-[0_0_20px_-10px_rgba(34,211,238,0.8)]"
                         : "border-[rgba(148,178,255,0.14)] bg-[rgba(7,12,26,0.5)] hover:border-[rgba(148,178,255,0.3)] hover:bg-[rgba(148,178,255,0.05)]",
                     )}
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className={cn("flex size-7 items-center justify-center rounded-lg border", meta.tile)}>
-                        <Icon className="size-3.5" />
-                      </span>
-                      <span
-                        className={cn(
-                          "mono rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                          active ? "bg-cyan-400/15 text-cyan-200" : "bg-white/[0.05] text-slate-400",
-                        )}
-                      >
-                        {meta.flag}
-                      </span>
-                    </div>
-                    <div className="text-sm font-medium text-slate-100">{meta.label}</div>
-                    <div className="text-[11px] leading-snug text-slate-400">{meta.desc}</div>
-                    {active ? (
-                      <span className="absolute right-2 top-2 hidden">
-                        <Check className="size-3.5" />
-                      </span>
-                    ) : null}
+                    <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md border", meta.tile)}>
+                      <Icon className="size-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-medium text-slate-100">{meta.label}</span>
+                      <span className="mono block text-[10px] text-slate-500">{meta.flag} · {meta.short}</span>
+                    </span>
+                    {active ? <Check className="size-3.5 shrink-0 text-cyan-300" /> : null}
                   </button>
                 );
               })}
             </div>
+            <p className="text-[11px] leading-snug text-slate-500">{TYPE_META[form.type].desc}。</p>
           </div>
 
           {/* SSH 主机 */}
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label>SSH 主机</Label>
             <HostCombobox
               hosts={hosts}
@@ -636,14 +630,14 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
               disabled={saving}
             />
             {hosts.length === 0 ? (
-              <p className="text-xs text-amber-300/90">尚未添加 SSH 主机，请先在左侧栏添加主机后再创建转发规则。</p>
+              <p className="text-[11px] text-amber-300/90">尚未添加 SSH 主机，请先在左侧栏添加主机后再创建转发规则。</p>
             ) : null}
-            {errors.hostId ? <p className="text-xs text-rose-300">{errors.hostId}</p> : null}
+            {errors.hostId ? <p className="text-[11px] text-rose-300">{errors.hostId}</p> : null}
           </div>
 
           {/* 监听地址 + 端口 */}
-          <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
-            <div className="space-y-1.5">
+          <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
+            <div className="space-y-1">
               <Label htmlFor="forward-listen-host">监听地址</Label>
               <Input
                 id="forward-listen-host"
@@ -653,14 +647,19 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
                 placeholder="127.0.0.1"
                 className={cn("mono", errors.listenHost && "border-rose-400/60")}
               />
-              <p className="text-[11px] leading-snug text-slate-500">
-                {form.type === "remote"
-                  ? "远程转发将在 SSH 主机上监听该地址；127.0.0.1 仅允许远端本机访问，0.0.0.0 对外暴露需 sshd 开启 GatewayPorts。"
-                  : "本地转发 / SOCKS5 建议使用 127.0.0.1 仅本机可访问；0.0.0.0 会暴露给局域网。"}
+              <p
+                className="truncate text-[11px] text-slate-500"
+                title={
+                  form.type === "remote"
+                    ? "远程转发在 SSH 主机上监听该地址；127.0.0.1 仅远端本机可访问，0.0.0.0 对外暴露需 sshd 开启 GatewayPorts。"
+                    : "建议使用 127.0.0.1 仅本机可访问；0.0.0.0 会暴露给局域网。"
+                }
+              >
+                {form.type === "remote" ? "127.0.0.1 仅远端本机可访问；0.0.0.0 需 sshd 开启 GatewayPorts。" : "建议 127.0.0.1 仅本机可访问；0.0.0.0 会暴露给局域网。"}
               </p>
-              {errors.listenHost ? <p className="text-xs text-rose-300">{errors.listenHost}</p> : null}
+              {errors.listenHost ? <p className="text-[11px] text-rose-300">{errors.listenHost}</p> : null}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="forward-listen-port">
                   {form.type === "remote" ? "远端监听端口" : "监听端口"}
@@ -690,7 +689,7 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
                 className={cn("mono", errors.listenPort && "border-rose-400/60")}
               />
               {errors.listenPort ? (
-                <p className="text-xs text-rose-300">{errors.listenPort}</p>
+                <p className="text-[11px] text-rose-300">{errors.listenPort}</p>
               ) : suggestHint ? (
                 <p className="text-[11px] text-cyan-300/90">{suggestHint}</p>
               ) : null}
@@ -699,8 +698,8 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
 
           {/* 目标地址 + 端口（local / remote） */}
           {!isDynamic ? (
-            <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
-              <div className="space-y-1.5">
+            <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
+              <div className="space-y-1">
                 <Label htmlFor="forward-target-host">目标地址</Label>
                 <Input
                   id="forward-target-host"
@@ -710,14 +709,19 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
                   placeholder="127.0.0.1"
                   className={cn("mono", errors.targetHost && "border-rose-400/60")}
                 />
-                <p className="text-[11px] leading-snug text-slate-500">
-                  {form.type === "remote"
-                    ? "SSH 主机收到连接后转发到的地址；127.0.0.1 表示控制台所在的本机。"
-                    : "SSH 主机侧可达的目标地址（相对 SSH 主机而言，127.0.0.1 即 SSH 主机本机）。"}
+                <p
+                  className="truncate text-[11px] text-slate-500"
+                  title={
+                    form.type === "remote"
+                      ? "SSH 主机收到连接后转发到的地址；127.0.0.1 表示控制台所在的本机。"
+                      : "SSH 主机侧可达的目标地址（相对 SSH 主机而言，127.0.0.1 即 SSH 主机本机）。"
+                  }
+                >
+                  {form.type === "remote" ? "SSH 主机收到连接后转发到的地址；127.0.0.1 为本机。" : "相对 SSH 主机而言，127.0.0.1 即 SSH 主机本机。"}
                 </p>
-                {errors.targetHost ? <p className="text-xs text-rose-300">{errors.targetHost}</p> : null}
+                {errors.targetHost ? <p className="text-[11px] text-rose-300">{errors.targetHost}</p> : null}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="forward-target-port">目标端口</Label>
                 <Input
                   id="forward-target-port"
@@ -731,7 +735,7 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
                   placeholder={form.type === "remote" ? "3000" : "80"}
                   className={cn("mono", errors.targetPort && "border-rose-400/60")}
                 />
-                {errors.targetPort ? <p className="text-xs text-rose-300">{errors.targetPort}</p> : null}
+                {errors.targetPort ? <p className="text-[11px] text-rose-300">{errors.targetPort}</p> : null}
               </div>
             </div>
           ) : (
@@ -745,36 +749,35 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
           )}
 
           {/* 自动启动 + 备注 */}
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-[rgba(148,178,255,0.1)] bg-[rgba(7,12,26,0.45)] px-3.5 py-3">
-            <div className="min-w-0">
-              <Label htmlFor="forward-autostart" className="cursor-pointer text-sm font-medium text-slate-200">
-                自动启动
-              </Label>
-              <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                控制台服务启动后首次访问时自动建立这条隧道（需要主机在线）。
-              </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="space-y-1">
+              <Label htmlFor="forward-notes">备注（可选）</Label>
+              <Textarea
+                id="forward-notes"
+                data-testid="input-forward-notes"
+                value={form.notes}
+                onChange={(e) => update("notes", e.target.value)}
+                placeholder="用途说明、访问方式（如 socks5h://127.0.0.1:1080）…"
+                maxLength={300}
+                rows={2}
+                className="min-h-[44px] resize-none"
+              />
             </div>
-            <Switch
-              id="forward-autostart"
-              data-testid="switch-forward-autostart"
-              checked={form.autoStart}
-              onCheckedChange={(v) => update("autoStart", v)}
-              aria-label="自动启动"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="forward-notes">备注（可选）</Label>
-            <Textarea
-              id="forward-notes"
-              data-testid="input-forward-notes"
-              value={form.notes}
-              onChange={(e) => update("notes", e.target.value)}
-              placeholder="用途说明、访问方式（如浏览器代理 socks5h://127.0.0.1:1080）…"
-              maxLength={300}
-              rows={2}
-              className="min-h-[60px] resize-none"
-            />
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-[rgba(148,178,255,0.1)] bg-[rgba(7,12,26,0.45)] px-3 py-2 sm:min-w-[170px]">
+              <div className="min-w-0">
+                <Label htmlFor="forward-autostart" className="cursor-pointer text-xs font-medium text-slate-200">
+                  自动启动
+                </Label>
+                <p className="mt-0.5 text-[11px] text-slate-500">服务启动后自动建立隧道</p>
+              </div>
+              <Switch
+                id="forward-autostart"
+                data-testid="switch-forward-autostart"
+                checked={form.autoStart}
+                onCheckedChange={(v) => update("autoStart", v)}
+                aria-label="自动启动"
+              />
+            </div>
           </div>
 
           {formError ? (
@@ -787,9 +790,9 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
               <span>{formError}</span>
             </div>
           ) : null}
-        </div>
+        </DialogBody>
 
-        <DialogFooter className="mt-1">
+        <DialogFooter className="mt-0 shrink-0 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-5 py-2.5 backdrop-blur">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-forward">
             取消
           </Button>
@@ -798,7 +801,7 @@ function RuleDialog({ open, onOpenChange, editing, hosts, existingRules, onSaved
             {saving ? "保存中…" : editing ? "保存更改" : "创建规则"}
           </Button>
         </DialogFooter>
-      </DialogContent>
+      </DialogPanel>
     </Dialog>
   );
 }

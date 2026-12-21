@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { api, errorMessage } from "@/lib/api";
 import { cn, formatDateTime, formatRelativeTime } from "@/lib/utils";
@@ -610,18 +610,19 @@ function BackupDialogBody({ onOpenChange, backup, connections, hosts, defaultCon
   };
 
   return (
-    <DialogContent className="max-w-xl p-0" data-testid="backup-dialog" onOpenAutoFocus={(e) => e.preventDefault()}>
-      <div className="flex items-start gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 pb-4 pt-5">
-        <div className="icon-tile size-10 shrink-0 rounded-xl text-violet-300">
-          <CalendarClock className="size-5" />
+    <DialogPanel data-testid="backup-dialog" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <div className="flex shrink-0 items-center gap-3 border-b border-[rgba(148,178,255,0.1)] px-5 pb-3 pt-4">
+        <div className="icon-tile size-9 shrink-0 rounded-xl text-violet-300">
+          <CalendarClock className="size-4" />
         </div>
         <DialogHeader className="min-w-0 flex-1">
           <DialogTitle className="text-base">{isEdit ? "编辑定时备份任务" : "新建定时备份任务"}</DialogTitle>
-          <DialogDescription>按固定间隔把远程主机目录递归上传到对象存储前缀；首次运行时间为保存后经过一个间隔。</DialogDescription>
+          <DialogDescription className="truncate text-xs">按固定间隔把远程主机目录递归上传到对象存储前缀；首次运行时间为保存后经过一个间隔。</DialogDescription>
         </DialogHeader>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-h-[calc(100vh-13rem)] space-y-4 overflow-y-auto px-5 py-4 scrollbar-thin" noValidate>
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+        <DialogBody className="space-y-3 px-5 py-3.5">
         {error ? (
           <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200" role="alert" data-testid="backup-form-error">
             <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
@@ -828,17 +829,18 @@ function BackupDialogBody({ onOpenChange, backup, connections, hosts, defaultCon
             <Switch id="backup-enabled" checked={enabled} onCheckedChange={setEnabled} data-testid="switch-backup-enabled" aria-label="启用自动备份" />
           </div>
         </div>
-      </form>
+        </DialogBody>
 
-      <div className="flex items-center justify-end gap-2 border-t border-[rgba(148,178,255,0.1)] px-5 py-3.5">
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-backup">
-          取消
-        </Button>
-        <Button type="button" onClick={() => void handleSubmit()} disabled={saving} data-testid="btn-save-backup" className="gap-1.5">
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-          {saving ? "保存中…" : isEdit ? "保存修改" : "创建任务"}
-        </Button>
-      </div>
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-5 py-3 backdrop-blur">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-backup">
+            取消
+          </Button>
+          <Button type="button" onClick={() => void handleSubmit()} disabled={saving} data-testid="btn-save-backup" className="gap-1.5">
+            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            {saving ? "保存中…" : isEdit ? "保存修改" : "创建任务"}
+          </Button>
+        </div>
+      </form>
 
       <RemotePathPicker
         open={pickerOpen}
@@ -854,6 +856,6 @@ function BackupDialogBody({ onOpenChange, backup, connections, hosts, defaultCon
           setPickerOpen(false);
         }}
       />
-    </DialogContent>
+    </DialogPanel>
   );
 }
