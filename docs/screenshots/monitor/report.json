@@ -1,0 +1,67 @@
+{
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [
+    {
+      "name": "导航 nav-plugin-monitor-center 打开监控告警面板 → 总览展示目标主机卡片与实时指标",
+      "status": "passed",
+      "detail": "目标卡片在线，CPU/内存/磁盘/负载/Top 进程与趋势图已渲染 root=1108x764"
+    },
+    {
+      "name": "趋势图：hover tooltip、范围切换（1h/6h/12h）与主机切换",
+      "status": "passed",
+      "detail": "tooltip=12-21 13:35:31 CPU % 64.1 内存 % 17.8 磁盘 % 9.2"
+    },
+    {
+      "name": "告警规则 Tab：新建规则对话框（进程不存在）→ 校验错误 → 保存成功 → 立即采集触发",
+      "status": "passed",
+      "detail": "规则 rule_64214c829758583a 创建并触发，上次触发：12-21 13:35:44"
+    },
+    {
+      "name": "通知渠道 Tab：新建 webhook 渠道并发送测试成功（本地接收服务收到 nebula.test）",
+      "status": "passed",
+      "detail": "渠道 ch_1d350688054d3f04 测试成功，webhook 收到 event=nebula.test"
+    },
+    {
+      "name": "告警历史 Tab：显示触发的告警（级别徽章/消息/通知结果 ok 图标）与筛选、搜索",
+      "status": "passed",
+      "detail": "告警历史 1 条，通知结果 ok 徽标 1 个"
+    },
+    {
+      "name": "安全防护 Tab：fail2ban 真实状态卡片、jail 列表、展开详情与只读配置",
+      "status": "passed",
+      "detail": "fail2ban active，sshd jail 详情与只读配置已展示（未执行任何写操作）"
+    },
+    {
+      "name": "告警历史：清空确认框显示 → 取消保留历史",
+      "status": "passed",
+      "detail": "确认框展示清空条数与不可恢复提示，取消后历史保留"
+    },
+    {
+      "name": "窄屏 390×844：总览自适应无横向溢出",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-monitor-overview.png",
+    "02-monitor-series.png",
+    "04-rule-dialog.png",
+    "03-rules-list.png",
+    "05-channels.png",
+    "06-alerts-history.png",
+    "07-fail2ban.png",
+    "08-alerts-clear-confirm.png",
+    "09-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T05:36:06.328Z"
+}
