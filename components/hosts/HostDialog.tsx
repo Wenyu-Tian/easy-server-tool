@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { HostKeyPanel } from "@/components/hosts/HostKeyPanel";
 import { api, errorMessage } from "@/lib/api";
 import { HOST_COLORS, cn } from "@/lib/utils";
 import type { AuthType, HostInput, HostPublic } from "@/lib/types";
@@ -19,6 +20,8 @@ export interface HostDialogProps {
   host: HostPublic | null;
   groups: string[];
   onSaved: (host: HostPublic, mode: "create" | "edit") => void;
+  /** 编辑模式下主机密钥指纹状态变化时回传最新主机对象（用于刷新列表徽标） */
+  onHostUpdated?: (host: HostPublic) => void;
   /** 内部使用：由外层壳在关闭过渡期间保留，避免误判 */
   saving?: boolean;
 }
@@ -79,7 +82,7 @@ export function HostDialog(props: HostDialogProps) {
   );
 }
 
-function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps) {
+function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: HostDialogProps) {
   const isEdit = Boolean(host);
   const [form, setForm] = React.useState<FormState>(() => formFromHost(host));
   const [keepSecret, setKeepSecret] = React.useState(true);
@@ -462,6 +465,16 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved }: HostDialogProps
               </>
             )}
           </fieldset>
+
+          {/* 主机密钥指纹（TOFU）— 仅编辑模式 */}
+          {isEdit && host && (
+            <HostKeyPanel
+              host={host}
+              onHostUpdated={(next) => {
+                onHostUpdated?.(next);
+              }}
+            />
+          )}
 
           {/* 标记与备注 */}
           <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">

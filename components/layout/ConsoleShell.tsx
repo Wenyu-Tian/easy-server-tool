@@ -716,7 +716,17 @@ export function ConsoleShell() {
       const toastId = toast.loading(`正在测试连接「${host.name}」…`, { description: `${host.username}@${host.host}:${host.port}` });
       setBusyHint(`正在测试 ${host.name}`);
       try {
-        const res = await api<{ ok: boolean; latencyMs: number; error?: string; serverInfo?: string; host?: HostPublic }>(`/api/hosts/${host.id}/test`, {
+        const res = await api<{
+          ok: boolean;
+          latencyMs: number;
+          error?: string;
+          serverInfo?: string;
+          host?: HostPublic;
+          hostKeyMismatch?: boolean;
+          hostKeyUntrusted?: boolean;
+          expected?: string;
+          actual?: string;
+        }>(`/api/hosts/${host.id}/test`, {
           method: "POST",
         });
         if (res.host) patchHostInList(res.host);
@@ -726,6 +736,35 @@ export function ConsoleShell() {
             description: `延迟 ${res.latencyMs} ms${res.serverInfo ? ` · ${res.serverInfo}` : ""}`,
             duration: 4000,
           });
+        } else if (res.hostKeyMismatch) {
+          // 主机密钥指纹不匹配：醒目告警，并提供一键信任新指纹（经用户确认）
+          const exp = res.expected || "";
+          const act = res.actual || "";
+          toast.error(`「${host.name}」主机密钥指纹不匹配！可能存在中间人攻击`, {
+            id: toastId,
+            duration: 12000,
+            description: `期望 ${exp} · 实际 ${act}。请核对指纹后再决定是否信任新指纹。`,
+            action: {
+              label: "信任新指纹",
+              onClick: () => {
+                const ok = window.confirm(
+                  `确认信任「${host.name}」的新主机密钥指纹吗？\n\n期望：${exp}\n实际：${act}\n\n仅在已与服务器管理员核对指纹后确认。`,
+                );
+                if (!ok) return;
+                void (async () => {
+                  try {
+                    const tr = await api<{ ok: boolean; host?: HostPublic }>(`/api/hosts/${host.id}/hostkey/trust`, { method: "POST" });
+                    if (tr.host) patchHostInList(tr.host);
+                    toast.success("已信任新的主机密钥指纹", { description: act });
+                    void fetchHosts(true);
+                  } catch (err) {
+                    toast.error("信任指纹失败", { description: errorMessage(err) });
+                  }
+                })();
+              },
+            },
+          });
+          void fetchHosts(true);
         } else {
           toast.error(`「${host.name}」连接失败`, { id: toastId, description: res.error || "未知错误", duration: 6000 });
           void fetchHosts(true);
@@ -1262,7 +1301,7 @@ export function ConsoleShell() {
         )}
 
         {/* 主机表单对话框 */}
-        <HostDialog open={dialogOpen} onOpenChange={setDialogOpen} host={editingHost} groups={groups} onSaved={handleSaved} />
+        <HostDialog open={dialogOpen} onOpenChange={setDialogOpen} host={editingHost} groups={groups} onSaved={handleSaved} onHostUpdated={patchHostInList} />
 
         {/* 删除确认 */}
         <ConfirmDialog

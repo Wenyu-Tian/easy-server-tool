@@ -15,6 +15,11 @@ export const AUDIT_TYPES = [
   "delete",
   "host",
   "snippet",
+  "sshkey",
+  "system",
+  "storage",
+  "test",
+  "plugin",
 ] as const;
 
 export type AuditType = (typeof AUDIT_TYPES)[number];
@@ -35,6 +40,11 @@ export const AUDIT_TYPE_LABELS: Record<string, string> = {
   delete: "删除",
   host: "主机",
   snippet: "快捷命令",
+  sshkey: "主机密钥",
+  system: "系统",
+  storage: "对象存储",
+  test: "连接测试",
+  plugin: "插件",
 };
 
 export interface AuditEvent {
@@ -91,6 +101,11 @@ export const AUDIT_TYPE_STYLES: Record<
   delete: { label: "删除", text: "text-orange-300", bg: "bg-orange-400/10", border: "border-orange-400/25", dot: "bg-orange-400" },
   host: { label: "主机", text: "text-blue-300", bg: "bg-blue-400/10", border: "border-blue-400/25", dot: "bg-blue-400" },
   snippet: { label: "快捷命令", text: "text-fuchsia-300", bg: "bg-fuchsia-400/10", border: "border-fuchsia-400/25", dot: "bg-fuchsia-400" },
+  sshkey: { label: "主机密钥", text: "text-cyan-300", bg: "bg-cyan-400/10", border: "border-cyan-400/25", dot: "bg-cyan-400" },
+  system: { label: "系统", text: "text-slate-300", bg: "bg-slate-400/10", border: "border-slate-400/25", dot: "bg-slate-400" },
+  storage: { label: "对象存储", text: "text-sky-300", bg: "bg-sky-400/10", border: "border-sky-400/25", dot: "bg-sky-400" },
+  test: { label: "连接测试", text: "text-emerald-300", bg: "bg-emerald-400/10", border: "border-emerald-400/25", dot: "bg-emerald-400" },
+  plugin: { label: "插件", text: "text-violet-300", bg: "bg-violet-400/10", border: "border-violet-400/25", dot: "bg-violet-400" },
 };
 
 export function auditTypeLabel(type: string): string {

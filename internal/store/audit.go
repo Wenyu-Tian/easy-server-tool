@@ -20,7 +20,7 @@ func (s *Store) AppendAudit(in models.AuditEventInput) models.AuditEvent {
 		}
 		ev.Type = t
 	}
-	msg := strings.TrimSpace(in.Message)
+	msg := strings.TrimSpace(RedactAuditText(in.Message))
 	if r := []rune(msg); len(r) > 600 {
 		msg = string(r[:600])
 	}
@@ -31,8 +31,9 @@ func (s *Store) AppendAudit(in models.AuditEventInput) models.AuditEvent {
 		ev.HostName = string([]rune(t)[:120])
 	}
 	if len(in.Meta) > 0 {
-		if b, err := json.Marshal(in.Meta); err == nil && len(b) <= 4000 {
-			ev.Meta = in.Meta
+		redacted := RedactAuditMeta(in.Meta)
+		if b, err := json.Marshal(redacted); err == nil && len(b) <= 4000 {
+			ev.Meta = redacted
 		} else {
 			ev.Meta = map[string]any{"summary": "meta 过大已省略"}
 		}
@@ -84,13 +85,13 @@ type AuditQuery struct {
 }
 
 type AuditQueryResult struct {
-	Events  []models.AuditEvent `json:"events"`
-	Total   int                 `json:"total"`
-	Limit   int                 `json:"limit"`
-	Offset  int                 `json:"offset"`
-	HasMore bool                `json:"hasMore"`
-	Counts  map[string]int      `json:"counts"`
-	TotalAll int                `json:"totalAll"`
+	Events   []models.AuditEvent `json:"events"`
+	Total    int                 `json:"total"`
+	Limit    int                 `json:"limit"`
+	Offset   int                 `json:"offset"`
+	HasMore  bool                `json:"hasMore"`
+	Counts   map[string]int      `json:"counts"`
+	TotalAll int                 `json:"totalAll"`
 }
 
 // ListAudit returns events newest-first with filters.

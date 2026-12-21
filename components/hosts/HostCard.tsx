@@ -164,6 +164,16 @@ export function HostCard({ host, testing, onConnect, onFiles, onTest, onEdit, on
           {host.authType === "password" ? <Lock className="size-3" /> : <KeyRound className="size-3" />}
           {host.authType === "password" ? "密码" : "私钥"}
         </Badge>
+        {host.hostKeyStatus === "mismatch" && (
+          <Badge variant="destructive" className="gap-1" data-testid={`host-key-badge-${host.id}`} title={host.lastError || "主机密钥指纹不匹配！可能存在中间人攻击"}>
+            密钥不匹配
+          </Badge>
+        )}
+        {host.hostKeyStatus === "pending" && (
+          <Badge variant="warning" className="gap-1" data-testid={`host-key-badge-${host.id}`} title="主机密钥尚未信任">
+            待信任
+          </Badge>
+        )}
       </div>
 
       {host.notes ? (

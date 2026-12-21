@@ -358,6 +358,24 @@ export function Sidebar({
                                     <span className="whitespace-nowrap">活动</span>
                                   </span>
                                 )}
+                                {h.hostKeyStatus === "mismatch" && (
+                                  <span
+                                    className="inline-flex shrink-0 items-center rounded border border-rose-400/40 bg-rose-500/15 px-1 py-px text-[9px] font-medium leading-tight text-rose-200"
+                                    title="主机密钥指纹不匹配！可能存在中间人攻击"
+                                    data-testid={`host-key-badge-${h.id}`}
+                                  >
+                                    密钥不匹配
+                                  </span>
+                                )}
+                                {h.hostKeyStatus === "pending" && (
+                                  <span
+                                    className="inline-flex shrink-0 items-center rounded border border-amber-400/40 bg-amber-400/15 px-1 py-px text-[9px] font-medium leading-tight text-amber-200"
+                                    title="主机密钥尚未信任，请在主机设置中批准"
+                                    data-testid={`host-key-badge-${h.id}`}
+                                  >
+                                    待信任
+                                  </span>
+                                )}
                               </div>
                               <div className="mono mt-0.5 truncate text-[11px] text-slate-500">
                                 {h.username}@{h.host}
@@ -365,7 +383,10 @@ export function Sidebar({
                               </div>
                             </div>
                             {/* 悬停操作：默认收起不占位，悬停/聚焦时以浮层展开，保证主机名完整可见 */}
-                            <div className="pointer-events-none absolute right-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-[rgba(148,178,255,0.16)] bg-[#0b1226]/95 px-0.5 py-0.5 opacity-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+                            <div
+                              data-testid={`host-item-actions-${h.id}`}
+                              className="host-item-actions pointer-events-none absolute right-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-[rgba(148,178,255,0.16)] bg-[#0b1226]/95 px-0.5 py-0.5 opacity-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
+                            >
                               <button
                                 type="button"
                                 title="打开终端"

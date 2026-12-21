@@ -20,12 +20,17 @@ type Config struct {
 	Recording bool
 	RecLimit  int
 	// Keepalive / heartbeat settings
-	SSHKeepAliveMs        int
-	SSHKeepAliveCountMax  int
-	ShellHeartbeatMs      int
-	WSPingMs              int
-	WSPongTimeoutMs       int
-	SessionIdleTimeoutMs  int
+	SSHKeepAliveMs       int
+	SSHKeepAliveCountMax int
+	ShellHeartbeatMs     int
+	WSPingMs             int
+	WSPongTimeoutMs      int
+	SessionIdleTimeoutMs int
+	// SSHHostKeyPolicy controls SSH host key verification behaviour:
+	// "accept-new" (default, TOFU), "strict" (only pre-trusted keys) or "off" (legacy, record only).
+	SSHHostKeyPolicy string
+	// TestHooks enables non-production test-only API hooks (NEBULA_TEST_HOOKS=1).
+	TestHooks bool
 }
 
 func getenv(key, def string) string {
@@ -129,6 +134,23 @@ func Load(dataDirOverride string) *Config {
 		WSPingMs:             getenvInt("WS_PING_INTERVAL_MS", 30000),
 		WSPongTimeoutMs:      getenvInt("WS_PONG_TIMEOUT_MS", 90000),
 		SessionIdleTimeoutMs: getenvInt("SESSION_IDLE_TIMEOUT_MS", 30*60*1000),
+		SSHHostKeyPolicy:     NormalizeSSHHostKeyPolicy(getenv("SSH_HOST_KEY_POLICY", "accept-new")),
+		TestHooks:            getenv("NEBULA_TEST_HOOKS", "") == "1" || strings.EqualFold(getenv("NEBULA_TEST_HOOKS", ""), "true"),
+	}
+}
+
+// NormalizeSSHHostKeyPolicy canonicalizes the SSH host key policy value.
+// Unknown or empty values fall back to "accept-new".
+func NormalizeSSHHostKeyPolicy(v string) string {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "strict":
+		return "strict"
+	case "off", "none", "disabled", "insecure":
+		return "off"
+	case "accept-new", "accept_new", "tofu":
+		return "accept-new"
+	default:
+		return "accept-new"
 	}
 }
 

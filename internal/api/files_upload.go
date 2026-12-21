@@ -151,6 +151,10 @@ func (s *Server) handleFilesUpload(w http.ResponseWriter, r *http.Request) {
 		}
 		part, nerr := mr.NextPart()
 		if nerr != nil {
+			if msg, tooBig := isBodyTooLarge(nerr); tooBig {
+				writeErr(w, 413, msg)
+				return
+			}
 			if !errors.Is(nerr, io.EOF) {
 				// Malformed / truncated multipart body.
 				recordFailure("未知文件", errors.New("上传中断：请求体不完整"))
@@ -223,6 +227,10 @@ func (s *Server) handleFilesUpload(w http.ResponseWriter, r *http.Request) {
 		if copyErr != nil {
 			_ = f.Close()
 			_ = cl.Remove(remotePath)
+			if msg, tooBig := isBodyTooLarge(copyErr); tooBig {
+				writeErr(w, 413, msg)
+				return
+			}
 			msg, _ := sftpfs.DescribeError(copyErr)
 			if msg == "" {
 				msg = copyErr.Error()
