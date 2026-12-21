@@ -16,7 +16,7 @@ const (
 	// MaxUnzipBytes is the maximum allowed total uncompressed size (100 MB).
 	MaxUnzipBytes = 100 << 20
 	// MaxZipEntries caps the number of archive entries.
-	MaxZipEntries = 5000
+	MaxZipEntries = 2000
 )
 
 // zipEntry describes a validated archive member ready for extraction.
