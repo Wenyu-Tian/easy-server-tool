@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatDateTime, formatUptime } from "@/lib/utils";
 import { AccountMenu } from "@/components/auth/AccountMenu";
+import { Settings } from "lucide-react";
+import { useSystemPublicSettings } from "@/lib/system-settings";
 
 export interface TopBarProps {
   hostCount: number;
@@ -29,6 +31,8 @@ export interface TopBarProps {
   onNotificationsClick?: () => void;
   /** 是否启用通知增强（保留兼容；未提供 onNotificationsClick 时铃铛保持不可点占位） */
   notificationsEnabled?: boolean;
+  /** 打开系统设置中心 */
+  onOpenSettingsCenter?: () => void;
 }
 
 interface HealthMetrics {
@@ -56,7 +60,9 @@ export function TopBar({
   onSignedOut,
   notificationCount = 0,
   onNotificationsClick,
+  onOpenSettingsCenter,
 }: TopBarProps) {
+  const publicSettings = useSystemPublicSettings();
   const [now, setNow] = React.useState<string>("");
   const [tzLabel, setTzLabel] = React.useState<string>("");
   const [metrics, setMetrics] = React.useState<HealthMetrics | null>(null);
@@ -161,16 +167,30 @@ export function TopBar({
 
       {/* 品牌 */}
       <div className="flex items-center gap-2.5" data-testid="brand">
-        <div className="brand-mark size-9">
-          <Terminal className="size-[18px] text-white" strokeWidth={2.4} />
-          <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#060a16]" />
+        <div className="brand-mark size-9 overflow-hidden">
+          {publicSettings.ui.logo ? (
+            <img src={publicSettings.ui.logo} alt="Logo" className="size-full object-contain p-0.5" data-testid="topbar-logo" />
+          ) : (
+            <>
+              <Terminal className="size-[18px] text-white" strokeWidth={2.4} />
+              <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-emerald-400 ring-2 ring-[#060a16]" />
+            </>
+          )}
         </div>
         <div className="leading-tight">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-gradient text-[15px] font-bold tracking-[0.16em]">NEBULA</span>
-            <span className="hidden text-[11px] font-medium tracking-[0.2em] text-slate-400 sm:inline">CONSOLE</span>
+          {publicSettings.general.alias ? (
+            <div className="text-gradient max-w-[160px] truncate text-[15px] font-bold tracking-wide" data-testid="topbar-alias">
+              {publicSettings.general.alias}
+            </div>
+          ) : (
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-gradient text-[15px] font-bold tracking-[0.16em]">NEBULA</span>
+              <span className="hidden text-[11px] font-medium tracking-[0.2em] text-slate-400 sm:inline">CONSOLE</span>
+            </div>
+          )}
+          <div className="hidden max-w-[170px] truncate text-[10px] tracking-wide text-slate-500 md:block" data-testid="topbar-menu-title">
+            {publicSettings.general.menuTitle || "星云 · SSH 终端管理控制台"}
           </div>
-          <div className="hidden text-[10px] tracking-wide text-slate-500 md:block">星云 · SSH 终端管理控制台</div>
         </div>
       </div>
 
@@ -240,6 +260,21 @@ export function TopBar({
         )}
       </div>
 
+      {/* 系统设置中心入口 */}
+      {onOpenSettingsCenter && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpenSettingsCenter}
+          data-testid="btn-open-settings-center"
+          aria-label="系统设置"
+          title="系统设置（面板 / 安全 / 界面 / 告警 / 备份）"
+          className="size-9 text-slate-300 hover:text-cyan-200"
+        >
+          <Settings className="size-4" />
+        </Button>
+      )}
+
       {/* 终端外观设置入口（全局可用，无需先打开终端标签） */}
       {onOpenTerminalSettings && (
         <Button
@@ -282,7 +317,7 @@ export function TopBar({
         <span className="mt-1 text-[10px] text-slate-500">{tzLabel || "本地时间"}</span>
       </div>
       {authUser && onLogout && onSignedOut ? (
-        <AccountMenu userName={authUser} onLogout={onLogout} onSignedOut={onSignedOut} />
+        <AccountMenu userName={authUser} onLogout={onLogout} onSignedOut={onSignedOut} onOpenSettings={onOpenSettingsCenter} />
       ) : null}
       {onNotificationsClick ? (
         <button

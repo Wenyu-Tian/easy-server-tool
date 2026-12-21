@@ -14,6 +14,7 @@
  *   <CommandPalette open={open} onOpenChange={setOpen} ... />
  */
 import * as React from "react";
+import { Settings } from "lucide-react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -134,6 +135,7 @@ export function useCommandPalette(initialOpen = false): { open: boolean; setOpen
 
 const NAV_ITEMS: { view: NebulaView; label: string; desc: string; keywords: string; icon: React.ReactNode; accent: string }[] = [
   { view: "hub", label: "功能大全", desc: "全部功能与应用的卡片入口", keywords: "hub home 功能大全 首页 入口 应用 卡片 全部", icon: <LayoutGrid className="size-4" />, accent: "#22d3ee" },
+  { view: "settings", label: "系统设置", desc: "面板 / 安全 / 界面 / 告警 / 备份配置中心", keywords: "settings 系统设置 配置 面板 安全 界面 主题 logo 告警 备份 还原", icon: <Settings className="size-4" />, accent: "#22d3ee" },
   { view: "dashboard", label: "仪表盘", desc: "系统负载、统计卡片与最近会话", keywords: "dashboard overview home 首页 仪表 概览", icon: <LayoutDashboard className="size-4" />, accent: "#22d3ee" },
   { view: "terminal", label: "终端", desc: "打开 SSH 交互式终端", keywords: "terminal ssh shell console 控制台", icon: <Terminal className="size-4" />, accent: "#38bdf8" },
   { view: "files", label: "文件管理", desc: "SFTP 浏览、上传与下载", keywords: "files sftp ftp explorer 文件 目录", icon: <FolderTree className="size-4" />, accent: "#a78bfa" },

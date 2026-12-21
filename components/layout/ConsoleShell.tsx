@@ -25,6 +25,7 @@ import {
   Puzzle,
   ScrollText,
   Server,
+  Settings,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -73,6 +74,8 @@ import { PluginsPanel } from "@/components/panels/plugins/PluginsPanel";
 import { PluginPanelHost } from "@/components/plugins/PluginPanelHost";
 import { PLUGINS_CHANGED_EVENT, type PanelContribution } from "@/components/plugins/types";
 import { HubView } from "@/components/hub/HubView";
+import { SettingsCenter } from "@/components/settings/SettingsCenter";
+import { useSystemPublicSettings } from "@/lib/system-settings";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,10 +85,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ensureUiPrefsLoaded, flushUiPrefsSave, getUiPref, setUiPref } from "@/lib/ui-prefs";
-import { ensureWenyuSync, requestWenyuFocus, useWenyuState } from "@/lib/panels/wenyubots/store";
+import { ensureWenyuSync, requestWenyuFocus, stopWenyuSync, useWenyuState } from "@/lib/panels/wenyubots/store";
 
 export type ViewKey =
   | "hub"
+  | "settings"
   | "dashboard"
   | "terminal"
   | "files"
@@ -98,10 +102,11 @@ export type ViewKey =
   | "plugins"
   | `plugin-panel:${string}`;
 
-const BASE_VIEW_KEYS: string[] = ["hub", "dashboard", "terminal", "files", "software", "storage", "forwards", "batch", "snippets", "audit", "plugins"];
+const BASE_VIEW_KEYS: string[] = ["hub", "settings", "dashboard", "terminal", "files", "software", "storage", "forwards", "batch", "snippets", "audit", "plugins"];
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: React.ComponentType<{ className?: string }>; desc: string; testId: string }[] = [
   { key: "hub", label: "功能大全", short: "功能大全", icon: LayoutGrid, desc: "全部功能与应用入口 · 搜索 / 常用 / 自定义", testId: "nav-hub" },
+  { key: "settings", label: "系统设置", short: "设置", icon: Settings, desc: "面板 / 安全 / 界面 / 告警 / 备份", testId: "nav-settings" },
   { key: "dashboard", label: "仪表盘", short: "仪表盘", icon: LayoutDashboard, desc: "全局态势与系统指标", testId: "nav-dashboard" },
   { key: "terminal", label: "终端", short: "终端", icon: Terminal, desc: "交互式 SSH 会话", testId: "nav-terminal" },
   { key: "files", label: "文件管理", short: "文件", icon: FolderOpen, desc: "SFTP 上传下载", testId: "nav-files" },
@@ -335,6 +340,7 @@ export interface ConsoleShellProps {
 }
 
 export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
+  const publicSettings = useSystemPublicSettings();
   const [hosts, setHosts] = React.useState<HostPublic[]>([]);
   const [loadingHosts, setLoadingHosts] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -377,6 +383,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const [pluginPanels, setPluginPanels] = React.useState<PanelContribution[]>([]);
   const [pluginPanelsLoaded, setPluginPanelsLoaded] = React.useState(false);
   // Bots 面板状态（未安装/禁用时仅为初始空状态；Hook 必须无条件调用）
+  // 未登录（登录页）时避免触发 /api/plugins/wenyu-bots/* 的 401 探测噪声
   const wenyuState = useWenyuState();
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
@@ -843,6 +850,14 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     } catch {
       /* 插件禁用或同步初始化失败时静默 */
     }
+    // 外壳卸载（退出登录回到登录页）时停止后台 SSE/轮询，避免未登录状态下的 401 噪声
+    return () => {
+      try {
+        stopWenyuSync();
+      } catch {
+        /* ignore */
+      }
+    };
   }, [hasWenyuPanel]);
 
   // 视图变化时持久化 lastView（恢复完成前不写入；待处理的 ?view= 深链解析前也不写入）
@@ -1129,6 +1144,29 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     testId: "",
   };
   const hideChrome = view === "terminal" && focusMode;
+  // 面板菜单栏隐藏（settings.center.general.hiddenMenu）
+  const [hiddenMenuKeys, setHiddenMenuKeys] = React.useState<Set<string>>(new Set());
+  React.useEffect(() => {
+    let alive = true;
+    const loadHidden = async () => {
+      try {
+        const res = await fetch("/api/settings/center", { cache: "no-store", headers: { "X-Requested-With": "XMLHttpRequest" } });
+        if (!res.ok) return;
+        const data = (await res.json()) as { settings?: { general?: { hiddenMenu?: string[] } } };
+        const list = Array.isArray(data?.settings?.general?.hiddenMenu) ? data.settings.general.hiddenMenu : [];
+        if (alive) setHiddenMenuKeys(new Set(list));
+      } catch {
+        /* ignore */
+      }
+    };
+    void loadHidden();
+    const onChanged = () => void loadHidden();
+    window.addEventListener("nebula:settings-changed", onChanged);
+    return () => {
+      alive = false;
+      window.removeEventListener("nebula:settings-changed", onChanged);
+    };
+  }, [auth?.userName]);
   // 全宽面板（如 Bots）：桌面端折叠宿主侧栏为 48px 轨道，主区去除内边距占满工作区
   const fullBleedPanel = Boolean(activePluginPanel?.fullBleed);
   const isWenyuView = Boolean(pluginPanelMatch && pluginPanelMatch.pluginId === "wenyu-bots");
@@ -1331,6 +1369,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
           wsConnected={wsConnected}
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenTerminalSettings={() => setTerminalSettingsOpen(true)}
+          onOpenSettingsCenter={() => navigate("settings")}
           onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
           mobileNavOpen={mobileNavOpen}
           authUser={auth?.userName ?? null}
@@ -1409,7 +1448,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                 aria-label="主导航"
                 data-testid="view-tabs"
               >
-                {QUICK_VIEWS.map((v, i) => {
+                {QUICK_VIEWS.filter((v) => !hiddenMenuKeys.has(String(v.key))).map((v, i) => {
                   const Icon = v.icon;
                   const active = view === v.key;
                   const badge =
@@ -1511,7 +1550,7 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="scrollbar-thin max-h-[70vh] w-56 overflow-y-auto" data-testid="nav-more-menu">
                     <DropdownMenuLabel className="px-2.5 py-1 text-[10.5px] uppercase tracking-wider text-slate-500">更多功能</DropdownMenuLabel>
-                    {MORE_VIEWS.map((v) => {
+                    {MORE_VIEWS.filter((v) => !hiddenMenuKeys.has(String(v.key))).map((v) => {
                       const Icon = v.icon;
                       const active = view === v.key;
                       const badge = v.key === "terminal" && tabs.length > 0 ? tabs.length : null;
@@ -1584,6 +1623,13 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                     onNavigate={(v) => navigate(v)}
                     onOpenTerminalSettings={() => setTerminalSettingsOpen(true)}
                   />
+                </div>
+              )}
+
+              {/* 系统设置中心 */}
+              {view === "settings" && (
+                <div className="h-full overflow-y-auto overflow-x-hidden scrollbar-thin" data-testid="view-settings">
+                  <SettingsCenter />
                 </div>
               )}
 

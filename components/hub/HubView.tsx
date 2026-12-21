@@ -37,6 +37,7 @@ import {
   ScrollText,
   Search,
   Server,
+  Settings,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -96,6 +97,17 @@ export interface HubCardDef {
 }
 
 const BUILTIN_CARDS: HubCardDef[] = [
+  {
+    key: "settings",
+    navTestId: "nav-settings",
+    title: "系统设置",
+    desc: "面板 / 安全 / 界面 / 告警 / 备份",
+    category: "core",
+    color: "#22d3ee",
+    icon: Settings,
+    badge: "core",
+    keywords: "settings 系统设置 配置中心 面板 安全 界面 主题 logo 告警 备份 还原",
+  },
   {
     key: "dashboard",
     navTestId: "nav-dashboard",

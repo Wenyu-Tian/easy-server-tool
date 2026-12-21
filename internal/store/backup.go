@@ -107,6 +107,15 @@ func (s *Store) BackupPath(name string) (string, error) {
 }
 
 func (s *Store) backupDir() string {
+	// Allow Settings Center override (systemSettings.backup.dir). Falls back to
+	// <DataDir>/backups when unset or when the value is unusable.
+	if doc := s.GetSystemSettingsRaw(); doc != nil {
+		if b, ok := doc["backup"].(map[string]any); ok {
+			if dir, _ := b["dir"].(string); strings.HasPrefix(strings.TrimSpace(dir), "/") {
+				return filepath.Clean(strings.TrimSpace(dir))
+			}
+		}
+	}
 	dd := filepath.Dir(s.Path)
 	if s.DataDir != "" {
 		dd = s.DataDir
