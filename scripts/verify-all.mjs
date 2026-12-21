@@ -90,6 +90,11 @@ const KNOWN = {
   security: { mode: "self", timeoutSec: 300 },
   stability: { mode: "self", timeoutSec: 300 },
   ux: { mode: "self", timeoutSec: 300 },
+  wenyu: { mode: "self", timeoutSec: 480 },
+  "wenyu-data": { mode: "self", timeoutSec: 420 },
+  "wenyu-runtime": { mode: "self", timeoutSec: 420 },
+  "wenyu-security": { mode: "self", timeoutSec: 420 },
+  "wenyu-ui": { mode: "self", timeoutSec: 720 },
   desktop: { category: "desktop", timeoutSec: 1200 },
 };
 
@@ -113,6 +118,11 @@ const ORDER = [
   "security",
   "stability",
   "ux",
+  "wenyu",
+  "wenyu-data",
+  "wenyu-runtime",
+  "wenyu-security",
+  "wenyu-ui",
   "web",
   "ui-verify",
   "desktop",
