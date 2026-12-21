@@ -5,6 +5,8 @@ export type PluginStatus = "running" | "stopped" | "starting" | "error";
 export interface PluginPanelSpec {
   id: string;
   title: string;
+  description?: string;
+  category?: string;
   icon?: string;
   type: "iframe" | "native";
   entry: string;

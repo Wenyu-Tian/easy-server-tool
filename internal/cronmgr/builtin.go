@@ -21,7 +21,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "cron-manager", Title: "计划任务", Icon: "CalendarClock", Type: "native", Entry: "CronManagerPanel", Order: 66},
+				{ID: "cron-manager", Title: "计划任务", Icon: "CalendarClock", Type: "native", Entry: "CronManagerPanel", Order: 66, Description: "systemd timer · Cron 表达式 · 立即执行", Category: "web"},
 			},
 		},
 	})

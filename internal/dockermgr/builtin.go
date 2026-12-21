@@ -22,7 +22,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "docker-manager", Title: "Docker", Icon: "Container", Type: "native", Entry: "DockerManagerPanel", Order: 67},
+				{ID: "docker-manager", Title: "Docker", Icon: "Container", Type: "native", Entry: "DockerManagerPanel", Order: 67, Description: "容器 / 镜像 / 网络 / 卷 可视化管理", Category: "web"},
 			},
 			// 注意：不贡献 tools —— 软件中心已内置 docker 工具（installer 工具 id "docker"），
 			// 插件工具 id 冲突会被 manager 拒绝（reservedTools）。

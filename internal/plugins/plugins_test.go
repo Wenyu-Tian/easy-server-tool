@@ -723,3 +723,97 @@ func intToStr(n int) string {
 	}
 	return string(b[i:])
 }
+
+// TestPanelMetadataValidation verifies the description/category panel fields:
+// old manifests stay compatible, valid new fields pass, invalid category and
+// over-long descriptions are rejected with 400 Chinese errors.
+func TestPanelMetadataValidation(t *testing.T) {
+	withPanel := func(extra map[string]any) string {
+		var doc map[string]any
+		if err := json.Unmarshal([]byte(validManifest), &doc); err != nil {
+			t.Fatal(err)
+		}
+		panel := doc["contributes"].(map[string]any)["panels"].([]any)[0].(map[string]any)
+		for k, v := range extra {
+			panel[k] = v
+		}
+		raw, _ := json.Marshal(doc)
+		return string(raw)
+	}
+
+	t.Run("旧 manifest 无新字段仍兼容", func(t *testing.T) {
+		m, err := ParseManifest([]byte(validManifest), false)
+		if err != nil {
+			t.Fatalf("旧清单应通过: %v", err)
+		}
+		p := m.Contributes.Panels[0]
+		if p.Category != "extension" {
+			t.Fatalf("缺省 category 应为 extension，实际 %q", p.Category)
+		}
+		if p.Description != "" {
+			t.Fatalf("缺省 description 应为空，实际 %q", p.Description)
+		}
+	})
+
+	t.Run("合法 description/category 通过", func(t *testing.T) {
+		desc := "自定义面板说明"
+		m, err := ParseManifest([]byte(withPanel(map[string]any{"description": desc, "category": "web"})), false)
+		if err != nil {
+			t.Fatalf("合法新字段应通过: %v", err)
+		}
+		p := m.Contributes.Panels[0]
+		if p.Description != desc || p.Category != "web" {
+			t.Fatalf("字段未保留: %+v", p)
+		}
+	})
+
+	t.Run("全部合法 category 枚举通过", func(t *testing.T) {
+		for _, c := range []string{"core", "hosts", "web", "data", "monitor", "extension"} {
+			if _, err := ParseManifest([]byte(withPanel(map[string]any{"category": c})), false); err != nil {
+				t.Fatalf("category %q 应合法: %v", c, err)
+			}
+		}
+	})
+
+	t.Run("非法 category → 400 中文错误", func(t *testing.T) {
+		_, err := ParseManifest([]byte(withPanel(map[string]any{"category": "evil"})), false)
+		if err == nil {
+			t.Fatalf("非法 category 应被拒绝")
+		}
+		if StatusOf(err) != 400 {
+			t.Fatalf("状态码应为 400，实际 %d", StatusOf(err))
+		}
+		if !strings.Contains(err.Error(), "category") || !strings.Contains(err.Error(), "不受支持") {
+			t.Fatalf("错误信息应为中文并提示 category，实际：%v", err)
+		}
+	})
+
+	t.Run("description 超长 → 400 中文错误", func(t *testing.T) {
+		long := strings.Repeat("长", PanelDescriptionMaxRunes+1)
+		_, err := ParseManifest([]byte(withPanel(map[string]any{"description": long})), false)
+		if err == nil {
+			t.Fatalf("超长 description 应被拒绝")
+		}
+		if StatusOf(err) != 400 {
+			t.Fatalf("状态码应为 400，实际 %d", StatusOf(err))
+		}
+		if !strings.Contains(err.Error(), "description") || !strings.Contains(err.Error(), "120") {
+			t.Fatalf("错误信息应提示 description 长度上限，实际：%v", err)
+		}
+		// 恰好 120 字符（含首尾空白去除后）应通过
+		ok := strings.Repeat("长", PanelDescriptionMaxRunes)
+		if _, err := ParseManifest([]byte(withPanel(map[string]any{"description": "  " + ok + "  "})), false); err != nil {
+			t.Fatalf("120 字符应通过: %v", err)
+		}
+	})
+
+	t.Run("description 去除首尾空白", func(t *testing.T) {
+		m, err := ParseManifest([]byte(withPanel(map[string]any{"description": "  说明  "})), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.Contributes.Panels[0].Description != "说明" {
+			t.Fatalf("应去除首尾空白，实际 %q", m.Contributes.Panels[0].Description)
+		}
+	})
+}

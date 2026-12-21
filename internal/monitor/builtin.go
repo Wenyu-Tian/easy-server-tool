@@ -20,7 +20,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: PluginID, Title: "监控告警", Icon: "Activity", Type: "native", Entry: "MonitorCenterPanel", Order: 68},
+				{ID: PluginID, Title: "监控告警", Icon: "Activity", Type: "native", Entry: "MonitorCenterPanel", Order: 68, Description: "指标趋势 · 阈值规则 · Webhook 通知", Category: "monitor"},
 			},
 			Tools: []builtin.Tool{
 				{

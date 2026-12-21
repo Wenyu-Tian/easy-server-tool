@@ -44,13 +44,30 @@ type Contributes struct {
 
 // PanelSpec describes a UI panel (iframe for external plugins, native for built-ins).
 type PanelSpec struct {
-	ID    string `json:"id"`
-	Title string `json:"title"`
-	Icon  string `json:"icon,omitempty"`
-	Type  string `json:"type"`  // "iframe" | "native"
-	Entry string `json:"entry"` // iframe: relative html path; native: component key
-	Order int    `json:"order,omitempty"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Category    string `json:"category,omitempty"`
+	Icon        string `json:"icon,omitempty"`
+	Type        string `json:"type"`  // "iframe" | "native"
+	Entry       string `json:"entry"` // iframe: relative html path; native: component key
+	Order       int    `json:"order,omitempty"`
 }
+
+// PanelCategoryLabels is the whitelist of panel categories used by the Feature Hub.
+var PanelCategoryLabels = map[string]string{
+	"core":      "核心",
+	"hosts":     "主机与终端",
+	"web":       "Web 服务",
+	"data":      "数据与存储",
+	"monitor":   "监控与安全",
+	"extension": "扩展",
+}
+
+var panelCategoryOrder = []string{"core", "hosts", "web", "data", "monitor", "extension"}
+
+// PanelDescriptionMaxRunes is the maximum rune length of a panel description.
+const PanelDescriptionMaxRunes = 120
 
 // ToolSpec mirrors installer.InstallerTool fields (Software Center tool catalog entry).
 type ToolSpec struct {
@@ -275,6 +292,17 @@ func ValidateManifest(m *Manifest, builtin bool) error {
 		panelIDs[p.ID] = true
 		if p.Title == "" {
 			return errf(400, "面板「%s」缺少 title", p.ID)
+		}
+		p.Description = strings.TrimSpace(p.Description)
+		if len([]rune(p.Description)) > PanelDescriptionMaxRunes {
+			return errf(400, "面板「%s」的 description 不能超过 %d 个字符", p.ID, PanelDescriptionMaxRunes)
+		}
+		p.Category = strings.TrimSpace(p.Category)
+		if p.Category == "" {
+			p.Category = "extension"
+		}
+		if _, ok := PanelCategoryLabels[p.Category]; !ok {
+			return errf(400, "面板「%s」的 category「%s」不受支持（可用：%s）", p.ID, p.Category, strings.Join(panelCategoryOrder, "/"))
 		}
 		if p.Icon == "" {
 			p.Icon = "Puzzle"

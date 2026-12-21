@@ -16,12 +16,14 @@ import (
 
 // Panel describes a UI panel contributed by a plugin.
 type Panel struct {
-	ID    string `json:"id"`
-	Title string `json:"title"`
-	Icon  string `json:"icon,omitempty"`
-	Type  string `json:"type"`  // "iframe" | "native"
-	Entry string `json:"entry"` // iframe: path relative to plugin dir; native: component key
-	Order int    `json:"order,omitempty"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Category    string `json:"category,omitempty"`
+	Icon        string `json:"icon,omitempty"`
+	Type        string `json:"type"`  // "iframe" | "native"
+	Entry       string `json:"entry"` // iframe: path relative to plugin dir; native: component key
+	Order       int    `json:"order,omitempty"`
 }
 
 // Tool mirrors installer.InstallerTool (declarative Software Center tool entry).

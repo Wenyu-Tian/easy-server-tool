@@ -22,7 +22,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "apps-manager", Title: "应用管理", Icon: "Boxes", Type: "native", Entry: "AppManagerPanel", Order: 65},
+				{ID: "apps-manager", Title: "应用管理", Icon: "Boxes", Type: "native", Entry: "AppManagerPanel", Order: 65, Description: "Node / Java / Go / Python 应用托管", Category: "web"},
 			},
 		},
 	})

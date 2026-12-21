@@ -22,7 +22,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "nginx-wizard", Title: "建站向导", Icon: "Wand2", Type: "native", Entry: "NginxWizardPanel", Order: 62},
+				{ID: "nginx-wizard", Title: "建站向导", Icon: "Wand2", Type: "native", Entry: "NginxWizardPanel", Order: 62, Description: "静态 / PHP / Node / Java / Go 一键建站", Category: "web"},
 			},
 		},
 	})

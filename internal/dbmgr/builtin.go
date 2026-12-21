@@ -22,7 +22,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "database-manager", Title: "数据库", Icon: "Database", Type: "native", Entry: "DatabaseManagerPanel", Order: 70},
+				{ID: "database-manager", Title: "数据库", Icon: "Database", Type: "native", Entry: "DatabaseManagerPanel", Order: 70, Description: "PostgreSQL / MySQL · SQL 控制台 · 备份", Category: "data"},
 			},
 		},
 	})

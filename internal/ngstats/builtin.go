@@ -28,7 +28,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "nginx-stats", Title: "访问统计", Icon: "BarChart3", Type: "native", Entry: "NginxStatsPanel", Order: 64},
+				{ID: "nginx-stats", Title: "访问统计", Icon: "BarChart3", Type: "native", Entry: "NginxStatsPanel", Order: 64, Description: "PV/UV · 状态码 · Top 路径 · 趋势图", Category: "web"},
 			},
 		},
 	})

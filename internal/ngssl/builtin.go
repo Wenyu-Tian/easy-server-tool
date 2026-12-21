@@ -22,7 +22,7 @@ func init() {
 		Backend:     &builtin.Backend{Mode: "native"},
 		Contributes: builtin.Contributes{
 			Panels: []builtin.Panel{
-				{ID: "nginx-ssl", Title: "SSL 证书", Icon: "ShieldCheck", Type: "native", Entry: "NginxSslPanel", Order: 63},
+				{ID: "nginx-ssl", Title: "SSL 证书", Icon: "ShieldCheck", Type: "native", Entry: "NginxSslPanel", Order: 63, Description: "Let's Encrypt / 自签 / 上传 · 到期提醒", Category: "web"},
 			},
 		},
 	})
