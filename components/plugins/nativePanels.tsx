@@ -68,6 +68,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.NginxPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  DockerManagerPanel: lazyNative<NativePanelProps>("DockerManagerPanel", () =>
+    import("@/components/panels/dockermgr/DockerManagerPanel").then((m) => ({
+      default: m.DockerManagerPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {
