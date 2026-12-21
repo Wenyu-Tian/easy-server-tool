@@ -72,6 +72,7 @@ export interface HostTestResult {
   error?: string;
   serverInfo?: string;
   host?: HostPublic;
+  hostKeyFingerprint?: string;
   hostKeyMismatch?: boolean;
   hostKeyUntrusted?: boolean;
   hostKeyReason?: "mismatch" | "untrusted";

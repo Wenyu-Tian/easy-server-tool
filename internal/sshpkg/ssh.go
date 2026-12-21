@@ -32,6 +32,13 @@ type Options struct {
 	// HostKeyRecorder (optional) is called with every host key record written
 	// during verification (useful for tests / telemetry).
 	HostKeyRecorder func(rec models.HostKeyInfo)
+	// HostKeyDryRun evaluates the host key policy read-only: no records are
+	// written and no audit events are emitted (used by draft connection tests
+	// before a host is saved).
+	HostKeyDryRun bool
+	// HostKeyObserved (optional) receives the fingerprint of the server key seen
+	// during the handshake (for reporting in draft tests).
+	HostKeyObserved func(fingerprint, keyType string)
 }
 
 var DefaultOptions = Options{
@@ -109,7 +116,16 @@ func Dial(rec *models.HostRecord, opts Options) (*Conn, error) {
 		User: rec.Username,
 		Auth: auths,
 		HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
-			if verr := verifyHostKey(rec, host, port, key, policy, opts.HostKeyRecorder); verr != nil {
+			if opts.HostKeyObserved != nil {
+				opts.HostKeyObserved(HostKeyFingerprint(key), key.Type())
+			}
+			var verr error
+			if opts.HostKeyDryRun {
+				verr = verifyHostKeyDryRun(rec, host, port, key, policy)
+			} else {
+				verr = verifyHostKey(rec, host, port, key, policy, opts.HostKeyRecorder)
+			}
+			if verr != nil {
 				if he, ok := verr.(*HostKeyError); ok {
 					hkErr = he
 				}
@@ -374,14 +390,15 @@ func DescribeError(err error) string {
 
 // TestConnection dials and runs `uname -sr` to measure latency and grab server banner.
 type TestResult struct {
-	OK              bool   `json:"ok"`
-	LatencyMs       int64  `json:"latencyMs"`
-	Error           string `json:"error,omitempty"`
-	ServerInfo      string `json:"serverInfo,omitempty"`
-	HostKeyMismatch bool   `json:"hostKeyMismatch,omitempty"`
-	HostKeyReason   string `json:"hostKeyReason,omitempty"` // mismatch | untrusted
-	HostKeyExpected string `json:"hostKeyExpected,omitempty"`
-	HostKeyActual   string `json:"hostKeyActual,omitempty"`
+	OK                 bool   `json:"ok"`
+	LatencyMs          int64  `json:"latencyMs"`
+	Error              string `json:"error,omitempty"`
+	ServerInfo         string `json:"serverInfo,omitempty"`
+	HostKeyMismatch    bool   `json:"hostKeyMismatch,omitempty"`
+	HostKeyReason      string `json:"hostKeyReason,omitempty"` // mismatch | untrusted
+	HostKeyExpected    string `json:"hostKeyExpected,omitempty"`
+	HostKeyActual      string `json:"hostKeyActual,omitempty"`
+	HostKeyFingerprint string `json:"hostKeyFingerprint,omitempty"`
 }
 
 // TestConnection dials with DefaultOptions and the default host key policy.
@@ -400,9 +417,17 @@ func TestConnectionWithOptions(rec *models.HostRecord, opts Options) TestResult 
 		timeout = 10 * time.Second
 	}
 	opts.ConnectTimeout = timeout
+	seenFP := ""
+	prevObserved := opts.HostKeyObserved
+	opts.HostKeyObserved = func(fp, _ string) {
+		seenFP = fp
+		if prevObserved != nil {
+			prevObserved(fp, "")
+		}
+	}
 	c, err := Dial(rec, opts)
 	if err != nil {
-		res := TestResult{OK: false, LatencyMs: time.Since(start).Milliseconds(), Error: DescribeError(err)}
+		res := TestResult{OK: false, LatencyMs: time.Since(start).Milliseconds(), Error: DescribeError(err), HostKeyFingerprint: seenFP}
 		var hke *HostKeyError
 		if errors.As(err, &hke) {
 			res.HostKeyReason = hke.Reason
@@ -423,7 +448,7 @@ func TestConnectionWithOptions(rec *models.HostRecord, opts Options) TestResult 
 			banner = strings.TrimSpace(lines[0])
 		}
 	}
-	return TestResult{OK: true, LatencyMs: lat, ServerInfo: banner}
+	return TestResult{OK: true, LatencyMs: lat, ServerInfo: banner, HostKeyFingerprint: seenFP}
 }
 
 // JSON helper for embedding structs in audit meta.

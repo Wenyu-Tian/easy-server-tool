@@ -260,3 +260,11 @@
 4. **COOP 与 Tailwind hover 媒体查询**：无头 Chromium 在 COOP 响应头下 `(hover:hover)` 为 false；已用不依赖媒体查询的 CSS 回退修复侧栏悬停操作浮层，真实桌面浏览器亦有同样风险（部分环境将 hover 能力报告为 none），因此回退是通用修复而非测试专用。
 5. **`off` 策略**：仍写入 kv 记录与 mismatch 审计（仅放行连接），便于事后发现中间人迹象；strict 模式首次连接也会把待批准指纹存为 `pending` 供 UI 展示与「信任此指纹」。
 6. **`localhost`/`127.0.0.1` 哈希标识**：主机键为 `hostId`，因此同一主机改地址后旧记录必被清除；裸连接无 hostId 时按 `host:port` 存储。
+
+
+## 附：HostDialog「测试连接」与修改密码校验修复（2026-12-21）
+
+- 后端新增 `POST /api/hosts/test-draft`（`internal/api/host_draft.go`）：用对话框当前表单值测试 SSH 连通性，**不落库、不写审计**；新建模式主机密钥校验为 dry-run（`sshpkg.Options.HostKeyDryRun`），编辑模式按 hostId 记录/校验（TOFU）；编辑时 `keepSecret` 且密钥留空则回退到已保存凭据。响应包含 `hostKeyFingerprint`，编辑模式附带最新 `host`（含指纹状态），供侧栏徽标刷新。
+- `HostDialog` 底部新增「测试连接」`btn-test-host` 与内联结果条 `host-test-result`；编辑模式指纹区 `btn-hostkey-test` 也走草稿接口（使用表单当前值）；**输入新密码/私钥会自动取消「保留已保存凭据」**（此前保持勾选会导致保存/测试沿用旧密码 → 出现"密码正确却提示认证失败"）。
+- `HostKeyPanel` 新增 `onTest` 可覆盖测试行为，测试成功后始终 `reload()` 指纹信息。
+- 验证：`internal/api/host_draft_test.go`（无副作用/错误路径/校验/编辑 keepSecret）、`scripts/verify-host-test-dialog-ui.mjs` 7/7 PASS（截图 `docs/screenshots/host-dialog/`）、`verify-security-ui` 11/11 PASS、`verify-dialogs-ui` 15/15 PASS。

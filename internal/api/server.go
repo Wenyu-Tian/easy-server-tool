@@ -321,6 +321,7 @@ func (s *Server) routes() {
 	m.HandleFunc("PATCH /api/hosts/{id}", s.handleUpdateHost)
 	m.HandleFunc("PUT /api/hosts/{id}", s.handleUpdateHost)
 	m.HandleFunc("DELETE /api/hosts/{id}", s.handleDeleteHost)
+	m.HandleFunc("POST /api/hosts/test-draft", s.handleTestHostDraft)
 	m.HandleFunc("POST /api/hosts/{id}/test", s.handleTestHost)
 	// SSH host key (TOFU) management
 	m.HandleFunc("GET /api/hosts/{id}/hostkey", s.handleGetHostKey)

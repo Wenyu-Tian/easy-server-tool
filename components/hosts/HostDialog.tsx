@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Check, Eye, EyeOff, FolderPlus, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, Terminal } from "lucide-react";
+import { AlertCircle, Check, Eye, EyeOff, FolderPlus, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, Terminal, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { HostKeyPanel } from "@/components/hosts/HostKeyPanel";
 import { api, errorMessage } from "@/lib/api";
 import { HOST_COLORS, cn } from "@/lib/utils";
-import type { AuthType, HostInput, HostPublic } from "@/lib/types";
+import type { AuthType, HostInput, HostPublic, HostTestResult } from "@/lib/types";
 
 export interface HostDialogProps {
   open: boolean;
@@ -90,6 +90,9 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
   const [error, setError] = React.useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
+  /** 测试连接（新建模式：测试当前表单但不保存；编辑模式：用表单当前值做草稿测试） */
+  const [testing, setTesting] = React.useState(false);
+  const [testResult, setTestResult] = React.useState<HostTestResult | null>(null);
   const nameRef = React.useRef<HTMLInputElement | null>(null);
 
   // 挂载后自动聚焦名称输入框
@@ -109,6 +112,7 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
       return next;
     });
     if (error) setError(null);
+    if (testResult) setTestResult(null);
   };
 
   const validate = (): boolean => {
@@ -135,6 +139,76 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
       return false;
     }
     return true;
+  };
+
+  /** 构建草稿测试请求体：与表单一致；编辑且保持原凭据时留空密钥，由后端回退到已保存的凭据 */
+  const buildDraftPayload = (): Record<string, unknown> => {
+    const payload: Record<string, unknown> = {
+      name: form.name.trim() || "draft",
+      host: form.host.trim(),
+      port: Number(form.port),
+      username: form.username.trim(),
+      authType: form.authType,
+      keepSecret: Boolean(secretKept),
+    };
+    if (form.authType === "password") {
+      if (form.password) payload.password = form.password;
+    } else {
+      if (form.privateKey.trim()) payload.privateKey = form.privateKey;
+      if (form.passphrase) payload.passphrase = form.passphrase;
+    }
+    if (isEdit && host) payload.hostId = host.id;
+    return payload;
+  };
+
+  /** 仅校验连接相关字段（测试连接时不要求主机名称等其它字段） */
+  const validateForTest = (): boolean => {
+    const fe: Record<string, string> = {};
+    if (!form.host.trim()) fe.host = "请输入主机地址（IP 或域名）";
+    else if (/\s/.test(form.host.trim())) fe.host = "主机地址不能包含空格";
+    const portNum = Number(form.port);
+    if (!/^\d+$/.test(form.port.trim()) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+      fe.port = "端口需为 1–65535 的整数";
+    }
+    if (!form.username.trim()) fe.username = "请输入登录用户名";
+    else if (/\s/.test(form.username.trim())) fe.username = "用户名不能包含空格";
+    if (form.authType === "password" && !form.password && !secretKept) fe.password = "请输入登录密码";
+    if (form.authType === "privateKey" && !form.privateKey.trim() && !secretKept) fe.privateKey = "请粘贴私钥内容";
+    if (form.authType === "privateKey" && form.privateKey.trim() && !/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(form.privateKey)) {
+      fe.privateKey = "私钥格式看起来不正确（应以 -----BEGIN ... PRIVATE KEY----- 开头）";
+    }
+    setFieldErrors(fe);
+    if (Object.keys(fe).length > 0) {
+      setError("请检查表单中标红的字段");
+      return false;
+    }
+    return true;
+  };
+
+  const handleTestConnection = async () => {
+    if (testing || saving) return;
+    if (!validateForTest()) return;
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await api<HostTestResult>("/api/hosts/test-draft", { method: "POST", body: JSON.stringify(buildDraftPayload()) });
+      setTestResult(res);
+      if (res.ok) {
+        toast.success("测试连接成功", {
+          description: `延迟 ${res.latencyMs ?? 0} ms${res.serverInfo ? ` · ${res.serverInfo}` : ""}`,
+        });
+      } else if (res.hostKeyMismatch) {
+        toast.error("主机密钥指纹不匹配！可能存在中间人攻击", { description: res.error, duration: 10000 });
+      } else {
+        toast.error("测试连接失败", { description: res.error || "未知错误", duration: 6000 });
+      }
+    } catch (err) {
+      const msg = errorMessage(err);
+      setTestResult({ ok: false, error: msg });
+      toast.error("测试连接失败", { description: msg });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -211,6 +285,30 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
             >
               <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
               <span>{error}</span>
+            </div>
+          )}
+
+          {/* 测试连接结果 */}
+          {testResult && (
+            <div
+              className={cn(
+                "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs animate-fade-in",
+                testResult.ok
+                  ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
+                  : "border-rose-400/30 bg-rose-500/10 text-rose-200",
+              )}
+              role="status"
+              data-testid="host-test-result"
+              data-test-ok={testResult.ok ? "true" : "false"}
+            >
+              {testResult.ok ? <Check className="mt-0.5 size-3.5 shrink-0" /> : <AlertCircle className="mt-0.5 size-3.5 shrink-0" />}
+              <span className="min-w-0 flex-1">
+                {testResult.ok
+                  ? `连接成功 · 延迟 ${testResult.latencyMs ?? 0} ms${testResult.serverInfo ? ` · ${testResult.serverInfo}` : ""}`
+                  : testResult.hostKeyMismatch
+                    ? `主机密钥指纹不匹配：${testResult.error || ""}`
+                    : `连接失败：${testResult.error || "未知错误"}`}
+              </span>
             </div>
           )}
 
@@ -386,7 +484,10 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
                 <input
                   type="checkbox"
                   checked={keepSecret}
-                  onChange={(e) => setKeepSecret(e.target.checked)}
+                  onChange={(e) => {
+                    setKeepSecret(e.target.checked);
+                    if (e.target.checked) setForm((f) => ({ ...f, password: "", privateKey: "", passphrase: "" }));
+                  }}
                   data-testid="input-host-keep-secret"
                   className="size-4 accent-cyan-400"
                 />
@@ -403,7 +504,10 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
                     id="host-password"
                     type={showPassword ? "text" : "password"}
                     value={form.password}
-                    onChange={(e) => update("password", e.target.value)}
+                    onChange={(e) => {
+                      update("password", e.target.value);
+                      if (e.target.value) setKeepSecret(false);
+                    }}
                     placeholder={secretKept ? "••••••••（留空保持不变）" : "输入 SSH 登录密码"}
                     data-testid="input-host-password"
                     aria-invalid={Boolean(fieldErrors.password)}
@@ -431,7 +535,10 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
                   <Textarea
                     id="host-private-key"
                     value={form.privateKey}
-                    onChange={(e) => update("privateKey", e.target.value)}
+                    onChange={(e) => {
+                      update("privateKey", e.target.value);
+                      if (e.target.value) setKeepSecret(false);
+                    }}
                     placeholder={
                       secretKept
                         ? "••••••••（已保存私钥，留空保持不变）"
@@ -472,6 +579,24 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
               host={host}
               onHostUpdated={(next) => {
                 onHostUpdated?.(next);
+              }}
+              onTest={async () => {
+                if (!validateForTest()) return null;
+                setTesting(true);
+                try {
+                  const res = await api<HostTestResult>("/api/hosts/test-draft", { method: "POST", body: JSON.stringify(buildDraftPayload()) });
+                  setTestResult(res);
+                  // HostKeyPanel 的测试走草稿接口，不会更新父组件里的主机列表；把最新指纹状态回传给外壳刷新侧栏徽标（不匹配/待批准等）。
+                  if (res.host) onHostUpdated?.(res.host);
+                  return res;
+                } catch (err) {
+                  const msg = errorMessage(err);
+                  const res: HostTestResult = { ok: false, error: msg };
+                  setTestResult(res);
+                  return res;
+                } finally {
+                  setTesting(false);
+                }
               }}
             />
           )}
@@ -527,14 +652,29 @@ function HostDialogBody({ onOpenChange, host, groups, onSaved, onHostUpdated }: 
 
           </DialogBody>
 
-          <DialogFooter className="mt-0 shrink-0 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-5 py-3 backdrop-blur">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-host">
+          <DialogFooter className="mt-0 flex shrink-0 flex-row flex-wrap items-center gap-2 border-t border-[rgba(148,178,255,0.1)] bg-[#070c1a]/60 px-4 py-3 backdrop-blur sm:flex-nowrap sm:justify-between sm:px-5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleTestConnection()}
+              disabled={saving || testing}
+              data-testid="btn-test-host"
+              title="使用当前填写的参数测试 SSH 连通性（不会保存主机）"
+              className="gap-1.5 sm:h-9 sm:px-4"
+            >
+              {testing ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
+              {testing ? "测试中…" : "测试连接"}
+            </Button>
+            <div className="ml-auto flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={saving} data-testid="btn-cancel-host" className="sm:h-9 sm:px-4">
               取消
             </Button>
-            <Button type="submit" disabled={saving} data-testid="btn-save-host" data-testing={isEdit ? "edit" : "create"}>
+            <Button type="submit" size="sm" disabled={saving} data-testid="btn-save-host" data-testing={isEdit ? "edit" : "create"} className="sm:h-9 sm:px-4">
               {saving ? <Loader2 className="size-4 animate-spin" /> : isEdit ? <Save className="size-4" /> : <FolderPlus className="size-4" />}
               {saving ? "保存中…" : isEdit ? "保存修改" : "保存主机"}
             </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogPanel>

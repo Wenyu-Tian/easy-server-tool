@@ -280,3 +280,58 @@ func verifyHostKey(rec *models.HostRecord, host string, port int, pubKey ssh.Pub
 		return nil
 	}
 }
+
+// verifyHostKeyDryRun evaluates the host key policy without any side effects
+// (no store writes, no audit events). Used for testing unsaved drafts.
+//   - off: always accept
+//   - accept-new: no record yet → accept; record matches → accept; differs → mismatch error
+//   - strict: no record or not trusted → untrusted error; differs → mismatch error
+func verifyHostKeyDryRun(rec *models.HostRecord, host string, port int, pubKey ssh.PublicKey, policy string) error {
+	policy = normalizePolicy(policy)
+	fp := HostKeyFingerprint(pubKey)
+	keyType := ""
+	if pubKey != nil {
+		keyType = pubKey.Type()
+	}
+	hostID := ""
+	if rec != nil {
+		hostID = rec.ID
+	}
+	key := HostKeyRecordKey(hostID, host, port)
+	var existing *models.HostKeyInfo
+	if st := currentStore(); st != nil {
+		if got, err := st.GetHostKey(key); err == nil && got != nil {
+			existing = got
+		}
+	}
+	if existing != nil && (existing.Host != host || (existing.Port > 0 && existing.Port != port)) {
+		existing = nil
+	}
+	switch policy {
+	case HostKeyPolicyOff:
+		return nil
+	case HostKeyPolicyStrict:
+		if existing == nil {
+			return &HostKeyError{Reason: "untrusted", Policy: policy, Actual: fp, KeyType: keyType, Host: host, Port: port,
+				Message: fmt.Sprintf("主机密钥指纹尚未信任（strict 模式）：请核对指纹 %s 后在主机设置中手动批准信任", fp)}
+		}
+		if existing.Fingerprint != fp {
+			return &HostKeyError{Reason: "mismatch", Policy: policy, Expected: existing.Fingerprint, Actual: fp, KeyType: keyType, Host: host, Port: port,
+				Message: HostKeyMismatchMessage(existing.Fingerprint, fp)}
+		}
+		if existing.Status != HostKeyStatusTrusted {
+			return &HostKeyError{Reason: "untrusted", Policy: policy, Expected: existing.Fingerprint, Actual: fp, KeyType: keyType, Host: host, Port: port,
+				Message: fmt.Sprintf("主机密钥指纹尚未信任（strict 模式）：请核对指纹 %s 后在主机设置中手动批准信任", existing.Fingerprint)}
+		}
+		return nil
+	default: // accept-new
+		if existing == nil {
+			return nil
+		}
+		if existing.Fingerprint != fp {
+			return &HostKeyError{Reason: "mismatch", Policy: policy, Expected: existing.Fingerprint, Actual: fp, KeyType: keyType, Host: host, Port: port,
+				Message: HostKeyMismatchMessage(existing.Fingerprint, fp)}
+		}
+		return nil
+	}
+}

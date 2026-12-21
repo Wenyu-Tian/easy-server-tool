@@ -21,6 +21,11 @@ export interface HostKeyPanelProps {
   host: HostPublic;
   /** 指纹状态变化后回传最新的 HostPublic（由上层更新主机列表） */
   onHostUpdated?: (host: HostPublic) => void;
+  /**
+   * 可选：覆盖「测试连接」行为（例如编辑主机表单时用当前表单里尚未保存的
+   * 主机地址/端口/密码测试）。返回 null 表示表单校验未通过、未发起测试。
+   */
+  onTest?: () => Promise<HostTestResult | null>;
   className?: string;
 }
 
@@ -61,7 +66,7 @@ function shortTime(iso?: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function HostKeyPanel({ host, onHostUpdated, className }: HostKeyPanelProps) {
+export function HostKeyPanel({ host, onHostUpdated, onTest, className }: HostKeyPanelProps) {
   const [info, setInfo] = React.useState<HostKeyInfo | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -155,8 +160,11 @@ export function HostKeyPanel({ host, onHostUpdated, className }: HostKeyPanelPro
     if (busy) return;
     setBusy("test");
     try {
-      const res = await api<HostTestResult>(`/api/hosts/${encodeURIComponent(host.id)}/test`, { method: "POST" });
+      const res = onTest
+        ? await onTest()
+        : await api<HostTestResult>(`/api/hosts/${encodeURIComponent(host.id)}/test`, { method: "POST" });
       if (!aliveRef.current) return;
+      if (!res) return;
       if (res.host) onHostUpdated?.(res.host);
       if (res.ok) {
         setMismatch(null);
