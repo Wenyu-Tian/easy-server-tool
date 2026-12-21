@@ -254,6 +254,12 @@ func (s *Server) routes() {
 	m.HandleFunc("DELETE /api/storage/backups/{id}", s.handleStorageDeleteBackup)
 	m.HandleFunc("POST /api/storage/backups/{id}/run", s.handleStorageRunBackup)
 
+	// tmux quick actions
+	m.HandleFunc("GET /api/tmux/session", s.handleTmuxSession)
+	m.HandleFunc("GET /api/tmux/status", s.handleTmuxSession)
+	m.HandleFunc("POST /api/tmux/sessions", s.handleTmuxCreateSession)
+	m.HandleFunc("POST /api/tmux/kill", s.handleTmuxKillSession)
+
 	// terminal WebSocket
 	m.HandleFunc("/ws/terminal", s.handleTerminalWS)
 

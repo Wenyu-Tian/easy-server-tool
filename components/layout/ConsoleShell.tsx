@@ -41,6 +41,10 @@ import {
 } from "@/components/terminal/TerminalChrome";
 import { PanelLeftOpen } from "lucide-react";
 import { SessionClient, type SessionMeta } from "@/components/terminal/sessionClient";
+import { ContextMenuHost } from "@/components/common/ContextMenu";
+import { TmuxDialogHost } from "@/components/context/TmuxQuickActions";
+import { useHostContextMenu, type HostMenuActions } from "@/components/context/HostContextMenu";
+import type { TerminalMenuActions } from "@/components/context/TerminalContextMenu";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
@@ -96,6 +100,8 @@ interface SnippetsPanelProps {
 
 interface AuditPanelProps {
   showHeader?: boolean;
+  /** 从主机右键菜单「查看会话记录」跳转时按该主机预筛选 */
+  initialHostId?: string;
 }
 
 interface StoragePanelProps {
@@ -234,6 +240,7 @@ export function ConsoleShell() {
   const [selectedHostId, setSelectedHostId] = React.useState<string | null>(null);
   const [filesHostId, setFilesHostId] = React.useState<string | null>(null);
   const [softwareHostId, setSoftwareHostId] = React.useState<string | null>(null);
+  const [auditHostId, setAuditHostId] = React.useState<string | null>(null);
   const [testingIds, setTestingIds] = React.useState<Set<string>>(new Set());
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingHost, setEditingHost] = React.useState<HostPublic | null>(null);
@@ -259,6 +266,7 @@ export function ConsoleShell() {
     stateRef.current = { hosts, tabs, activeTabId };
   }, [hosts, tabs, activeTabId]);
   const restoredRef = React.useRef(false);
+  const pendingTimersRef = React.useRef<Map<string, number>>(new Map());
 
   /* ---------------- 数据加载 ---------------- */
   const fetchHosts = React.useCallback(async (silent = false) => {
@@ -354,6 +362,21 @@ export function ConsoleShell() {
     setFilesHostId(hostId);
     setSelectedHostId(hostId);
     setView("files");
+    setMobileNavOpen(false);
+  }, []);
+
+  const openSoftwareForHost = React.useCallback((host: HostPublic, opts?: { hint?: string }) => {
+    setSoftwareHostId(host.id);
+    setSelectedHostId(host.id);
+    setView("software");
+    setMobileNavOpen(false);
+    if (opts?.hint) toast.info(opts.hint, { description: host.name });
+  }, []);
+
+  const openAuditForHost = React.useCallback((host: HostPublic) => {
+    setAuditHostId(host.id);
+    setSelectedHostId(host.id);
+    setView("audit");
     setMobileNavOpen(false);
   }, []);
 
@@ -456,6 +479,123 @@ export function ConsoleShell() {
       openNewTerminalTab(host);
     },
     [openNewTerminalTab],
+  );
+
+  /** 关闭满足条件的标签（批量关闭其他 / 已断开标签） */
+  const closeTabsWhere = React.useCallback((predicate: (t: TerminalTab) => boolean): number => {
+    const all = stateRef.current.tabs;
+    const closing = all.filter(predicate);
+    if (closing.length === 0) return 0;
+    const ids = new Set(closing.map((t) => t.tabId));
+    for (const t of closing) {
+      try {
+        t.client.dispose();
+      } catch {
+        /* ignore */
+      }
+      const timer = pendingTimersRef.current.get(t.tabId);
+      if (timer) {
+        window.clearInterval(timer);
+        pendingTimersRef.current.delete(t.tabId);
+      }
+    }
+    const remaining = all.filter((t) => !ids.has(t.tabId));
+    stateRef.current.tabs = remaining;
+    setTabs(remaining);
+    const currentActive = stateRef.current.activeTabId;
+    if (currentActive && ids.has(currentActive)) {
+      const idx = all.findIndex((t) => t.tabId === currentActive);
+      const next = remaining[Math.min(idx, remaining.length - 1)] || remaining[remaining.length - 1] || null;
+      setActiveTabId(next ? next.tabId : null);
+      if (next) setSelectedHostId(next.hostId);
+    }
+    return closing.length;
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      for (const timer of pendingTimersRef.current.values()) window.clearInterval(timer);
+      pendingTimersRef.current.clear();
+    };
+  }, []);
+
+  /** 向该主机已连接的终端（优先当前活动标签）发送命令；返回是否发送成功 */
+  const sendToConnectedTerminal = React.useCallback((hostId: string, command: string): boolean => {
+    const connectedTabs = stateRef.current.tabs.filter((t) => t.hostId === hostId && t.client.state === "connected");
+    if (connectedTabs.length === 0) return false;
+    const active = connectedTabs.find((t) => t.tabId === stateRef.current.activeTabId) || connectedTabs[0];
+    if (stateRef.current.activeTabId !== active.tabId) setActiveTabId(active.tabId);
+    setSelectedHostId(hostId);
+    setView("terminal");
+    setMobileNavOpen(false);
+    active.client.sendCommand(command, true);
+    return true;
+  }, []);
+
+  /** 标签连接就绪后再发送命令（用于「先打开终端再 attach tmux」等场景） */
+  const sendCommandWhenReady = React.useCallback((tabId: string, command: string) => {
+    const prevTimer = pendingTimersRef.current.get(tabId);
+    if (prevTimer) {
+      window.clearInterval(prevTimer);
+      pendingTimersRef.current.delete(tabId);
+    }
+    const startedAt = Date.now();
+    const trySend = (): boolean => {
+      const tab = stateRef.current.tabs.find((t) => t.tabId === tabId);
+      if (!tab) {
+        const timer = pendingTimersRef.current.get(tabId);
+        if (timer) window.clearInterval(timer);
+        pendingTimersRef.current.delete(tabId);
+        return true;
+      }
+      if (tab.client.state === "connected") {
+        const timer = pendingTimersRef.current.get(tabId);
+        if (timer) window.clearInterval(timer);
+        pendingTimersRef.current.delete(tabId);
+        window.setTimeout(() => {
+          const cur = stateRef.current.tabs.find((t) => t.tabId === tabId);
+          if (cur && cur.client.state === "connected") {
+            cur.client.sendCommand(command, true);
+            const preview = command.length > 48 ? `${command.slice(0, 48)}…` : command;
+            toast.success("命令已发送到终端", { description: preview });
+          }
+        }, 220);
+        return true;
+      }
+      if (tab.client.state === "error" || tab.client.state === "disconnected" || Date.now() - startedAt > 25000) {
+        const timer = pendingTimersRef.current.get(tabId);
+        if (timer) window.clearInterval(timer);
+        pendingTimersRef.current.delete(tabId);
+        toast.error("无法在终端中执行命令", { description: "终端会话未能成功连接" });
+        return true;
+      }
+      return false;
+    };
+    if (trySend()) return;
+    const timer = window.setInterval(() => {
+      trySend();
+    }, 120);
+    pendingTimersRef.current.set(tabId, timer);
+  }, []);
+
+  /** 为某主机执行终端命令：已有连接则直接发送；否则打开终端标签并在连接就绪后发送 */
+  const runForHost = React.useCallback(
+    (host: HostPublic, command: string, opts?: { quietToast?: boolean }) => {
+      if (sendToConnectedTerminal(host.id, command)) {
+        if (!opts?.quietToast) {
+          const preview = command.length > 48 ? `${command.slice(0, 48)}…` : command;
+          toast.success("命令已发送到终端", { description: `${host.name} · ${preview}` });
+        }
+        return;
+      }
+      const tabId = openTerminal(host);
+      sendCommandWhenReady(tabId, command);
+      if (!opts?.quietToast) {
+        const preview = command.length > 48 ? `${command.slice(0, 48)}…` : command;
+        toast.info(`正在打开「${host.name}」终端并执行命令`, { description: preview });
+      }
+    },
+    [sendToConnectedTerminal, openTerminal, sendCommandWhenReady],
   );
 
   // 页面卸载时释放全部会话
@@ -730,6 +870,72 @@ export function ConsoleShell() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [navigate, view, focusMode]);
 
+  /* ---------------- 右键菜单动作 ---------------- */
+  const hostMenuActions = React.useMemo<HostMenuActions>(
+    () => ({
+      onOpenTerminal: (host) => {
+        openTerminal(host);
+      },
+      onNewTerminalTab: (host) => {
+        openNewTerminalTab(host);
+      },
+      onOpenFiles: (host) => openFilesForHost(host.id),
+      onOpenSoftware: (host) => openSoftwareForHost(host),
+      onOpenBatch: (host) => {
+        setSelectedHostId(host.id);
+        setView("batch");
+        setMobileNavOpen(false);
+        toast.info("已打开批量执行", { description: `请勾选主机「${host.name}」后输入命令` });
+      },
+      onOpenAudit: (host) => openAuditForHost(host),
+      onTest: async (host) => {
+        await testHost(host);
+      },
+      onEdit: (host) => {
+        setMobileNavOpen(false);
+        setEditingHost(host);
+        setDialogOpen(true);
+      },
+      onDelete: (host) => {
+        setMobileNavOpen(false);
+        setDeleteTarget(host);
+      },
+      onRunForHost: (host, command, opts) => runForHost(host, command, opts),
+      sendToConnectedTerminal: (hostId, command) => sendToConnectedTerminal(hostId, command),
+      hasConnectedTerminal: (hostId) => stateRef.current.tabs.some((t) => t.hostId === hostId && t.client.state === "connected"),
+      onGoInstall: (host) => openSoftwareForHost(host, { hint: "请在软件中心安装 tmux" }),
+    }),
+    [openTerminal, openNewTerminalTab, openFilesForHost, openSoftwareForHost, openAuditForHost, testHost, runForHost, sendToConnectedTerminal],
+  );
+  const hostContextMenu = useHostContextMenu(hostMenuActions);
+
+  const terminalMenuActions = React.useMemo<TerminalMenuActions>(
+    () => ({
+      hosts,
+      onNewTab: openNewTerminalTab,
+      onActivateTab: (tabId) => {
+        setActiveTabId(tabId);
+        const t = stateRef.current.tabs.find((x) => x.tabId === tabId);
+        if (t) setSelectedHostId(t.hostId);
+      },
+      onDuplicateTab: duplicateTab,
+      onCloseTab: closeTab,
+      onCloseOtherTabs: (tabId) => {
+        const n = closeTabsWhere((t) => t.tabId !== tabId);
+        if (n > 0) toast.success(`已关闭 ${n} 个其他标签`);
+      },
+      onCloseDisconnectedTabs: () => {
+        const n = closeTabsWhere((t) => t.state === "disconnected" || t.state === "error");
+        if (n > 0) toast.success(`已关闭 ${n} 个已断开的标签`);
+        else toast.info("没有已断开的标签");
+      },
+      onOpenFiles: (host) => openFilesForHost(host.id),
+      onRunForHost: (host, command, opts) => runForHost(host, command, opts),
+      onGoInstall: (host) => openSoftwareForHost(host, { hint: "请在软件中心安装 tmux" }),
+    }),
+    [hosts, openNewTerminalTab, duplicateTab, closeTab, closeTabsWhere, openFilesForHost, runForHost, openSoftwareForHost],
+  );
+
   /* ---------------- 渲染 ---------------- */
   return (
     <TooltipProvider delayDuration={300}>
@@ -799,6 +1005,7 @@ export function ConsoleShell() {
                   setDialogOpen(true);
                 }}
                 onDelete={(h) => setDeleteTarget(h)}
+                onHostContextMenu={hostContextMenu}
                 onAdd={openNewHostDialog}
                 onRetry={() => void fetchHosts()}
                 onRefresh={() => {
@@ -906,6 +1113,7 @@ export function ConsoleShell() {
                     onDuplicateTab={duplicateTab}
                     onAddHost={openNewHostDialog}
                     onOpenFilesForTab={(tab) => openFilesForHost(tab.hostId)}
+                    menuActions={terminalMenuActions}
                   />
               </div>
 
@@ -1003,7 +1211,7 @@ export function ConsoleShell() {
               {/* 会话记录 */}
               {view === "audit" && (
                 <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-audit">
-                  <AuditPanel />
+                  <AuditPanel initialHostId={auditHostId ?? undefined} />
                 </div>
               )}
             </div>
@@ -1041,6 +1249,7 @@ export function ConsoleShell() {
                   setMobileNavOpen(false);
                   setDeleteTarget(h);
                 }}
+                onHostContextMenu={hostContextMenu}
                 onAdd={() => {
                   setMobileNavOpen(false);
                   openNewHostDialog();
@@ -1084,6 +1293,10 @@ export function ConsoleShell() {
           onNewHost={openNewHostDialog}
           onSendCommand={sendCommandToActive}
         />
+
+        {/* 自定义右键菜单宿主 + tmux 对话框宿主 */}
+        <ContextMenuHost />
+        <TmuxDialogHost />
 
         {/* Toast 通知 */}
         <Toaster

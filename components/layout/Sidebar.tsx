@@ -21,6 +21,8 @@ export interface SidebarProps {
   onTest: (host: HostPublic) => void;
   onEdit: (host: HostPublic) => void;
   onDelete: (host: HostPublic) => void;
+  /** 右键主机项：打开自定义主机右键菜单（由 ConsoleShell 提供，复用 HostContextMenu） */
+  onHostContextMenu?: (host: HostPublic, event: React.MouseEvent<HTMLElement>) => void;
   onAdd: () => void;
   onRetry: () => void;
   onRefresh: () => void;
@@ -41,6 +43,7 @@ export function Sidebar({
   onTest,
   onEdit,
   onDelete,
+  onHostContextMenu,
   onAdd,
   onRetry,
   onRefresh,
@@ -309,6 +312,12 @@ export function Sidebar({
                             tabIndex={0}
                             onClick={() => onSelectHost(h)}
                             onDoubleClick={() => onConnect(h)}
+                            onContextMenu={(e) => {
+                              if (!onHostContextMenu) return;
+                              e.preventDefault();
+                              e.stopPropagation();
+                              onHostContextMenu(h, e);
+                            }}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") onConnect(h);
                               else if (e.key === " ") {

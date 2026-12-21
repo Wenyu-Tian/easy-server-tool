@@ -25,6 +25,7 @@ import {
   PanelTop,
   PanelTopClose,
   PanelTopOpen,
+  PanelsTopLeft,
   Plug,
   PlugZap,
   Radio,
@@ -40,6 +41,16 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn, copyToClipboard, formatDuration } from "@/lib/utils";
+import { anchorBelow } from "@/components/common/ContextMenu";
+import {
+  countTerminalBufferLines,
+  extractTerminalBufferText,
+  openTerminalContextMenu,
+  openTmuxToolbarMenu,
+  useTerminalMenuActions,
+} from "@/components/context/TerminalContextMenu";
+import { useTmuxStatus } from "@/components/context/TmuxQuickActions";
+import type { Snippet } from "@/lib/types";
 import {
   SHORTCUT_FOCUS_MODE,
   setFocusMode,
@@ -58,8 +69,11 @@ import {
   openTerminalSettings,
   resolveFontFamily,
   resolveTerminalTheme,
+  updateTerminalAppearance,
   useTerminalAppearance,
   zoomTerminalFont,
+  TERMINAL_THEME_PRESETS,
+  type TerminalThemeId,
 } from "./TerminalAppearance";
 
 export interface TerminalPaneProps {
@@ -114,6 +128,12 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
   }, [active, visible]);
   const searchOpenRef = React.useRef(false);
   const copyTipTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collapsedToolbarRef = React.useRef<HTMLDivElement | null>(null);
+  const menuActions = useTerminalMenuActions();
+  const menuActionsRef = React.useRef(menuActions);
+  React.useEffect(() => {
+    menuActionsRef.current = menuActions;
+  }, [menuActions]);
 
   const [state, setState] = React.useState<ConnectionState>(client.state);
   const [error, setError] = React.useState<string | null>(client.lastError);
@@ -457,17 +477,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
       return true;
     });
 
-    // 右键：有选区时复制
-    const onContextMenu = (ev: MouseEvent) => {
-      if (!term.hasSelection()) return;
-      ev.preventDefault();
-      const sel = term.getSelection();
-      void copyToClipboard(sel).then((ok) => {
-        showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败");
-        term.clearSelection();
-      });
-    };
-    el.addEventListener("contextmenu", onContextMenu);
+    // 右键菜单由外层容器的 React onContextMenu 统一接管（阻止浏览器原生菜单并弹出自定义菜单）
 
     // 只读调试句柄（供端到端自动化读取终端缓冲区文本）
     (el as HTMLElement & { __nebulaTerm?: XTerm }).__nebulaTerm = term;
@@ -502,7 +512,6 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
       window.removeEventListener("nebula:term-copy", onCopyRequest);
       window.removeEventListener("nebula:term-find", onFindRequest);
       client.detach();
-      el.removeEventListener("contextmenu", onContextMenu);
       dataDisposable.dispose();
       selDisposable.dispose();
       searchDisposable.dispose();
@@ -653,24 +662,106 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
     return () => window.clearTimeout(id);
   }, [searchTerm, searchOpen, runSearch]);
 
-  const handleCopy = React.useCallback(async () => {
-    const term = termRef.current;
-    if (!term) return;
-    if (term.hasSelection()) {
-      const sel = term.getSelection();
+  const copySelectionText = React.useCallback(
+    async (sel: string) => {
+      if (!sel) return;
       const ok = await copyToClipboard(sel);
       showCopyTip(ok ? `已复制 ${sel.length} 个字符到剪贴板` : "复制失败，请手动复制");
       if (ok) {
-        term.clearSelection();
+        termRef.current?.clearSelection();
         toast.success("已复制选中内容到剪贴板", { description: `${sel.length} 个字符` });
       } else {
         toast.error("复制失败，请手动复制");
       }
+    },
+    [showCopyTip],
+  );
+
+  const handleCopy = React.useCallback(async () => {
+    const term = termRef.current;
+    if (!term) return;
+    if (term.hasSelection()) {
+      await copySelectionText(term.getSelection());
     } else {
       showCopyTip("请先在终端中拖选要复制的文本（或按 Ctrl+Shift+C）");
       toast.info("尚未选中任何文本", { description: "拖动鼠标选中终端文本后，按 Ctrl+Shift+C、右键或点击复制按钮。" });
     }
+  }, [copySelectionText, showCopyTip]);
+
+  const handleCopyBuffer = React.useCallback(async () => {
+    const term = termRef.current;
+    const text = extractTerminalBufferText(term, "all");
+    if (!text) {
+      toast.info("终端暂无输出可复制");
+      return;
+    }
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      const lines = text.split("\n").length;
+      showCopyTip(`已复制全部输出（${text.length} 字符）`);
+      toast.success("已复制终端输出", { description: `${lines} 行 · ${text.length} 个字符` });
+    } else {
+      toast.error("复制失败，请手动复制");
+    }
   }, [showCopyTip]);
+
+  const handleScrollToBottom = React.useCallback(() => {
+    const term = termRef.current;
+    if (!term) return;
+    term.scrollToBottom();
+    term.focus();
+    showCopyTip("已滚动到底部");
+  }, [showCopyTip]);
+
+  const handleSelectTheme = React.useCallback((theme: TerminalThemeId) => {
+    updateTerminalAppearance({ theme });
+    const preset = TERMINAL_THEME_PRESETS.find((p) => p.id === theme);
+    toast.success("已切换终端主题", { description: preset?.name || theme });
+  }, []);
+
+  const handleSendSnippet = React.useCallback(
+    (snippet: Snippet) => {
+      if (client.state !== "connected") {
+        toast.warning("会话未连接，无法发送快捷命令");
+        return;
+      }
+      client.sendCommand(snippet.command, snippet.appendEnter !== false);
+      termRef.current?.focus();
+      toast.success(`已发送快捷命令「${snippet.name}」`, { description: snippet.command });
+    },
+    [client],
+  );
+
+  const tmuxStatus = useTmuxStatus(host.id, state === "connected");
+  const tmuxInstalled = Boolean(tmuxStatus?.installed);
+
+  const openToolbarTmuxMenu = React.useCallback(
+    (anchor: { x: number; y: number }, target?: HTMLElement | null) => {
+      openTmuxToolbarMenu({
+        x: anchor.x,
+        y: anchor.y,
+        target: target ?? null,
+        host: { id: host.id, name: host.name },
+        state: client.state,
+        actions: menuActionsRef.current ?? null,
+        onSendCommand: (command, appendEnter) => {
+          client.sendCommand(command, appendEnter);
+          termRef.current?.focus();
+        },
+      });
+    },
+    [client, host.id, host.name],
+  );
+
+  const handleTmuxButtonClick = React.useCallback(
+    (ev: React.MouseEvent<HTMLElement>) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const el = ev.currentTarget as HTMLElement;
+      openToolbarTmuxMenu(anchorBelow(el, { x: ev.clientX, y: ev.clientY }), el);
+    },
+    [openToolbarTmuxMenu],
+  );
 
   const handlePaste = React.useCallback(async () => {
     if (state !== "connected") {
@@ -701,6 +792,67 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
     client.disconnect();
     toast.info("已断开终端连接");
   }, [client]);
+
+  const handleTerminalContextMenu = React.useCallback(
+    (ev: React.MouseEvent<HTMLElement>) => {
+      const targetEl = ev.target as HTMLElement | null;
+      // xterm 内部隐藏 textarea 上的右键同样走自定义菜单；仅对搜索框等界面输入控件保留原生菜单
+      const inXterm = Boolean(targetEl && targetEl.closest && targetEl.closest(".xterm"));
+      if (!inXterm && targetEl && targetEl.closest && targetEl.closest("input, textarea, [data-ctx-native='true']")) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const term = termRef.current;
+      const selection = term && term.hasSelection() ? term.getSelection() : "";
+      openTerminalContextMenu({
+        x: ev.clientX,
+        y: ev.clientY,
+        target: (ev.currentTarget as HTMLElement) || null,
+        host: { id: host.id, name: host.name },
+        tabId: client.tabId,
+        state: client.state,
+        selection,
+        appearanceTheme: appearance.theme,
+        bufferLines: countTerminalBufferLines(term),
+        actions: menuActionsRef.current ?? null,
+        onCopySelection: (sel) => void copySelectionText(sel),
+        onCopyBuffer: () => void handleCopyBuffer(),
+        onPaste: () => void handlePaste(),
+        onSearch: openSearch,
+        onClear: handleClear,
+        onReconnect: handleReconnect,
+        onDisconnect: handleDisconnect,
+        onScrollToBottom: handleScrollToBottom,
+        onOpenAppearance: openTerminalSettings,
+        onSelectTheme: handleSelectTheme,
+        onSendCommand: (command, appendEnter) => {
+          client.sendCommand(command, appendEnter);
+          termRef.current?.focus();
+        },
+        onSendSnippet: handleSendSnippet,
+        onDuplicate,
+        onClose,
+      });
+    },
+    [
+      client,
+      host.id,
+      host.name,
+      appearance.theme,
+      copySelectionText,
+      handleCopyBuffer,
+      handlePaste,
+      openSearch,
+      handleClear,
+      handleReconnect,
+      handleDisconnect,
+      handleScrollToBottom,
+      handleSelectTheme,
+      handleSendSnippet,
+      onDuplicate,
+      onClose,
+    ],
+  );
+
 
   const liveDot =
     state === "connected" ? "status-online" : state === "connecting" ? "status-connecting" : state === "error" || state === "disconnected" ? "status-offline" : "status-unknown";
@@ -741,6 +893,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
               : "max-h-40 min-h-[54px] flex-wrap px-4 py-2.5",
         )}
         data-testid={`terminal-header-${client.tabId}`}
+        onContextMenu={handleTerminalContextMenu}
         data-collapsed={headerCollapsed ? "true" : "false"}
         data-mode={headerMode}
         aria-hidden={headerCollapsed || undefined}
@@ -851,6 +1004,24 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom">复制选中文本 (Ctrl+Shift+C / 右键)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleTmuxButtonClick}
+                data-testid="btn-term-tmux"
+                data-tmux-installed={tmuxInstalled ? "true" : "false"}
+                title={tmuxInstalled ? `tmux 快捷操作（${tmuxStatus?.version || "已安装"}）` : "tmux 快捷操作"}
+                aria-label={headerCompact ? "tmux 快捷操作" : undefined}
+                className={cn(headerActionClass, tmuxInstalled ? "text-emerald-300 hover:text-emerald-100" : "text-slate-300")}
+              >
+                <PanelsTopLeft className="size-3.5" />
+                <span className={searchLabelClass}>tmux</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{tmuxInstalled ? `tmux 快捷操作（${tmuxStatus?.version || "已安装"}）` : "tmux 快捷操作"}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -995,6 +1166,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
           focusMode && "rounded-none",
         )}
         data-testid={`terminal-shell-${client.tabId}`}
+        onContextMenu={handleTerminalContextMenu}
         data-terminal-theme={appearance.theme}
         style={{
           backgroundColor: activeTheme.background,
@@ -1038,6 +1210,7 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
         {/* 头部栏折叠态：终端右上角悬浮展开把手（带连接状态点 + 操作菜单） */}
         {headerCollapsed && !focusMode && isActiveTab && (
           <div
+            ref={collapsedToolbarRef}
             className="terminal-collapsed-toolbar absolute right-2.5 top-1.5 z-[6] flex items-center gap-1 rounded-full border border-[rgba(148,178,255,0.16)] bg-[#0a1122]/80 p-0.5 shadow-lg backdrop-blur-md"
             data-testid="terminal-collapsed-toolbar"
             onMouseDown={(e) => e.stopPropagation()}
@@ -1096,6 +1269,19 @@ export function TerminalPane({ client, host, active, visible = true, focusMode =
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={openTerminalSettings} className="gap-2">
                   <Palette className="size-3.5" /> 终端外观设置
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => {
+                    const rect = collapsedToolbarRef.current?.getBoundingClientRect();
+                    openToolbarTmuxMenu(
+                      rect ? { x: Math.round(rect.left), y: Math.round(rect.bottom + 4) } : { x: 16, y: 16 },
+                      collapsedToolbarRef.current,
+                    );
+                  }}
+                  data-testid="btn-term-tmux-collapsed"
+                  className="gap-2"
+                >
+                  <PanelsTopLeft className="size-3.5" /> tmux 快捷操作
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => setHeaderMode("compact")} className="gap-2">

@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-21T03:09:33.255Z",
+  "baseUrl": "http://127.0.0.1:3187",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 28,
+    "passed": 28,
+    "failed": 0,
+    "screenshots": 11,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "侧栏主机项右键打开自定义主机菜单（阻止原生菜单）",
+      "status": "passed",
+      "detail": "菜单 205×508，首个可用项已聚焦（ctx-host-open-terminal）"
+    },
+    {
+      "name": "主机菜单 tmux 分组异步检测完成：显示版本与会话列表",
+      "status": "passed",
+      "detail": "tmux · 3.2a · 会话 nebula-host1（1 窗口 · 已分离）"
+    },
+    {
+      "name": "主机菜单 tmux 会话子菜单：hover 展开 attach / 重命名 / kill；Esc 逐级关闭",
+      "status": "passed",
+      "detail": "子菜单 attach / 重命名 / kill 齐备；Esc 逐级关闭并归还焦点（host-item-connect-host_0b63a91fd1bf4fa6）"
+    },
+    {
+      "name": "主机菜单「复制 SSH 命令」写入剪贴板并关闭菜单",
+      "status": "passed",
+      "detail": "ssh -p 22 ubuntu@127.0.0.1"
+    },
+    {
+      "name": "主机菜单「打开终端（新标签）」：新建终端标签并连接就绪",
+      "status": "passed",
+      "detail": "终端已连接（terminal-pane-tab_00mpt1ly）"
+    },
+    {
+      "name": "终端输出文本并选中，为右键菜单做准备",
+      "status": "passed",
+      "detail": "已选中 19 字符（row 33）"
+    },
+    {
+      "name": "终端区域右键显示自定义终端菜单（剪贴板 / 终端 / 外观 / 标签 / tmux / 快捷命令）",
+      "status": "passed",
+      "detail": "菜单 284×824 @ (637,9)，剪贴板/终端/外观/快捷命令/标签/tmux 齐全"
+    },
+    {
+      "name": "终端菜单「复制选中」：剪贴板为选中文本并提示",
+      "status": "passed",
+      "detail": "NEBULA_CONTEXT_TEST"
+    },
+    {
+      "name": "无选区右键：复制选中禁用并显示「无选区」（不再自动复制）",
+      "status": "passed",
+      "detail": "无选区时不自动复制，菜单项禁用"
+    },
+    {
+      "name": "终端菜单「复制全部输出」：提取缓冲区文本（过滤空行）",
+      "status": "passed",
+      "detail": "25 行，含 NEBULA_CONTEXT_TEST"
+    },
+    {
+      "name": "终端菜单快捷主题子菜单：切换 matrix → 还原 nebula",
+      "status": "passed",
+      "detail": "matrix → nebula"
+    },
+    {
+      "name": "终端菜单键盘导航与 Esc 关闭",
+      "status": "passed",
+      "detail": "ctx-term-paste → ctx-term-copy-buffer → ctx-tmux-quickops，Esc 关闭"
+    },
+    {
+      "name": "终端右键 → 新建 tmux 会话对话框（校验 + 截图）",
+      "status": "passed",
+      "detail": "非法名称已拦截（会话名称无效：仅允许字母、数字、下划…），已填入 nebula-ui-1"
+    },
+    {
+      "name": "点击创建：向终端发送 tmux new-session 并进入 tmux 会话",
+      "status": "passed",
+      "detail": "nebula-ui-1: windows=1, attached=1"
+    },
+    {
+      "name": "工具栏 btn-term-tmux 高亮并打开 tmux 菜单（会话 / 新建 / 快捷操作）",
+      "status": "passed",
+      "detail": "tmux 菜单 241×516，会话 nebula-ui-1 显示已连接"
+    },
+    {
+      "name": "tmux 快捷操作：水平分屏 tmux split-window -h",
+      "status": "passed",
+      "detail": "panes=2"
+    },
+    {
+      "name": "tmux 快捷操作：新窗口 + 下一窗口/上一窗口",
+      "status": "passed",
+      "detail": "windows=2 · 活动窗口 1 → 0"
+    },
+    {
+      "name": "tmux 快捷操作：detach 脱离后回到 shell",
+      "status": "passed",
+      "detail": "会话保留（attached=0），终端已回到 shell"
+    },
+    {
+      "name": "终端右键「新标签页」子菜单：新建第二个标签",
+      "status": "passed",
+      "detail": "标签数=2"
+    },
+    {
+      "name": "标签右键菜单（激活 / 复制 / 断开 / 重连 / 复制 SSH / 文件管理 / tmux / 关闭）",
+      "status": "passed",
+      "detail": "标签菜单 231×478，tmux 会话 nebula-ui-1 可见"
+    },
+    {
+      "name": "标签菜单：复制 SSH 命令 + 切回第一个标签 + 关闭其他标签",
+      "status": "passed",
+      "detail": "复制 SSH 命令成功；标签 2 → 1"
+    },
+    {
+      "name": "mock /api/tmux/session installed:false：显示未安装引导项",
+      "status": "passed",
+      "detail": "tmux · 未安装 · 未检测到 tmux · 去软件中心安装\n一键安装"
+    },
+    {
+      "name": "恢复 fetch；点击引导项跳转软件中心并选中该主机",
+      "status": "passed",
+      "detail": "视图切换为 software（主机 右键菜单测试主机 已选中）"
+    },
+    {
+      "name": "主机右键菜单：结束 tmux 会话（确认框 + POST /api/tmux/kill）",
+      "status": "passed",
+      "detail": "nebula-host1 已结束（确认框 + API）"
+    },
+    {
+      "name": "窄屏 390×844：移动端抽屉主机项右键菜单自动翻转/钳制在视口内",
+      "status": "passed",
+      "detail": "390×844 菜单 223×569 @ (69,32)"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-host-context-menu.png",
+    "02-host-context-tmux.png",
+    "03-terminal-context-menu.png",
+    "04-tmux-new-session-dialog.png",
+    "05-tmux-menu-with-sessions.png",
+    "06-tmux-split.png",
+    "07-tmux-window.png",
+    "08-tmux-detached.png",
+    "09-tab-context-menu.png",
+    "10-tmux-not-installed.png",
+    "11-mobile-context-menu.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

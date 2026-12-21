@@ -40,6 +40,8 @@ export interface HostCardProps {
   onTest: (host: HostPublic) => void;
   onEdit: (host: HostPublic) => void;
   onDelete: (host: HostPublic) => void;
+  /** 右键主机卡片：打开自定义主机右键菜单（与侧栏主机项复用同一 HostContextMenu 动作） */
+  onContextMenu?: (host: HostPublic, event: React.MouseEvent<HTMLElement>) => void;
 }
 
 const STATUS_TEXT: Record<string, string> = {
@@ -48,7 +50,7 @@ const STATUS_TEXT: Record<string, string> = {
   unknown: "未检测",
 };
 
-export function HostCard({ host, testing, onConnect, onFiles, onTest, onEdit, onDelete }: HostCardProps) {
+export function HostCard({ host, testing, onConnect, onFiles, onTest, onEdit, onDelete, onContextMenu }: HostCardProps) {
   const status = host.lastStatus || "unknown";
   const statusDot = status === "online" ? "status-online" : status === "offline" ? "status-offline" : "status-unknown";
   const statusBadge = status === "online" ? "success" : status === "offline" ? "destructive" : "secondary";
@@ -64,6 +66,12 @@ export function HostCard({ host, testing, onConnect, onFiles, onTest, onEdit, on
       className="glass-panel glow-border group relative flex flex-col overflow-hidden rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_50px_-24px_rgba(34,211,238,0.45)] animate-fade-up"
       data-testid={`host-card-${host.id}`}
       data-host-id={host.id}
+      onContextMenu={(e) => {
+        if (!onContextMenu) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onContextMenu(host, e);
+      }}
     >
       {/* 顶部色条光效 */}
       <div

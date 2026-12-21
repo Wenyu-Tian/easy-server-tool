@@ -32,6 +32,11 @@ import { SessionClient, type ConnectionState, type SessionMeta } from "./session
 import { TerminalPane } from "./TerminalPane";
 import { openTerminalSettings } from "./TerminalAppearance";
 import {
+  TerminalMenuProvider,
+  openTabContextMenu,
+  type TerminalMenuActions,
+} from "@/components/context/TerminalContextMenu";
+import {
   SHORTCUT_FOCUS_MODE,
   SHORTCUT_TOGGLE_SIDEBAR,
   toggleSidebarCollapsed,
@@ -65,6 +70,8 @@ export interface TerminalWorkspaceProps {
   onDuplicateTab: (tabId: string) => void;
   onAddHost: () => void;
   onOpenFilesForTab: (tab: TerminalTab) => void;
+  /** 终端/标签右键菜单需要的外部动作（ConsoleShell 注入）；缺省时仅提供基础菜单项 */
+  menuActions?: TerminalMenuActions | null;
 }
 
 function tabDotClass(state: ConnectionState): string {
@@ -95,10 +102,26 @@ export function TerminalWorkspace({
   onDuplicateTab,
   onAddHost,
   onOpenFilesForTab,
+  menuActions = null,
 }: TerminalWorkspaceProps) {
   const activeTab = tabs.find((t) => t.tabId === activeTabId) || tabs[0] || null;
   const { layout } = useTerminalLayout();
   const tabBarCollapsed = layout.tabBarCollapsed;
+
+  const handleTabContextMenu = React.useCallback(
+    (tab: TerminalTab, e: React.MouseEvent<HTMLElement>) => {
+      openTabContextMenu(tab, e, {
+        actions: menuActions ?? null,
+        isActive: tab.tabId === activeTabId,
+        onActivateTab,
+        onDuplicateTab,
+        onCloseTab,
+        onOpenFilesForTab,
+        onActivateForTmux: onActivateTab,
+      });
+    },
+    [menuActions, activeTabId, onActivateTab, onDuplicateTab, onCloseTab, onOpenFilesForTab],
+  );
 
   // 标签页横向滚动：激活标签滚入视野
   const tabStripRef = React.useRef<HTMLDivElement | null>(null);
@@ -195,6 +218,7 @@ export function TerminalWorkspace({
   const activeSid = activeTab ? activeTab.sessionId || activeTab.tabId : "";
 
   return (
+    <TerminalMenuProvider value={menuActions ?? null}>
     <div
       className={cn("flex h-full min-h-0 flex-col gap-2.5 transition-[gap] duration-200 ease-out", focusMode && "gap-0")}
       data-testid="terminal-workspace"
@@ -223,7 +247,10 @@ export function TerminalWorkspace({
                   type="button"
                   data-testid="tabbar-collapsed-switcher"
                   aria-label={`切换标签（当前 ${activeTab?.host.name || ""}，共 ${tabs.length} 个）`}
-                  title="点击切换标签"
+                  title="点击切换标签（右键打开标签菜单）"
+                  onContextMenu={(e) => {
+                    if (activeTab) handleTabContextMenu(activeTab, e);
+                  }}
                   className="group flex h-6 min-w-0 max-w-[240px] items-center gap-1.5 rounded-md border border-cyan-400/35 bg-gradient-to-b from-cyan-400/15 to-violet-400/[0.07] px-2 text-[11px] font-medium text-slate-50 transition-colors hover:border-cyan-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
                 >
                   {activeTab && (
@@ -302,6 +329,7 @@ export function TerminalWorkspace({
                   data-tab-id={tab.tabId}
                   data-testid={`terminal-tab-${sid}`}
                   onClick={() => onActivateTab(tab.tabId)}
+                  onContextMenu={(e) => handleTabContextMenu(tab, e)}
                   onAuxClick={(e) => {
                     if (e.button === 1) {
                       e.preventDefault();
@@ -511,6 +539,7 @@ export function TerminalWorkspace({
         ))}
       </div>
     </div>
+    </TerminalMenuProvider>
   );
 }
 

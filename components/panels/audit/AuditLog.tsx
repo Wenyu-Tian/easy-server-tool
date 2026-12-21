@@ -53,6 +53,8 @@ import { cn, formatDateTime, formatRelativeTime } from "@/lib/utils";
 export interface AuditLogProps {
   /** 是否显示面板标题区 */
   showHeader?: boolean;
+  /** 预筛选指定主机（从主机右键菜单「查看会话记录」跳转时传入） */
+  initialHostId?: string;
   /** 页面大小（每次加载条数） */
   pageSize?: number;
   /** 是否在挂载时自动刷新 */
@@ -117,7 +119,7 @@ function metaEntries(meta?: Record<string, unknown>): { key: string; value: stri
   return out;
 }
 
-export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true }: AuditLogProps = {}) {
+export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true, initialHostId }: AuditLogProps = {}) {
   const [events, setEvents] = React.useState<AuditEvent[]>([]);
   const [total, setTotal] = React.useState(0);
   const [totalAll, setTotalAll] = React.useState(0);
@@ -131,7 +133,7 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
   const [updatedAt, setUpdatedAt] = React.useState<number | null>(null);
 
   const [typeFilter, setTypeFilter] = React.useState<string>("all");
-  const [hostFilter, setHostFilter] = React.useState<string>("all");
+  const [hostFilter, setHostFilter] = React.useState<string>(() => (initialHostId ? initialHostId : "all"));
   const [query, setQuery] = React.useState("");
   const [debouncedQuery, setDebouncedQuery] = React.useState("");
   const [hosts, setHosts] = React.useState<HostPublic[]>([]);
@@ -263,6 +265,11 @@ export function AuditLog({ showHeader = true, pageSize = 30, autoRefresh = true 
     }
     return [...map.entries()].map(([id, name]) => ({ id, name }));
   }, [hosts, events]);
+
+  // 外部传入 initialHostId（例如右键菜单「查看会话记录」）变化时同步筛选
+  React.useEffect(() => {
+    if (initialHostId) setHostFilter(initialHostId);
+  }, [initialHostId]);
 
   // 若当前筛选的主机被删除而消失，退回“全部主机”
   React.useEffect(() => {
