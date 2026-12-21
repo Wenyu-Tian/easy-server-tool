@@ -77,6 +77,61 @@ func TestRedactAuditTextPatterns(t *testing.T) {
 	}
 }
 
+func TestRedactAuditTextTokensAndKeys(t *testing.T) {
+	// Well-known token formats must be scrubbed from free-form text.
+	tokens := []string{
+		"sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUV",
+		"sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+		"ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+		"github_pat_11ABCDEFG_abcdefghijklmnopqrstuvwxyz",
+		"xoxb-1234567890-abcdefghij",
+		"nb_0123456789abcdef0123456789abcdef",
+		"wy_abcdefghijklmnopqrstuvwxyz012345",
+		"Bearer abcdefghijklmnopqrstuvwxyz.123",
+	}
+	for _, tok := range tokens {
+		out := RedactAuditText("log: " + tok + " end")
+		if strings.Contains(out, tok) {
+			t.Errorf("RedactAuditText leaked %q in %q", tok, out)
+		}
+		if !strings.Contains(out, "***") {
+			t.Errorf("RedactAuditText(%q) = %q, want masked", tok, out)
+		}
+	}
+	// Inline key=value forms for new key names.
+	for _, in := range []string{"apikey=supersecret", "api_key: supersecret", "private_key=supersecret", "authorization: supersecret"} {
+		out := RedactAuditText(in)
+		if strings.Contains(out, "supersecret") {
+			t.Errorf("RedactAuditText(%q) = %q still leaked", in, out)
+		}
+	}
+	// URL userinfo credentials must be masked while preserving the host.
+	if got := RedactAuditText("postgres://user:pass123@db.local/app"); strings.Contains(got, "pass123") {
+		t.Errorf("url userinfo leaked: %q", got)
+	}
+	// Meta keys for the new secret-bearing names.
+	meta := map[string]any{
+		"key":            "k-secret",
+		"signing_key":    "sk-secret",
+		"workerToken":    "wt_x",
+		"worker_token":   "wt_y",
+		"secretValue":    "sv",
+		"session_cookie": "sc",
+		"privateKey":     "pk",
+		"policyKey":      "wenyu.security",
+		"action":         "needs.answer",
+	}
+	out := RedactAuditMeta(meta)
+	for _, k := range []string{"key", "signing_key", "workerToken", "worker_token", "secretValue", "session_cookie", "privateKey"} {
+		if out[k] != "***" {
+			t.Errorf("meta key %q = %v, want ***", k, out[k])
+		}
+	}
+	if out["policyKey"] != "wenyu.security" || out["action"] != "needs.answer" {
+		t.Errorf("non-secret keys altered: %v", out)
+	}
+}
+
 func TestAppendAuditRedactsBeforeStore(t *testing.T) {
 	dir := t.TempDir()
 	st, err := Open(dir)

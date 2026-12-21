@@ -10,7 +10,8 @@ import (
 var SensitiveMetaKeyParts = []string{
 	"password", "secret", "privatekey", "private_key", "passphrase",
 	"token", "authorization", "credential", "apikey", "api_key", "accesskey",
-	"sessionkey", "encryptionkey",
+	"sessionkey", "encryptionkey", "workertoken", "worker_token",
+	"secretvalue", "private_token", "session_cookie",
 }
 
 // IsSensitiveAuditKey reports whether an audit meta key should be redacted.
@@ -25,6 +26,11 @@ func IsSensitiveAuditKey(key string) bool {
 		if strings.Contains(k, part) {
 			return true
 		}
+	}
+	// Bare ("key") or qualified ("signing_key") key names. Avoid matching
+	// policyKey-like identifiers which are not secret material.
+	if k == "key" || strings.HasSuffix(k, "_key") {
+		return true
 	}
 	return false
 }
@@ -63,9 +69,21 @@ func redactAuditValue(v any) any {
 
 var (
 	pemPrivateKeyRe = regexp.MustCompile(`(?s)-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----`)
-	kvSecretRe      = regexp.MustCompile(`(?i)\b(password|passphrase|pass|pwd|secret|secret[_-]?access[_-]?key|access[_-]?token|token)\b(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)`)
+	kvSecretRe      = regexp.MustCompile(`(?i)\b(password|passphrase|pass|pwd|secret|secret[_-]?access[_-]?key|access[_-]?token|token|apikey|api_key|private_key|authorization)\b(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)`)
 	// aws-like access key ids: AKIA + 16 uppercase alphanumerics
 	awsKeyIDRe = regexp.MustCompile(`\b(AKIA|ASIA)[0-9A-Z]{16}\b`)
+	// Well-known token formats embedded in free-form text.
+	tokenPatterns = []*regexp.Regexp{
+		regexp.MustCompile(`sk-ant-[A-Za-z0-9_-]{16,}`),
+		regexp.MustCompile(`sk-[A-Za-z0-9_-]{20,}`),
+		regexp.MustCompile(`gh[pousr]_[A-Za-z0-9]{20,}`),
+		regexp.MustCompile(`github_pat_[A-Za-z0-9_]{20,}`),
+		regexp.MustCompile(`xox[baprs]-[A-Za-z0-9-]{10,}`),
+		regexp.MustCompile(`nb_[0-9a-f]{32,}`),
+		regexp.MustCompile(`\b(?:wt|wy)_[A-Za-z0-9_-]{20,}`),
+		regexp.MustCompile(`(?i)bearer\s+[A-Za-z0-9._~+/-]{16,}=*`),
+	}
+	urlUserinfoRe = regexp.MustCompile(`://[^/\s:@]+:[^/\s@]+@`)
 )
 
 // redactAuditMessage removes PEM private key blocks and inline secret values
@@ -81,6 +99,12 @@ func redactAuditMessage(s string) string {
 	out = kvSecretRe.ReplaceAllString(out, "${1}${2}***")
 	if strings.Contains(out, "AKIA") || strings.Contains(out, "ASIA") {
 		out = awsKeyIDRe.ReplaceAllString(out, "***")
+	}
+	for _, re := range tokenPatterns {
+		out = re.ReplaceAllString(out, "***")
+	}
+	if strings.Contains(out, "://") && strings.Contains(out, "@") {
+		out = urlUserinfoRe.ReplaceAllString(out, "://***@")
 	}
 	return out
 }
