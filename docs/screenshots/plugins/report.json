@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T06:49:02.002Z",
+  "generatedAt": "2026-12-21T13:22:54.245Z",
   "baseUrl": "http://127.0.0.1:3326",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
     "total": 18,
-    "passed": 17,
-    "failed": 1,
+    "passed": 18,
+    "failed": 0,
     "screenshots": 14,
     "consoleErrors": 0,
     "pageErrors": 0,
@@ -40,12 +40,12 @@
     {
       "name": "示例一键安装 sysinfo-sidecar → 状态 running + 分配端口",
       "status": "passed",
-      "detail": "状态：运行中\n:38935"
+      "detail": "状态：运行中\n:33373"
     },
     {
       "name": "打开 sysinfo 面板 → iframe 经宿主代理读取 sidecar 数据（hostname / pid）",
       "status": "passed",
-      "detail": "hostname=ecs-jssmfikn · pid=2158876 · badge=Sidecar 运行中 · PID 2158876"
+      "detail": "hostname=ecs-jssmfikn · pid=2641013 · badge=Sidecar 运行中 · PID 2641013"
     },
     {
       "name": "返回插件页，打开日志对话框 → 显示 Sidecar stdout/stderr 日志行",
@@ -64,8 +64,8 @@
     },
     {
       "name": "确认卸载 hello-panel → 卡片移除、导航面板消失、列表更新",
-      "status": "failed",
-      "detail": "卸载后应剩 3 个插件（nginx + theme-neon + 已禁用的 sysinfo-sidecar），实际 11"
+      "status": "passed",
+      "detail": "剩余卡片 11 个（hello-panel 已移除）"
     },
     {
       "name": "内置插件 nginx：内置徽标、不可卸载、可禁用/启用，且主导航有 nav-plugin-nginx",

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T13:19:06.649Z",
-  "finishedAt": "2026-12-21T13:19:06.649Z",
+  "generatedAt": "2026-12-21T13:21:38.921Z",
+  "finishedAt": "2026-12-21T13:21:38.921Z",
   "baseUrl": "http://127.0.0.1:3430",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "summary": {
@@ -31,7 +31,7 @@
     {
       "name": "新建 Bot「小文」（agent=shell）→ bot-row-* 出现且主聊天自动选中",
       "status": "passed",
-      "detail": "botId=bot_8a6a6ee17503f915 · agent=child-button · 行文案=🤖 小文 暂无消息 刚刚"
+      "detail": "botId=bot_fe6c199a9a35760a · agent=child-button · 行文案=🤖 小文 暂无消息 刚刚"
     },
     {
       "name": "仅聊天模式发送「你好，介绍一下你能做什么」→ 用户消息出现",
@@ -41,7 +41,7 @@
     {
       "name": "自动分派 `echo hello-wenyu` → ≤15s 出现 shell 结果消息",
       "status": "passed",
-      "detail": "模式=点击切换 → 自动分派；结果消息 2 条，含：结果21:18运行完成：完成 1/1 ## 运行完成：echo hello-wenyu - ✓ echo hello-wenyu：hello-wenyu 结果2"
+      "detail": "模式=点击切换 → 自动分派；结果消息 2 条，含：结果21:20运行完成：完成 1/1 ## 运行完成：echo hello-wenyu - ✓ echo hello-wenyu：hello-wenyu 结果2"
     },
     {
       "name": "发送 `@parallel 2 echo task-one` → Needs 卡片 + Bot 徽标 + 顶栏铃铛 ≥1",
@@ -61,17 +61,17 @@
     {
       "name": "Items API 创建 gate need（确认发布?）→ Needs 视图刷新显示 → 回答 → 已解决",
       "status": "passed",
-      "detail": "item=item_327fed3f67709c38；回答方式=answer-input；剩余卡片=0"
+      "detail": "item=item_2bc8c352b34b3d2a；回答方式=answer-input；剩余卡片=0"
     },
     {
       "name": "新建项目「terminal-console / TC」→ bot-project-* 出现",
       "status": "passed",
-      "detail": "projectId=prj_173b92b5bfef9fee · abbr=TC"
+      "detail": "projectId=prj_3981c5c95ee53922 · abbr=TC"
     },
     {
       "name": "新建工作区「main」与「failing」→ bot-project-ws-* 出现",
       "status": "passed",
-      "detail": "mainWs=ws_156b2866a020ab6b(ui/host=combobox) · failWs=ws_94f77703cf6b2fbf(ui/host=combobox)"
+      "detail": "mainWs=ws_177ae8ab2a441b82(ui/host=combobox) · failWs=ws_46a3b84aaa4f15e6(ui/host=combobox)"
     },
     {
       "name": "DELETE 工作区带 simulateError → bot-ws-error-*「删除失败」（data-code=delete_failed）",
@@ -81,7 +81,7 @@
     {
       "name": "点击错误行 → bot-error-dialog 可见；点击重试删除 → 错误行消失",
       "status": "passed",
-      "detail": "弹窗：工作区操作失败 failing DELETE_FAILED 删除失败 删除失败：工作区目录不存在或无法移除 发生时间：2026-12-21T13:18:44.6；重试后错误行消失"
+      "detail": "弹窗：工作区操作失败 failing DELETE_FAILED 删除失败 删除失败：工作区目录不存在或无法移除 发生时间：2026-12-21T13:21:17.0；重试后错误行消失"
     },
     {
       "name": "点击 bot-ws-main → workspace-view 可见并显示路径/分支",
