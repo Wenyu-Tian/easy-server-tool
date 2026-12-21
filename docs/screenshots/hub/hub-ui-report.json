@@ -11,7 +11,7 @@
     {
       "name": "功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）",
       "status": "passed",
-      "detail": "卡片 20 张 · 快捷项 5 个 + 更多下拉 · 常用 常用（可固定 / 拖拽排序） 仪表盘 终端 文件管理 软件中心 Nginx"
+      "detail": "卡片 21 张 · 快捷项 5 个 + 更多下拉 · 常用 常用（可固定 / 拖拽排序） 仪表盘 终端 文件管理 软件中心 Nginx"
     },
     {
       "name": "分类 chips 切换：hub-category-web 仅显示 Web 服务分区",
@@ -51,7 +51,7 @@
     {
       "name": "自定义布局：隐藏卡片、固定卡片、按钮+拖拽排序 → 刷新后配置保留",
       "status": "passed",
-      "detail": "隐藏 batch · 固定 audit · core 顺序 4→4 · hosts 拖拽 snippets 1→0"
+      "detail": "隐藏 batch · 固定 audit · core 顺序 5→5 · hosts 拖拽 snippets 1→0"
     },
     {
       "name": "刷新后自定义配置保留（隐藏 batch、固定 audit、排序生效）",
@@ -71,12 +71,12 @@
     {
       "name": "命令面板 Ctrl+K：页面导航包含功能大全与插件面板，可跳转",
       "status": "passed",
-      "detail": "页面导航 21 条 · Docker 面板经命令面板跳转成功"
+      "detail": "页面导航 22 条 · Docker 面板经命令面板跳转成功"
     },
     {
       "name": "窄屏 390×844：Hub 2 列网格、无横向溢出",
       "status": "passed",
-      "detail": "2 列 4 张 / 2 行 · overflow=0px"
+      "detail": "2 列 5 张 / 3 行 · overflow=0px"
     },
     {
       "name": "无 console error",
@@ -111,5 +111,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "failedRequests": [],
-  "finishedAt": "2026-12-21T14:50:03.961Z"
+  "finishedAt": "2026-12-21T17:25:41.309Z"
 }

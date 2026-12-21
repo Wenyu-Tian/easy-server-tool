@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T17:21:30.415Z",
-  "finishedAt": "2026-12-21T17:21:30.415Z",
+  "generatedAt": "2026-12-21T17:31:30.786Z",
+  "finishedAt": "2026-12-21T17:31:30.786Z",
   "baseUrl": "http://127.0.0.1:3431",
   "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
   "fakeMode": true,
@@ -122,7 +122,7 @@
     {
       "name": "告警：创建/确认一条告警（API ack）并在 UI 打开告警入口（如存在）",
       "status": "passed",
-      "detail": "alerts=4 ack=alr_ae466d7dc657dfac"
+      "detail": "alerts=4 ack=alr_13dd263f49e3aef3"
     },
     {
       "name": "页签保持：切到 ssh 页签后刷新进入 25 测试前的准备",
