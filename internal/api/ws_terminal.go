@@ -39,7 +39,20 @@ var hostIDRe = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
 var termUpgrader = websocket.Upgrader{
 	ReadBufferSize:  4096,
 	WriteBufferSize: 4096,
-	CheckOrigin:     func(*http.Request) bool { return true },
+	CheckOrigin:     pluginWSOriginAllowed,
+}
+
+// pluginWSOriginAllowed validates the Origin header for WebSocket upgrades.
+// Non-browser clients (CLI, tests, native apps) typically omit Origin and are
+// allowed. When an Origin is present it must match the request host (honoring
+// X-Forwarded-Host for reverse proxies), preventing cross-site WebSocket
+// hijacking of cookie-authenticated sessions.
+func pluginWSOriginAllowed(r *http.Request) bool {
+	present, same := sameOrigin(r)
+	if !present {
+		return true
+	}
+	return same
 }
 
 func termClampInt(v, min, max, def int) int {

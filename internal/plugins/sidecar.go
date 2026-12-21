@@ -236,7 +236,7 @@ func (s *sidecar) launch(gen int) error {
 	}
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = s.dir
-	env := os.Environ()
+	env := sidecarEnv(os.Environ())
 	for k, v := range b.Env {
 		env = append(env, k+"="+expandEnvVars(v, s.dir, s.pluginID, port, token, s.dataDir, s.apiBase))
 	}
@@ -502,6 +502,56 @@ func friendlyExecErr(err error, bin string) string {
 		return fmt.Sprintf("无法执行 %q：%s", filepath.Base(bin), pe.Err.Error())
 	}
 	return err.Error()
+}
+
+// sidecarEnv filters the host environment down to a safe whitelist before it
+// is passed to a plugin sidecar process. Only non-sensitive base variables
+// (PATH, HOME, locale, terminal, temp dirs) are kept; anything that looks like
+// a secret, NEBULA_* host configuration, cloud credentials or agent tokens is
+// dropped. Plugin-declared backend.Env values are appended separately by
+// launch and are therefore allowed to set secret-named variables explicitly.
+func sidecarEnv(base []string) []string {
+	out := make([]string, 0, len(base))
+	for _, kv := range base {
+		k, _, ok := strings.Cut(kv, "=")
+		if !ok || k == "" {
+			continue
+		}
+		if !sidecarEnvAllowedName(k) {
+			continue
+		}
+		out = append(out, kv)
+	}
+	return out
+}
+
+// sidecarEnvAllowedName reports whether an environment variable name may be
+// inherited from the host environment by a plugin sidecar.
+func sidecarEnvAllowedName(name string) bool {
+	upper := strings.ToUpper(name)
+	// Explicit deny list: host secrets, cloud/provider credentials and agent
+	// runtime state must never leak into third-party plugins.
+	if upper == "CONSOLE_ENCRYPTION_KEY" ||
+		upper == "ANTHROPIC_API_KEY" ||
+		upper == "OPENAI_API_KEY" ||
+		upper == "CLAUDECODE" ||
+		upper == "GH_TOKEN" ||
+		upper == "GITHUB_TOKEN" ||
+		strings.HasPrefix(upper, "NEBULA_") ||
+		strings.HasPrefix(upper, "AWS_") ||
+		strings.HasPrefix(upper, "CLAUDE_CODE_") ||
+		strings.Contains(upper, "KEY") ||
+		strings.Contains(upper, "SECRET") ||
+		strings.Contains(upper, "TOKEN") ||
+		strings.Contains(upper, "PASSWORD") {
+		return false
+	}
+	// Whitelist: minimal runtime environment needed for node/python/sh to work.
+	switch upper {
+	case "PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TZ", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR":
+		return true
+	}
+	return strings.HasPrefix(upper, "LC_")
 }
 
 func expandEnvVars(v, dir, id string, port int, token, dataDir, apiBase string) string {

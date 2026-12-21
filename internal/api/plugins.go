@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/installer"
 	"github.com/nebula-console/nebula/internal/plugins"
 	"github.com/nebula-console/nebula/internal/plugins/builtin"
@@ -509,6 +510,46 @@ func (s *Server) handlePluginAsset(w http.ResponseWriter, r *http.Request) {
 
 /* ---------------- backend API proxy ---------------- */
 
+// pluginProxyUserID resolves the operator identity injected as X-Nebula-User-Id
+// into plugin backend requests. It reads the auth context attached by authWrap:
+// session-backed requests map to the configured admin user, API tokens map to
+// their name (falling back to id), and unauthenticated/disabled-auth requests
+// fall back to "local".
+func pluginProxyUserID(r *http.Request) string {
+	if r == nil {
+		return "local"
+	}
+	ctx := currentAuth(r)
+	if ctx == nil {
+		return "local"
+	}
+	id := ""
+	if ctx.session != nil {
+		id = auth.DefaultUser
+	} else if ctx.token != nil {
+		id = strings.TrimSpace(ctx.token.Name)
+		if id == "" {
+			id = strings.TrimSpace(ctx.token.ID)
+		}
+	}
+	id = sanitizeHeaderValue(id)
+	if id == "" {
+		return "local"
+	}
+	return id
+}
+
+// sanitizeHeaderValue strips control characters so a token name can never
+// inject header lines or break the reverse proxy round trip.
+func sanitizeHeaderValue(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(s))
+}
+
 func (s *Server) handlePluginAPIProxy(w http.ResponseWriter, r *http.Request) {
 	if s.plugins == nil {
 		writeErr(w, 404, "插件系统未初始化")
@@ -546,7 +587,7 @@ func (s *Server) handlePluginAPIProxy(w http.ResponseWriter, r *http.Request) {
 		}
 		req.URL = &u
 		req.Header.Set("X-Nebula-Plugin-Id", id)
-		req.Header.Set("X-Nebula-User-Id", "local")
+		req.Header.Set("X-Nebula-User-Id", pluginProxyUserID(r))
 		h.ServeHTTP(w, req)
 		return
 	}
@@ -588,7 +629,7 @@ func (s *Server) handlePluginAPIProxy(w http.ResponseWriter, r *http.Request) {
 			req.Header.Del("X-Nebula-Plugin-Token")
 			req.Header.Set("X-Nebula-Plugin-Token", token)
 			req.Header.Set("X-Nebula-Plugin-Id", id)
-			req.Header.Set("X-Nebula-User-Id", "local")
+			req.Header.Set("X-Nebula-User-Id", pluginProxyUserID(req))
 		},
 		ErrorHandler: func(rw http.ResponseWriter, req *http.Request, err error) {
 			msg := "插件后端请求失败"

@@ -3,13 +3,16 @@ package plugins
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -360,14 +363,187 @@ func (m *Manager) InstallBase64(b64 string, enable bool) (PluginView, int, error
 	return m.InstallZip(data, "upload", enable, false)
 }
 
+// allowPrivateDownloadURL reports whether URL-based plugin installation may
+// target loopback/private/link-local addresses (explicit opt-in for local
+// development and tests).
+func allowPrivateDownloadURL() bool {
+	return strings.TrimSpace(os.Getenv("NEBULA_PLUGIN_ALLOW_PRIVATE_URL")) == "1"
+}
+
+// errBlockedDownloadHost is returned when a plugin download URL resolves to an
+// internal address and NEBULA_PLUGIN_ALLOW_PRIVATE_URL is not set.
+func errBlockedDownloadHost() error {
+	return errf(400, "插件下载地址不允许访问内网/本机地址（如需允许请设置 NEBULA_PLUGIN_ALLOW_PRIVATE_URL=1）")
+}
+
+var (
+	cgnatNet        = &net.IPNet{IP: net.IPv4(100, 64, 0, 0), Mask: net.CIDRMask(10, 32)}
+	ipv6UniqueLocal = &net.IPNet{IP: net.ParseIP("fc00::"), Mask: net.CIDRMask(7, 128)}
+	ipv6LinkLocal   = &net.IPNet{IP: net.ParseIP("fe80::"), Mask: net.CIDRMask(10, 128)}
+	ipv6SiteLocal   = &net.IPNet{IP: net.ParseIP("fec0::"), Mask: net.CIDRMask(10, 128)}
+)
+
+// isBlockedIP reports whether ip is a loopback, private, link-local,
+// unspecified, multicast or CGNAT address that a plugin download URL must not
+// reach. IPv4-mapped IPv6 addresses (::ffff:a.b.c.d) are classified as IPv4.
+func isBlockedIP(ip net.IP) bool {
+	if len(ip) == 0 {
+		return true
+	}
+	if ip4 := ip.To4(); ip4 != nil {
+		if ip4.IsLoopback() || ip4.IsUnspecified() || ip4.IsMulticast() ||
+			ip4.IsLinkLocalUnicast() || ip4.IsLinkLocalMulticast() {
+			return true
+		}
+		if ip4[0] == 0 { // 0.0.0.0/8 "this network"
+			return true
+		}
+		if ip4.Equal(net.IPv4bcast) {
+			return true
+		}
+		if ip4[0] == 10 || (ip4[0] == 172 && ip4[1] >= 16 && ip4[1] <= 31) ||
+			(ip4[0] == 192 && ip4[1] == 168) || (ip4[0] == 169 && ip4[1] == 254) {
+			return true
+		}
+		if cgnatNet.Contains(ip4) {
+			return true
+		}
+		return false
+	}
+	ip16 := ip.To16()
+	if ip16 == nil {
+		return true
+	}
+	if ip16.IsLoopback() || ip16.IsUnspecified() || ip16.IsMulticast() ||
+		ip16.IsLinkLocalUnicast() || ip16.IsLinkLocalMulticast() {
+		return true
+	}
+	if ipv6UniqueLocal.Contains(ip16) || ipv6LinkLocal.Contains(ip16) || ipv6SiteLocal.Contains(ip16) {
+		return true
+	}
+	return false
+}
+
+// splitDownloadHost strips an optional port (and IPv6 brackets/zone) from a
+// URL host or host:port value and returns the bare host.
+func splitDownloadHost(host string) string {
+	host = strings.TrimSpace(host)
+	if host == "" {
+		return ""
+	}
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	} else if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+		host = strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+	}
+	if i := strings.IndexByte(host, '%'); i >= 0 {
+		host = host[:i]
+	}
+	return strings.TrimSuffix(host, ".")
+}
+
+// resolveDownloadHost resolves host and validates every resulting IP. Literal
+// IP hosts are validated without touching DNS.
+func resolveDownloadHost(ctx context.Context, host string) ([]net.IP, error) {
+	h := splitDownloadHost(host)
+	if h == "" {
+		return nil, errf(400, "插件下载地址不合法")
+	}
+	if allowPrivateDownloadURL() {
+		if ip := net.ParseIP(h); ip != nil {
+			return []net.IP{ip}, nil
+		}
+		return nil, nil
+	}
+	if strings.EqualFold(h, "localhost") || strings.HasSuffix(strings.ToLower(h), ".localhost") {
+		return nil, errBlockedDownloadHost()
+	}
+	if ip := net.ParseIP(h); ip != nil {
+		if isBlockedIP(ip) {
+			return nil, errBlockedDownloadHost()
+		}
+		return []net.IP{ip}, nil
+	}
+	lookupCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	addrs, err := net.DefaultResolver.LookupIPAddr(lookupCtx, h)
+	if err != nil {
+		return nil, errf(400, "无法解析插件下载地址的主机名 %s：%s", h, err.Error())
+	}
+	if len(addrs) == 0 {
+		return nil, errf(400, "无法解析插件下载地址的主机名 %s", h)
+	}
+	ips := make([]net.IP, 0, len(addrs))
+	for _, a := range addrs {
+		if isBlockedIP(a.IP) {
+			return nil, errBlockedDownloadHost()
+		}
+		ips = append(ips, a.IP)
+	}
+	return ips, nil
+}
+
+// validateDownloadHost rejects hosts that resolve to internal/loopback
+// addresses unless NEBULA_PLUGIN_ALLOW_PRIVATE_URL=1.
+func validateDownloadHost(ctx context.Context, host string) error {
+	_, err := resolveDownloadHost(ctx, host)
+	return err
+}
+
+// newURLTransport builds the HTTP transport used for plugin downloads. The
+// dialer resolves the host itself, validates every address and connects to a
+// validated IP directly, preventing DNS-rebinding bypasses of the URL check.
+func newURLTransport() *http.Transport {
+	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+	return &http.Transport{
+		Proxy: nil,
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			host, port, err := net.SplitHostPort(addr)
+			if err != nil {
+				return nil, err
+			}
+			if allowPrivateDownloadURL() {
+				return dialer.DialContext(ctx, network, addr)
+			}
+			ips, err := resolveDownloadHost(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			if len(ips) == 0 || net.ParseIP(splitDownloadHost(host)) != nil {
+				return dialer.DialContext(ctx, network, addr)
+			}
+			var lastErr error
+			for _, ip := range ips {
+				conn, derr := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+				if derr == nil {
+					return conn, nil
+				}
+				lastErr = derr
+			}
+			if lastErr == nil {
+				lastErr = fmt.Errorf("无可用地址")
+			}
+			return nil, lastErr
+		},
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 20 * time.Second,
+		IdleConnTimeout:       30 * time.Second,
+		MaxIdleConns:          4,
+	}
+}
+
 var urlClient = &http.Client{
-	Timeout: 20 * time.Second,
+	Timeout:   20 * time.Second,
+	Transport: newURLTransport(),
 	CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {
 			return fmt.Errorf("重定向次数过多")
 		}
 		if req.URL.Scheme != "http" && req.URL.Scheme != "https" {
 			return fmt.Errorf("仅支持 http/https 重定向")
+		}
+		if err := validateDownloadHost(req.Context(), req.URL.Host); err != nil {
+			return err
 		}
 		return nil
 	},
@@ -383,6 +559,9 @@ func DownloadZip(rawURL string) ([]byte, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, errf(400, "插件下载地址不合法：仅支持 http:// 或 https:// 链接")
 	}
+	if err := validateDownloadHost(context.Background(), u.Host); err != nil {
+		return nil, err
+	}
 	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
 	if err != nil {
 		return nil, errf(400, "插件下载地址不合法")
@@ -390,6 +569,10 @@ func DownloadZip(rawURL string) ([]byte, error) {
 	req.Header.Set("User-Agent", "NebulaConsole-PluginInstaller/1.0")
 	resp, err := urlClient.Do(req)
 	if err != nil {
+		var pe *Error
+		if errors.As(err, &pe) {
+			return nil, pe
+		}
 		return nil, errf(400, "下载插件失败：无法连接 %s（%s）", u.Host, err.Error())
 	}
 	defer resp.Body.Close()
