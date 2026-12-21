@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Activity, ChevronDown, ChevronRight, Files, FolderOpen, KeyRound, Layers, Pencil, Plus, Search, Server, Terminal, Trash2, Wifi, WifiOff, X, Zap } from "lucide-react";
+import { Activity, ChevronDown, ChevronRight, Download, Files, FolderInput, FolderOpen, KeyRound, Layers, Pencil, Plus, Search, Server, Terminal, Trash2, Upload, Wifi, WifiOff, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,10 @@ export interface SidebarProps {
   onAdd: () => void;
   onRetry: () => void;
   onRefresh: () => void;
+  /** 体验增强：导入 SSH 配置 / 导出主机 / 导入主机备份（缺省时不显示对应入口） */
+  onImportHosts?: () => void;
+  onExportHosts?: () => void;
+  onImportBackup?: () => void;
 }
 
 type StatusFilter = "all" | "online" | "offline" | "unknown";
@@ -47,6 +51,9 @@ export function Sidebar({
   onAdd,
   onRetry,
   onRefresh,
+  onImportHosts,
+  onExportHosts,
+  onImportBackup,
 }: SidebarProps) {
   const [query, setQuery] = React.useState("");
   const [group, setGroup] = React.useState<string>("__all__");
@@ -110,10 +117,24 @@ export function Sidebar({
             {hosts.length}
           </Badge>
         </div>
-        <Button size="sm" onClick={onAdd} data-testid="btn-add-host" className="h-8 gap-1 px-2.5 text-xs">
-          <Plus className="size-3.5" />
-          添加主机
-        </Button>
+        <div className="flex items-center gap-1">
+          {onImportHosts ? (
+            <button
+              type="button"
+              onClick={onImportHosts}
+              data-testid="btn-import-hosts"
+              title="导入 SSH 配置（~/.ssh/config 批量导入）"
+              aria-label="导入 SSH 配置"
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-[rgba(148,178,255,0.16)] bg-[rgba(148,178,255,0.06)] text-slate-300 transition-colors hover:border-cyan-400/45 hover:bg-cyan-400/12 hover:text-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+            >
+              <FolderInput className="size-3.5" />
+            </button>
+          ) : null}
+          <Button size="sm" onClick={onAdd} data-testid="btn-add-host" className="h-8 gap-1 px-2.5 text-xs">
+            <Plus className="size-3.5" />
+            添加主机
+          </Button>
+        </div>
       </div>
 
       {/* 状态总览小条 */}
@@ -467,6 +488,34 @@ export function Sidebar({
 
       {/* 底部信息 */}
       <div className="border-t border-[rgba(148,178,255,0.09)] px-4 py-3">
+        {(onExportHosts || onImportBackup) && (
+          <div className="mb-2 flex items-center gap-1.5">
+            {onExportHosts ? (
+              <button
+                type="button"
+                onClick={onExportHosts}
+                data-testid="btn-export-hosts"
+                title="导出主机配置（可选加密包含密钥的备份）"
+                className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[rgba(148,178,255,0.12)] bg-[rgba(148,178,255,0.04)] px-2 text-[11px] text-slate-300 transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-100"
+              >
+                <Download className="size-3" />
+                导出主机
+              </button>
+            ) : null}
+            {onImportBackup ? (
+              <button
+                type="button"
+                onClick={onImportBackup}
+                data-testid="btn-import-backup"
+                title="从导出的备份文件恢复主机"
+                className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[rgba(148,178,255,0.12)] bg-[rgba(148,178,255,0.04)] px-2 text-[11px] text-slate-300 transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-cyan-100"
+              >
+                <Upload className="size-3" />
+                导入备份
+              </button>
+            ) : null}
+          </div>
+        )}
         <div className="flex items-center justify-between text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <KeyRound className="size-3 text-emerald-400/80" />

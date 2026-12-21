@@ -16,6 +16,7 @@ import {
   PanelTopClose,
   PanelTopOpen,
   Plus,
+  RadioTower,
   Server,
   Sparkles,
   X,
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
 import { SessionClient, type ConnectionState, type SessionMeta } from "./sessionClient";
 import { TerminalPane } from "./TerminalPane";
+import { setBroadcastDispatcher } from "./terminalBroadcast";
 import { openTerminalSettings } from "./TerminalAppearance";
 import {
   TerminalMenuProvider,
@@ -72,6 +74,9 @@ export interface TerminalWorkspaceProps {
   onOpenFilesForTab: (tab: TerminalTab) => void;
   /** 终端/标签右键菜单需要的外部动作（ConsoleShell 注入）；缺省时仅提供基础菜单项 */
   menuActions?: TerminalMenuActions | null;
+  /** 广播输入开关（由 ConsoleShell 持有） */
+  broadcast?: boolean;
+  onBroadcastChange?: (next: boolean) => void;
 }
 
 function tabDotClass(state: ConnectionState): string {
@@ -103,10 +108,56 @@ export function TerminalWorkspace({
   onAddHost,
   onOpenFilesForTab,
   menuActions = null,
+  broadcast = false,
+  onBroadcastChange,
 }: TerminalWorkspaceProps) {
   const activeTab = tabs.find((t) => t.tabId === activeTabId) || tabs[0] || null;
   const { layout } = useTerminalLayout();
   const tabBarCollapsed = layout.tabBarCollapsed;
+
+  // 广播输入：记录最新 tabs 供 dispatcher 读取（避免闭包过期）
+  const tabsRef = React.useRef(tabs);
+  React.useEffect(() => {
+    tabsRef.current = tabs;
+  }, [tabs]);
+  React.useEffect(() => {
+    setBroadcastDispatcher((sourceTabId, data) => {
+      if (!data) return;
+      for (const t of tabsRef.current) {
+        if (t.tabId === sourceTabId) continue;
+        if (t.client.state !== "connected") continue;
+        try {
+          t.client.sendInput(data);
+        } catch {
+          /* ignore */
+        }
+      }
+    });
+    return () => setBroadcastDispatcher(null);
+  }, []);
+
+  const connectedCount = tabs.filter((t) => t.client.state === "connected").length;
+  const broadcastAvailable = connectedCount >= 2;
+  const broadcastActive = broadcast && broadcastAvailable;
+  // 已连接标签不足 2 个时自动关闭广播
+  React.useEffect(() => {
+    if (broadcast && !broadcastAvailable && onBroadcastChange) onBroadcastChange(false);
+  }, [broadcast, broadcastAvailable, onBroadcastChange]);
+
+  // 广播开启时按 Esc 关闭（仅在焦点不位于终端输入区时，避免抢占终端内的 Esc）
+  React.useEffect(() => {
+    if (!broadcastActive) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest?.(".xterm") || target?.closest?.("input, textarea, [contenteditable='true']")) return;
+      if (target?.closest?.('[role="dialog"]')) return;
+      ev.preventDefault();
+      onBroadcastChange?.(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [broadcastActive, onBroadcastChange]);
 
   const handleTabContextMenu = React.useCallback(
     (tab: TerminalTab, e: React.MouseEvent<HTMLElement>) => {
@@ -461,6 +512,39 @@ export function TerminalWorkspace({
               <Palette className="size-4" />
             </Button>
           )}
+          {/* 广播输入：仅当已连接标签 ≥ 2 时可用 */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                title={
+                  broadcastActive
+                    ? `关闭广播输入（当前 ${connectedCount} 个已连接会话）`
+                    : broadcastAvailable
+                      ? `广播输入：输入将同时发送到 ${connectedCount} 个已连接会话`
+                      : "广播输入需要至少 2 个已连接的终端标签"
+                }
+                aria-label={broadcastActive ? "关闭广播输入" : "开启广播输入"}
+                aria-pressed={broadcastActive}
+                disabled={!broadcastAvailable}
+                data-testid="btn-term-broadcast"
+                data-active={broadcastActive ? "true" : "false"}
+                onClick={() => onBroadcastChange?.(!broadcastActive)}
+                className={cn(
+                  tabBarCollapsed ? "size-6" : "size-8",
+                  broadcastActive
+                    ? "bg-amber-400/20 text-amber-200 shadow-[inset_0_0_0_1px_rgba(251,191,36,0.55)] hover:bg-amber-400/25 hover:text-amber-100"
+                    : "text-slate-300 hover:text-cyan-200",
+                )}
+              >
+                <RadioTower className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-[260px]">
+              {broadcastActive ? `广播输入已开启：${connectedCount} 个已连接会话` : broadcastAvailable ? "广播输入到所有已连接标签" : "需要至少 2 个已连接的终端标签"}
+            </TooltipContent>
+          </Tooltip>
           {/* 侧栏折叠（仅终端视图生效，Alt+B） */}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -522,6 +606,32 @@ export function TerminalWorkspace({
         </div>
       </div>
 
+      {/* 广播输入提示条 */}
+      {broadcastActive ? (
+        <div
+          className="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/[0.1] px-3 py-1.5 text-xs text-amber-100 shadow-[0_0_24px_-12px_rgba(251,191,36,0.8)]"
+          data-testid="term-broadcast-banner"
+          role="status"
+        >
+          <span className="relative flex size-2 items-center justify-center">
+            <span className="absolute inline-flex size-2 animate-ping rounded-full bg-amber-400/70" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-amber-300" />
+          </span>
+          <RadioTower className="size-3.5" />
+          <span className="min-w-0 flex-1">
+            广播输入已开启：输入将同时发送到 <span className="font-semibold text-amber-50">{connectedCount}</span> 个已连接会话
+          </span>
+          <button
+            type="button"
+            data-testid="btn-term-broadcast-off"
+            onClick={() => onBroadcastChange?.(false)}
+            className="rounded-md border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-100 transition-colors hover:bg-amber-400/20"
+          >
+            关闭广播 (Esc)
+          </button>
+        </div>
+      ) : null}
+
       {/* 所有标签常驻挂载，通过 CSS hidden 切换，避免 xterm 实例销毁与 WebSocket 断开 */}
       <div className="relative min-h-0 flex-1">
         {tabs.map((tab) => (
@@ -532,6 +642,7 @@ export function TerminalWorkspace({
             active={tab.tabId === activeTabId}
             visible={visible}
             focusMode={focusMode}
+            broadcast={broadcastActive}
             onActivate={() => onActivateTab(tab.tabId)}
             onClose={() => onCloseTab(tab.tabId)}
             onDuplicate={() => onDuplicateTab(tab.tabId)}

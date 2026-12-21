@@ -29,6 +29,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { HostDialog } from "@/components/hosts/HostDialog";
 import { ConfirmDialog } from "@/components/hosts/ConfirmDialog";
+import { ImportHostsDialog } from "@/components/hosts/ImportHostsDialog";
+import { HostExportDialog, HostImportBackupDialog } from "@/components/hosts/HostBackupDialogs";
 import { TerminalWorkspace, type TerminalTab } from "@/components/terminal/TerminalWorkspace";
 import { TerminalSettingsPanel } from "@/components/settings/TerminalSettingsPanel";
 import {
@@ -300,6 +302,10 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const [wsConnected, setWsConnected] = React.useState(true);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [terminalBroadcast, setTerminalBroadcast] = React.useState(false);
+  const [importHostsOpen, setImportHostsOpen] = React.useState(false);
+  const [exportHostsOpen, setExportHostsOpen] = React.useState(false);
+  const [importBackupOpen, setImportBackupOpen] = React.useState(false);
   const [busyHint, setBusyHint] = React.useState<string | null>(null);
   const [terminalSettingsOpen, setTerminalSettingsOpen] = React.useState(false);
   const { appearance: terminalAppearance } = useTerminalAppearance();
@@ -1149,6 +1155,18 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                   void fetchHosts(true);
                   toast.success("主机列表已刷新");
                 }}
+                onImportHosts={() => {
+                  setMobileNavOpen(false);
+                  setImportHostsOpen(true);
+                }}
+                onExportHosts={() => {
+                  setMobileNavOpen(false);
+                  setExportHostsOpen(true);
+                }}
+                onImportBackup={() => {
+                  setMobileNavOpen(false);
+                  setImportBackupOpen(true);
+                }}
               />
             </div>
           )}
@@ -1288,6 +1306,8 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                     onAddHost={openNewHostDialog}
                     onOpenFilesForTab={(tab) => openFilesForHost(tab.hostId)}
                     menuActions={terminalMenuActions}
+                    broadcast={terminalBroadcast}
+                    onBroadcastChange={setTerminalBroadcast}
                   />
               </div>
 
@@ -1473,6 +1493,18 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
                 }}
                 onRetry={() => void fetchHosts()}
                 onRefresh={() => void fetchHosts(true)}
+                onImportHosts={() => {
+                  setMobileNavOpen(false);
+                  setImportHostsOpen(true);
+                }}
+                onExportHosts={() => {
+                  setMobileNavOpen(false);
+                  setExportHostsOpen(true);
+                }}
+                onImportBackup={() => {
+                  setMobileNavOpen(false);
+                  setImportBackupOpen(true);
+                }}
               />
             </div>
           </div>
@@ -1480,6 +1512,39 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
 
         {/* 主机表单对话框 */}
         <HostDialog open={dialogOpen} onOpenChange={setDialogOpen} host={editingHost} groups={groups} onSaved={handleSaved} onHostUpdated={patchHostInList} />
+
+        {/* 导入 SSH 配置（批量） */}
+        <ImportHostsDialog
+          open={importHostsOpen}
+          onOpenChange={setImportHostsOpen}
+          onImported={(_res, importedHosts) => {
+            if (importedHosts.length > 0) {
+              setHosts((prev) => {
+                const ids = new Set(prev.map((h) => h.id));
+                const merged = [...prev, ...importedHosts.filter((h) => !ids.has(h.id))];
+                return merged.sort((a, b) => {
+                  if (a.group !== b.group) return String(a.group).localeCompare(String(b.group), "zh-CN");
+                  return String(a.name).localeCompare(String(b.name), "zh-CN");
+                });
+              });
+              setSelectedHostId(importedHosts[0].id);
+            }
+            void fetchHosts(true);
+          }}
+        />
+
+        {/* 导出主机配置 */}
+        <HostExportDialog open={exportHostsOpen} onOpenChange={setExportHostsOpen} hosts={hosts} />
+
+        {/* 导入主机备份 */}
+        <HostImportBackupDialog
+          open={importBackupOpen}
+          onOpenChange={setImportBackupOpen}
+          onImported={(_res, restored) => {
+            if (restored.length > 0) setSelectedHostId(restored[0].id);
+            void fetchHosts(true);
+          }}
+        />
 
         {/* 删除确认 */}
         <ConfirmDialog

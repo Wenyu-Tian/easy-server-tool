@@ -13,15 +13,19 @@ import {
   Eye,
   EyeOff,
   FileArchive,
+  FolderInput,
   FolderOpen,
   FolderPlus,
   Home,
   Loader2,
+  MoreHorizontal,
   Pencil,
+  PencilLine,
   RefreshCw,
   RotateCcw,
   Search,
   Server,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -47,7 +51,17 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { openContextMenu, type ContextMenuItem } from "@/components/common/ContextMenu";
 import { KindIcon, KindLabel } from "./kind-icons";
+import { FileEditorDialog } from "./FileEditorDialog";
+import { FilePreviewDialog } from "./FilePreviewDialog";
+import {
+  ChmodDialog,
+  CompressDialog,
+  CopyMoveDialog,
+  EXTRACTABLE_RE,
+  ExtractDialog,
+} from "./FileOpsDialogs";
 import {
   fileKind,
   formatFullTime,
@@ -235,6 +249,14 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
   const [deleteBusy, setDeleteBusy] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState<string | null>(null);
 
+  // 体验增强：预览 / 编辑 / 权限 / 压缩 / 解压 / 复制
+  const [previewEntry, setPreviewEntry] = React.useState<RemoteEntry | null>(null);
+  const [editEntry, setEditEntry] = React.useState<RemoteEntry | null>(null);
+  const [chmodEntry, setChmodEntry] = React.useState<RemoteEntry | null>(null);
+  const [compressEntries, setCompressEntries] = React.useState<RemoteEntry[] | null>(null);
+  const [extractEntry, setExtractEntry] = React.useState<RemoteEntry | null>(null);
+  const [copyEntries, setCopyEntries] = React.useState<RemoteEntry[] | null>(null);
+
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const loadSeq = React.useRef(0);
   const mountedRef = React.useRef(true);
@@ -413,6 +435,48 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
     [notify],
   );
 
+  /* ------------------------------ 操作：预览 / 编辑 / 权限 / 压缩解压 / 复制 ------------------------------ */
+  const openPreview = React.useCallback((entry: RemoteEntry) => {
+    if (entry.type === "dir") return;
+    setPreviewEntry(entry);
+  }, []);
+
+  const openEdit = React.useCallback((entry: RemoteEntry) => {
+    if (entry.type === "dir") return;
+    setEditEntry(entry);
+  }, []);
+
+  const openChmod = React.useCallback((entry: RemoteEntry) => {
+    setChmodEntry(entry);
+  }, []);
+
+  const openCompress = React.useCallback((entries: RemoteEntry[]) => {
+    if (!entries.length) return;
+    const dirs = new Set(entries.map((e) => parentPath(e.path)));
+    if (dirs.size > 1) {
+      notify("所选项目必须位于同一目录下才能一起压缩", "error");
+      return;
+    }
+    if (entries.some((e) => e.path === "/")) {
+      notify("不能压缩根目录", "error");
+      return;
+    }
+    setCompressEntries(entries);
+  }, [notify]);
+
+  const openExtract = React.useCallback((entry: RemoteEntry) => {
+    if (entry.type === "dir" || !EXTRACTABLE_RE.test(entry.name)) {
+      notify("仅支持解压 .zip / .tar.gz / .tgz / .tar 等压缩包", "error");
+      return;
+    }
+    setExtractEntry(entry);
+  }, [notify]);
+
+  const openCopyMove = React.useCallback((entries: RemoteEntry[]) => {
+    if (!entries.length) return;
+    setCopyEntries(entries);
+  }, []);
+
   /* ------------------------------ 操作：新建文件夹 ------------------------------ */
   const openMkdir = () => {
     setMkdirName("");
@@ -519,6 +583,62 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
       setDeleteBusy(false);
     }
   };
+
+  const openRowContextMenu = React.useCallback(
+    (entry: RemoteEntry, e: React.MouseEvent<HTMLElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const isDir = entry.type === "dir";
+      const isArchive = !isDir && EXTRACTABLE_RE.test(entry.name);
+      const targets = selected.has(entry.path) && selectedEntries.length > 0 ? selectedEntries : [entry];
+      const items: ContextMenuItem[] = [];
+      if (!isDir) {
+        items.push({ label: "预览", icon: Eye, testId: "file-action-preview", onSelect: () => openPreview(entry) });
+        items.push({ label: "编辑", icon: PencilLine, testId: "file-action-edit", onSelect: () => openEdit(entry) });
+      }
+      items.push({
+        label: isDir ? "打包下载 (zip)" : "下载",
+        icon: Download,
+        onSelect: () => downloadEntry(entry),
+      });
+      items.push({ label: "重命名", icon: Pencil, onSelect: () => openRename(entry) });
+      items.push({ type: "separator" });
+      items.push({ label: "权限 (chmod)…", icon: ShieldCheck, testId: "file-action-chmod", onSelect: () => openChmod(entry) });
+      if (isArchive) {
+        items.push({ label: "解压到…", icon: FolderInput, testId: "file-action-extract", onSelect: () => openExtract(entry) });
+      }
+      items.push({
+        label: targets.length > 1 ? `压缩所选 ${targets.length} 项为 .tar.gz` : "压缩为 .tar.gz",
+        icon: FileArchive,
+        testId: "file-action-compress",
+        onSelect: () => openCompress(targets),
+      });
+      items.push({
+        label: targets.length > 1 ? `复制所选 ${targets.length} 项到…` : "复制到…",
+        icon: FolderInput,
+        testId: "file-action-copy",
+        onSelect: () => openCopyMove(targets),
+      });
+      items.push({ label: "复制完整路径", icon: Copy, onSelect: () => void copyPath(entry) });
+      items.push({ type: "separator" });
+      items.push({
+        label: targets.length > 1 ? `删除所选 ${targets.length} 项` : "删除",
+        icon: Trash2,
+        danger: true,
+        testId: "file-action-delete",
+        onSelect: () => openDelete(targets),
+      });
+      openContextMenu({
+        x: e.clientX,
+        y: e.clientY,
+        items,
+        testId: "file-row-ctx-menu",
+        ariaLabel: `文件操作：${entry.name}`,
+        target: e.currentTarget as HTMLElement,
+      });
+    },
+    [selected, selectedEntries, downloadEntry, openPreview, openEdit, openRename, openChmod, openExtract, openCompress, openCopyMove, copyPath, openDelete],
+  );
 
   /* ------------------------------ 上传 ------------------------------ */
   const updateUpload = React.useCallback((id: string, patch: Partial<UploadItem>) => {
@@ -1007,11 +1127,57 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
             已选择 <span className="font-semibold">{selected.size}</span> 项
           </span>
           {selectedEntries.length === 1 ? (
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-slate-200" onClick={() => downloadEntry(selectedEntries[0])}>
-              <Download className="size-3.5" />
-              {selectedEntries[0].type === "dir" ? "打包下载" : "下载"}
-            </Button>
+            <>
+              {selectedEntries[0].type !== "dir" ? (
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-slate-200" onClick={() => openPreview(selectedEntries[0])} data-testid="file-batch-preview">
+                  <Eye className="size-3.5" />
+                  预览
+                </Button>
+              ) : null}
+              {selectedEntries[0].type !== "dir" ? (
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-slate-200" onClick={() => openEdit(selectedEntries[0])} data-testid="file-batch-edit">
+                  <PencilLine className="size-3.5" />
+                  编辑
+                </Button>
+              ) : null}
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-slate-200" onClick={() => downloadEntry(selectedEntries[0])}>
+                <Download className="size-3.5" />
+                {selectedEntries[0].type === "dir" ? "打包下载" : "下载"}
+              </Button>
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-slate-200" onClick={() => openChmod(selectedEntries[0])} data-testid="file-batch-chmod">
+                <ShieldCheck className="size-3.5" />
+                权限
+              </Button>
+              {selectedEntries[0].type !== "dir" && EXTRACTABLE_RE.test(selectedEntries[0].name) ? (
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-amber-200 hover:bg-amber-400/15" onClick={() => openExtract(selectedEntries[0])} data-testid="file-batch-extract">
+                  <FolderInput className="size-3.5" />
+                  解压
+                </Button>
+              ) : null}
+            </>
           ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs text-amber-200 hover:bg-amber-400/15"
+            onClick={() => openCompress(selectedEntries)}
+            data-testid="btn-file-compress"
+            title="将所选项目压缩为 .tar.gz"
+          >
+            <FileArchive className="size-3.5" />
+            压缩为 .tar.gz
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs text-slate-200"
+            onClick={() => openCopyMove(selectedEntries)}
+            data-testid="file-batch-copy"
+            title="复制到其它目录"
+          >
+            <FolderInput className="size-3.5" />
+            复制到…
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -1032,7 +1198,7 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
       <div className="scrollbar-thin relative min-h-0 flex-1 overflow-y-auto px-2 pb-2 sm:px-3" data-testid="file-list">
         {/* 表头 */}
         {data && !loading ? (
-          <div className="sticky top-0 z-[5] grid grid-cols-[28px_minmax(0,1fr)_84px_118px] items-center gap-2 rounded-lg border-b border-white/[0.06] bg-[#090e1c]/95 px-2 py-1.5 text-[11px] font-medium text-slate-500 backdrop-blur-md md:grid-cols-[28px_minmax(0,1fr)_88px_124px_84px_124px] xl:grid-cols-[28px_minmax(0,1fr)_96px_136px_92px_136px]">
+          <div className="sticky top-0 z-[5] grid grid-cols-[20px_minmax(0,1fr)_108px] items-center gap-2 rounded-lg border-b border-white/[0.06] bg-[#090e1c]/95 px-2 py-1.5 text-[11px] font-medium text-slate-500 backdrop-blur-md sm:grid-cols-[28px_minmax(0,1fr)_84px_118px_108px] md:grid-cols-[28px_minmax(0,1fr)_88px_124px_84px_164px] xl:grid-cols-[28px_minmax(0,1fr)_96px_136px_92px_172px]">
             <input
               type="checkbox"
               aria-label="全选当前列表"
@@ -1044,10 +1210,10 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
             <button type="button" onClick={() => toggleSort("name")} className="flex items-center gap-1 text-left transition-colors hover:text-slate-200">
               名称 {sortIcon("name")}
             </button>
-            <button type="button" onClick={() => toggleSort("size")} className="flex items-center justify-end gap-1 transition-colors hover:text-slate-200">
+            <button type="button" onClick={() => toggleSort("size")} className="hidden items-center justify-end gap-1 transition-colors hover:text-slate-200 sm:flex">
               大小 {sortIcon("size")}
             </button>
-            <button type="button" onClick={() => toggleSort("mtime")} className="flex items-center gap-1 transition-colors hover:text-slate-200">
+            <button type="button" onClick={() => toggleSort("mtime")} className="hidden items-center gap-1 transition-colors hover:text-slate-200 sm:flex">
               修改时间 {sortIcon("mtime")}
             </button>
             <div className="hidden items-center gap-1 md:flex">权限</div>
@@ -1134,9 +1300,10 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                   data-is-dir={isDir ? "true" : "false"}
                   data-selected={isSelected ? "true" : "false"}
                   tabIndex={0}
+                  onContextMenu={(e) => openRowContextMenu(entry, e)}
                   onDoubleClick={() => {
                     if (isDir) navigateTo(entry.path);
-                    else downloadEntry(entry);
+                    else openPreview(entry);
                   }}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;
@@ -1151,7 +1318,7 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                     }
                   }}
                   className={cn(
-                    "group grid cursor-default grid-cols-[28px_minmax(0,1fr)_84px_118px] items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none transition-colors duration-150 md:grid-cols-[28px_minmax(0,1fr)_88px_124px_84px_124px] xl:grid-cols-[28px_minmax(0,1fr)_96px_136px_92px_136px]",
+                    "group grid cursor-default grid-cols-[20px_minmax(0,1fr)_108px] items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none transition-colors duration-150 sm:grid-cols-[28px_minmax(0,1fr)_84px_118px_108px] md:grid-cols-[28px_minmax(0,1fr)_88px_124px_84px_164px] xl:grid-cols-[28px_minmax(0,1fr)_96px_136px_92px_172px]",
                     isSelected
                       ? "bg-cyan-400/[0.10] shadow-[inset_0_0_0_1px_rgba(34,211,238,0.22)]"
                       : "hover:bg-white/[0.055] focus-visible:bg-white/[0.055] focus-visible:shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]",
@@ -1200,11 +1367,11 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                     </div>
                   </div>
 
-                  <span className="mono truncate text-right text-[11px] tabular-nums text-slate-400">
+                  <span className="mono hidden truncate text-right text-[11px] tabular-nums text-slate-400 sm:block">
                     {isDir ? "—" : formatSize(entry.size)}
                   </span>
 
-                  <span className="truncate text-[11px] text-slate-400" title={`${formatFullTime(entry.mtime)}（${formatRelative(entry.mtime)}）`}>
+                  <span className="hidden truncate text-[11px] text-slate-400 sm:block" title={`${formatFullTime(entry.mtime)}（${formatRelative(entry.mtime)}）`}>
                     {formatMtime(entry.mtime)}
                   </span>
 
@@ -1212,7 +1379,37 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                     {entry.permissions}
                   </span>
 
-                  <div className="flex items-center justify-end gap-0.5">
+                  <div className="flex items-center justify-end gap-0">
+                    {!isDir ? (
+                      <button
+                        type="button"
+                        data-testid="file-row-preview"
+                        aria-label={`预览 ${entry.name}`}
+                        title="预览"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openPreview(entry);
+                        }}
+                        className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-cyan-400/15 hover:text-cyan-200 focus-visible:opacity-100 group-hover:opacity-100"
+                      >
+                        <Eye className="size-3.5" />
+                      </button>
+                    ) : null}
+                    {!isDir ? (
+                      <button
+                        type="button"
+                        data-testid="file-row-edit"
+                        aria-label={`编辑 ${entry.name}`}
+                        title="在线编辑"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEdit(entry);
+                        }}
+                        className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-violet-400/15 hover:text-violet-200 focus-visible:opacity-100 group-hover:opacity-100"
+                      >
+                        <PencilLine className="size-3.5" />
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       data-testid="file-row-download"
@@ -1222,7 +1419,7 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                         e.stopPropagation();
                         downloadEntry(entry);
                       }}
-                      className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-cyan-400/15 hover:text-cyan-200 focus-visible:opacity-100 group-hover:opacity-100"
+                      className="hidden size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-cyan-400/15 hover:text-cyan-200 focus-visible:opacity-100 group-hover:opacity-100 sm:inline-flex"
                     >
                       {isDir ? <FileArchive className="size-3.5" /> : <Download className="size-3.5" />}
                     </button>
@@ -1235,7 +1432,7 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                         e.stopPropagation();
                         openRename(entry);
                       }}
-                      className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-white/10 hover:text-slate-100 focus-visible:opacity-100 group-hover:opacity-100"
+                      className="hidden size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-white/10 hover:text-slate-100 focus-visible:opacity-100 group-hover:opacity-100 sm:inline-flex"
                     >
                       <Pencil className="size-3.5" />
                     </button>
@@ -1248,9 +1445,29 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
                         e.stopPropagation();
                         void copyPath(entry);
                       }}
-                      className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-white/10 hover:text-slate-100 focus-visible:opacity-100 group-hover:opacity-100"
+                      className="hidden size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-white/10 hover:text-slate-100 focus-visible:opacity-100 group-hover:opacity-100 xl:inline-flex"
                     >
                       <Copy className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="file-row-more"
+                      aria-label={`更多操作 ${entry.name}`}
+                      title="更多操作（权限 / 解压 / 压缩 / 复制到…）"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        openRowContextMenu(entry, {
+                          preventDefault: () => {},
+                          stopPropagation: () => {},
+                          clientX: rect.right - 8,
+                          clientY: rect.bottom + 4,
+                          currentTarget: e.currentTarget,
+                        } as unknown as React.MouseEvent<HTMLElement>);
+                      }}
+                      className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 opacity-70 transition-all hover:bg-white/10 hover:text-slate-100 focus-visible:opacity-100 group-hover:opacity-100"
+                    >
+                      <MoreHorizontal className="size-3.5" />
                     </button>
                     <button
                       type="button"
@@ -1535,7 +1752,86 @@ export function FileManager({ hostId, hostName, hosts, initialPath, onNotify }: 
         </DialogContent>
       </Dialog>
 
-      {/* 删除确认对话框 */}
+      {/* 文件预览对话框 */}
+      <FilePreviewDialog
+        open={Boolean(previewEntry)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewEntry(null);
+        }}
+        hostId={activeHostId}
+        entry={previewEntry}
+        onEdit={(e) => {
+          setPreviewEntry(null);
+          setEditEntry(e);
+        }}
+        onNotify={notify}
+      />
+
+      {/* 在线编辑对话框（CodeMirror 6） */}
+      <FileEditorDialog
+        open={Boolean(editEntry)}
+        onOpenChange={(open) => {
+          if (!open) setEditEntry(null);
+        }}
+        hostId={activeHostId}
+        entry={editEntry}
+        onNotify={notify}
+        onSaved={() => {
+          void loadDir(path, { silent: true });
+        }}
+      />
+
+      {/* 权限 chmod 对话框 */}
+      <ChmodDialog
+        open={Boolean(chmodEntry)}
+        onOpenChange={(open) => {
+          if (!open) setChmodEntry(null);
+        }}
+        hostId={activeHostId}
+        entry={chmodEntry}
+        onNotify={notify}
+        onDone={() => loadDir(path, { silent: true })}
+      />
+
+      {/* 压缩对话框 */}
+      <CompressDialog
+        open={Boolean(compressEntries)}
+        onOpenChange={(open) => {
+          if (!open) setCompressEntries(null);
+        }}
+        hostId={activeHostId}
+        entries={compressEntries || []}
+        currentDir={path}
+        onNotify={notify}
+        onDone={() => loadDir(path, { silent: true })}
+      />
+
+      {/* 解压对话框 */}
+      <ExtractDialog
+        open={Boolean(extractEntry)}
+        onOpenChange={(open) => {
+          if (!open) setExtractEntry(null);
+        }}
+        hostId={activeHostId}
+        entry={extractEntry}
+        onNotify={notify}
+        onDone={() => loadDir(path, { silent: true })}
+      />
+
+      {/* 复制到对话框 */}
+      <CopyMoveDialog
+        open={Boolean(copyEntries)}
+        onOpenChange={(open) => {
+          if (!open) setCopyEntries(null);
+        }}
+        hostId={activeHostId}
+        entries={copyEntries || []}
+        currentDir={path}
+        onNotify={notify}
+        onDone={() => loadDir(path, { silent: true })}
+      />
+
+      {/* 删除确认对话框 */}      {/* 删除确认对话框 */}
       <Dialog
         open={Boolean(deleteTargets)}
         onOpenChange={(open) => {

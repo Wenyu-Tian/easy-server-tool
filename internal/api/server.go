@@ -328,6 +328,13 @@ func (s *Server) routes() {
 	m.HandleFunc("DELETE /api/hosts/{id}/hostkey", s.handleResetHostKey)
 	// Test-only hooks (disabled unless NEBULA_TEST_HOOKS=1)
 	m.HandleFunc("POST /api/_test/hosts/{id}/hostkey/tamper", s.handleTestTamperHostKey)
+	// W4 UX: SSH config 解析 / 批量导入 / 导出与备份导入
+	m.HandleFunc("POST /api/hosts/import", s.handleHostsImport)
+	m.HandleFunc("POST /api/hosts/parse-ssh-config", s.handleHostsParseSSHConfig)
+	m.HandleFunc("GET /api/hosts/ssh-config-local", s.handleHostsSSHConfigLocal)
+	m.HandleFunc("GET /api/hosts/export", s.handleHostsExportGet)
+	m.HandleFunc("POST /api/hosts/export", s.handleHostsExportPost)
+	m.HandleFunc("POST /api/hosts/import-backup", s.handleHostsImportBackup)
 
 	m.HandleFunc("GET /api/snippets", s.handleListSnippets)
 	m.HandleFunc("POST /api/snippets", s.handleCreateSnippet)
@@ -356,6 +363,13 @@ func (s *Server) routes() {
 	m.HandleFunc("POST /api/files/rename", s.handleFilesRename)
 	m.HandleFunc("POST /api/files/delete", s.handleFilesDelete)
 	m.HandleFunc("GET /api/files/zip", s.handleFilesZip)
+	// W4 UX: 在线编辑 / 预览 / chmod / 压缩解压
+	m.HandleFunc("GET /api/files/read", s.handleFilesRead)
+	m.HandleFunc("POST /api/files/write", s.handleFilesWrite)
+	m.HandleFunc("POST /api/files/chmod", s.handleFilesChmod)
+	m.HandleFunc("POST /api/files/compress", s.handleFilesCompress)
+	m.HandleFunc("POST /api/files/extract", s.handleFilesExtract)
+	m.HandleFunc("POST /api/files/copy", s.handleFilesCopy)
 
 	// software center
 	m.HandleFunc("GET /api/install/tools", s.handleInstallTools)
