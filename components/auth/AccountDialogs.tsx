@@ -27,17 +27,49 @@ import { cn } from "@/lib/utils";
 export interface ChangePasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 强制修改（如密码过期）：不允许通过关闭按钮/Esc 关闭 */
+  force?: boolean;
+  title?: string;
+  description?: string;
+  /** 修改成功后回调 */
+  onChanged?: () => void;
 }
 
-export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialogProps) {
+export function ChangePasswordDialog({ open, onOpenChange, force, title, description, onChanged }: ChangePasswordDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? <ChangePasswordBody onClose={() => onOpenChange(false)} /> : null}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (force && !next) return;
+        onOpenChange(next);
+      }}
+    >
+      {open ? (
+        <ChangePasswordBody
+          onClose={() => onOpenChange(false)}
+          force={force}
+          title={title}
+          description={description}
+          onChanged={onChanged}
+        />
+      ) : null}
     </Dialog>
   );
 }
 
-function ChangePasswordBody({ onClose }: { onClose: () => void }) {
+function ChangePasswordBody({
+  onClose,
+  force,
+  title,
+  description,
+  onChanged,
+}: {
+  onClose: () => void;
+  force?: boolean;
+  title?: string;
+  description?: string;
+  onChanged?: () => void;
+}) {
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
@@ -73,6 +105,7 @@ function ChangePasswordBody({ onClose }: { onClose: () => void }) {
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
       toast.success("密码已修改，请牢记新密码");
+      onChanged?.();
       onClose();
     } catch (err) {
       setError(errorMessage(err));
@@ -82,15 +115,15 @@ function ChangePasswordBody({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <DialogPanel className="max-w-md" data-testid="change-password-dialog">
+    <DialogPanel className="max-w-md" data-testid="change-password-dialog" hideClose={force}>
       <DialogHeader className="border-b border-[rgba(148,178,255,0.1)] px-5 py-4">
         <div className="flex items-center gap-2.5">
           <div className="icon-tile size-9">
             <KeyRound className="size-4 text-cyan-200" />
           </div>
           <div>
-            <DialogTitle className="text-base">修改密码</DialogTitle>
-            <DialogDescription className="mt-0.5 text-xs">新密码至少 8 位；修改后请使用新密码登录。</DialogDescription>
+            <DialogTitle className="text-base">{title || "修改密码"}</DialogTitle>
+            <DialogDescription className="mt-0.5 text-xs">{description || "新密码至少 8 位；修改后请使用新密码登录。"}</DialogDescription>
           </div>
         </div>
       </DialogHeader>
@@ -144,7 +177,9 @@ function ChangePasswordBody({ onClose }: { onClose: () => void }) {
           ) : null}
         </DialogBody>
         <DialogFooter className="border-t border-[rgba(148,178,255,0.1)] px-5 py-3">
-          <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={saving}>取消</Button>
+          {!force ? (
+            <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={saving}>取消</Button>
+          ) : null}
           <Button type="submit" size="sm" data-testid="btn-auth-change-password" disabled={saving}>
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldCheck className="size-3.5" />}
             确认修改

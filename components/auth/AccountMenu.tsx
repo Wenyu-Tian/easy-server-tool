@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, KeyRound, LogOut, MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, MonitorSmartphone, Settings, ShieldCheck, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,11 +19,13 @@ export interface AccountMenuProps {
   onLogout: () => void | Promise<void>;
   /** 当前会话失效（踢掉当前会话 / 注销全部） */
   onSignedOut: () => void;
+  /** 打开系统设置中心 */
+  onOpenSettings?: () => void;
   className?: string;
 }
 
 /** 顶栏账户入口：显示管理员用户名 + 下拉菜单（修改密码 / 活跃会话 / API 令牌 / 退出登录）。 */
-export function AccountMenu({ userName, onLogout, onSignedOut, className }: AccountMenuProps) {
+export function AccountMenu({ userName, onLogout, onSignedOut, onOpenSettings, className }: AccountMenuProps) {
   const [pwdOpen, setPwdOpen] = React.useState(false);
   const [sessionsOpen, setSessionsOpen] = React.useState(false);
   const [tokensOpen, setTokensOpen] = React.useState(false);
@@ -68,6 +70,12 @@ export function AccountMenu({ userName, onLogout, onSignedOut, className }: Acco
             <ShieldCheck />
             <span>API 令牌</span>
           </DropdownMenuItem>
+          {onOpenSettings ? (
+            <DropdownMenuItem data-testid="account-menu-settings" onSelect={() => onOpenSettings()}>
+              <Settings />
+              <span>系统设置</span>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             data-testid="account-menu-logout"

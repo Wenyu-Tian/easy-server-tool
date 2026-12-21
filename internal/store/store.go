@@ -184,6 +184,27 @@ CREATE TABLE IF NOT EXISTS kv (
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS sys_alerts (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL DEFAULT '',
+  enabled INTEGER NOT NULL DEFAULT 1,
+  methods TEXT NOT NULL DEFAULT '["inbox"]',
+  events TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS sys_alert_logs (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT NOT NULL UNIQUE,
+  ts TEXT NOT NULL DEFAULT '',
+  task_id TEXT NOT NULL DEFAULT '',
+  task_title TEXT NOT NULL DEFAULT '',
+  event TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '',
+  result TEXT NOT NULL DEFAULT '',
+  ok INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_sys_alert_logs_ts ON sys_alert_logs(ts DESC);
 `
 
 // Open opens (and initializes) the SQLite database in dataDir.

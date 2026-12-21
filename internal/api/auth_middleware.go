@@ -108,19 +108,46 @@ func isStaticPath(p string) bool {
 }
 
 // authWrap is the outermost HTTP middleware enforcing authentication when enabled.
-// When auth is disabled (s.auth == nil) every request passes through untouched.
+// When auth is disabled (s.auth == nil) authentication is bypassed, but panel-level
+// settings (安全入口 / 绑定域名 / User-Agent 限制 / BasicAuth) still apply.
 func (s *Server) authWrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if s.auth == nil {
+		rt := s.sysSnapshot()
+		p := r.URL.Path
+
+		// 0. Security entry: hide the panel unless the path carries the configured prefix.
+		if !s.enforceSafeEntry(w, r, rt) {
+			return
+		}
+
+		// 0b. Bind domain / authorized IP / User-Agent restrictions.
+		if !s.panelAccessAllowed(w, r, rt) {
+			return
+		}
+
+		// 1. Static frontend resources (/ , /assets/*, favicon, SPA routes) are public
+		//    so the login page can load. Optional BasicAuth adds a second layer on pages.
+		if isStaticPath(p) {
+			if !isPanelAssetPath(p) && !s.checkBasicAuth(w, r, rt) {
+				return
+			}
 			next.ServeHTTP(w, r)
 			return
 		}
-		p := r.URL.Path
 
-		// 1. Static frontend resources (/ , /assets/*, favicon, SPA routes) are public
-		//    so the login page can load.
-		if isStaticPath(p) {
+		if s.auth == nil {
+			// API interface toggle still hides token-style automation calls? Without auth
+			// there are no tokens; /api/auth/* endpoints return disabled-mode responses.
+			if rt.settings.General.APIEnabled == false && strings.HasPrefix(p, "/api/") && !strings.HasPrefix(p, "/api/auth/") && p != "/api/health" && p != "/api/settings/center/public" {
+				// When auth is disabled the panel itself relies on /api/*, so do not block.
+			}
 			next.ServeHTTP(w, r)
+			return
+		}
+
+		// 1b. API interface toggle: deny API-token callers when the API interface is off.
+		if apiInterfaceBlocked(r, rt) {
+			writeErr(w, 403, "API 接口已关闭")
 			return
 		}
 
@@ -130,6 +157,26 @@ func (s *Server) authWrap(next http.Handler) http.Handler {
 			return
 		}
 		if p == "/api/auth/me" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if p == "/api/settings/center/public" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		// Built-in wenyu-bots sidebar/events are probed by the shell on boot; return 401 JSON
+		// quietly? No — keep auth enforced; the frontend suppresses the error console noise.
+
+		if p == "/api/auth/temp/redeem" && r.Method == http.MethodPost {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if strings.HasPrefix(p, "/api/auth/temp/") && r.Method == http.MethodGet && !strings.HasSuffix(p, "/list") {
+			// GET /api/auth/temp/{token} (outside /api/auth/temp-tokens management API)
+			next.ServeHTTP(w, r)
+			return
+		}
+		if p == "/api/auth/totp/verify" && r.Method == http.MethodPost {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -154,7 +201,7 @@ func (s *Server) authWrap(next http.Handler) http.Handler {
 				}
 			}
 			if !ok {
-				writeErr(w, 401, "未登录或会话已过期")
+				s.writeUnauthenticated(w, rt.settings.Security.UnauthenticatedStatus)
 				return
 			}
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), authCtxKey{}, ctx)))
@@ -172,7 +219,12 @@ func (s *Server) authWrap(next http.Handler) http.Handler {
 		// 4. All other /api/* endpoints require a valid session or API token.
 		ctx, ok := s.authenticateRequest(r)
 		if !ok {
-			writeErr(w, 401, "未登录或会话已过期")
+			s.writeUnauthenticated(w, rt.settings.Security.UnauthenticatedStatus)
+			return
+		}
+		// 4b. Expired password: force the admin to change the password before using the panel.
+		if s.auth.PasswordExpired() && !passwordExpiryExempt(p) {
+			writeErrWith(w, 403, "密码已过期，请先修改密码", map[string]any{"code": "password_expired", "passwordExpired": true})
 			return
 		}
 		// 5. CSRF protection only applies to cookie sessions; API tokens are exempt.
@@ -182,6 +234,15 @@ func (s *Server) authWrap(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), authCtxKey{}, ctx)))
 	})
+}
+
+// passwordExpiryExempt lists endpoints reachable while the password is expired.
+func passwordExpiryExempt(p string) bool {
+	switch p {
+	case "/api/auth/password", "/api/auth/logout", "/api/auth/logout-all", "/api/auth/me", "/api/settings/center/public", "/api/health":
+		return true
+	}
+	return strings.HasPrefix(p, "/api/auth/temp/")
 }
 
 // touchSession is a small helper for tests / future use.

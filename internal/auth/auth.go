@@ -29,6 +29,14 @@ const (
 	KeySessions = "auth.sessions"
 	// KeyTokens is the meta key persisting API tokens (JSON).
 	KeyTokens = "auth.tokens"
+	// KeyPasswordChangedAt is the meta key holding when the admin password was last set (RFC3339).
+	KeyPasswordChangedAt = "auth.password_changed_at"
+	// KeyTotp is the kv key persisting TOTP state (encrypted secret + replay guard).
+	KeyTotp = "auth.totp"
+	// KeyTotpPending is the kv key persisting a pending TOTP setup secret (encrypted).
+	KeyTotpPending = "auth.totp_pending"
+	// KeyTempTokens is the kv key persisting temporary access tokens.
+	KeyTempTokens = "auth.temp_tokens"
 	// PasswordFileName is the file (inside DATA_DIR) receiving the generated initial password.
 	PasswordFileName = "initial-admin-password.txt"
 	// MinPasswordLen is the minimum password length accepted.
@@ -70,13 +78,21 @@ type Manager struct {
 
 	pwdMu sync.Mutex
 
-	sessMu   sync.Mutex
-	sessions map[string]*Session // keyed by session ID
+	sessMu      sync.Mutex
+	sessions    map[string]*Session // keyed by session ID
+	idleTimeout time.Duration
 
 	tokMu  sync.Mutex
 	tokens map[string]*APIToken // keyed by token ID
 
 	limiter *LoginLimiter
+
+	polMu sync.Mutex
+	policy PasswordPolicy
+
+	totpMu sync.Mutex
+	tempMu sync.Mutex
+	temps  map[string]*TempToken
 }
 
 // New initializes the auth manager. On first startup (no stored password hash) it
@@ -100,6 +116,7 @@ func New(db *store.Store, opts Options) (*Manager, error) {
 		sessions:   map[string]*Session{},
 		tokens:     map[string]*APIToken{},
 		limiter:    NewLoginLimiter(),
+		temps:      map[string]*TempToken{},
 	}
 	if err := m.ensurePassword(); err != nil {
 		return nil, err
@@ -110,6 +127,12 @@ func New(db *store.Store, opts Options) (*Manager, error) {
 	if err := m.loadTokens(); err != nil {
 		return nil, err
 	}
+	if err := m.loadTempTokens(); err != nil {
+		return nil, err
+	}
+	if err := m.ensurePasswordChangedAt(); err != nil {
+		return nil, err
+	}
 	return m, nil
 }
 
@@ -118,6 +141,35 @@ func (m *Manager) User() string { return m.opts.User }
 
 // SessionTTL returns the configured session lifetime.
 func (m *Manager) SessionTTL() time.Duration { return m.opts.SessionTTL }
+
+// SetSessionTTL overrides the session lifetime at runtime (session timeout setting).
+func (m *Manager) SetSessionTTL(d time.Duration) {
+	if d <= 0 {
+		d = DefaultSessionTTL
+	}
+	m.sessMu.Lock()
+	m.opts.SessionTTL = d
+	m.sessMu.Unlock()
+}
+
+// Policy returns the active password policy.
+func (m *Manager) Policy() PasswordPolicy {
+	m.polMu.Lock()
+	defer m.polMu.Unlock()
+	return m.policy
+}
+
+// SetPolicy installs the runtime password policy (complexity / expiry / idle timeout).
+func (m *Manager) SetPolicy(p PasswordPolicy) {
+	m.polMu.Lock()
+	m.policy = p
+	m.polMu.Unlock()
+	if p.IdleTimeout > 0 {
+		m.sessMu.Lock()
+		m.idleTimeout = p.IdleTimeout
+		m.sessMu.Unlock()
+	}
+}
 
 // CookieSecure reports whether cookies must always carry the Secure attribute.
 func (m *Manager) CookieSecure() bool { return m.opts.CookieSecure }
@@ -227,7 +279,49 @@ func (m *Manager) setPasswordHash(pwd string) error {
 	if err != nil {
 		return err
 	}
-	return m.db.SetMeta(KeyPasswordHash, string(hash))
+	if err := m.db.SetMeta(KeyPasswordHash, string(hash)); err != nil {
+		return err
+	}
+	_ = m.db.SetMeta(KeyPasswordChangedAt, time.Now().UTC().Format(time.RFC3339))
+	return nil
+}
+
+// PasswordChangedAt returns when the admin password was last changed (zero if unknown).
+func (m *Manager) PasswordChangedAt() time.Time {
+	v, _ := m.db.GetMeta(KeyPasswordChangedAt)
+	if v == "" {
+		return time.Time{}
+	}
+	t, err := time.Parse(time.RFC3339, v)
+	if err != nil {
+		return time.Time{}
+	}
+	return t
+}
+
+// ensurePasswordChangedAt records the initial password timestamp on first run.
+func (m *Manager) ensurePasswordChangedAt() error {
+	v, err := m.db.GetMeta(KeyPasswordChangedAt)
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(v) != "" {
+		return nil
+	}
+	return m.db.SetMeta(KeyPasswordChangedAt, time.Now().UTC().Format(time.RFC3339))
+}
+
+// PasswordExpired reports whether the admin password is past the policy expiry window.
+func (m *Manager) PasswordExpired() bool {
+	pol := m.Policy()
+	if pol.ExpireDays <= 0 {
+		return false
+	}
+	changed := m.PasswordChangedAt()
+	if changed.IsZero() {
+		return false
+	}
+	return time.Since(changed) > time.Duration(pol.ExpireDays)*24*time.Hour
 }
 
 // ValidatePassword checks password strength (length >= 8, <= 256).
@@ -235,6 +329,50 @@ func ValidatePassword(pwd string) error {
 	n := len([]rune(pwd))
 	if n < MinPasswordLen || n > 256 {
 		return ErrWeakPassword
+	}
+	return nil
+}
+
+// ValidatePasswordWithPolicy validates pwd against the configured complexity policy.
+func ValidatePasswordWithPolicy(pwd string, pol PasswordPolicy) error {
+	if err := ValidatePassword(pwd); err != nil {
+		return err
+	}
+	if !pol.ComplexityEnabled {
+		return nil
+	}
+	minLen := pol.MinLength
+	if minLen < MinPasswordLen {
+		minLen = MinPasswordLen
+	}
+	if len([]rune(pwd)) < minLen {
+		return fmt.Errorf("密码长度至少 %d 位", minLen)
+	}
+	classes := 0
+	var upper, lower, digit, special bool
+	for _, r := range pwd {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			upper = true
+		case r >= 'a' && r <= 'z':
+			lower = true
+		case r >= '0' && r <= '9':
+			digit = true
+		case r >= 33 && r <= 126:
+			special = true
+		}
+	}
+	for _, ok := range []bool{upper, lower, digit, special} {
+		if ok {
+			classes++
+		}
+	}
+	minClasses := pol.MinClasses
+	if minClasses < 1 {
+		minClasses = 1
+	}
+	if classes < minClasses {
+		return fmt.Errorf("密码必须同时包含大写字母、小写字母、数字、特殊字符中的至少 %d 类", minClasses)
 	}
 	return nil
 }
@@ -253,7 +391,7 @@ func (m *Manager) VerifyPassword(user, pwd string) bool {
 // ChangePassword verifies currentPassword and stores the hash of newPassword.
 // On success the first-run hint file/flag is cleared.
 func (m *Manager) ChangePassword(currentPassword, newPassword string) error {
-	if err := ValidatePassword(newPassword); err != nil {
+	if err := ValidatePasswordWithPolicy(newPassword, m.Policy()); err != nil {
 		return err
 	}
 	m.pwdMu.Lock()

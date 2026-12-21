@@ -339,7 +339,15 @@ func (s *Server) handleCreateAudit(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleClearAudit(w http.ResponseWriter, r *http.Request) {
-	removed := s.DB.ClearAudit(queryStr(r, "hostId", ""))
+	hostID := queryStr(r, "hostId", "")
+	removed := s.DB.ClearAudit(hostID)
+	msg := "清空全部会话记录"
+	if hostID != "" {
+		msg = "清空主机 " + hostID + " 的会话记录"
+	}
+	// Note: clear itself removes audit rows; keep the audit table empty on full clear
+	// (existing tests/UI expect cleared list) and record the event in alert logs instead.
+	s.fireSystemEvent("audit_clear", msg+"（"+strconv.Itoa(removed)+" 条）", map[string]any{"ip": panelClientIP(r), "removed": removed, "hostId": hostID})
 	writeJSON(w, 200, map[string]any{"ok": true, "removed": removed})
 }
 

@@ -2,28 +2,38 @@
 
 import * as React from "react";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, ShieldCheck, Terminal, User } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiRequestError, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useSystemPublicSettings } from "@/lib/system-settings";
 
 export interface LoginScreenProps {
   /** 首次启动生成密码时显示提示（服务端 /api/auth/me 的 firstRunHint 或 URL ?firstRun=1） */
   firstRunHint?: boolean;
   /** 登录成功回调 */
-  onSuccess: (user: { name: string; role: string }) => void;
+  onSuccess: (user: { name: string; role: string }, opts?: { passwordExpired?: boolean }) => void;
 }
 
 interface LoginResponse {
   ok: boolean;
   user: { name: string; role: string };
   expiresAt?: string;
+  passwordExpired?: boolean;
+  totpRequired?: boolean;
+  totp?: boolean;
+  loginHint?: { ip?: string; location?: string; note?: string };
 }
 
 export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProps) {
+  const publicSettings = useSystemPublicSettings();
   const [username, setUsername] = React.useState("admin");
   const [password, setPassword] = React.useState("");
+  const [totp, setTotp] = React.useState("");
+  const [totpRequired, setTotpRequired] = React.useState(false);
+  const [loginHint, setLoginHint] = React.useState<{ ip?: string; location?: string; note?: string } | null>(null);
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -72,17 +82,28 @@ export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProp
     try {
       const res = await api<LoginResponse>("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({ username: username.trim(), password, ...(totpRequired || totp ? { totp: totp.trim() } : {}) }),
       });
       setPassword("");
-      onSuccess(res.user || { name: username.trim(), role: "admin" });
+      setTotp("");
+      if (res.loginHint && publicSettings.general.loginLocationHint) {
+        setLoginHint(res.loginHint);
+        toast.info(`登录 IP：${res.loginHint.ip || "未知"}`, { description: res.loginHint.note || "未启用 GeoIP 归属地库" });
+      }
+      onSuccess(res.user || { name: username.trim(), role: "admin" }, { passwordExpired: Boolean(res.passwordExpired) });
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 429) {
         setError(err.message);
         const m = /(\d+)\s*秒/.exec(err.message);
         setRetryAfter(m ? Number(m[1]) : 60);
       } else if (err instanceof ApiRequestError && err.status === 401) {
-        setError("用户名或密码错误");
+        // 动态口令相关错误显示服务端中文信息；其余保持“用户名或密码错误”
+        if (/动态口令/.test(err.message)) {
+          setTotpRequired(true);
+          setError(err.message);
+        } else {
+          setError("用户名或密码错误");
+        }
       } else {
         setError(errorMessage(err));
       }
@@ -92,6 +113,10 @@ export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProp
       setLoading(false);
     }
   };
+
+  // 密码已提交后若服务端要求动态口令：在错误提示里包含 totpRequired 时展示验证码输入框。
+  // 由于 api() 不暴露响应体，这里在 401 且错误信息含“动态口令”时切换；另提供手填入口。
+  void totpRequired;
 
   return (
     <div
@@ -111,16 +136,30 @@ export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProp
         {/* 品牌 */}
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="mb-4 flex items-center gap-3">
-            <div className="brand-mark size-12">
-              <Terminal className="size-6 text-white" strokeWidth={2.3} />
-              <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-emerald-400 ring-2 ring-[#060a16]" />
+            <div className="brand-mark size-12 overflow-hidden">
+              {publicSettings.ui.logo ? (
+                <img src={publicSettings.ui.logo} alt="Logo" className="size-full object-contain p-1" data-testid="login-logo" />
+              ) : (
+                <>
+                  <Terminal className="size-6 text-white" strokeWidth={2.3} />
+                  <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-emerald-400 ring-2 ring-[#060a16]" />
+                </>
+              )}
             </div>
             <div className="text-left leading-tight">
-              <div className="flex items-baseline gap-2">
-                <span className="text-gradient text-2xl font-bold tracking-[0.18em]">NEBULA</span>
-                <span className="text-sm font-medium tracking-[0.22em] text-slate-400">CONSOLE</span>
+              {publicSettings.general.alias ? (
+                <div className="text-gradient text-2xl font-bold tracking-wide" data-testid="login-alias">
+                  {publicSettings.general.alias}
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-gradient text-2xl font-bold tracking-[0.18em]">NEBULA</span>
+                  <span className="text-sm font-medium tracking-[0.22em] text-slate-400">CONSOLE</span>
+                </div>
+              )}
+              <div className="mt-1 text-[11px] tracking-wide text-slate-500" data-testid="login-menu-title">
+                {publicSettings.general.menuTitle || "星云 · SSH 终端管理控制台"}
               </div>
-              <div className="mt-1 text-[11px] tracking-wide text-slate-500">星云 · SSH 终端管理控制台</div>
             </div>
           </div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/[0.06] px-3 py-1 text-[11px] text-cyan-200/90">
@@ -210,6 +249,36 @@ export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProp
               </div>
             </div>
 
+            <div className={cn("space-y-1.5", totpRequired ? "" : "hidden")}>
+              <Label htmlFor="login-totp" className="text-xs text-slate-300">
+                动态口令验证码
+              </Label>
+              <div className="relative">
+                <ShieldCheck className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                <Input
+                  id="login-totp"
+                  data-testid="input-login-totp"
+                  value={totp}
+                  onChange={(e) => setTotp(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                  placeholder="Google Authenticator 6 位验证码"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  className="h-11 pl-9 text-[15px]"
+                  disabled={loading}
+                />
+              </div>
+            </div>
+            {!totpRequired ? (
+              <button
+                type="button"
+                data-testid="btn-login-toggle-totp"
+                onClick={() => setTotpRequired((v) => !v)}
+                className="text-[11px] text-slate-500 underline-offset-2 hover:text-cyan-300 hover:underline"
+              >
+                {totp ? "已输入动态口令" : "已开启动态口令？输入验证码"}
+              </button>
+            ) : null}
+
             {error ? (
               <div
                 role="alert"
@@ -250,7 +319,7 @@ export function LoginScreen({ firstRunHint = false, onSuccess }: LoginScreenProp
         </div>
 
         <div className="mt-6 text-center text-[11px] text-slate-600">
-          NEBULA Console · 凭据本地加密存储 · 会话 Cookie HttpOnly
+          {publicSettings.general.alias || "NEBULA Console"} · 凭据本地加密存储 · 会话 Cookie HttpOnly
         </div>
       </div>
     </div>

@@ -41,6 +41,8 @@ type Server struct {
 	plugins *plugins.Manager
 	// auth is non-nil only when authentication is enabled (cfg.AuthEnabled).
 	auth *auth.Manager
+	// sys holds the runtime snapshot of System Settings Center settings.
+	sys *settingsCenterState
 }
 
 // New creates a Server and wires all routes.
@@ -65,6 +67,7 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 			s.auth = mgr
 		}
 	}
+	s.initSettingsCenter()
 	// Wire SSH host key TOFU storage/policy/audit into sshpkg (global hooks).
 	sshpkg.SetHostKeyStore(storeHostKeyStore{s: s})
 	if cfg != nil {
@@ -317,6 +320,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/settings", s.handleGetSettings)
 	m.HandleFunc("PATCH /api/settings", s.handleUpdateSettings)
 	m.HandleFunc("PUT /api/settings", s.handleUpdateSettings)
+	s.registerSettingsCenterRoutes(m)
 
 	m.HandleFunc("GET /api/hosts", s.handleListHosts)
 	m.HandleFunc("POST /api/hosts", s.handleCreateHost)
@@ -447,6 +451,18 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/auth/tokens", s.handleAuthListTokens)
 	m.HandleFunc("POST /api/auth/tokens", s.handleAuthCreateToken)
 	m.HandleFunc("DELETE /api/auth/tokens/{id}", s.handleAuthRevokeToken)
+	// TOTP two-factor authentication
+	m.HandleFunc("GET /api/auth/totp/status", s.handleTotpStatus)
+	m.HandleFunc("GET /api/auth/totp/setup", s.handleTotpSetup)
+	m.HandleFunc("POST /api/auth/totp/setup", s.handleTotpSetup)
+	m.HandleFunc("POST /api/auth/totp/enable", s.handleTotpEnable)
+	m.HandleFunc("POST /api/auth/totp/disable", s.handleTotpDisable)
+	// temporary access tokens
+	m.HandleFunc("GET /api/auth/temp-tokens", s.handleListTempTokens)
+	m.HandleFunc("POST /api/auth/temp-tokens", s.handleCreateTempToken)
+	m.HandleFunc("DELETE /api/auth/temp-tokens/{id}", s.handleRevokeTempToken)
+	m.HandleFunc("GET /api/auth/temp/{token}", s.handleRedeemTempToken)
+	m.HandleFunc("POST /api/auth/temp/redeem", s.handleRedeemTempToken)
 
 	// plugins (manager, assets, backend proxy, contributions)
 	s.registerPluginRoutes(m)

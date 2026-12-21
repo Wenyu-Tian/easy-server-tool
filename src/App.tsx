@@ -3,6 +3,8 @@ import { Loader2, ShieldCheck, Terminal } from "lucide-react";
 import { ConsoleShell } from "@/components/layout/ConsoleShell";
 import { LoginScreen } from "@/components/auth/LoginScreen";
 import { api, notifyUnauthorized } from "@/lib/api";
+import { ensureSystemPublicLoaded } from "@/lib/system-settings";
+import { ChangePasswordDialog } from "@/components/auth/AccountDialogs";
 
 interface AuthMe {
   authenticated: boolean;
@@ -10,6 +12,8 @@ interface AuthMe {
   firstRunHint?: boolean;
   user?: { name: string; role: string };
   expiresAt?: string;
+  totpEnabled?: boolean;
+  passwordExpired?: boolean;
 }
 
 type Phase = "loading" | "login" | "app";
@@ -37,18 +41,22 @@ export function App() {
   const [authEnabled, setAuthEnabled] = React.useState(false);
   const [userName, setUserName] = React.useState("admin");
   const [firstRunHint, setFirstRunHint] = React.useState(false);
+  const [passwordExpired, setPasswordExpired] = React.useState(false);
+  const [publicLoaded, setPublicLoaded] = React.useState(false);
 
   const probe = React.useCallback(async () => {
     try {
       const me = await api<AuthMe>("/api/auth/me", { method: "GET", cache: "no-store" } as RequestInit);
       setAuthEnabled(Boolean(me.authEnabled));
       if (!me.authEnabled) {
+        setPasswordExpired(false);
         setPhase("app");
         return;
       }
       if (me.authenticated) {
         setUserName(me.user?.name || "admin");
         setFirstRunHint(false);
+        setPasswordExpired(Boolean(me.passwordExpired));
         setPhase("app");
       } else {
         setFirstRunHint(Boolean(me.firstRunHint));
@@ -62,6 +70,10 @@ export function App() {
 
   React.useEffect(() => {
     let alive = true;
+    // 最早阶段加载公开外观配置（面板别名 / 主题 / Logo / 图标），避免登录页与主界面闪烁
+    void ensureSystemPublicLoaded().finally(() => {
+      if (alive) setPublicLoaded(true);
+    });
     void probe().then(() => {
       if (!alive) return;
     });
@@ -80,9 +92,10 @@ export function App() {
     return () => window.removeEventListener("nebula:unauthorized", onUnauthorized);
   }, [authEnabled]);
 
-  const handleLoginSuccess = React.useCallback((user: { name: string; role: string }) => {
+  const handleLoginSuccess = React.useCallback((user: { name: string; role: string }, opts?: { passwordExpired?: boolean }) => {
     setUserName(user?.name || "admin");
     setFirstRunHint(false);
+    setPasswordExpired(Boolean(opts?.passwordExpired));
     setPhase("app");
   }, []);
 
@@ -99,24 +112,44 @@ export function App() {
     setPhase("login");
   }, []);
 
-  if (phase === "loading") return <BootSkeleton />;
+  if (phase === "loading" || !publicLoaded) return <BootSkeleton />;
 
   if (phase === "login") {
     return <LoginScreen firstRunHint={firstRunHint} onSuccess={handleLoginSuccess} />;
   }
 
   return (
-    <ConsoleShell
-      auth={
-        authEnabled
-          ? {
-              userName,
-              onLogout: handleLogout,
-              onSignedOut: handleSignedOut,
+    <>
+      <ConsoleShell
+        auth={
+          authEnabled
+            ? {
+                userName,
+                onLogout: handleLogout,
+                onSignedOut: handleSignedOut,
+              }
+            : undefined
+        }
+      />
+      {authEnabled ? (
+        <ChangePasswordDialog
+          open={passwordExpired}
+          force
+          title="密码已过期，请修改密码"
+          description="管理员密码已超过有效期，请先设置新密码后继续使用面板。"
+          onOpenChange={(open) => {
+            if (!open) {
+              setPasswordExpired(false);
+              void probe();
             }
-          : undefined
-      }
-    />
+          }}
+          onChanged={() => {
+            setPasswordExpired(false);
+            void probe();
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 

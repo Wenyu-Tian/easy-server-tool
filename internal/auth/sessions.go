@@ -100,6 +100,10 @@ func (m *Manager) CreateSession(ip, ua string) (*Session, string, error) {
 	m.sessMu.Lock()
 	defer m.sessMu.Unlock()
 	m.pruneSessionsLocked(now)
+	ttl := m.opts.SessionTTL
+	if ttl <= 0 {
+		ttl = DefaultSessionTTL
+	}
 	s := &Session{
 		ID:         store.NewID("ses"),
 		TokenHash:  hashToken(raw),
@@ -107,7 +111,7 @@ func (m *Manager) CreateSession(ip, ua string) (*Session, string, error) {
 		UA:         truncateRunes(ua, 300),
 		CreatedAt:  now,
 		LastSeenAt: now,
-		ExpiresAt:  now.Add(m.opts.SessionTTL),
+		ExpiresAt:  now.Add(ttl),
 	}
 	m.sessions[s.ID] = s
 	m.persistSessionsLocked()
@@ -117,6 +121,7 @@ func (m *Manager) CreateSession(ip, ua string) (*Session, string, error) {
 
 // AuthenticateSession looks up a session by its plaintext cookie token and updates
 // its lastSeenAt (throttled to at most once per 15 seconds).
+// An optional idle timeout (runtime password policy) expires inactive sessions.
 func (m *Manager) AuthenticateSession(raw string) (*Session, bool) {
 	if raw == "" {
 		return nil, false
@@ -136,6 +141,11 @@ func (m *Manager) AuthenticateSession(raw string) (*Session, bool) {
 		return nil, false
 	}
 	if !found.ExpiresAt.IsZero() && !now.Before(found.ExpiresAt) {
+		delete(m.sessions, found.ID)
+		m.persistSessionsLocked()
+		return nil, false
+	}
+	if m.idleTimeout > 0 && now.Sub(found.LastSeenAt) > m.idleTimeout {
 		delete(m.sessions, found.ID)
 		m.persistSessionsLocked()
 		return nil, false

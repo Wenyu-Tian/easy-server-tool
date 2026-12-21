@@ -614,3 +614,192 @@
   font-weight: 600;
   box-shadow: 0 0 18px -8px rgba(34, 211, 238, 0.9);
 }
+
+/* ---------------- 系统设置中心：主题 / 颜色主题 / 侧边栏自定义 ---------------- */
+
+:root {
+  --accent: #22d3ee;
+  --accent-2: #818cf8;
+  --accent-rgb: 34, 211, 238;
+  --nebula-sidebar-bg: #070c1a;
+  --nebula-sidebar-fg: #cbd7ee;
+}
+
+html[data-sidebar-enabled="true"] aside[data-testid="sidebar-hosts"] {
+  background: color-mix(in srgb, var(--nebula-sidebar-bg) 92%, transparent);
+  color: var(--nebula-sidebar-fg);
+  backdrop-filter: blur(18px);
+}
+html[data-sidebar-enabled="true"] aside[data-testid="sidebar-hosts"] h2,
+html[data-sidebar-enabled="true"] aside[data-testid="sidebar-hosts"] .text-slate-100 {
+  color: var(--nebula-sidebar-fg);
+}
+html[data-sidebar-enabled="true"][data-sidebar-light="true"] aside[data-testid="sidebar-hosts"] {
+  border-right-color: rgba(15, 23, 42, 0.12);
+}
+html[data-sidebar-enabled="true"][data-sidebar-light="true"] aside[data-testid="sidebar-hosts"] .text-slate-300,
+html[data-sidebar-enabled="true"][data-sidebar-light="true"] aside[data-testid="sidebar-hosts"] .text-slate-400,
+html[data-sidebar-enabled="true"][data-sidebar-light="true"] aside[data-testid="sidebar-hosts"] .text-slate-500 {
+  color: #475569;
+}
+html[data-sidebar-enabled="true"] .brand-mark {
+  background: linear-gradient(140deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 65%, #000) 45%, var(--accent-2) 100%);
+}
+html[data-accent] .text-gradient {
+  background: linear-gradient(92deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 55%, var(--accent-2)) 50%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-accent] .glow-border::before {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent-2) 45%, transparent) 45%, transparent 100%);
+}
+html[data-accent] .neon-text {
+  text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.55), 0 0 32px rgba(var(--accent-rgb), 0.25);
+}
+html[data-accent] .hub-chip-on {
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff)) !important;
+}
+
+/* 浅色主题：覆盖核心 CSS 变量与常用表面/文本，保证 Hub / 设置 / 侧栏 / 顶栏可读 */
+html[data-theme="light"] {
+  --background: #f3f6fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #1e293b;
+  --muted: #eef2f7;
+  --muted-foreground: #475569;
+  --accent: #e0f2fe;
+  --accent-foreground: #0c4a6e;
+  --border: rgba(15, 23, 42, 0.12);
+  --input: rgba(15, 23, 42, 0.16);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1e293b;
+  --sidebar-border: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] body {
+  background-color: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+}
+html[data-theme="light"] .app-backdrop {
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(var(--accent-rgb), 0.14), transparent 60%),
+    radial-gradient(820px 520px at 96% 0%, rgba(129, 140, 248, 0.12), transparent 62%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+}
+html[data-theme="light"] .grid-bg {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+}
+html[data-theme="light"] .noise-overlay {
+  display: none;
+}
+html[data-theme="light"] .glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.25);
+}
+html[data-theme="light"] .glass-subtle {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .glass-strong {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.35);
+}
+html[data-theme="light"] header[data-testid="top-bar"] {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="light"] nav[data-testid="view-tabs"] {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="light"] aside[data-testid="sidebar-hosts"] {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-right-color: rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="light"] .text-slate-50,
+html[data-theme="light"] .text-slate-100,
+html[data-theme="light"] .text-slate-200 {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .text-slate-300 {
+  color: #1e293b !important;
+}
+html[data-theme="light"] .text-slate-400 {
+  color: #475569 !important;
+}
+html[data-theme="light"] .text-slate-500,
+html[data-theme="light"] .text-slate-600 {
+  color: #64748b !important;
+}
+html[data-theme="light"] .hub-tile {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .hub-tile:hover,
+html[data-theme="light"] .hub-tile:focus-visible {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.3);
+}
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+  color-scheme: light;
+}
+html[data-theme="light"] .field-input,
+html[data-theme="light"] [data-testid="settings-center"] input,
+html[data-theme="light"] [data-testid="settings-center"] textarea {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] [data-testid="settings-center"] .settings-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] [data-testid="settings-center"] .text-cyan-50,
+html[data-theme="light"] [data-testid="settings-center"] .text-cyan-100,
+html[data-theme="light"] [data-testid="settings-center"] .text-cyan-200,
+html[data-theme="light"] [data-testid="settings-center"] .text-cyan-300 {
+  color: #0e7490 !important;
+}
+
+/* 设置中心通用样式 */
+.settings-card {
+  border-radius: 0.9rem;
+}
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(148, 178, 255, 0.08);
+}
+@media (min-width: 768px) {
+  .settings-row {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+}
+@media (max-width: 480px) {
+  [data-testid="settings-center"] {
+    overflow-x: hidden;
+  }
+  [data-testid="settings-center"] .settings-tabs {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  [data-testid="settings-center"] .settings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}

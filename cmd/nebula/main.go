@@ -130,68 +130,117 @@ func main() {
 		return
 	}
 
+	// Persisted 面板端口 (systemSettings.general.port) applies unless -port or PORT env is explicit.
+	portExplicit := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "port" {
+			portExplicit = true
+		}
+	})
+	if !portExplicit && os.Getenv("PORT") == "" {
+		if doc := db.GetSystemSettingsRaw(); doc != nil {
+			if g, ok := doc["general"].(map[string]any); ok {
+				if pf, ok := g["port"].(float64); ok && int(pf) >= 1024 && int(pf) <= 65535 {
+					cfg.Port = int(pf)
+				}
+			}
+		}
+	}
+
 	srv := api.New(cfg, db, webFS())
 	// Database health check + automatic backup policy.
 	srv.StartupChecks()
 
+	curHost := cfg.Host
+	curPort := cfg.Port
+	listenAddr := func() string { return fmt.Sprintf("%s:%d", curHost, curPort) }
 	httpSrv := &http.Server{
-		Addr:              fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
+		Addr:              listenAddr(),
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 15 * time.Second,
 	}
 
 	serveErr := make(chan error, 1)
-	go func() {
-		shown := cfg.Host
-		if shown == "0.0.0.0" || shown == "::" {
-			shown = "localhost"
+	startListen := func(port int) {
+		if port > 0 {
+			curPort = port
 		}
-		url := fmt.Sprintf("http://%s:%d", shown, cfg.Port)
-		authState := "已启用（用户名 " + cfg.AuthUser + "）"
-		if !cfg.AuthEnabled {
-			authState = "已禁用 (NEBULA_AUTH_DISABLED)"
+		hs := &http.Server{
+			Addr:              listenAddr(),
+			Handler:           srv.Handler(),
+			ReadHeaderTimeout: 15 * time.Second,
 		}
-		fmt.Printf("\n  NEBULA Console (Go) 已启动\n  ➜  本地访问: %s\n  ➜  数据目录: %s\n  ➜  SQLite:   %s\n  ➜  登录鉴权: %s\n\n", url, cfg.DataDir, db.Path, authState)
-		obs.L().Info("server listening", "url", url, "dataDir", cfg.DataDir, "dbPath", db.Path)
-		if *openBrowser {
-			openURL(url)
-		}
-		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			serveErr <- err
-		}
-	}()
+		httpSrv = hs
+		go func() {
+			shown := curHost
+			if shown == "0.0.0.0" || shown == "::" {
+				shown = "localhost"
+			}
+			url := fmt.Sprintf("http://%s:%d", shown, curPort)
+			authState := "已启用（用户名 " + cfg.AuthUser + "）"
+			if !cfg.AuthEnabled {
+				authState = "已禁用 (NEBULA_AUTH_DISABLED)"
+			}
+			fmt.Printf("\n  NEBULA Console (Go) 已启动\n  ➜  本地访问: %s\n  ➜  数据目录: %s\n  ➜  SQLite:   %s\n  ➜  登录鉴权: %s\n\n", url, cfg.DataDir, db.Path, authState)
+			obs.L().Info("server listening", "url", url, "dataDir", cfg.DataDir, "dbPath", db.Path)
+			if *openBrowser {
+				openURL(url)
+			}
+			if err := hs.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				select {
+				case serveErr <- err:
+				default:
+				}
+			}
+		}()
+	}
+	startListen(curPort)
+	restartCh := srv.RestartCh()
 
 	stop := make(chan os.Signal, 2)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 
-	select {
-	case err := <-serveErr:
-		obs.L().Error("server failed", "error", err.Error())
-		fmt.Fprintf(os.Stderr, "服务启动失败: %v\n", err)
-		srv.Shutdown()
-		_ = db.Close()
-		_ = obs.Close()
-		os.Exit(1)
-	case sig := <-stop:
-		obs.L().Info("shutdown signal received", "signal", sig.String())
-		// A second signal forces immediate exit.
-		go func() {
-			sig2 := <-stop
-			obs.L().Warn("second signal received, forcing exit", "signal", sig2.String())
-			fmt.Fprintln(os.Stderr, "收到二次终止信号，强制退出")
+	for {
+		select {
+		case err := <-serveErr:
+			obs.L().Error("server failed", "error", err.Error())
+			fmt.Fprintf(os.Stderr, "服务启动失败: %v\n", err)
+			srv.Shutdown()
+			_ = db.Close()
 			_ = obs.Close()
-			os.Exit(130)
-		}()
+			os.Exit(1)
+		case newPort := <-restartCh:
+			obs.L().Info("restart requested", "port", newPort)
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := httpSrv.Shutdown(ctx); err != nil {
+				obs.L().Warn("http shutdown incomplete", "error", err.Error())
+			}
+			cancel()
+			_ = db.Checkpoint()
+			startListen(newPort)
+			continue
+		case sig := <-stop:
+			obs.L().Info("shutdown signal received", "signal", sig.String())
+			// A second signal forces immediate exit.
+			go func() {
+				sig2 := <-stop
+				obs.L().Warn("second signal received, forcing exit", "signal", sig2.String())
+				fmt.Fprintln(os.Stderr, "收到二次终止信号，强制退出")
+				_ = obs.Close()
+				os.Exit(130)
+			}()
 
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		if err := httpSrv.Shutdown(ctx); err != nil {
-			obs.L().Warn("http shutdown incomplete", "error", err.Error())
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := httpSrv.Shutdown(ctx); err != nil {
+				obs.L().Warn("http shutdown incomplete", "error", err.Error())
+			}
+			cancel()
+			srv.Shutdown()
+			if cerr := db.Close(); cerr != nil {
+				obs.L().Warn("database close failed", "error", cerr.Error())
+			}
+			_ = obs.Close()
+			return
 		}
-		cancel()
-		srv.Shutdown()
-		if cerr := db.Close(); cerr != nil {
-			obs.L().Warn("database close failed", "error", cerr.Error())
-		}
-		_ = obs.Close()
 	}
 }
