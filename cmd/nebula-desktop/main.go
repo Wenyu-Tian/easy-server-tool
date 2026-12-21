@@ -132,6 +132,14 @@ func main() {
 	defer func() { _ = obs.Close() }()
 	obs.L().Info("starting NEBULA Console Desktop", "version", version, "os", runtime.GOOS, "arch", runtime.GOARCH, "dataDir", cfg.DataDir)
 	startupErrLog = filepath.Join(cfg.DataDir, "logs", "startup-error.log")
+	// First run (auth enabled): write the generated admin password into the log
+	// file as well, since windowless builds have no console to print it to.
+	if cfg.AuthEnabled && !*noAuth {
+		pwPath := auth.PasswordFilePath(cfg.DataDir)
+		if data, rerr := os.ReadFile(pwPath); rerr == nil {
+			obs.L().Info("首次启动：已生成管理员初始密码（请登录后在 账户→修改密码 中修改，文件会自动删除）", "user", cfg.AuthUser, "passwordFile", pwPath, "content", string(data))
+		}
+	}
 	// Desktop builds are windowless on Windows (windowsgui subsystem): report
 	// fatal startup errors in a message box as well as in the log file.
 	fatal := func(msg string) {
