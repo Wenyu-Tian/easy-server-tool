@@ -98,6 +98,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.AppManagerPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  DatabaseManagerPanel: lazyNative<NativePanelProps>("DatabaseManagerPanel", () =>
+    import("@/components/panels/dbmgr/DatabaseManagerPanel").then((m) => ({
+      default: m.DatabaseManagerPanel as unknown as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {
