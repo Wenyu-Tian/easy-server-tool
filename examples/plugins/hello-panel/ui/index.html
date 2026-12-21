@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hello 面板 · hello-panel</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050914;
+        --panel: rgba(15, 23, 46, 0.72);
+        --border: rgba(148, 178, 255, 0.18);
+        --text: #e6edf7;
+        --muted: #8ba0c4;
+        --accent: #22d3ee;
+        --accent-2: #a78bfa;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: transparent; color: var(--text); }
+      body {
+        font-family: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        padding: 4px 2px 12px;
+        min-height: 100vh;
+        background:
+          radial-gradient(900px 360px at 8% -10%, rgba(34, 211, 238, 0.16), transparent 60%),
+          radial-gradient(720px 320px at 100% 0%, rgba(167, 139, 250, 0.14), transparent 62%),
+          linear-gradient(180deg, rgba(8, 13, 28, 0.94), rgba(5, 9, 20, 0.98));
+        border-radius: 16px;
+      }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 8px; }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 24px;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(15, 23, 46, 0.6) 45%, rgba(167, 139, 250, 0.12));
+        box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 24px auto;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.8), transparent);
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .eyebrow .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+      h1 { margin: 10px 0 6px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+      h1 span { background: linear-gradient(90deg, #67e8f9, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      p.lead { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; max-width: 720px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        background: var(--panel);
+        backdrop-filter: blur(14px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .card h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #cfe0f7; display: flex; align-items: center; gap: 8px; }
+      .card h2 .ic { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(34, 211, 238, 0.14); color: var(--accent); font-size: 14px; }
+      dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px; }
+      dt { color: var(--muted); white-space: nowrap; }
+      dd { margin: 0; font-family: "Geist Mono Variable", "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #dbeafe; word-break: break-all; }
+      .kv-ok { color: #34d399; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      button {
+        appearance: none;
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        background: linear-gradient(180deg, rgba(34, 211, 238, 0.18), rgba(34, 211, 238, 0.08));
+        color: #e0f7ff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+      button:hover { border-color: rgba(34, 211, 238, 0.7); box-shadow: 0 0 22px -8px rgba(34, 211, 238, 0.8); transform: translateY(-1px); }
+      button:active { transform: translateY(0); }
+      button.secondary { border-color: rgba(167, 139, 250, 0.4); background: linear-gradient(180deg, rgba(167, 139, 250, 0.18), rgba(167, 139, 250, 0.07)); color: #ede9fe; }
+      button.ghost { border-color: var(--border); background: rgba(148, 178, 255, 0.06); color: #cbd5f5; }
+      .events { margin-top: 16px; border: 1px solid var(--border); border-radius: 16px; background: rgba(5, 9, 20, 0.72); overflow: hidden; }
+      .events-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+      .events-head strong { color: #cfe0f7; font-weight: 600; }
+      #log { margin: 0; padding: 12px 16px; max-height: 190px; overflow: auto; font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: #9fb4d6; list-style: none; }
+      #log li { white-space: pre-wrap; word-break: break-word; }
+      #log li .t { color: #64748b; margin-right: 8px; }
+      #log li.host { color: #67e8f9; }
+      #log li.warn { color: #fbbf24; }
+      #log li:empty::before { content: "等待事件…"; color: #64748b; }
+      .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: #cbd5f5; background: rgba(148, 178, 255, 0.06); }
+      .hint { margin-top: 14px; font-size: 12px; color: #6f86ad; line-height: 1.65; }
+      code { font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 12px; padding: 1px 5px; border-radius: 6px; background: rgba(148, 178, 255, 0.1); color: #cfe9f7; }
+      @media (max-width: 560px) {
+        .wrap { padding: 14px 12px 6px; }
+        .hero { padding: 18px 16px; }
+        h1 { font-size: 21px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" data-testid="hello-panel-root">
+      <section class="hero">
+        <div class="eyebrow"><span class="dot"></span> NEBULA Plugin · iframe 沙箱面板</div>
+        <h1>你好，<span>Hello 面板</span></h1>
+        <p class="lead">
+          这是一个由插件 <code>hello-panel</code> 提供的独立前端页面，运行在宿主的沙箱 iframe 中。
+          它通过 <code>postMessage</code> 与 NEBULA 宿主通信：接收 <code>nebula:init</code> / <code>nebula:theme</code>，
+          并可以发送 <code>nebula:resize</code>、<code>nebula:notify</code>、<code>nebula:copy</code> 与 <code>nebula:navigate</code>。
+        </p>
+        <div class="actions">
+          <button type="button" id="btn-toast" data-testid="hello-btn-toast">发送宿主 Toast</button>
+          <button type="button" id="btn-copy" class="secondary" data-testid="hello-btn-copy">复制示例文本</button>
+          <button type="button" id="btn-resize" class="ghost" data-testid="hello-btn-resize">切换高度</button>
+          <button type="button" id="btn-software" class="ghost" data-testid="hello-btn-software">跳转到软件中心</button>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2><span class="ic">◈</span> 宿主上下文</h2>
+          <dl>
+            <dt>插件 ID</dt><dd id="ctx-plugin" data-testid="hello-plugin-id">（等待 nebula:init）</dd>
+            <dt>宿主主题</dt><dd id="ctx-theme">dark</dd>
+            <dt>Origin</dt><dd id="ctx-origin">—</dd>
+            <dt>视口宽度</dt><dd id="ctx-viewport">—</dd>
+            <dt>初始化</dt><dd id="ctx-init" class="kv-ok">等待中…</dd>
+          </dl>
+        </section>
+        <section class="card">
+          <h2><span class="ic">⌁</span> 可用的宿主能力</h2>
+          <dl>
+            <dt>notify</dt><dd>nebula:notify</dd>
+            <dt>copy</dt><dd>nebula:copy</dd>
+            <dt>resize</dt><dd>nebula:resize</dd>
+            <dt>navigate</dt><dd>nebula:navigate</dd>
+          </dl>
+          <div class="hint">
+            面板资源由宿主从 <code>/api/plugins/hello-panel/assets/</code> 提供，插件只能读取自己目录内的文件。
+          </div>
+        </section>
+      </div>
+
+      <section class="events">
+        <div class="events-head">
+          <strong>消息记录</strong>
+          <span class="pill" id="msg-count">0 条</span>
+        </div>
+        <ul id="log" data-testid="hello-event-log"><li></li></ul>
+      </section>
+      <div class="hint">
+        提示：本插件同时贡献了一条快捷命令「Hello 面板问候」、一条终端右键菜单命令与一个软件中心工具 <code>tree</code>。
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var hostWindow = window.parent && window.parent !== window ? window.parent : null;
+        var hostOrigin = "*";
+        var logEl = document.getElementById("log");
+        var countEl = document.getElementById("msg-count");
+        var entries = [];
+        var tall = false;
+        var lastHeight = 0;
+
+        function post(msg) {
+          if (!hostWindow) return;
+          try {
+            hostWindow.postMessage(msg, hostOrigin);
+          } catch (err) {
+            addLog("warn", "postMessage 失败：" + String(err));
+          }
+        }
+
+        function addLog(kind, text) {
+          var now = new Date();
+          var ts = now.toTimeString().slice(0, 8) + "." + String(now.getMilliseconds()).padStart(3, "0");
+          entries.push({ kind: kind, ts: ts, text: text });
+          if (entries.length > 60) entries.shift();
+          logEl.innerHTML = "";
+          entries.forEach(function (e) {
+            var li = document.createElement("li");
+            if (e.kind) li.className = e.kind;
+            var t = document.createElement("span");
+            t.className = "t";
+            t.textContent = e.ts;
+            li.appendChild(t);
+            li.appendChild(document.createTextNode(e.text));
+            logEl.appendChild(li);
+          });
+          logEl.scrollTop = logEl.scrollHeight;
+          countEl.textContent = entries.length + " 条";
+        }
+
+        function reportSize() {
+          var h = Math.ceil(document.documentElement.scrollHeight);
+          if (h !== lastHeight) {
+            lastHeight = h;
+            post({ type: "nebula:resize", height: h });
+          }
+        }
+
+        function refreshViewport() {
+          document.getElementById("ctx-viewport").textContent = window.innerWidth + "px";
+        }
+
+        function setTheme(theme) {
+          var t = typeof theme === "string" && theme ? theme : "dark";
+          document.getElementById("ctx-theme").textContent = t;
+          document.documentElement.dataset.theme = t;
+        }
+
+        window.addEventListener("message", function (ev) {
+          var data = ev.data;
+          if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+          if (data.type === "nebula:init") {
+            if (ev.origin && ev.origin !== "null") {
+              hostOrigin = ev.origin;
+            }
+            var pluginId = data.pluginId || "hello-panel";
+            document.getElementById("ctx-plugin").textContent = pluginId;
+            document.getElementById("ctx-init").textContent = "已连接宿主";
+            document.getElementById("ctx-origin").textContent = ev.origin || "(same-origin)";
+            setTheme(data.theme || "dark");
+            addLog("host", "收到 nebula:init · pluginId=" + pluginId + " · theme=" + (data.theme || "dark"));
+            reportSize();
+          } else if (data.type === "nebula:theme") {
+            setTheme(data.theme || "dark");
+            addLog("host", "收到 nebula:theme · theme=" + (data.theme || "dark"));
+          }
+        });
+
+        document.getElementById("btn-toast").addEventListener("click", function () {
+          post({
+            type: "nebula:notify",
+            message: "来自 Hello 面板的问候 👋",
+            notifyType: "success",
+          });
+          addLog("", "发送 nebula:notify");
+        });
+
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          var text = "Hello from NEBULA plugin hello-panel!";
+          post({ type: "nebula:copy", text: text });
+          addLog("", "发送 nebula:copy · " + text);
+        });
+
+        document.getElementById("btn-resize").addEventListener("click", function () {
+          tall = !tall;
+          document.querySelector(".wrap").style.paddingBottom = tall ? "120px" : "20px";
+          lastHeight = 0;
+          reportSize();
+          addLog("", "切换高度为" + (tall ? "高" : "标准") + "模式");
+        });
+
+        document.getElementById("btn-software").addEventListener("click", function () {
+          post({ type: "nebula:navigate", view: "software" });
+          addLog("", "发送 nebula:navigate · view=software");
+        });
+
+        window.addEventListener("resize", refreshViewport);
+        if (window.ResizeObserver) {
+          new ResizeObserver(reportSize).observe(document.body);
+        }
+        refreshViewport();
+        reportSize();
+
+        // 若宿主未在 1.5 秒内发送 init，仍尝试主动握手以便调试。
+        setTimeout(function () {
+          if (document.getElementById("ctx-init").textContent === "等待中…") {
+            addLog("warn", "尚未收到 nebula:init，尝试向父窗口发送 nebula:ready");
+            post({ type: "nebula:ready", pluginId: "hello-panel" });
+          }
+        }, 1500);
+      })();
+    </script>
+  </body>
+</html>

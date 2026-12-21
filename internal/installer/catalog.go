@@ -55,6 +55,7 @@ type ToolPublicInfo struct {
 	VersionLabel       string `json:"versionLabel"`
 	VersionPlaceholder string `json:"versionPlaceholder"`
 	DefaultVersion     string `json:"defaultVersion"`
+	PluginID           string `json:"pluginId,omitempty"`
 }
 
 // ToolCategory is one entry of the categories list.
@@ -290,11 +291,13 @@ var toolMap = func() map[string]*InstallerTool {
 }()
 
 // GetTool returns the whitelisted tool for id, or nil when unknown.
+// Built-in catalog tools take precedence; plugin-contributed tools (registered
+// via RegisterExternalToolsProvider / RegisterExternalToolSource) are merged in.
 func GetTool(id string) *InstallerTool {
 	if t, ok := toolMap[id]; ok {
 		return t
 	}
-	return nil
+	return GetExternalTool(id)
 }
 
 // ToPublicTool strips server-only fields and adds categoryLabel (matches toPublicTool).
@@ -322,6 +325,7 @@ func ToPublicTool(t InstallerTool) ToolPublicInfo {
 		VersionLabel:       versionLabelFor(t.Method),
 		VersionPlaceholder: versionPlaceholderFor(t.Method),
 		DefaultVersion:     defaultVersionFor(t.Method),
+		PluginID:           ExternalToolPluginID(t.ID),
 	}
 }
 
@@ -358,21 +362,25 @@ func defaultVersionFor(method string) string {
 	}
 }
 
-// PublicTools returns the public view of all tools.
+// PublicTools returns the public view of all tools (built-in catalog first,
+// then tools contributed by enabled plugins).
 func PublicTools() []ToolPublicInfo {
-	out := make([]ToolPublicInfo, 0, len(InstallerTools))
-	for _, t := range InstallerTools {
+	all := AllTools()
+	out := make([]ToolPublicInfo, 0, len(all))
+	for _, t := range all {
 		out = append(out, ToPublicTool(t))
 	}
 	return out
 }
 
-// Categories returns the ordered category list with tool counts.
+// Categories returns the ordered category list with tool counts (including
+// tools contributed by enabled plugins).
 func Categories() []ToolCategory {
+	all := AllTools()
 	out := make([]ToolCategory, 0, len(toolCategoryOrder))
 	for _, id := range toolCategoryOrder {
 		count := 0
-		for _, t := range InstallerTools {
+		for _, t := range all {
 			if t.Category == id {
 				count++
 			}
@@ -382,10 +390,12 @@ func Categories() []ToolCategory {
 	return out
 }
 
-// AllToolIDs returns the catalog tool IDs in declaration order.
+// AllToolIDs returns the catalog tool IDs in declaration order, followed by
+// plugin-contributed tool IDs.
 func AllToolIDs() []string {
-	out := make([]string, 0, len(InstallerTools))
-	for _, t := range InstallerTools {
+	all := AllTools()
+	out := make([]string, 0, len(all))
+	for _, t := range all {
 		out = append(out, t.ID)
 	}
 	return out

@@ -1,0 +1,54 @@
+{
+  "id": "hello-panel",
+  "name": "Hello 面板",
+  "version": "1.0.0",
+  "description": "可执行示例插件（方案 A · iframe 面板）：独立 HTML/CSS/JS 页面运行在宿主的沙箱 iframe 中，演示 postMessage 桥（nebula:init / nebula:resize / nebula:notify / nebula:copy / nebula:navigate），并附带一条快捷命令、一条终端菜单命令与一个软件中心工具（tree）。",
+  "author": "NEBULA Console",
+  "homepage": "https://github.com/nebula-console",
+  "icon": "Sparkles",
+  "color": "#22d3ee",
+  "category": "utility",
+  "permissions": ["notifications", "clipboard:write", "terminal:write", "snippets:read"],
+  "frontend": { "entry": "ui/index.html" },
+  "contributes": {
+    "panels": [
+      { "id": "hello", "title": "Hello", "icon": "Sparkles", "type": "iframe", "entry": "ui/index.html", "order": 40 }
+    ],
+    "snippets": [
+      {
+        "name": "Hello 面板问候",
+        "command": "echo 'Hello from hello-panel!'",
+        "description": "由 Hello 面板插件提供的示例快捷命令",
+        "category": "插件",
+        "tags": ["plugin", "hello"]
+      }
+    ],
+    "terminalMenu": [
+      {
+        "id": "hello-panel-greet",
+        "label": "Hello 面板：打印问候",
+        "command": "echo \"Hello from hello-panel at $(date)\"",
+        "description": "由插件 hello-panel 提供的终端菜单命令"
+      }
+    ],
+    "tools": [
+      {
+        "id": "tree",
+        "name": "tree",
+        "tagline": "以树状图列出目录内容",
+        "description": "通过 apt 安装 tree 命令行工具，以缩进树形结构展示目录与文件层级。该条目由示例插件 hello-panel 贡献，用于演示插件向软件中心合并工具的机制。",
+        "category": "utility",
+        "icon": "FolderTree",
+        "color": "#4ade80",
+        "bin": "tree",
+        "versionCmd": "tree --version",
+        "method": "apt",
+        "pkg": "tree",
+        "needsSudo": true,
+        "eta": "约 15–45 秒",
+        "note": "由插件 hello-panel 提供。"
+      }
+    ]
+  },
+  "backend": { "mode": "none" }
+}

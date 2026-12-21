@@ -136,7 +136,24 @@ func (s *Server) handleListSnippets(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, "读取快捷命令失败")
 		return
 	}
-	writeJSON(w, 200, map[string]any{"snippets": list})
+	// 合并已启用插件贡献的只读快捷命令（fromPlugin / readOnly 字段）。
+	out := make([]any, 0, len(list)+4)
+	for _, sn := range list {
+		out = append(out, sn)
+	}
+	for _, ps := range s.pluginSnippetsView() {
+		out = append(out, ps)
+	}
+	writeJSON(w, 200, map[string]any{"snippets": out})
+}
+
+// handleGetPluginSnippet returns a single read-only plugin snippet by id.
+func (s *Server) handleGetPluginSnippet(w http.ResponseWriter, id string) bool {
+	if sn, ok := s.pluginSnippetByID(id); ok {
+		writeJSON(w, 200, map[string]any{"snippet": sn})
+		return true
+	}
+	return false
 }
 
 func (s *Server) handleCreateSnippet(w http.ResponseWriter, r *http.Request) {
@@ -160,6 +177,9 @@ func (s *Server) handleCreateSnippet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleGetSnippet(w http.ResponseWriter, r *http.Request) {
 	id := pathParam(r, "id")
+	if s.handleGetPluginSnippet(w, id) {
+		return
+	}
 	sn, err := s.DB.GetSnippet(id)
 	if err != nil {
 		writeErr(w, 500, "读取失败")
@@ -174,6 +194,9 @@ func (s *Server) handleGetSnippet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleUpdateSnippet(w http.ResponseWriter, r *http.Request) {
 	id := pathParam(r, "id")
+	if s.rejectPluginSnippetMutation(w, id) {
+		return
+	}
 	var in store.SnippetInput
 	if err := readJSONBody(r, &in); err != nil {
 		writeErr(w, 400, err.Error())
@@ -194,6 +217,9 @@ func (s *Server) handleUpdateSnippet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDeleteSnippet(w http.ResponseWriter, r *http.Request) {
 	id := pathParam(r, "id")
+	if s.rejectPluginSnippetMutation(w, id) {
+		return
+	}
 	sn, errMsg, status, err := s.DB.DeleteSnippet(id)
 	if err != nil {
 		writeErr(w, 500, "删除快捷命令失败")

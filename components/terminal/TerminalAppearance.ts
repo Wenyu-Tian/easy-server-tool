@@ -13,6 +13,7 @@
 import { useSyncExternalStore } from "react";
 import type { ITheme } from "@xterm/xterm";
 import { toast } from "sonner";
+import type { ThemeContribution } from "@/components/plugins/types";
 
 /* ---------------- 类型 ---------------- */
 
@@ -381,9 +382,138 @@ export const TERMINAL_THEME_PRESETS: TerminalThemePreset[] = [
 
 export const DEFAULT_THEME_ID: Exclude<TerminalThemeId, "custom"> = "nebula";
 
+/* ---------------- 插件贡献的终端主题（来自 GET /api/plugins/contributions） ---------------- */
+
+export interface PluginTerminalThemePreset extends TerminalThemePreset {
+  pluginId: string;
+}
+
+const PLUGIN_THEME_KEYS: (keyof TerminalThemePalette)[] = [
+  "background", "foreground", "cursor", "cursorAccent", "selectionBackground", "selectionForeground", "selectionInactiveBackground",
+  "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+  "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightMagenta", "brightCyan", "brightWhite",
+];
+
+let pluginThemePresets: PluginTerminalThemePreset[] = [];
+const pluginThemeListeners = new Set<() => void>();
+let pluginThemesPromise: Promise<void> | null = null;
+let pluginThemesSignature = "";
+
+function emitPluginThemes() {
+  for (const l of pluginThemeListeners) l();
+}
+
+/** 将插件贡献的主题调色板（可能只含部分键）补全为完整 xterm 主题。 */
+function buildPluginThemePalette(palette: Record<string, string>, fallback: TerminalThemePalette): TerminalThemePalette {
+  const merged: TerminalThemePalette = { ...fallback, ...withScrollbar(fallback, "148, 178, 255") };
+  for (const key of PLUGIN_THEME_KEYS) {
+    const raw = palette[key];
+    if (typeof raw !== "string" || !raw.trim()) continue;
+    const v = raw.trim();
+    // 十六进制颜色规范化为小写 #rrggbb；rgba()/rgb() 原样保留。
+    if (v.startsWith("#")) {
+      if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+        (merged as unknown as Record<string, string>)[key] = `#${v[1]}${v[1]}${v[2]}${v[2]}${v[3]}${v[3]}`.toLowerCase();
+      } else if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        (merged as unknown as Record<string, string>)[key] = v.toLowerCase();
+      }
+    } else if (/^rgba?\(\s*[0-9.,%\s]+\)$/i.test(v)) {
+      (merged as unknown as Record<string, string>)[key] = v;
+    }
+  }
+  // xterm ITheme 的可选扩展字段：根据插件提供或沿用回退值
+  if (!palette.selectionForeground) merged.selectionForeground = palette.foreground ? normalizeHex(palette.foreground, fallback.foreground) : fallback.selectionForeground;
+  if (!palette.selectionInactiveBackground) merged.selectionInactiveBackground = palette.selectionBackground || fallback.selectionInactiveBackground;
+  return merged;
+}
+
+/** 从插件 contributions 注册主题（内置主题 id 优先，插件主题不与内置冲突）。 */
+export function setPluginTerminalThemes(themes: ThemeContribution[]): void {
+  const builtinIds = new Set(TERMINAL_THEME_PRESETS.map((p) => p.id as string));
+  const next: PluginTerminalThemePreset[] = [];
+  const seen = new Set<string>();
+  for (const t of themes || []) {
+    if (!t || typeof t.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,40}$/.test(t.id)) continue;
+    if (builtinIds.has(t.id) || t.id === "custom" || seen.has(t.id)) continue;
+    seen.add(t.id);
+    const base = t.light ? LIGHT_THEME : NEBULA_THEME;
+    const theme = buildPluginThemePalette(t.palette || {}, base);
+    next.push({
+      id: t.id as Exclude<TerminalThemeId, "custom">,
+      name: t.label || t.id,
+      description: `插件 ${t.pluginId} 提供的终端主题`,
+      light: Boolean(t.light) || isLightColor(theme.background),
+      theme,
+      pluginId: t.pluginId,
+    });
+  }
+  const sig = JSON.stringify(next.map((p) => [p.id, p.pluginId, p.name, p.theme.background]));
+  if (sig === pluginThemesSignature) return;
+  pluginThemesSignature = sig;
+  pluginThemePresets = next;
+  emitPluginThemes();
+  // 若当前选中的插件主题已被禁用/卸载，回退到默认主题
+  const cur = snapshot.appearance.theme;
+  if (cur !== "custom" && !(TERMINAL_THEME_PRESETS as { id: string }[]).some((p) => p.id === cur) && !next.some((p) => p.id === cur)) {
+    updateTerminalAppearance({ theme: DEFAULT_THEME_ID });
+  }
+}
+
+/** 当前所有插件贡献的终端主题。 */
+export function getPluginTerminalThemes(): PluginTerminalThemePreset[] {
+  return pluginThemePresets;
+}
+
+/** 全部主题预设：内置主题 + 插件贡献主题。 */
+export function getAllThemePresets(): (TerminalThemePreset | PluginTerminalThemePreset)[] {
+  return [...TERMINAL_THEME_PRESETS, ...pluginThemePresets];
+}
+
+/** 按 id 查找主题名称（找不到时回退到 id）。 */
+export function getThemePresetName(id: string): string {
+  const preset = getAllThemePresets().find((p) => p.id === id);
+  return preset ? preset.name : id;
+}
+
+function subscribePluginThemes(listener: () => void): () => void {
+  pluginThemeListeners.add(listener);
+  return () => {
+    pluginThemeListeners.delete(listener);
+  };
+}
+
+/** React hook：订阅插件终端主题列表。 */
+export function usePluginThemePresets(): PluginTerminalThemePreset[] {
+  return useSyncExternalStore(subscribePluginThemes, getPluginTerminalThemes, () => []);
+}
+
+/** 从 GET /api/plugins/contributions 拉取已启用插件的主题（幂等；监听插件变更事件自动刷新）。 */
+export function ensurePluginThemesLoaded(force = false): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (pluginThemesPromise && !force) return pluginThemesPromise;
+  pluginThemesPromise = (async () => {
+    try {
+      const res = await fetch("/api/plugins/contributions", { method: "GET", cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { themes?: ThemeContribution[] };
+      setPluginTerminalThemes(Array.isArray(data.themes) ? data.themes : []);
+    } catch {
+      /* 插件接口不可用时静默忽略：内置主题照常工作 */
+    }
+  })();
+  return pluginThemesPromise;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("nebula:plugins-changed", () => {
+    pluginThemesPromise = null;
+    void ensurePluginThemesLoaded(true);
+  });
+}
+
 export function getThemePreset(id: TerminalThemeId): TerminalThemePalette {
   if (id === "custom") return NEBULA_THEME;
-  const preset = TERMINAL_THEME_PRESETS.find((p) => p.id === id);
+  const preset = getAllThemePresets().find((p) => p.id === id);
   return preset ? preset.theme : NEBULA_THEME;
 }
 
@@ -534,7 +664,7 @@ function normalizeHex(input: unknown, fallback: string): string {
 export function normalizeAppearance(raw: unknown): TerminalAppearance {
   const d = DEFAULT_TERMINAL_APPEARANCE;
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const themeIds: string[] = [...TERMINAL_THEME_PRESETS.map((p) => p.id), "custom"];
+  const themeIds: string[] = [...getAllThemePresets().map((p) => p.id as string), "custom"];
   const theme = typeof obj.theme === "string" && themeIds.includes(obj.theme) ? (obj.theme as TerminalThemeId) : d.theme;
   const fontIds = TERMINAL_FONT_PRESETS.map((f) => f.id);
   const fontFamily = typeof obj.fontFamily === "string" && fontIds.includes(obj.fontFamily) ? obj.fontFamily : d.fontFamily;
@@ -747,6 +877,8 @@ function setAppearanceInternal(next: TerminalAppearance, opts: { persist: boolea
 export function ensureTerminalAppearanceLoaded(): Promise<void> {
   if (bootPromise) return bootPromise;
   bootPromise = (async () => {
+    // 先加载插件贡献的终端主题，使 normalizeAppearance 能识别已保存的插件主题 id。
+    await ensurePluginThemesLoaded();
     // 先用本地缓存兜底渲染，避免闪烁
     const cached = readLocalCache();
     if (cached) {

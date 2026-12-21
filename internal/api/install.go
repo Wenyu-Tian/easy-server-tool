@@ -241,7 +241,12 @@ func (s *Server) handleInstallRun(w http.ResponseWriter, r *http.Request) {
 	toolID := strings.TrimSpace(body.ToolID)
 	tool := installer.GetTool(toolID)
 	if tool == nil {
-		writeErr(w, 400, "未知工具：不在允许安装的白名单中")
+		if s.plugins != nil {
+			if v, err := s.plugins.Get(toolID); err == nil {
+				_ = v
+			}
+		}
+		writeErr(w, 400, "未知工具：不在允许安装的白名单中（若为已禁用插件贡献的工具，请先在插件管理中启用该插件）")
 		return
 	}
 	versionRequested := strings.TrimSpace(body.Version)

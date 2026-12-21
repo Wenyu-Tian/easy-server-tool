@@ -182,6 +182,8 @@ export function openTerminalContextMenu(opts: TerminalContextMenuOptions): void 
 
   let tmux: TmuxAsyncState = { loading: true, status: peekCachedTmuxStatus(host.id), error: null };
   let snippets: Snippet[] | null = null;
+  // 插件贡献的终端菜单命令（GET /api/plugins/contributions → terminalMenu）
+  let pluginMenu: { id: string; label: string; command: string; description?: string; pluginId: string; pluginName: string }[] = [];
   let handle: ContextMenuHandle | null = null;
   let disposed = false;
 
@@ -372,6 +374,22 @@ export function openTerminalContextMenu(opts: TerminalContextMenuOptions): void 
       }
     }
 
+    /* 插件命令（由已启用插件的 contributes.terminalMenu 提供） */
+    if (pluginMenu.length > 0) {
+      items.push({ type: "separator" });
+      items.push({ type: "label", label: "插件命令", testId: "ctx-plugin-menu-section" });
+      for (const pm of pluginMenu) {
+        items.push({
+          label: pm.label,
+          icon: Plug,
+          hint: pm.description ? pm.description.slice(0, 28) : `插件 ${pm.pluginName}`,
+          disabled: !connected,
+          testId: `ctx-plugin-menu-${pm.pluginId}-${pm.id}`,
+          onSelect: () => opts.onSendCommand(pm.command, true),
+        });
+      }
+    }
+
     /* 标签 */
     items.push({ type: "separator" });
     items.push({ type: "label", label: "标签", testId: "ctx-term-group-tabs" });
@@ -470,8 +488,21 @@ export function openTerminalContextMenu(opts: TerminalContextMenuOptions): void 
     },
   });
 
-  // 异步加载：tmux 状态 + 快捷命令（二者返回后分别更新菜单）
+  // 异步加载：tmux 状态 + 快捷命令 + 插件命令（返回后分别更新菜单）
   void loadTmux();
+  void api<{
+    terminalMenu?: { id: string; label: string; command: string; description?: string; pluginId: string; pluginName: string }[];
+  }>("/api/plugins/contributions", { cache: "no-store" })
+    .then((res) => {
+      if (disposed) return;
+      const list = Array.isArray(res?.terminalMenu) ? res.terminalMenu : [];
+      if (list.length === 0) return;
+      pluginMenu = list.slice(0, 8);
+      handle?.update(build());
+    })
+    .catch(() => {
+      /* 插件接口不可用：隐藏插件命令分组 */
+    });
   void api<{ snippets: Snippet[] }>("/api/snippets", { cache: "no-store" })
     .then((res) => {
       if (disposed) return;

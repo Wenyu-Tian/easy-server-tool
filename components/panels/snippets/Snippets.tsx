@@ -114,6 +114,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
   const [category, setCategory] = React.useState<string>("全部");
   const [tagFilter, setTagFilter] = React.useState<string | null>(null);
 
+  const [sourceFilter, setSourceFilter] = React.useState<"all" | "builtin" | "plugin">("all");
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Snippet | null>(null);
   const [form, setForm] = React.useState<SnippetFormState>(EMPTY_FORM);
@@ -180,6 +181,8 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return snippets.filter((s) => {
+      if (sourceFilter === "builtin" && s.fromPlugin) return false;
+      if (sourceFilter === "plugin" && !s.fromPlugin) return false;
       if (category !== "全部" && s.category !== category) return false;
       if (tagFilter && !(s.tags || []).some((t) => t.toLowerCase() === tagFilter.toLowerCase())) return false;
       if (!q) return true;
@@ -190,7 +193,7 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
       if ((s.tags || []).some((t) => t.toLowerCase().includes(q))) return true;
       return false;
     });
-  }, [snippets, query, category, tagFilter]);
+  }, [snippets, query, category, tagFilter, sourceFilter]);
 
   const openCreate = () => {
     setEditing(null);
@@ -438,6 +441,29 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
             >
               全部 {snippets.length > 0 ? <span className="ml-1 tabular-nums opacity-70">{snippets.length}</span> : null}
             </button>
+            {snippets.some((s) => s.fromPlugin) ? (
+              <div className="ml-1 flex shrink-0 items-center gap-1 rounded-full border border-[rgba(148,178,255,0.12)] bg-[rgba(7,12,26,0.6)] p-0.5" data-testid="snippet-source-filter">
+                {([
+                  { key: "all", label: "全部来源" },
+                  { key: "builtin", label: "内置" },
+                  { key: "plugin", label: "插件" },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    data-testid={`snippet-source-${opt.key}`}
+                    data-active={sourceFilter === opt.key ? "true" : "false"}
+                    onClick={() => setSourceFilter(opt.key)}
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all",
+                      sourceFilter === opt.key ? "bg-violet-400/20 text-violet-100" : "text-slate-400 hover:text-slate-200",
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {categories.map((c) => {
               const count = snippets.filter((s) => s.category === c).length;
               return (
@@ -609,8 +635,20 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                       <h3 className="truncate text-sm font-semibold text-slate-100" title={s.name}>
                         {s.name}
                       </h3>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                        {s.category || "通用"} · 更新于 {formatRelativeTime(s.updatedAt)}
+                      <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-slate-500">
+                        {s.fromPlugin ? (
+                          <>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-violet-400/30 bg-violet-400/10 px-1.5 py-px text-[10px] text-violet-200" data-testid={`snippet-plugin-badge-${s.id}`}>
+                              <Sparkles className="size-2.5" />
+                              插件 · {s.pluginName || s.fromPlugin}
+                            </span>
+                            <span className="truncate">只读</span>
+                          </>
+                        ) : (
+                          <>
+                            {s.category || "通用"} · 更新于 {formatRelativeTime(s.updatedAt)}
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -758,28 +796,40 @@ export function Snippets({ onSendCommand, activeSession, showHeader = true }: Sn
                       </Button>
                     </>
                   )}
-                  <Button
-                    data-testid={`snippet-edit-${s.id}`}
-                    variant="ghost"
-                    size="icon-sm"
-                    className="h-8 w-8 text-slate-400 hover:text-cyan-300"
-                    onClick={() => openEdit(s)}
-                    aria-label={`编辑 ${s.name}`}
-                    title="编辑"
-                  >
-                    <Pencil className="size-3.5" />
-                  </Button>
-                  <Button
-                    data-testid={`snippet-delete-${s.id}`}
-                    variant="ghost"
-                    size="icon-sm"
-                    className="h-8 w-8 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300"
-                    onClick={() => setDeleting(s)}
-                    aria-label={`删除 ${s.name}`}
-                    title="删除"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
+                  {s.readOnly || s.fromPlugin ? (
+                    <span
+                      className="ml-1 inline-flex h-8 items-center rounded-lg border border-[rgba(148,178,255,0.12)] px-2 text-[10.5px] text-slate-500"
+                      title="插件贡献的快捷命令为只读，可在「插件」面板中禁用或卸载对应插件"
+                      data-testid={`snippet-readonly-${s.id}`}
+                    >
+                      只读
+                    </span>
+                  ) : (
+                    <>
+                      <Button
+                        data-testid={`snippet-edit-${s.id}`}
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 text-slate-400 hover:text-cyan-300"
+                        onClick={() => openEdit(s)}
+                        aria-label={`编辑 ${s.name}`}
+                        title="编辑"
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                      <Button
+                        data-testid={`snippet-delete-${s.id}`}
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300"
+                        onClick={() => setDeleting(s)}
+                        aria-label={`删除 ${s.name}`}
+                        title="删除"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </>
+                  )}
                 </div>
               </article>
             ))}

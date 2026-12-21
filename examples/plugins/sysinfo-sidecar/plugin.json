@@ -1,0 +1,35 @@
+{
+  "id": "sysinfo-sidecar",
+  "name": "系统信息（Sidecar）",
+  "version": "1.0.0",
+  "description": "可执行示例插件（方案 A · Sidecar 后端 + iframe 面板）：Node.js 零依赖 Sidecar 由宿主托管启动、健康检查与自动重启，提供 /api/info 返回宿主名/进程 ID/内存/请求计数；前端面板通过 /api/plugins/sysinfo-sidecar/api/* 经宿主反向代理读取数据。",
+  "author": "NEBULA Console",
+  "homepage": "https://github.com/nebula-console",
+  "icon": "Activity",
+  "color": "#4ade80",
+  "category": "ops",
+  "permissions": ["api:proxy", "network"],
+  "frontend": { "entry": "ui/index.html" },
+  "contributes": {
+    "panels": [
+      { "id": "sysinfo", "title": "SysInfo", "icon": "Activity", "type": "iframe", "entry": "ui/index.html", "order": 45 }
+    ],
+    "snippets": [
+      {
+        "name": "系统信息（Sidecar 示例）",
+        "command": "uname -a && uptime",
+        "description": "由 sysinfo-sidecar 示例插件提供的快捷命令",
+        "category": "系统",
+        "tags": ["plugin", "sysinfo"]
+      }
+    ]
+  },
+  "backend": {
+    "mode": "sidecar",
+    "command": ["node", "server.js"],
+    "args": [],
+    "env": {},
+    "healthPath": "/health",
+    "startTimeoutMs": 8000
+  }
+}

@@ -22,6 +22,7 @@ import {
   SCROLLBACK_STEP,
   TERMINAL_FONT_PRESETS,
   TERMINAL_THEME_PRESETS,
+  usePluginThemePresets,
   getFontPreset,
   hexToRgba,
   isLightColor,
@@ -218,6 +219,8 @@ export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPa
   const { layout } = useTerminalLayout();
   const [customOpen, setCustomOpen] = React.useState(false);
 
+  const pluginThemePresets = usePluginThemePresets();
+  const allThemePresets = React.useMemo(() => [...TERMINAL_THEME_PRESETS, ...pluginThemePresets], [pluginThemePresets]);
   const theme = React.useMemo(() => resolveTerminalTheme(appearance), [appearance]);
   const fontFamily = React.useMemo(() => resolveFontFamily(appearance), [appearance]);
   const fontPreset = getFontPreset(appearance.fontFamily);
@@ -308,7 +311,7 @@ export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPa
                 <span className="text-[10px] text-slate-500">点击即时预览</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {TERMINAL_THEME_PRESETS.map((p) => (
+                {allThemePresets.map((p) => (
                   <ThemePreviewCard
                     key={p.id}
                     id={p.id}
@@ -328,6 +331,12 @@ export function TerminalSettingsPanel({ open, onOpenChange }: TerminalSettingsPa
                   onSelect={() => set("theme", "custom")}
                 />
               </div>
+              {pluginThemePresets.length > 0 ? (
+                <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-slate-500" data-testid="plugin-themes-hint">
+                  <span className="size-1.5 rounded-full bg-violet-400" />
+                  已加载 {pluginThemePresets.length} 个由插件提供的终端主题（可在「插件」中启用或禁用）
+                </div>
+              ) : null}
             </section>
 
             <div className="hairline" />

@@ -4,6 +4,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -15,7 +16,10 @@ import (
 	"time"
 
 	"github.com/nebula-console/nebula/internal/config"
+	"github.com/nebula-console/nebula/internal/installer"
 	"github.com/nebula-console/nebula/internal/models"
+	"github.com/nebula-console/nebula/internal/plugins"
+	"github.com/nebula-console/nebula/internal/plugins/builtin"
 	"github.com/nebula-console/nebula/internal/sshpkg"
 	"github.com/nebula-console/nebula/internal/store"
 )
@@ -28,10 +32,11 @@ type Server struct {
 	Mux     *http.ServeMux
 	started time.Time
 	// extension state (forward, batch, storage)
-	fwd    *forwardManager
-	ops    *opsState
-	storeS *storageState
-	wsHub  *terminalHub
+	fwd     *forwardManager
+	ops     *opsState
+	storeS  *storageState
+	wsHub   *terminalHub
+	plugins *plugins.Manager
 }
 
 // New creates a Server and wires all routes.
@@ -41,8 +46,37 @@ func New(cfg *config.Config, db *store.Store, webFS fs.FS) *Server {
 	s.ops = newOpsState(s)
 	s.storeS = newStorageState(s)
 	s.wsHub = newTerminalHub(s)
+	s.initPlugins(cfg, db)
 	s.routes()
+	if s.plugins != nil {
+		s.plugins.StartAllAsync()
+	}
 	return s
+}
+
+// initPlugins wires the plugin manager, host services for built-in plugins and
+// the Software Center external tool provider.
+func (s *Server) initPlugins(cfg *config.Config, db *store.Store) {
+	if cfg != nil {
+		s.plugins = plugins.New(cfg.DataDir, db)
+		s.plugins.SetAPIBase(fmt.Sprintf("http://127.0.0.1:%d", cfg.Port))
+		builtin.SetDeps(builtin.Deps{
+			HostCreds: func(id string) (any, error) {
+				rec, err := s.hostCreds(id)
+				if err != nil {
+					return nil, err
+				}
+				return rec, nil
+			},
+			Audit:   s.audit,
+			DataDir: cfg.DataDir,
+			Version: cfg.Version,
+		})
+		s.plugins.SetReservedToolIDs(installer.AllToolIDs())
+		installer.RegisterExternalToolSource(func() []installer.ExternalTool {
+			return pluginToolsForInstaller(s.plugins)
+		})
+	}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -259,6 +293,9 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/tmux/status", s.handleTmuxSession)
 	m.HandleFunc("POST /api/tmux/sessions", s.handleTmuxCreateSession)
 	m.HandleFunc("POST /api/tmux/kill", s.handleTmuxKillSession)
+
+	// plugins (manager, assets, backend proxy, contributions)
+	s.registerPluginRoutes(m)
 
 	// terminal WebSocket
 	m.HandleFunc("/ws/terminal", s.handleTerminalWS)

@@ -1,0 +1,69 @@
+{
+  "id": "theme-neon",
+  "name": "Neon Ocean 主题包",
+  "version": "1.0.0",
+  "description": "数据型示例插件（方案 C）：提供一套终端配色主题（Neon Ocean）、两条只读快捷命令与一条终端右键菜单命令，不包含任何后端或可执行代码。",
+  "author": "NEBULA Console",
+  "homepage": "https://github.com/nebula-console",
+  "icon": "Palette",
+  "color": "#ec4899",
+  "category": "theme",
+  "permissions": ["snippets:read", "terminal:write"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "neon-ocean",
+        "label": "Neon Ocean",
+        "palette": {
+          "background": "#05121f",
+          "foreground": "#d6f1ff",
+          "cursor": "#38bdf8",
+          "cursorAccent": "#05121f",
+          "selectionBackground": "rgba(56, 189, 248, 0.30)",
+          "selectionForeground": "#f0f9ff",
+          "black": "#0b1d30",
+          "red": "#ff5d8f",
+          "green": "#2ee6a6",
+          "yellow": "#ffd166",
+          "blue": "#38bdf8",
+          "magenta": "#c084fc",
+          "cyan": "#22d3ee",
+          "white": "#cfe9f7",
+          "brightBlack": "#3c5a73",
+          "brightRed": "#ff7aa2",
+          "brightGreen": "#5ff0bd",
+          "brightYellow": "#ffe08a",
+          "brightBlue": "#7dd3fc",
+          "brightMagenta": "#d8b4fe",
+          "brightCyan": "#67e8f9",
+          "brightWhite": "#f0faff"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "name": "查看端口监听",
+        "command": "ss -tulnp | head -n 30",
+        "description": "列出本机正在监听的 TCP/UDP 端口（Neon Ocean 主题包提供）",
+        "category": "网络",
+        "tags": ["network", "ports"]
+      },
+      {
+        "name": "磁盘占用 Top 10",
+        "command": "du -xh --max-depth=2 / 2>/dev/null | sort -rh | head -n 10",
+        "description": "统计根分区下占用最大的目录（Neon Ocean 主题包提供）",
+        "category": "系统",
+        "tags": ["disk", "du"]
+      }
+    ],
+    "terminalMenu": [
+      {
+        "id": "neon-ocean-uptime",
+        "label": "查看系统负载",
+        "command": "uptime && free -h",
+        "description": "显示运行时间、平均负载与内存使用（由插件 theme-neon 提供）"
+      }
+    ]
+  },
+  "backend": { "mode": "none" }
+}

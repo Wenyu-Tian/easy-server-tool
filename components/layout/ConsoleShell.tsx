@@ -2,19 +2,24 @@
 
 import * as React from "react";
 import {
+  Activity,
   AlertTriangle,
   Cloud,
   FolderOpen,
+  Globe,
   LayoutDashboard,
   ListChecks,
   Loader2,
   Network,
   PackageOpen,
+  Palette,
+  Puzzle,
   ScrollText,
   Server,
   Sparkles,
   Terminal,
   Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -49,8 +54,24 @@ import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { HostPublic } from "@/lib/types";
 import { NEBULA_EVENTS } from "@/lib/nebula-events";
+import { PluginsPanel } from "@/components/panels/plugins/PluginsPanel";
+import { PluginPanelHost } from "@/components/plugins/PluginPanelHost";
+import { PLUGINS_CHANGED_EVENT, type PanelContribution } from "@/components/plugins/types";
 
-export type ViewKey = "dashboard" | "terminal" | "files" | "software" | "storage" | "forwards" | "batch" | "snippets" | "audit";
+export type ViewKey =
+  | "dashboard"
+  | "terminal"
+  | "files"
+  | "software"
+  | "storage"
+  | "forwards"
+  | "batch"
+  | "snippets"
+  | "audit"
+  | "plugins"
+  | `plugin-panel:${string}`;
+
+const BASE_VIEW_KEYS: string[] = ["dashboard", "terminal", "files", "software", "storage", "forwards", "batch", "snippets", "audit", "plugins"];
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: React.ComponentType<{ className?: string }>; desc: string; testId: string }[] = [
   { key: "dashboard", label: "仪表盘", short: "仪表盘", icon: LayoutDashboard, desc: "全局态势与系统指标", testId: "nav-dashboard" },
@@ -62,13 +83,32 @@ const VIEWS: { key: ViewKey; label: string; short: string; icon: React.Component
   { key: "batch", label: "批量执行", short: "批量", icon: ListChecks, desc: "多主机并发命令", testId: "nav-batch" },
   { key: "snippets", label: "快捷命令", short: "命令", icon: Zap, desc: "常用命令一键发送", testId: "nav-snippets" },
   { key: "audit", label: "会话记录", short: "记录", icon: ScrollText, desc: "操作审计与终端录制", testId: "nav-audit" },
+  { key: "plugins", label: "插件", short: "插件", icon: Puzzle, desc: "扩展包、沙箱面板与 Sidecar 服务", testId: "nav-plugins" },
 ];
 
-const VIEW_KEYS = VIEWS.map((v) => v.key);
+const VIEW_KEYS: string[] = VIEWS.map((v) => String(v.key));
+
+const PLUGIN_PANEL_PREFIX = "plugin-panel:";
+
+/** 动态插件面板视图 key：plugin-panel:<pluginId>:<panelId> */
+function pluginPanelViewKey(pluginId: string, panelId: string): ViewKey {
+  return `${PLUGIN_PANEL_PREFIX}${pluginId}:${panelId}` as ViewKey;
+}
+
+function parsePluginPanelView(key: string): { pluginId: string; panelId: string } | null {
+  if (!key.startsWith(PLUGIN_PANEL_PREFIX)) return null;
+  const rest = key.slice(PLUGIN_PANEL_PREFIX.length);
+  const idx = rest.indexOf(":");
+  if (idx <= 0) return null;
+  return { pluginId: rest.slice(0, idx), panelId: rest.slice(idx + 1) };
+}
 
 function isViewKey(v: unknown): v is ViewKey {
-  return typeof v === "string" && (VIEW_KEYS as string[]).includes(v);
+  return typeof v === "string" && (VIEW_KEYS.includes(v) || parsePluginPanelView(v) !== null);
 }
+
+/** 插件面板图标名 → lucide 图标（未知回退 Puzzle）。 */
+const PLUGIN_ICONS: Record<string, LucideIcon> = { Activity, Globe, Palette, Puzzle, Sparkles, Terminal, Zap, Package: PackageOpen, Server };
 
 /* ---------------- 懒加载面板（由 Worker B / C 提供，文件缺失时不会导致构建失败） ---------------- */
 
@@ -255,6 +295,8 @@ export function ConsoleShell() {
   const [terminalSettingsOpen, setTerminalSettingsOpen] = React.useState(false);
   const { appearance: terminalAppearance } = useTerminalAppearance();
   const { layout: terminalLayout, focusMode } = useTerminalLayout();
+  // 已启用插件贡献的面板（动态导航）
+  const [pluginPanels, setPluginPanels] = React.useState<PanelContribution[]>([]);
 
   // 最新状态镜像：在 effect 中同步（避免渲染期读写 ref），供异步回调与定时器读取
   const stateRef = React.useRef<{ hosts: HostPublic[]; tabs: TerminalTab[]; activeTabId: string | null }>({
@@ -611,6 +653,27 @@ export function ConsoleShell() {
     };
   }, []);
 
+  /* ---------------- 插件面板贡献（动态导航） ---------------- */
+  const fetchPluginPanels = React.useCallback(async () => {
+    try {
+      const res = await api<{ panels?: PanelContribution[] }>("/api/plugins/contributions");
+      const panels = Array.isArray(res.panels) ? res.panels : [];
+      // 排除与内置静态导航重名的面板 id（例如插件自称 id=plugins 时避免覆盖「插件」管理视图）
+      setPluginPanels(panels.filter((p) => p && p.id && !BASE_VIEW_KEYS.includes(p.id)));
+    } catch {
+      /* 插件接口不可用时静默忽略：仅无动态导航 */
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void fetchPluginPanels();
+    const onPluginsChanged = () => {
+      void fetchPluginPanels();
+    };
+    window.addEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+    return () => window.removeEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+  }, [fetchPluginPanels]);
+
   /* ---------------- 终端外观设置 / 界面布局：启动加载 / 全局入口 / 卸载前保存 ---------------- */
   React.useEffect(() => {
     void ensureTerminalAppearanceLoaded();
@@ -671,6 +734,12 @@ export function ConsoleShell() {
     const onNavigateEvent = (ev: Event) => {
       const detail = (ev as CustomEvent).detail;
       const next = typeof detail === "string" ? detail : detail && typeof detail === "object" ? (detail as { view?: unknown }).view : undefined;
+      if (typeof next === "string" && next.startsWith(PLUGIN_PANEL_PREFIX) && parsePluginPanelView(next)) {
+        const parsed = parsePluginPanelView(next)!;
+        void fetchPluginPanels();
+        navigate(pluginPanelViewKey(parsed.pluginId, parsed.panelId));
+        return;
+      }
       if (isViewKey(next)) navigate(next);
     };
     const onOpenHostEvent = (ev: Event) => {
@@ -693,7 +762,7 @@ export function ConsoleShell() {
       window.removeEventListener(NEBULA_EVENTS.toggleCommandPalette, onTogglePalette);
       window.removeEventListener(NEBULA_EVENTS.openCommandPalette, onOpenPalette);
     };
-  }, [navigate, handleOpenHost, openNewHostDialog]);
+  }, [navigate, handleOpenHost, openNewHostDialog, fetchPluginPanels]);
 
   /* ---------------- 主机操作 ---------------- */
   const groups = React.useMemo(() => Array.from(new Set(hosts.map((h) => h.group || "未分组"))).sort((a, b) => a.localeCompare(b, "zh-CN")), [hosts]);
@@ -815,7 +884,24 @@ export function ConsoleShell() {
   const activeSessionForSnippets = activeTab ? { id: activeTab.sessionId || activeTab.tabId, hostName: activeTab.host.name } : null;
   const filesHost = hosts.find((h) => h.id === validFilesHostId) || null;
   const softwareHost = hosts.find((h) => h.id === validSoftwareHostId) || null;
-  const currentViewMeta = VIEWS.find((v) => v.key === view)!;
+  const pluginPanelMatch = parsePluginPanelView(String(view));
+  const activePluginPanel = pluginPanelMatch
+    ? pluginPanels.find((p) => p.pluginId === pluginPanelMatch.pluginId && `${p.pluginId}:${p.id}` === `${pluginPanelMatch.pluginId}:${pluginPanelMatch.panelId}`) || null
+    : null;
+  // 插件被禁用/卸载后若当前正停留在其面板视图，自动回到插件管理并刷新列表
+  React.useEffect(() => {
+    if (pluginPanelMatch && !activePluginPanel) {
+      setView("plugins");
+    }
+  }, [pluginPanelMatch, activePluginPanel]);
+  const currentViewMeta = VIEWS.find((v) => v.key === view) || {
+    key: view,
+    label: activePluginPanel?.title || "插件面板",
+    short: activePluginPanel?.title || "插件",
+    icon: Puzzle,
+    desc: activePluginPanel ? `插件 ${activePluginPanel.pluginName} 提供的面板` : "插件面板",
+    testId: "",
+  };
   const hideChrome = view === "terminal" && focusMode;
   const sidebarRail = view === "terminal" && !hideChrome && terminalLayout.sidebarCollapsed;
 
@@ -1074,6 +1160,43 @@ export function ConsoleShell() {
                     </Tooltip>
                   );
                 })}
+                {pluginPanels.map((p) => {
+                  const key = pluginPanelViewKey(p.pluginId, p.id);
+                  const active = view === key;
+                  const Icon = PLUGIN_ICONS[p.icon || ""] || Puzzle;
+                  return (
+                    <Tooltip key={key}>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          onClick={() => navigate(key)}
+                          data-testid={`nav-plugin-${p.id}`}
+                          data-plugin-id={p.pluginId}
+                          data-active={active ? "true" : "false"}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "group relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200 xl:gap-2 xl:px-3",
+                            active
+                              ? "bg-gradient-to-r from-violet-400/16 to-cyan-400/10 text-violet-50 shadow-[inset_0_0_0_1px_rgba(167,139,250,0.36)]"
+                              : "text-slate-400 hover:bg-[rgba(148,178,255,0.06)] hover:text-slate-100",
+                          )}
+                        >
+                          <Icon className={cn("size-4 transition-colors", active ? "text-violet-300" : "text-slate-500 group-hover:text-violet-300/80")} />
+                          <span>{p.title}</span>
+                          <span className="mono rounded-full bg-violet-400/15 px-1.5 py-px text-[9px] uppercase tracking-wide text-violet-200/80">插件</span>
+                          {active && (
+                            <span className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-gradient-to-r from-violet-400 via-sky-400 to-cyan-400 shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
+                          )}
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" className="flex items-center gap-2">
+                        <span>
+                          {p.pluginName} · {p.type === "native" ? "内置原生面板" : "沙箱 iframe 面板"}
+                        </span>
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
                 <div className="ml-auto hidden shrink-0 items-center gap-2 pl-3 text-[11px] text-slate-500 2xl:flex">
                   <Sparkles className="size-3 text-violet-300/80" />
                   <span>{currentViewMeta.desc}</span>
@@ -1205,6 +1328,49 @@ export function ConsoleShell() {
               {view === "snippets" && (
                 <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-snippets">
                   <SnippetsPanel onSendCommand={sendCommandToActive} activeSession={activeSessionForSnippets} />
+                </div>
+              )}
+
+              {/* 插件管理 */}
+              {view === "plugins" && (
+                <div className="h-full overflow-y-auto scrollbar-thin" data-testid="view-plugins">
+                  <PluginsPanel
+                    hosts={hosts}
+                    onNotify={notifyFromPanel}
+                    onNavigate={(v) => {
+                      if (isViewKey(v)) navigate(v);
+                    }}
+                    onOpenPluginPanel={(pluginId, panelId) => {
+                      const key = pluginPanelViewKey(pluginId, panelId || pluginId);
+                      // 若面板尚未加载（刚启用），先刷新贡献再切换
+                      void fetchPluginPanels();
+                      navigate(key);
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* 插件贡献的面板（iframe / native） */}
+              {pluginPanelMatch && activePluginPanel && (
+                <div className="h-full min-h-0" data-testid={`view-plugin-${activePluginPanel.id}`} data-plugin-id={activePluginPanel.pluginId}>
+                  <PluginPanelHost
+                    key={pluginPanelViewKey(activePluginPanel.pluginId, activePluginPanel.id)}
+                    pluginId={activePluginPanel.pluginId}
+                    panelId={activePluginPanel.id}
+                    title={activePluginPanel.title}
+                    type={activePluginPanel.type}
+                    entry={activePluginPanel.entry}
+                    hosts={hosts}
+                    hostId={validSelectedHostId || hosts[0]?.id}
+                    onNotify={notifyFromPanel}
+                    onNavigate={(v) => {
+                      if (isViewKey(v)) navigate(v);
+                    }}
+                    onOpenPluginPanel={(pluginId, panelId) => {
+                      void fetchPluginPanels();
+                      navigate(pluginPanelViewKey(pluginId, panelId || pluginId));
+                    }}
+                  />
                 </div>
               )}
 

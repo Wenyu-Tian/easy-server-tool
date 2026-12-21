@@ -11,6 +11,12 @@ export interface SnippetView extends Snippet {
   appendEnter: boolean;
   /** 默认动作模式：send = 发送到活动终端；copy = 仅复制到剪贴板 */
   actionMode: SnippetActionMode;
+  /** 由插件贡献的快捷命令：对应的插件 id（内置快捷命令无此字段） */
+  fromPlugin?: string;
+  /** 插件名称（用于展示） */
+  pluginName?: string;
+  /** 是否只读（插件贡献的快捷命令为 true，不可编辑/删除） */
+  readOnly?: boolean;
 }
 
 export interface SnippetOptionsInput {
