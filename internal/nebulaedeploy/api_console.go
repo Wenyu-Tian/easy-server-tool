@@ -48,6 +48,7 @@ func (a *App) registerConsole(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /console/settings", a.handleConsolePatchSettings)
 	mux.HandleFunc("GET /console/audit", a.handleConsoleAudit)
 	mux.HandleFunc("GET /console/health", a.handleConsoleHealth)
+	a.registerImageRoutes(mux)
 }
 
 func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
@@ -889,7 +890,11 @@ func (a *App) handleConsoleUnbindDomain(w http.ResponseWriter, r *http.Request) 
 
 func (a *App) handleConsoleGetSettings(w http.ResponseWriter, r *http.Request) {
 	s, _ := a.loadSettings(r.Context())
-	writeJSON(w, 200, map[string]any{"settings": s, "runtime": map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable()}})
+	writeJSON(w, 200, map[string]any{
+		"settings": s,
+		"images":   map[string]any{"defaults": defaultImagesMap(), "effective": effectiveImages(s), "order": stackImageOrder},
+		"runtime":  map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable()},
+	})
 }
 
 func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request) {
@@ -932,6 +937,37 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 		case "confirmTtlMinutes":
 			if n, ok := v.(float64); ok && n >= 1 && n <= 1440 {
 				cur.ConfirmTTLMinutes = int(n)
+			}
+		case "images":
+			m, ok := v.(map[string]any)
+			if !ok {
+				writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "images 必须是对象（按技术栈覆盖镜像名）", map[string]any{"field": "images"}))
+				return
+			}
+			if cur.Images == nil {
+				cur.Images = defaultImagesMap()
+			}
+			for stack, iv := range m {
+				stack = strings.ToLower(strings.TrimSpace(stack))
+				if _, known := stackImageDefaults[stack]; !known {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "未知技术栈："+stack, map[string]any{"field": "images." + stack}))
+					return
+				}
+				img, ok := iv.(string)
+				if !ok {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "镜像名必须是字符串", map[string]any{"field": "images." + stack}))
+					return
+				}
+				img = strings.TrimSpace(img)
+				if img == "" {
+					delete(cur.Images, stack)
+					continue
+				}
+				if !validImageRef(img) {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "镜像名格式不合法："+img, map[string]any{"field": "images." + stack}))
+					return
+				}
+				cur.Images[stack] = img
 			}
 		case "dnsCheckMode":
 			// accepted for compatibility; actual mode is env-driven

@@ -145,6 +145,8 @@ func Usage() string {
   deployments [--app APP_ID]
   confirm <CFM_ID>                     查询待确认请求状态
   project [--dir DIR]                  显示当前项目绑定（.nebula/project.json）
+  images [--warm] [--stacks static,node,...] [--load ARCHIVE.tar]
+                                       查看/预热/离线导入运行基础镜像（inspect 命中则跳过拉取）
 
 通用选项：--json（机器可读输出），--server URL，--token ndt_...，--dir DIR
 环境变量：NEBULA_DEPLOY_SERVER、NEBULA_DEPLOY_TOKEN、NEBULA_DEPLOY_PROJECT_DIR
@@ -849,6 +851,71 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		}
 		return printJSONOr(res, human)
 
+	case "images":
+		stacks := flagVal(args, "--stacks", "")
+		if imgs, ok := flagVal(args, "--images", ""), true; ok && imgs != "" {
+			stacks = imgs
+		}
+		// Also accept positional stack names: nebula images static node
+		if pos := positional(args); len(pos) > 0 {
+			if stacks != "" {
+				stacks += ","
+			}
+			stacks += strings.Join(pos, ",")
+		}
+		if loadPath := flagVal(args, "--load", ""); loadPath != "" {
+			var res map[string]any
+			if err := c.doJSON("POST", "/images/load", map[string]any{"path": loadPath}, &res); err != nil {
+				return exit(err)
+			}
+			return printJSONOr(res, fmt.Sprintf("离线导入完成：%s（已加载 %v）", loadPath, res["loaded"]))
+		}
+		if hasFlag(args, "--warm") {
+			body := map[string]any{}
+			if stacks != "" {
+				body["stacks"] = splitList(stacks)
+			}
+			var res map[string]any
+			if err := c.doJSON("POST", "/images/warm", body, &res); err != nil {
+				return exit(err)
+			}
+			human := "运行镜像预热完成 ✔\n"
+			if items, ok := res["items"].([]any); ok {
+				for _, it := range items {
+					m, _ := it.(map[string]any)
+					state := "已存在"
+					if b, _ := m["pulled"].(bool); b {
+						state = "已拉取"
+					}
+					human += fmt.Sprintf("  - %-7s %-42s %s\n", str(m, "stack"), str(m, "image"), state)
+				}
+			}
+			return printJSONOr(res, strings.TrimRight(human, "\n"))
+		}
+		q := ""
+		if stacks != "" {
+			q = "?stacks=" + stacks
+		}
+		var res map[string]any
+		if err := c.doJSON("GET", "/images"+q, nil, &res); err != nil {
+			return exit(err)
+		}
+		human := "运行基础镜像：\n"
+		if items, ok := res["items"].([]any); ok {
+			for _, it := range items {
+				m, _ := it.(map[string]any)
+				state := "未缓存"
+				if b, _ := m["present"].(bool); b {
+					state = "已缓存"
+				}
+				human += fmt.Sprintf("  - %-7s %-42s %s（来源=%s）\n", str(m, "stack"), str(m, "image"), state, str(m, "source"))
+			}
+		}
+		if rt, ok := res["runtime"].(map[string]any); ok {
+			human += fmt.Sprintf("Docker 可用：%v · 自动拉取：%v", rt["dockerAvailable"], rt["pullEnabled"])
+		}
+		return printJSONOr(res, strings.TrimRight(human, "\n"))
+
 	case "confirm":
 		pos := positional(args)
 		if len(pos) == 0 {
@@ -1051,4 +1118,14 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		return 1
 	}
 	return 0
+}
+
+func splitList(s string) []string {
+	out := []string{}
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }

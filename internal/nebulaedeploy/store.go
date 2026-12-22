@@ -84,6 +84,7 @@ func defaultSettings() Settings {
 		BackupRetentionDays:     7,
 		AllowExternalMigrations: false,
 		ConfirmTTLMinutes:       30,
+		Images:                  defaultImagesMap(),
 	}
 }
 
@@ -110,6 +111,16 @@ func (a *App) loadSettings(ctx context.Context) (*Settings, error) {
 	}
 	if s.ProxyPort <= 0 {
 		s.ProxyPort = defaultProxyPort
+	}
+	// Backfill the runtime image table for settings saved before it existed.
+	if s.Images == nil {
+		s.Images = defaultImagesMap()
+	} else {
+		for k, def := range stackImageDefaults {
+			if strings.TrimSpace(s.Images[k]) == "" {
+				s.Images[k] = def
+			}
+		}
 	}
 	a.settings = &s
 	cp := s

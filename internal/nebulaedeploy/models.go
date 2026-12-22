@@ -274,4 +274,7 @@ type Settings struct {
 	BackupRetentionDays     int    `json:"backupRetentionDays"`
 	AllowExternalMigrations bool   `json:"allowExternalMigrations"`
 	ConfirmTTLMinutes       int    `json:"confirmTTLMinutes"`
+	// Images overrides the default runtime base image per stack
+	// (keys: static, node, next, go, java, dotnet). Empty = use default table.
+	Images map[string]string `json:"images,omitempty"`
 }
