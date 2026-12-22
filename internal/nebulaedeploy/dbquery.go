@@ -198,12 +198,12 @@ func (a *App) runDBQuery(ctx context.Context, d *Database, rawSQL string, limit,
 	if apiErr != nil {
 		return nil, apiErr
 	}
-	pw, extURL, err := a.dbSecret(d)
+	secret, err := a.dbSecretForDriver(d)
 	if err != nil {
 		return nil, newAPIError(500, "ND_E_INTERNAL", "解密数据库凭据失败", nil)
 	}
 	start := time.Now()
-	res, qerr := a.queryDatabase(ctx, d, pw, extURL, sql, limit, time.Duration(timeoutMs)*time.Millisecond)
+	res, qerr := a.queryDatabase(ctx, d, secret, sql, limit, time.Duration(timeoutMs)*time.Millisecond)
 	dur := time.Since(start).Milliseconds()
 	if qerr != nil {
 		msg := RedactString(qerr.Error())
@@ -267,11 +267,8 @@ func (a *App) runDBQuery(ctx context.Context, d *Database, rawSQL string, limit,
 	return res, nil
 }
 
-func (a *App) queryDatabase(ctx context.Context, d *Database, password, externalURL, sql string, limit int, timeout time.Duration) (*QueryResult, error) {
-	if d.Mode == "external" {
-		return a.dbdrv.Query(ctx, d, externalURL, sql, limit, timeout)
-	}
-	return a.dbdrv.Query(ctx, d, password, sql, limit, timeout)
+func (a *App) queryDatabase(ctx context.Context, d *Database, secret, sql string, limit int, timeout time.Duration) (*QueryResult, error) {
+	return a.driverFor(d).Query(ctx, d, secret, sql, limit, timeout)
 }
 
 func formatQuerySummary(res *QueryResult) string {

@@ -919,6 +919,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	app.Status = "running"
 	app.DataSizeBytes = dirSize(filepath.Join(dir, "data"))
 	_ = a.updateApp(ctx, app)
+	a.writeAppManifest(ctx, app, bundle)
 	if err := a.syncProxy(ctx, app); err != nil {
 		st.end("switch", t0, "failed", err.Error())
 		dep.Rollback = &RollbackInfo{Automatic: true, ToVersion: oldVersion, Reason: "更新反向代理失败"}
@@ -1103,6 +1104,7 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	app.Stack = rel.Bundle.Stack
 	_ = a.updateApp(ctx, app)
 	_ = a.syncProxy(ctx, app)
+	a.writeAppManifest(ctx, app, &rel.Bundle)
 	// stop old instance
 	if oldVersion > 0 && oldVersion != rel.Version {
 		oldInst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, oldVersion), AppID: app.ID, Version: oldVersion, Port: oldPort,
@@ -1426,7 +1428,7 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 			if err != nil {
 				return failDep("restore_data", t0, "ND_E_INTERNAL", "解密数据库凭据失败（"+d.Name+"）", map[string]any{"snapshotId": snap.ID, "dbId": d.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 			}
-			if err := a.dbdrv.Restore(ctx, d, pw, dumpPath); err != nil {
+			if err := a.driverFor(d).Restore(ctx, d, pw, dumpPath); err != nil {
 				return failDep("restore_data", t0, "ND_E_DB_UNAVAILABLE", "恢复数据库失败（"+d.Name+"）："+RedactString(err.Error()), map[string]any{"snapshotId": snap.ID, "dbId": d.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 			}
 			databasesRestored = append(databasesRestored, map[string]any{"dbId": d.ID, "key": dbinfo.Key, "name": d.Name, "engine": d.Engine})
@@ -1692,36 +1694,16 @@ func (a *App) deleteApp(ctx context.Context, app *AppModel, deleteData bool) *ap
 /* ---------------- GC & backups ---------------- */
 
 func (a *App) gcSnapshotsAndBackups(ctx context.Context) {
+	db := a.currentDB()
 	_ = a.runSnapshotGC(ctx, "")
+	// expire automatic backups per database retention policy (also alerts)
+	if db != nil {
+		a.pruneBackupsByRetention(ctx, time.Now().UTC())
+	}
 }
 
 func (a *App) dailyBackups(ctx context.Context) {
-	dbs, err := a.listDatabases(ctx, "admin")
-	if err != nil {
-		return
-	}
-	for i := range dbs {
-		d := &dbs[i]
-		if d.Mode != "managed" || d.Status != "running" || d.DeletedAt != "" {
-			continue
-		}
-		// skip if a daily backup already exists today
-		rows, _ := a.listBackups(ctx, d.ID)
-		today := time.Now().UTC().Format("2006-01-02")
-		skip := false
-		for _, b := range rows {
-			if b.Kind == "daily" && strings.HasPrefix(b.CreatedAt, today) {
-				skip = true
-				break
-			}
-		}
-		if skip {
-			continue
-		}
-		if b, apiErr := a.backupDatabase(ctx, d, "daily"); apiErr == nil {
-			a.audit(ctx, "system", "", "", "db_backup", RiskAuto, true, "每日备份数据库 "+d.Name+"（"+b.File+"）", map[string]any{"dbId": d.ID, "backupId": b.ID, "kind": "daily"})
-		}
-	}
+	a.executeDailyBackups(ctx, false)
 	a.renewExpiringDomains(ctx)
 }
 

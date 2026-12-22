@@ -129,7 +129,7 @@ func (a *App) createSnapshotEx(ctx context.Context, app *AppModel, kind, label s
 			warnings = append(warnings, fmt.Sprintf("外部数据库「%s」（key=%s）不参与自动备份与恢复，恢复时需在外部库手动处理", d.Name, b.DBKey))
 			continue
 		}
-		pw, _, err := a.dbSecret(d)
+		pw, err := a.dbSecretForDriver(d)
 		if err != nil {
 			return nil, newAPIError(500, "ND_E_INTERNAL", "解密数据库凭据失败（"+d.Name+"）", nil)
 		}
@@ -142,7 +142,7 @@ func (a *App) createSnapshotEx(ctx context.Context, app *AppModel, kind, label s
 		if err := os.MkdirAll(filepath.Dir(dumpPath), 0o700); err != nil {
 			return nil, newAPIError(500, "ND_E_INTERNAL", "创建数据库快照目录失败", nil)
 		}
-		if err := a.dbdrv.Dump(ctx, d, pw, dumpPath); err != nil {
+		if err := a.driverFor(d).Dump(ctx, d, pw, dumpPath); err != nil {
 			return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", "发布前数据库快照失败（"+d.Name+"）："+RedactString(err.Error()), map[string]any{"dbId": d.ID, "dbKey": b.DBKey})
 		}
 		sum, _ := fileSHA256(dumpPath)

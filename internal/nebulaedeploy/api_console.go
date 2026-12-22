@@ -48,6 +48,7 @@ func (a *App) registerConsole(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /console/settings", a.handleConsolePatchSettings)
 	mux.HandleFunc("GET /console/audit", a.handleConsoleAudit)
 	mux.HandleFunc("GET /console/health", a.handleConsoleHealth)
+	a.registerDBRoutes(mux)
 }
 
 func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
@@ -80,7 +81,9 @@ func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
 		_ = queryRowContext(ctx, db, `SELECT COUNT(1) FROM nd_snapshots`).Scan(&snapCount)
 	}
 	rtName := a.RuntimeName()
+	_, unackedAlerts, _ := a.listDBAlerts(ctx, "", "", true, 1)
 	writeJSON(w, 200, map[string]any{
+		"unackedAlerts": unackedAlerts,
 		"server": map[string]any{
 			"serverId": a.ServerID(), "version": PluginVersion, "runtimeMode": a.runtimeMode, "runtimeBackend": rtName,
 			"dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(),
@@ -562,16 +565,23 @@ func (a *App) handleConsoleCreateDatabase(w http.ResponseWriter, r *http.Request
 		writeDecodeErr(w, err)
 		return
 	}
-	d, apiErr := a.createManagedDatabase(r.Context(), "admin", body.Name, body.Engine, body.AppID)
+	if existing, _ := a.getDatabaseByName(r.Context(), "admin", body.Name); existing != nil {
+		writeAPIError(w, newAPIError(409, "ND_E_DB_NAME_TAKEN", "数据库名称已存在："+body.Name, map[string]any{"dbId": existing.ID}))
+		return
+	}
+	if v := strings.TrimSpace(body.Version); v != "" {
+		eng := strings.ToLower(strings.TrimSpace(body.Engine))
+		if (eng == "postgres" && !strings.HasPrefix(v, "16")) || (eng == "mysql" && !strings.HasPrefix(v, "8")) {
+			writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "托管数据库版本仅支持 postgres 16 / mysql 8（可通过 postgresImage/mysqlImage 设置自定义镜像）", map[string]any{"field": "version"}))
+			return
+		}
+	}
+	d, apiErr := a.createManagedDatabase(r.Context(), "admin", body.Name, body.Engine, body.AppID, body.QuotaMb)
 	if apiErr != nil {
 		writeAPIError(w, apiErr)
 		return
 	}
-	if body.QuotaMb > 0 {
-		d.QuotaMb = body.QuotaMb
-		_ = a.updateDatabase(r.Context(), d)
-	}
-	a.audit(r.Context(), "console", "", d.AppID, "create_database", RiskAuto, true, "创建托管数据库 "+d.Name+"（"+d.Engine+"）", map[string]any{"dbId": d.ID, "engine": d.Engine})
+	a.audit(r.Context(), "console", "", d.AppID, "create_database", RiskAuto, true, "创建托管数据库 "+d.Name+"（"+d.Engine+"）", map[string]any{"dbId": d.ID, "engine": d.Engine, "quotaMb": d.QuotaMb})
 	writeJSON(w, 201, map[string]any{"ok": true, "database": publicDBView(d)})
 }
 
@@ -582,6 +592,7 @@ func publicDBView(d *Database) map[string]any {
 	return map[string]any{
 		"id": d.ID, "name": d.Name, "engine": d.Engine, "mode": d.Mode, "version": d.Version, "status": d.Status,
 		"port": d.Port, "database": d.DBName, "username": d.Username, "quotaMb": d.QuotaMb, "sizeBytes": d.SizeBytes,
+		"container": d.Container, "external": d.Mode == "external",
 		"createdAt": d.CreatedAt, "updatedAt": d.UpdatedAt,
 	}
 }
@@ -592,41 +603,64 @@ func (a *App) handleConsoleCreateExternalDB(w http.ResponseWriter, r *http.Reque
 		Engine string `json:"engine"`
 		URL    string `json:"url"`
 		AppID  string `json:"appId"`
+		Test   bool   `json:"test"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeDecodeErr(w, err)
 		return
 	}
+	body.Engine = strings.ToLower(strings.TrimSpace(body.Engine))
 	if !reAppName.MatchString(body.Name) {
-		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "数据库名称不合法", map[string]any{"field": "name"}))
+		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "数据库名称只能包含小写字母、数字和连字符（2–31 位）", map[string]any{"field": "name"}))
 		return
 	}
 	if body.Engine != "postgres" && body.Engine != "mysql" {
-		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "引擎只能是 postgres 或 mysql", nil))
+		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "引擎只能是 postgres 或 mysql", map[string]any{"field": "engine"}))
 		return
 	}
 	u := strings.TrimSpace(body.URL)
-	if !strings.HasPrefix(u, "postgres://") && !strings.HasPrefix(u, "postgresql://") && !strings.HasPrefix(u, "mysql://") {
-		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "连接串需以 postgres:// / postgresql:// / mysql:// 开头", map[string]any{"field": "url"}))
+	cn, perr := parseExternalURL(body.Engine, u)
+	if perr != nil {
+		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", perr.Error(), map[string]any{"field": "url"}))
 		return
 	}
 	if existing, _ := a.getDatabaseByName(r.Context(), "admin", body.Name); existing != nil {
 		writeAPIError(w, newAPIError(409, "ND_E_DB_NAME_TAKEN", "数据库名称已存在", nil))
 		return
 	}
+	d := &Database{ID: newID("db"), User: "admin", Name: body.Name, Engine: body.Engine, Mode: "external", AppID: body.AppID,
+		DBName: cn.Database, Username: cn.User, Status: "running", QuotaMb: 0, CreatedAt: nowISO(), UpdatedAt: nowISO()}
 	enc, err := encryptSecret(u)
 	if err != nil {
 		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "加密连接串失败", nil))
 		return
 	}
-	d := &Database{ID: newID("db"), User: "admin", Name: body.Name, Engine: body.Engine, Mode: "external", AppID: body.AppID,
-		ExternalURLEnc: enc, Status: "running", QuotaMb: 0, CreatedAt: nowISO(), UpdatedAt: nowISO()}
+	d.ExternalURLEnc = enc
+	testResult := any(nil)
+	if body.Test {
+		res, apiErr := a.testExternalConn(r.Context(), d, u, 5*time.Second)
+		if apiErr != nil {
+			a.audit(r.Context(), "console", "", d.AppID, "create_external_db", RiskAuto, false, "外部数据库连接测试失败 "+d.Name, map[string]any{"engine": d.Engine, "endpoint": cn.redactedEndpoint()})
+			writeAPIError(w, apiErr)
+			return
+		}
+		testResult = res
+	}
 	if err := a.insertDatabase(r.Context(), d); err != nil {
+		if isUniqueErr(err) {
+			writeAPIError(w, newAPIError(409, "ND_E_DB_NAME_TAKEN", "数据库名称已存在", nil))
+			return
+		}
 		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "保存外部数据库失败", nil))
 		return
 	}
-	a.audit(r.Context(), "console", "", d.AppID, "create_external_db", RiskAuto, true, "保存外部数据库连接 "+d.Name, map[string]any{"dbId": d.ID})
-	writeJSON(w, 201, map[string]any{"ok": true, "database": publicDBView(d)})
+	_ = a.writeDumpsManifest(r.Context(), d)
+	a.audit(r.Context(), "console", "", d.AppID, "create_external_db", RiskAuto, true, "保存外部数据库连接 "+d.Name+"（"+cn.Engine+" "+cn.redactedEndpoint()+"）", map[string]any{"dbId": d.ID, "engine": d.Engine, "endpoint": cn.redactedEndpoint(), "tested": body.Test})
+	resp := map[string]any{"ok": true, "database": publicDBView(d), "endpoint": cn.redactedEndpoint()}
+	if testResult != nil {
+		resp["test"] = testResult
+	}
+	writeJSON(w, 201, resp)
 }
 
 func (a *App) handleConsoleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
@@ -664,7 +698,7 @@ func (a *App) removeDatabase(ctx context.Context, d *Database, purge bool) *apiE
 	if len(d.User) == 0 {
 		d.User = "admin"
 	}
-	if err := a.dbdrv.Remove(ctx, d, purge); err != nil {
+	if err := a.driverFor(d).Remove(ctx, d, purge); err != nil {
 		return newAPIError(500, "ND_E_INTERNAL", "删除数据库失败："+RedactString(err.Error()), nil)
 	}
 	d.DeletedAt = nowISO()
@@ -684,12 +718,18 @@ func (a *App) handleConsoleDBBackup(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(404, "ND_E_DB_NOT_FOUND", "数据库不存在", nil))
 		return
 	}
-	b, apiErr := a.backupDatabase(r.Context(), d, "manual")
+	var body struct {
+		Label string `json:"label"`
+	}
+	if r.ContentLength > 0 {
+		_ = decodeJSON(r, &body)
+	}
+	b, apiErr := a.backupDatabase(r.Context(), d, "manual", body.Label)
 	if apiErr != nil {
 		writeAPIError(w, apiErr)
 		return
 	}
-	a.audit(r.Context(), "console", "", d.AppID, "db_backup", RiskAuto, true, "备份数据库 "+d.Name+"（"+b.File+"）", map[string]any{"dbId": d.ID, "backupId": b.ID})
+	a.audit(r.Context(), "console", "", d.AppID, "db_backup", RiskAuto, true, "备份数据库 "+d.Name+"（"+b.File+"）", map[string]any{"dbId": d.ID, "backupId": b.ID, "kind": b.Kind, "sizeBytes": b.SizeBytes})
 	writeJSON(w, 200, map[string]any{"ok": true, "backup": b})
 }
 
@@ -937,6 +977,36 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 		case "allowExternalMigrations":
 			if b, ok := v.(bool); ok {
 				cur.AllowExternalMigrations = b
+			}
+		case "backupSchedule":
+			if str, ok := v.(string); ok {
+				if _, _, err := parseBackupSchedule(str); err != nil {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", err.Error(), map[string]any{"field": "backupSchedule"}))
+					return
+				}
+				cur.BackupSchedule = strings.TrimSpace(str)
+			}
+		case "externalDailyBackups":
+			if b, ok := v.(bool); ok {
+				cur.ExternalDailyBackups = b
+			}
+		case "postgresImage":
+			if str, ok := v.(string); ok {
+				str = strings.TrimSpace(str)
+				if strings.ContainsAny(str, " \t\r\n;&|$`") {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "镜像名不合法", map[string]any{"field": "postgresImage"}))
+					return
+				}
+				cur.PostgresImage = str
+			}
+		case "mysqlImage":
+			if str, ok := v.(string); ok {
+				str = strings.TrimSpace(str)
+				if strings.ContainsAny(str, " \t\r\n;&|$`") {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "镜像名不合法", map[string]any{"field": "mysqlImage"}))
+					return
+				}
+				cur.MysqlImage = str
 			}
 		case "confirmTtlMinutes":
 			if n, ok := v.(float64); ok && n >= 1 && n <= 1440 {
