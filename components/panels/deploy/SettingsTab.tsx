@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Bot,
   CheckCircle2,
   Loader2,
   RefreshCw,
@@ -26,7 +27,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Checkbox, ErrorBanner, Field, InfoBanner, LoadingBlock, PanelSection, StatusBadge } from "./shared";
+import { Checkbox, CopyButton, ErrorBanner, Field, InfoBanner, LoadingBlock, PanelSection, StatusBadge } from "./shared";
+import { AI_DEPLOY_PROMPT } from "./OnboardingGuide";
 
 export interface SettingsTabProps {
   notify: (msg: string, type?: NotifyType) => void;
@@ -311,6 +313,48 @@ export function SettingsTab({ notify, onChanged, refreshTick }: SettingsTabProps
               </div>
             </PanelSection>
           </div>
+
+          {/* 安装引导（v1）：让 AI 来做 */}
+          <PanelSection
+            title={
+              <>
+                <Bot className="size-4 text-cyan-300" /> 安装引导：让 AI 来做
+              </>
+            }
+            testId="deploy-settings-onboarding"
+          >
+            <div className="space-y-2 text-[11.5px] leading-relaxed text-slate-400">
+              <div>
+                不用记命令：把部署令牌配置到本机后，AI 工具（Claude Code / Codex / WorkBuddy）就能按受控流程帮你构建、发布、回滚。
+                在终端执行下面命令即可写入技能与 MCP 配置（也可运行 <code className="mono text-slate-200">scripts/install-deploy-ai.sh</code>）：
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <code
+                  data-testid="deploy-install-ai-cmd"
+                  className="mono min-w-0 flex-1 select-all break-all rounded-lg border border-white/[0.07] bg-black/30 px-2.5 py-1.5 text-[11px] text-cyan-100"
+                >
+                  nebula install-ai --server &lt;控制台地址&gt; --token ndt_...
+                </code>
+                <CopyButton
+                  text="nebula install-ai --server <控制台地址> --token ndt_..."
+                  label="复制命令"
+                  testId="deploy-install-ai-copy"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <code
+                  data-testid="deploy-ai-prompt-settings"
+                  className="mono min-w-0 flex-1 select-all break-words rounded-lg border border-white/[0.07] bg-black/30 px-2.5 py-1.5 text-[11px] text-slate-200"
+                >
+                  {AI_DEPLOY_PROMPT}
+                </code>
+                <CopyButton text={AI_DEPLOY_PROMPT} label="复制提示词" testId="deploy-ai-prompt-settings-copy" />
+              </div>
+              <div className="text-[11px] text-slate-500">
+                令牌在「令牌」页签创建（明文只显示一次）。AI 只能调用受控发布接口，不能 SSH、执行任意命令或写数据库；破坏性操作都会先进入「待确认」等你点击。
+              </div>
+            </div>
+          </PanelSection>
 
           {/* 审计日志 */}
           <PanelSection

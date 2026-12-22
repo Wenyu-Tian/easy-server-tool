@@ -7,6 +7,7 @@
 import { api } from "@/lib/api";
 import type {
   AppActionResponse,
+  BatchAppResult,
   AppDetailResponse,
   AppLogsResponse,
   AppSummary,
@@ -15,6 +16,7 @@ import type {
   AuditResponse,
   BackupCreateResponse,
   BackupsResponse,
+  BatchActionResponse,
   ConfirmationResponse,
   ConfirmationsResponse,
   CreateTokenResponse,
@@ -26,17 +28,39 @@ import type {
   DeploySettings,
   DomainMutationResponse,
   DomainsResponse,
+  ExternalDbTestResponse,
+  PreheatListResponse,
+  PreheatResponse,
+  ProjectsResponse,
   QueryResult,
   RejectConfirmationResponse,
   RestoreResponse,
+  RotateTokenResponse,
   SettingsPatchResponse,
   SettingsResponse,
   SnapshotCreateResponse,
   TokenInfo,
   TokensResponse,
+  UsageResponse,
+  WebhookDeliveriesResponse,
+  WebhookMutationResponse,
+  WebhookSubscription,
+  WebhookTestResponse,
+  WebhooksResponse,
 } from "./types";
 
 export const DEPLOY_API_BASE = "/api/plugins/nebula-deploy/api/console";
+
+/** Console 事件流（SSE）地址：待确认/部署/域名/数据库事件推送（v1 realtime 包）。 */
+export const CONSOLE_EVENTS_URL = `${DEPLOY_API_BASE}/events`;
+
+/**
+ * 某次部署的实时步骤/日志 SSE 地址（v1 realtime 包）。
+ * TODO(v1-frontend): realtime 包合入后如路径不同，只需改这一处；不可用时前端自动降级为轮询。
+ */
+export function deployEventsUrl(appId: string, deployId: string): string {
+  return `${DEPLOY_API_BASE}/apps/${seg(appId)}/deploys/${seg(deployId)}/events`;
+}
 
 function seg(id: string): string {
   return encodeURIComponent(id);
@@ -58,6 +82,15 @@ function del<T>(path: string, body?: unknown): Promise<T> {
   const init: RequestInit = { method: "DELETE" };
   if (body !== undefined) init.body = JSON.stringify(body);
   return request<T>(path, init);
+}
+
+/** 判断错误是否为“后端尚未提供该 v1 接口”（404/405/501）。用于优雅降级提示。 */
+export function isUnsupportedError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const status = (err as { status?: unknown }).status;
+  if (status === 404 || status === 405 || status === 501) return true;
+  const msg = err instanceof Error ? err.message : "";
+  return /接口不存在|不存在：|not found|不支持/i.test(msg) && status !== 409;
 }
 
 /* ------------------------------ 概览 ------------------------------ */
@@ -84,12 +117,159 @@ export function rollbackApp(appId: string, body: { toVersion?: number; reason?: 
   return post<DeployResult>(`/apps/${seg(appId)}/rollback`, body);
 }
 
+/* ------------------------------ v1：版本预热 / 版本列表 / 批量 ------------------------------ */
+
+/** 列出某应用的版本历史（包含 current/previous 标记，取决于后端版本）。 */
+export function getAppVersions(appId: string): Promise<{ items?: import("./types").ReleaseVersion[] | null; total?: number }> {
+  return request(`/apps/${seg(appId)}/versions`);
+}
+
+/**
+ * 预热指定版本（启动预览实例但不切流量）。
+ * TODO(v1-frontend): 路径以 realtime 包最终实现为准；当前按 /apps/{appId}/preheat 调用，
+ * 后端未提供时返回 404，界面会显示「后端尚未提供预热接口」的优雅降级提示。
+ */
+export function preheatVersion(appId: string, body: { version?: number } = {}): Promise<PreheatResponse> {
+  return post<PreheatResponse>(`/apps/${seg(appId)}/preheat`, body);
+}
+
+/** 列出应用当前运行中的预热实例（可选接口）。 */
+export function listPreheats(appId: string): Promise<PreheatListResponse> {
+  return request<PreheatListResponse>(`/apps/${seg(appId)}/preheats`);
+}
+
+/** 停止预热实例（可选接口）。 */
+export function stopPreheat(appId: string, instanceId: string): Promise<{ ok?: boolean }> {
+  return del<{ ok?: boolean }>(`/apps/${seg(appId)}/preheats/${seg(instanceId)}`);
+}
+
+/** 回滚到指定版本（hemlper: 危险操作，UI 需弹窗确认）。 */
+export function rollbackToVersion(appId: string, toVersion: number, reason?: string): Promise<DeployResult> {
+  return rollbackApp(appId, { toVersion, reason: reason || "console rollback to version" });
+}
+
+/* ------------------------------ v1：运维（用量 / 项目 / 批量 / Webhook） ------------------------------ */
+
+export function getUsage(): Promise<UsageResponse> {
+  return request<UsageResponse>("/usage").catch(async (err) => {
+    if (isUnsupportedError(err)) return request<UsageResponse>("/ops/usage");
+    throw err;
+  });
+}
+
+export function listProjects(): Promise<ProjectsResponse> {
+  return request<ProjectsResponse>("/projects").catch(async (err) => {
+    if (isUnsupportedError(err)) return { items: [], total: 0 };
+    throw err;
+  });
+}
+
+export function createProject(body: { name: string; description?: string }): Promise<{ ok?: boolean; project?: import("./types").ProjectInfo | null }> {
+  return post("/projects", body);
+}
+
+/** 批量操作：action = start | stop | restart | rollback */
+export function batchApps(
+  action: "start" | "stop" | "restart" | "rollback",
+  appIds: string[],
+  body: Record<string, unknown> = {},
+): Promise<BatchActionResponse> {
+  return post<BatchActionResponse>("/batch", { action, appIds, ...body }).catch(async (err) => {
+    if (isUnsupportedError(err)) return post<BatchActionResponse>("/apps/batch", { action, appIds, ...body });
+    throw err;
+  });
+}
+
+/**
+ * 批量操作（带优雅降级）：优先调用后端批量接口；后端尚未提供（404/405/501）时，
+ * 逐项调用单应用接口并汇总逐项结果（每项独立成功/失败）。返回 fallback=true 时由 UI 提示。
+ */
+export async function runBatchApps(
+  action: "start" | "stop" | "restart" | "rollback",
+  appIds: string[],
+): Promise<{ res: BatchActionResponse; fallback: boolean }> {
+  try {
+    const res = await batchApps(action, appIds);
+    return { res, fallback: false };
+  } catch (err) {
+    if (!isUnsupportedError(err)) throw err;
+  }
+  const out: BatchAppResult[] = [];
+  for (const id of appIds) {
+    try {
+      if (action === "start") {
+        await startApp(id);
+        out.push({ appId: id, ok: true, message: "已启动" });
+      } else if (action === "stop") {
+        await stopApp(id);
+        out.push({ appId: id, ok: true, message: "已停止" });
+      } else if (action === "restart") {
+        await restartApp(id);
+        out.push({ appId: id, ok: true, message: "已重启" });
+      } else {
+        const rb = await rollbackApp(id, { reason: "console batch rollback" });
+        if (rb.ok === false || rb.status === "failed") {
+          out.push({ appId: id, ok: false, error: rb.error?.message || rb.message || "回滚失败" });
+        } else {
+          out.push({ appId: id, ok: true, version: rb.version, status: rb.status, message: rb.message || "已回滚" });
+        }
+      }
+    } catch (e) {
+      out.push({ appId: id, ok: false, error: errorMessageInner(e) });
+    }
+  }
+  const failed = out.filter((r) => r.ok === false).length;
+  return {
+    res: { ok: failed === 0, action, results: out, succeeded: out.length - failed, failed, total: out.length },
+    fallback: true,
+  };
+}
+
+function errorMessageInner(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return "操作失败";
+}
+
+export function listWebhooks(): Promise<WebhooksResponse> {
+  return request<WebhooksResponse>("/webhooks");
+}
+
+export function createWebhook(body: {
+  name?: string;
+  url: string;
+  events: string[];
+  enabled?: boolean;
+  secret?: string;
+}): Promise<WebhookMutationResponse> {
+  return post<WebhookMutationResponse>("/webhooks", body);
+}
+
+export function updateWebhook(
+  id: string,
+  body: Partial<Pick<WebhookSubscription, "name" | "url" | "events" | "enabled" | "secret">>,
+): Promise<WebhookMutationResponse> {
+  return patch<WebhookMutationResponse>(`/webhooks/${seg(id)}`, body);
+}
+
+export function deleteWebhook(id: string): Promise<{ ok?: boolean }> {
+  return del<{ ok?: boolean }>(`/webhooks/${seg(id)}`);
+}
+
+export function testWebhook(id: string): Promise<WebhookTestResponse> {
+  return post<WebhookTestResponse>(`/webhooks/${seg(id)}/test`, {});
+}
+
+export function listWebhookDeliveries(id: string, limit = 30): Promise<WebhookDeliveriesResponse> {
+  return request<WebhookDeliveriesResponse>(`/webhooks/${seg(id)}/deliveries?limit=${encodeURIComponent(String(limit))}`);
+}
+
 export function createSnapshot(appId: string, label: string): Promise<SnapshotCreateResponse> {
   return post<SnapshotCreateResponse>(`/apps/${seg(appId)}/snapshots`, { label });
 }
 
-export function getAppLogs(appId: string, lines = 300): Promise<AppLogsResponse> {
-  return request<AppLogsResponse>(`/apps/${seg(appId)}/logs?lines=${encodeURIComponent(String(lines))}`);
+export function getAppLogs(appId: string, lines = 300, version?: number): Promise<AppLogsResponse> {
+  const q = `lines=${encodeURIComponent(String(lines))}${version ? `&version=${encodeURIComponent(String(version))}` : ""}`;
+  return request<AppLogsResponse>(`/apps/${seg(appId)}/logs?${q}`);
 }
 
 export function startApp(appId: string): Promise<AppActionResponse> {
@@ -140,13 +320,23 @@ export function createToken(body: {
   name: string;
   tier: "reader" | "deployer" | "admin";
   apps?: string[];
+  actions?: string[];
   expiresInDays?: number;
+  noExpiry?: boolean;
 }): Promise<CreateTokenResponse> {
   return post<CreateTokenResponse>("/tokens", { apps: ["*"], expiresInDays: 90, ...body });
 }
 
 export function revokeToken(id: string): Promise<{ ok?: boolean; id?: string }> {
   return del<{ ok?: boolean; id?: string }>(`/tokens/${seg(id)}`);
+}
+
+/**
+ * 轮换令牌：服务端生成同名同权限的新令牌（明文仅返回一次），旧令牌立即吊销/过期。
+ * TODO(v1-frontend): realtime 包提供 POST /console/tokens/{id}/rotate；未提供时返回 404 优雅提示。
+ */
+export function rotateToken(id: string): Promise<RotateTokenResponse> {
+  return post<RotateTokenResponse>(`/tokens/${seg(id)}/rotate`, {});
 }
 
 export type { TokenInfo };
@@ -171,8 +361,38 @@ export function createExternalDatabase(body: {
   engine: "postgres" | "mysql";
   url: string;
   appId?: string;
+  test?: boolean;
 }): Promise<DatabaseMutationResponse> {
   return post<DatabaseMutationResponse>("/databases/external", body);
+}
+
+/**
+ * 测试外部数据库连接串是否可达（v1 db-real 包）。
+ * 先尝试无副作用的 POST /databases/external/test；404 时回退到带 test:true 的保存接口。
+ * 注意：连接串只随请求发送，不会写入日志或回显。
+ */
+export function testExternalDatabase(body: {
+  name?: string;
+  engine: "postgres" | "mysql";
+  url: string;
+}): Promise<ExternalDbTestResponse> {
+  return post<ExternalDbTestResponse>("/databases/external/test", body).catch(async (err) => {
+    if (isUnsupportedError(err)) {
+      // 后端未提供独立测试接口：返回明确标记，由 UI 提示“测试接口待后端提供”。
+      return { ok: false, reachable: false, message: "当前后端尚未提供外部数据库连接测试接口（待 v1 db-real 包合入）" };
+    }
+    throw err;
+  });
+}
+
+/** 测试已保存的外部数据库连接（可选接口）。 */
+export function testSavedDatabase(id: string): Promise<ExternalDbTestResponse> {
+  return post<ExternalDbTestResponse>(`/databases/${seg(id)}/test`, {}).catch(async (err) => {
+    if (isUnsupportedError(err)) {
+      return { ok: false, reachable: false, message: "当前后端尚未提供连接测试接口（待 v1 db-real 包合入）" };
+    }
+    throw err;
+  });
 }
 
 export function deleteDatabase(id: string, opts: { force?: boolean; purge?: boolean } = {}): Promise<{ ok?: boolean }> {
@@ -223,6 +443,25 @@ export function bindDomain(body: {
 
 export function checkDomain(body: { appId: string; domain?: string }): Promise<DomainMutationResponse> {
   return post<DomainMutationResponse>("/domains/check", body);
+}
+
+/** 手动触发证书续期（v1 proxy-cert 包，可选接口）。 */
+export function renewDomain(body: { appId: string; domain: string }): Promise<DomainMutationResponse> {
+  return post<DomainMutationResponse>("/domains/renew", body).catch(async (err) => {
+    if (isUnsupportedError(err)) {
+      // 回退：renew 可能由 /domains/recheck 触发（CONTRACT §7 配置项）；再失败则返回明确提示。
+      try {
+        const r = await post<DomainMutationResponse>("/domains/recheck", body);
+        return r;
+      } catch (err2) {
+        if (isUnsupportedError(err2)) {
+          return { ok: false, message: "当前后端尚未提供手动续期接口（证书会在到期前 30 天内自动续期）" };
+        }
+        throw err2;
+      }
+    }
+    throw err;
+  });
 }
 
 export function unbindDomain(body: { appId: string; domain: string }): Promise<DomainMutationResponse> {
