@@ -93,9 +93,13 @@ func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
 	_, unackedAlerts, _ := a.listDBAlerts(ctx, "", "", true, 1)
 	writeJSON(w, 200, map[string]any{
 		"unackedAlerts": unackedAlerts,
+		"features": map[string]any{
+			"sse": true, "preheat": true, "projects": true, "batch": true, "usage": true,
+			"webhooks": true, "tokenRotate": true, "externalDbTest": true, "domainRenew": true,
+		},
 		"server": map[string]any{
 			"serverId": a.ServerID(), "version": PluginVersion, "runtimeMode": a.runtimeMode, "runtimeBackend": rtName,
-			"dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(),
+			"dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(), "sse": true,
 			"serverIp": serverIPOf(settings), "serverIpSource": serverIPSource(settings), "proxyPort": settings.ProxyPort,
 			"proxyBackend": proxyNameOf(a), "certProvider": certNameOf(a), "dnsMode": dnsModeOf(settings),
 		},
@@ -222,6 +226,7 @@ func (a *App) handleConsoleAppDetail(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"app": appSummary(a, ctx, app), "manifest": app.ManifestYAML, "versions": relViews, "releases": relViews,
 		"deployments": depViews, "snapshots": snaps, "domains": domViews, "databases": dbViews,
+		"preheats": a.previewsView(ctx, app, "running"),
 		"quota": app.Quota, "usage": a.appUsageView(ctx, app), "projectName": a.projectName(ctx, app.ProjectID),
 		"runtimeInfo": map[string]any{"runtime": a.RuntimeName(), "port": app.Port, "dataSizeBytes": app.DataSizeBytes},
 	})

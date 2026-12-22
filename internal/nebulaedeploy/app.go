@@ -237,6 +237,11 @@ func (a *App) Stop(ctx context.Context) error {
 	if cancel != nil {
 		cancel()
 	}
+	// In fake runtime mode the app processes are direct children of this
+	// process; terminate them on shutdown so ports are released cleanly.
+	if fr, ok := a.rt.(*fakeRuntime); ok && fr != nil {
+		fr.stopAll()
+	}
 	return nil
 }
 

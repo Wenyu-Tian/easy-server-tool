@@ -218,3 +218,50 @@ NEBULA_DEPLOY_DB_REAL=1 node scripts/verify-deploy-db.mjs
 - `docs/designs/ai-deploy-plugin/V1-INTEGRATION.md` —— 本文。
 - `docs/manual/21-nebula-deploy.md` + `mkdocs.yml` / `docs/manual/README.md` / `docs/index.md` 导航条目 —— 面向小白的 NEBULA Deploy 使用指南。
 - `README.md` —— 功能列表与文档链接补充 NEBULA Deploy v1 能力。
+
+## 6. 最终合并记录（主线 `ubuntu/terminal-console`）
+
+### 6.1 已合并分支（10/10，均 `--no-ff`）
+
+`dp-migrate` → `dp-db-real` → `dp-upload` → `dp-docker-real` → `dp-proxy-cert` → `dp-realtime` → `dp-ops` → `dp-frontend` → `dp-cli-mcp` → `dp-qa-docs`（基线 `8ea3b8f`）。
+
+### 6.2 冲突消解与集成修复要点
+
+- **路由去重**：`GET /console/events` 保留 realtime SSE（`handleConsoleEventsSSE`）+ `/console/events/poll`；ops 事件日志迁至 `GET /console/events/history`（别名 `/events/log`，`handleConsoleHistoryEvents`）；proxy-cert 近期事件迁至 `GET /console/proxy/events`（`handleConsoleProxyEvents`）。`verify-deploy-ops.mjs` / `verify-deploy-proxy.mjs` 已同步路径。
+- **维护任务唯一化**：`maintenanceLoop` 只保留 `a.startOpsLoops(ctx)`（6 个任务）；realtime 的 `gcExpiredPreviews`/`cleanupExpiredTokens` 并入 `confirm_expiry` 任务；`POST /console/maintenance/run` 只保留 ops 实现，同时兼容 db-real 旧别名（`daily_backups`→`daily_backup` 且透传 `force`，`retention`/`snapshots`→`backup_cleanup`，`all`→全部，旧别名返回 `RunMaintenance` 汇总对象）；删除 db-real 重复 handler。`cert_renew` 改由 `domain.go` 状态机（`renewExpiringDomainsWithin`）执行，支持 ops `certRenewDays` 阈值并补齐 `emitCertFailure`/事件/审计。
+- **dbmgr.go 以 db-real 为主**：保留 `NEBULA_DEPLOY_DB_DRIVER`（migrate）与 `NEBULA_DEPLOY_DB_FAKE/REAL`（db-real）开关、`runWithEnv`/`writeDBEnvFile`/`ResetForRestore`（restore 前重置）；`backupDatabase` 失败同时记录告警、`db.backup.failed` 事件与审计；`recordDBAlert` 修正为发出规范事件名 `db.backup.failed`；realtime `emitDB` 补回。删除重复 `tailString`。
+- **domain.go**：以 proxy-cert 状态机为底，补回 realtime `emitDomain`（bound/dns_error/issuing/issue_error/active/续期）与 ops `domain.active`（renewed）事件、审计 `www` 字段；续期窗口参数化。
+- **proxy.go / runtime.go**：`fakeProxy` 含 `previews`+`reloads`，`nginxProxy` 补 `SetPreviewRoute/RemovePreview` no-op；`runtime.go` 删除重复 docker/systemd 实现（保留 fake）。
+- **app.go `event()`**：统一保留内存近事件环（`recentEventsSnapshot`）+ 宿主 Events + `publishWebhookEvent`（写 `nd_events` 与 webhook 分发）。
+- **models.go/store.go/schema.go**：`Settings` 取并集（含 `DNSCheckMode`/`BackupSchedule`/`ExternalDailyBackups`/`PostgresImage`/`MysqlImage`/`Images`/`VersionRetentionCount`/快照保留字段），`ensureSchema` 同时调用 `ensureDBSchema` 与 `nd_domains` 列迁移。
+- **engine.go**：合并 migrate DryRun/迁移/恢复、db-real 外部库与 `driverFor`、upload `ArtifactSHA`、realtime stage 事件/并发锁/回滚清理、ops 配额与业务事件；`recover` 同时保留迁移历史回退与 ops 审计/`recover` 事件；`snapshot.go` 改用 `driverFor`/`dbSecretForDriver`。
+- **CLI**：`cli/commands.go` 以 cli-mcp 为底保留 `--package/--rebind/chunk-*` 与分段上传（`deployAuto`）；`upload.go` 补 `multipart-fallback` 与 upload 信息字段别名（`chunked/mode/single/deduplicated/dedupe`）；`snapshots`/`migrate` 子命令保留 cli-mcp 版（删除 migrate 包重复的 `cmdSnapshots`）；`images` 用 docker-real 实现（含 `--warm/--load/--stacks`）。
+- **前端↔后端路径对齐**：`deployEventsUrl` 改为 `/console/deployments/{deployId}/events`；预热列表/停止改为 `GET /console/apps/{appId}/previews` 与 `POST .../previews/{previewId}/stop`；`overview` 增加 `features`（sse/preheat/projects/batch/usage/webhooks/tokenRotate/externalDbTest/domainRenew）与 `server.sse`；`app detail` 增加 `preheats`；预热响应兼容 `previewId/preview`。
+- **兼容字段**：`/console/usage` 增加 `disk`、`server.cpuPercent/memoryPercent/memory*Bytes/disk*`、每应用 `disk/memoryMb/cpu/status/warnings/exceeded` 等字段（新增 `ops_hostmetrics_*.go` 采样 `/proc/stat`、`/proc/meminfo`）；webhook 视图/投递增加 `event/statusCode/attempt/error/nextRetryAt/deliveredAt/lastDeliveryAt/lastStatusCode/failureCount`，创建 webhook 缺省 name 取 URL 主机名；外部库测试接口增加 `POST /console/databases/external/test` 别名并返回 `reachable/latencyMs/version`。
+- **测试脚本适配**：`verify-deploy-v1.mjs` SSE 解析忽略注释块（`: connected`/`: heartbeat`）；`verify-deploy-ui-v1.mjs` 的「后端未提供降级」用例改为 route mock 404、轮询兜底用例 mock overview 关闭 features、预热 mock 增加 previews stop 路由并修正 `EXPECTED_PROBE_RE`；`scripts/verify-all.mjs` 登记 `deploy-cli-v1`/`deploy-v1`。
+- **其他**：`fakeRuntime` 插件 Stop 时终止子进程（避免验证脚本退出后孤儿进程占端口）；`main.go` 子命令表并集；`verify-all.mjs` 并集；文档 `docs/GO-nebula-deploy.md` 取 qa-docs §14–§24 版并与 docker-real 内容一致；取消误提交的根目录 `nebula` 二进制并加入 `.gitignore`。
+
+### 6.3 合并后验证结果（本机，fake 模式）
+
+| 脚本 | 结果 |
+| --- | --- |
+| `go build ./cmd/nebula` / `go vet ./internal/nebulaedeploy/...` / `go test ./internal/nebulaedeploy/... ./internal/plugins/...` | 通过 |
+| `npx tsc --noEmit` / `vite build`（`npm run build:web`） | 通过 |
+| `verify-deploy.mjs` | 15/15 PASS |
+| `verify-deploy-cli.mjs` | 13/13 PASS |
+| `verify-deploy-e2e.mjs` | 6/6 PASS |
+| `verify-deploy-ui.mjs` | 7/7 PASS |
+| `verify-deploy-ui-v1.mjs` | 17/17 PASS |
+| `verify-deploy-cli-v1.mjs` | 31 PASS / 3 SKIP（本机无 JDK/Maven；真实 next build 需 npm 依赖缓存） |
+| `verify-deploy-docker.mjs`（fake） | 6/6 PASS（真实 Docker 路径未运行） |
+| `verify-deploy-proxy.mjs`（fake） | 13/13 PASS（真实 nginx/certbot 路径未运行） |
+| `verify-deploy-db.mjs`（fake） | 11/11 PASS（真实 Docker DB 路径未运行） |
+| `verify-deploy-upload.mjs` | 8/8 PASS |
+| `verify-deploy-migrate.mjs` | 13/13 PASS（其中 1 项 `--real-db` SKIP） |
+| `verify-deploy-ops.mjs` | 22/22 PASS |
+| `verify-deploy-realtime.mjs` | 11/11 PASS |
+| `verify-deploy-v1.mjs` | 24/24 PASS · SKIP 0 · FAIL 0 |
+| `verify-hub-meta.mjs` | 6/6 PASS |
+| `verify-plugins.mjs` | 22/22 PASS |
+
+仍存在的环境限制：真实 Docker/systemd/nginx/certbot/公网 DNS 与真实托管库（`NEBULA_DEPLOY_*_REAL=1` / `--real-db`）未在本机执行；`verify-deploy-cli-v1.mjs` 的 JDK/Maven/Next 真实构建项因本机无工具链保持 SKIP（fake/fixture 路径通过）。

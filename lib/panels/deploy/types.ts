@@ -292,6 +292,8 @@ export interface PreheatInstance {
 export interface PreheatResponse {
   ok?: boolean;
   preheat?: PreheatInstance | null;
+  preview?: PreheatInstance | null;
+  previewId?: string;
   version?: number;
   port?: number;
   previewUrl?: string;

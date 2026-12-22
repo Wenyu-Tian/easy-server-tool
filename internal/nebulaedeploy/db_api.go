@@ -15,6 +15,7 @@ import (
 // external lifecycle, stats, backups/policies, alerts, maintenance).
 func (a *App) registerDBRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /console/databases/test", a.handleConsoleTestNewExternalDB)
+	mux.HandleFunc("POST /console/databases/external/test", a.handleConsoleTestNewExternalDB)
 	mux.HandleFunc("POST /console/databases/{id}/test", a.handleConsoleTestDatabase)
 	mux.HandleFunc("GET /console/databases/{id}/overview", a.handleConsoleDBOverviewDetail)
 	mux.HandleFunc("POST /console/databases/{id}/start", a.handleConsoleDBStart)
@@ -67,7 +68,14 @@ func (a *App) handleConsoleTestNewExternalDB(w http.ResponseWriter, r *http.Requ
 	}
 	a.audit(r.Context(), "console", "", "", "db_test", RiskAuto, true, "测试外部数据库连接（"+cn.Engine+" "+cn.redactedEndpoint()+"）",
 		map[string]any{"engine": cn.Engine, "endpoint": cn.redactedEndpoint(), "ok": true})
-	writeJSON(w, 200, map[string]any{"ok": true, "test": res, "endpoint": cn.redactedEndpoint()})
+	resp := map[string]any{"ok": true, "reachable": true, "test": res, "endpoint": cn.redactedEndpoint()}
+	if v, ok := res["latencyMs"]; ok {
+		resp["latencyMs"] = v
+	}
+	if v, ok := res["serverVersion"]; ok {
+		resp["version"] = v
+	}
+	writeJSON(w, 200, resp)
 }
 
 // testExternalConn tests a connection URL without persisting it (never echoes
@@ -96,7 +104,14 @@ func (a *App) handleConsoleTestDatabase(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	a.audit(r.Context(), "console", "", d.AppID, "db_test", RiskAuto, true, "测试数据库连接 "+d.Name, map[string]any{"dbId": d.ID, "engine": d.Engine, "mode": d.Mode, "latencyMs": res["latencyMs"]})
-	writeJSON(w, 200, map[string]any{"ok": true, "test": res})
+	resp := map[string]any{"ok": true, "reachable": true, "test": res}
+	if v, ok := res["latencyMs"]; ok {
+		resp["latencyMs"] = v
+	}
+	if v, ok := res["serverVersion"]; ok {
+		resp["version"] = v
+	}
+	writeJSON(w, 200, resp)
 }
 
 func (a *App) handleConsoleDBOverviewDetail(w http.ResponseWriter, r *http.Request) {

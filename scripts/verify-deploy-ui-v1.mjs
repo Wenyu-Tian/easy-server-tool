@@ -259,7 +259,7 @@ async function main() {
     const failedReqs = [];
     // 后端尚未提供 v1 接口时的预期 404/405/501 探测（优雅降级路径），不计入失败。
     const EXPECTED_PROBE_RE =
-      /\/console\/(usage|ops\/usage|webhooks|webhooks\/[^/?]+|webhooks\/[^/?]+\/test|webhooks\/[^/?]+\/deliveries|batch|apps\/batch|apps\/[^/?]+\/(preheat|preheats|preheats\/[^/?]+)|tokens\/[^/?]+\/rotate|databases\/external\/test|databases\/[^/?]+\/test|domains\/(renew|recheck))(\?|$)/;
+      /\/console\/(usage|ops\/usage|webhooks|webhooks\/[^/?]+|webhooks\/[^/?]+\/test|webhooks\/[^/?]+\/deliveries|batch|apps\/batch|apps\/[^/?]+\/(preheat|preheats|preheats\/[^/?]+|previews\/[^/?]+\/stop)|tokens\/[^/?]+\/rotate|databases\/external\/test|databases\/[^/?]+\/test|domains\/(renew|recheck))(\?|$)/;
     page.on("pageerror", (e) => pageErrors.push(String(e)));
     page.on("console", (m) => {
       if (m.type() !== "error") return;
@@ -424,11 +424,15 @@ async function main() {
       assert(/配额/.test(detailText) && /磁盘用量/.test(detailText), "概览缺少配额/磁盘用量");
       await shot("04-app-detail-versions");
 
-      // 预热（真实后端 MVP 无接口 → 404 优雅降级提示）
+      // 预热（模拟后端无接口 → 404 优雅降级提示；合并后真实后端已提供 /preheat）
+      await page.route(/\/console\/apps\/[^/]+\/preheat$/, async (route) => {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：" + new URL(route.request().url()).pathname, code: "ND_E_NOT_FOUND" }) });
+      });
       await page.locator('[data-testid="deploy-version-preheat-2"]').click();
       await page.waitForSelector('[data-testid="deploy-preheat-hint"]', { timeout: 8000 });
       const hint = await page.locator('[data-testid="deploy-preheat-hint"]').innerText();
       assert(/尚未提供版本预热接口|预热/.test(hint), `预热降级提示异常：${hint}`);
+      await page.unroute(/\/console\/apps\/[^/]+\/preheat$/);
       await shot("05-preheat-fallback");
 
       // 回滚弹窗：未勾选时确认按钮禁用；取消不触发
@@ -453,6 +457,23 @@ async function main() {
       );
 
       // 再次打开并确认回滚 → 实时部署日志面板（轮询兜底）出现步骤与日志
+      // 合并后真实后端已声明 features.sse/features.preheat；此处 mock overview 关闭 features 以验证轮询兜底路径。
+      await page.route("**/api/plugins/nebula-deploy/api/console/overview", async (route) => {
+        try {
+          const r = await http("GET", "/api/plugins/nebula-deploy/api/console/overview");
+          const json = r.data || {};
+          json.features = {};
+          if (json.server) delete json.server.sse;
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(json) });
+        } catch {
+          await route.continue().catch(() => {});
+        }
+      });
+      // Reload so the panel picks up the mocked (SSE-less) overview before opening the live log.
+      await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=apps`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector(`[data-testid="deploy-app-card-${appA.appId}"]`, { timeout: 15000 });
+      await page.locator(`[data-testid="deploy-app-card-${appA.appId}"]`).click();
+      await page.waitForSelector('[data-testid="deploy-versions-section"]', { timeout: 10000 });
       await page.locator('[data-testid="deploy-version-rollback-1"]').click();
       await page.waitForSelector('[data-testid="deploy-rollback-dialog"]', { timeout: 5000 });
       await page.locator('[data-testid="deploy-rollback-ack"]').check();
@@ -470,6 +491,7 @@ async function main() {
       assert(/实时部署日志|回滚/.test(liveText), "实时日志面板标题异常");
       assert((await page.locator('[data-testid="deploy-live-log-mode"]').getAttribute("data-mode")) === "polling", "未声明 SSE 时应使用轮询兜底");
       assert(/回滚|succeeded|完成/.test(liveText), "实时日志缺少终态信息");
+      await page.unroute("**/api/plugins/nebula-deploy/api/console/overview");
       await shot("07-live-deploy-log-polling");
       // 关闭实时日志面板
       const closeBtn = page.locator('[data-testid="deploy-live-log-close"]');
@@ -541,15 +563,14 @@ async function main() {
       });
       // mock overview：声明 features.sse，并让 list/deployments 等走真实后端；仅把 console/events 保持 404 也无妨（假 ES 不触发 onerror）。
       await ssePage.route("**/api/plugins/nebula-deploy/api/console/overview", async (route) => {
-        const resp = await route.fetch();
-        let json;
         try {
-          json = await resp.json();
+          const r = await http("GET", "/api/plugins/nebula-deploy/api/console/overview");
+          const json = r.data || {};
+          json.features = { sse: true, preheat: true, tokenRotate: true };
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(json) });
         } catch {
-          json = {};
+          await route.continue().catch(() => {});
         }
-        json.features = { sse: true, preheat: true, tokenRotate: true };
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(json) });
       });
       await ssePage.goto(BASE + "/?view=plugin-panel:nebula-deploy:nebula-deploy", { waitUntil: "domcontentloaded" });
       await ssePage.waitForSelector('[data-testid="deploy-panel-root"]', { timeout: 15000 });
@@ -587,6 +608,18 @@ async function main() {
      * ===================================================================== */
     let incomingCfmId = "";
     await check("待确认：轮询兜底自动发现新到达请求（提示条 + 新到达徽标 + 自动检查指示）", async () => {
+      // 合并后真实后端已声明 features.sse；此处 mock overview 关闭 features 以验证轮询兜底路径。
+      await page.route("**/api/plugins/nebula-deploy/api/console/overview", async (route) => {
+        try {
+          const r = await http("GET", "/api/plugins/nebula-deploy/api/console/overview");
+          const json = r.data || {};
+          json.features = {};
+          if (json.server) delete json.server.sse;
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(json) });
+        } catch {
+          await route.continue().catch(() => {});
+        }
+      });
       await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=confirmations`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector('[data-testid="deploy-confirmations-tab"]', { timeout: 15000 });
       await page.waitForSelector('[data-testid="deploy-confirmations-live"]', { timeout: 8000 });
@@ -620,6 +653,7 @@ async function main() {
       await page.waitForTimeout(500);
       const st = await consoleApi("GET", `/confirmations/${incomingCfmId}`);
       assert(st.data?.confirmation?.status === "rejected", `拒绝后状态应为 rejected：${st.data?.confirmation?.status}`);
+      await page.unroute("**/api/plugins/nebula-deploy/api/console/overview");
       return "轮询自动发现新请求、提示条、新到达徽标、详情与拒绝正常";
     });
 
@@ -865,6 +899,14 @@ async function main() {
      * 8. 运维：资源用量（推导）、项目筛选、批量操作、Webhook 兜底
      * ===================================================================== */
     await check("运维页签：资源用量（配额/磁盘与超限提示降级）、按项目筛选、批量操作（逐项兜底 + 批量回滚确认弹窗）、Webhook 未提供时提示", async () => {
+      // 模拟后端无 /usage 接口 → 前端推导降级（合并后真实后端已提供 /usage）
+      await page.route("**/api/plugins/nebula-deploy/api/console/usage", async (route) => {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/usage", code: "ND_E_NOT_FOUND" }) });
+      });
+      // 模拟后端无 /webhooks 接口 → 降级提示条（合并后真实后端已提供 /webhooks）
+      await page.route(/\/console\/webhooks(?:\/|$|\?)/, async (route) => {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/webhooks", code: "ND_E_NOT_FOUND" }) });
+      });
       await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=ops`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector('[data-testid="deploy-ops-tab"]', { timeout: 15000 });
       await page.waitForSelector('[data-testid="deploy-ops-usage-section"]', { timeout: 10000 });
@@ -874,6 +916,7 @@ async function main() {
       assert((await page.locator('[data-testid="deploy-ops-usage-derived"]').count()) === 1, "后端无 /usage 接口时应显示推导说明");
       assert((await page.locator(`[data-testid="deploy-ops-usage-row-${appA.appId}"]`).count()) === 1, "缺少 appA 用量行");
       assert(/配额/.test(usageText), "用量行缺少配额信息");
+      await page.unroute("**/api/plugins/nebula-deploy/api/console/usage");
       // 注入 mock：伪造 appA 超限的 usage 响应，验证超限提示
       await page.route("**/api/plugins/nebula-deploy/api/console/usage", async (route) => {
         await route.fulfill({
@@ -971,6 +1014,7 @@ async function main() {
       await shot("23-ops-webhook-form");
       await page.keyboard.press("Escape");
       await page.waitForTimeout(250);
+      await page.unroute(/\/console\/webhooks(?:\/|$|\?)/);
       return "用量/超限提示、项目筛选、批量操作与回滚确认、Webhook 兜底与表单校验正常";
     });
 
@@ -1136,7 +1180,10 @@ async function main() {
     });
 
     await check("令牌：轮换（未提供接口时提示可先新建再撤销；mock 后端下成功显示新明文）与吊销确认", async () => {
-      // 1) 真实后端（MVP 无 rotate 接口）→ 弹窗确认后显示优雅降级提示
+      // 1) 模拟后端无 rotate 接口（404）→ 弹窗确认后显示优雅降级提示（合并后真实后端已提供 rotate）
+      await page.route("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate", async (route) => {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/tokens/rotate", code: "ND_E_NOT_FOUND" }) });
+      });
       await page.locator(`[data-testid="deploy-token-rotate-btn-${createdTokenId}"]`).click();
       await page.waitForSelector('[data-testid="deploy-token-rotate-dialog"]', { timeout: 5000 });
       const rotateDlgText = await page.locator('[data-testid="deploy-token-rotate-dialog"]').innerText();
@@ -1148,6 +1195,7 @@ async function main() {
       assert(/尚未提供令牌轮换接口|可先创建新令牌并撤销旧令牌/.test(rotateErr), `轮换降级提示异常：${rotateErr}`);
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
+      await page.unroute("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate");
 
       // 2) mock rotate 接口 → 成功并显示新明文一次
       const newPlain = "ndt_" + "A".repeat(20) + "mockrotate123456";
@@ -1199,6 +1247,9 @@ async function main() {
           }),
         });
       });
+      await page.route(/\/console\/apps\/[^/]+\/previews\/[^/]+\/stop$/, async (route) => {
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, preview: { id: "prh_1", status: "stopped" } }) });
+      });
       await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=apps`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector(`[data-testid="deploy-app-card-${appA.appId}"]`, { timeout: 15000 });
       await page.locator(`[data-testid="deploy-app-card-${appA.appId}"]`).click();
@@ -1218,6 +1269,7 @@ async function main() {
       await page.waitForTimeout(600);
       assert((await page.locator(`[data-testid="deploy-preheat-preview-${targetVer}"]`).count()) === 0, "停止预热后预览条应消失");
       await page.unroute(/\/console\/apps\/[^/]+\/preheat$/);
+      await page.unroute(/\/console\/apps\/[^/]+\/previews\/[^/]+\/stop$/);
       return "预热预览地址/端口展示与停止预热正常";
     });
 

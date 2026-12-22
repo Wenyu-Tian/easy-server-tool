@@ -29,3 +29,6 @@ tsconfig.tsbuildinfo
 
 # mkdocs build output
 site/
+
+# local Go build output
+/nebula

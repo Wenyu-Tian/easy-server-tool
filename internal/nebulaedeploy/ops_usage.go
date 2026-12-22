@@ -39,6 +39,7 @@ type UsageBreakdown struct {
 	AppID         string          `json:"appId"`
 	ProjectID     string          `json:"projectId,omitempty"`
 	Name          string          `json:"name"`
+	Status        string          `json:"status,omitempty"`
 	User          string          `json:"user,omitempty"`
 	ReleasesBytes int64           `json:"releasesBytes"`
 	DataBytes     int64           `json:"dataBytes"`
@@ -69,7 +70,7 @@ type DBUsageDetail struct {
 func (a *App) computeAppUsage(ctx context.Context, app *AppModel) UsageBreakdown {
 	dir := a.appDir(app.User, app.Slug)
 	u := UsageBreakdown{
-		AppID: app.ID, ProjectID: app.ProjectID, Name: app.Name, User: app.User,
+		AppID: app.ID, ProjectID: app.ProjectID, Name: app.Name, Status: app.Status, User: app.User,
 		ReleasesBytes: dirSize(filepath.Join(dir, "releases")),
 		DataBytes:     dirSize(filepath.Join(dir, "data")),
 		BackupsBytes:  dirSize(filepath.Join(dir, "backups")),
@@ -151,12 +152,31 @@ func (a *App) serverDiskInfo(ctx context.Context) map[string]any {
 }
 
 func appUsageView(u UsageBreakdown) map[string]any {
+	usedMb := math.Round(float64(u.TotalBytes)/1048576*10) / 10
+	disk := map[string]any{"used": usedMb, "limit": u.Quota.DiskMb, "unit": "MB", "percent": u.UsagePercent}
+	warnings := []string{}
+	for _, o := range u.Over {
+		switch o {
+		case "disk":
+			warnings = append(warnings, "磁盘用量超出配额")
+		case "database":
+			warnings = append(warnings, "数据库用量超出配额")
+		default:
+			warnings = append(warnings, o+" 超出配额")
+		}
+	}
+	mem := map[string]any{"limit": u.Quota.MemoryMb, "unit": "MB"}
+	cpu := map[string]any{"limit": u.Quota.CPU, "unit": "核"}
 	return map[string]any{
-		"appId": u.AppID, "projectId": u.ProjectID, "name": u.Name,
+		"appId": u.AppID, "projectId": u.ProjectID, "name": u.Name, "status": u.Status,
 		"releasesBytes": u.ReleasesBytes, "dataBytes": u.DataBytes, "backupsBytes": u.BackupsBytes,
 		"logsBytes": u.LogsBytes, "dbBytes": u.DBBytes, "totalBytes": u.TotalBytes,
+		"dataSizeBytes": u.DataBytes, "releaseSizeBytes": u.ReleasesBytes, "backupSizeBytes": u.BackupsBytes,
+		"logSizeBytes": u.LogsBytes, "dbSizeBytes": u.DBBytes, "totalSizeBytes": u.TotalBytes,
+		"disk": disk, "memoryMb": mem, "cpu": cpu,
 		"quota": u.Quota, "limitBytes": u.LimitBytes, "usagePercent": u.UsagePercent,
-		"overQuota": u.OverQuota, "over": u.Over, "databases": u.DBs,
+		"overQuota": u.OverQuota, "exceeded": u.OverQuota, "over": u.Over, "warnings": warnings,
+		"databases": u.DBs,
 	}
 }
 
@@ -182,8 +202,26 @@ func (a *App) collectUsage(ctx context.Context, user string) map[string]any {
 			overApps = append(overApps, apps[i].ID)
 		}
 	}
+	diskInfo := a.serverDiskInfo(ctx)
+	diskView := map[string]any{
+		"path": diskInfo["path"], "totalBytes": diskInfo["totalBytes"], "usedBytes": diskInfo["usedBytes"],
+		"freeBytes": diskInfo["freeBytes"], "percent": diskInfo["usedPercent"], "low": diskInfo["low"],
+	}
+	server := map[string]any{}
+	for k, v := range diskInfo {
+		server[k] = v
+	}
+	hm := hostMetrics()
+	server["cpuPercent"] = hm.CPUPercent
+	server["memoryPercent"] = hm.MemoryPercent
+	server["memoryTotalBytes"] = hm.MemoryTotalBytes
+	server["memoryUsedBytes"] = hm.MemoryUsedBytes
+	server["diskPercent"] = diskInfo["usedPercent"]
+	server["diskTotalBytes"] = diskInfo["totalBytes"]
+	server["diskFreeBytes"] = diskInfo["freeBytes"]
 	return map[string]any{
-		"server":    a.serverDiskInfo(ctx),
+		"server":    server,
+		"disk":      diskView,
 		"apps":      items,
 		"items":     items,
 		"total":     len(items),

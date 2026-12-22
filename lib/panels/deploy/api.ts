@@ -55,11 +55,11 @@ export const DEPLOY_API_BASE = "/api/plugins/nebula-deploy/api/console";
 export const CONSOLE_EVENTS_URL = `${DEPLOY_API_BASE}/events`;
 
 /**
- * 某次部署的实时步骤/日志 SSE 地址（v1 realtime 包）。
- * TODO(v1-frontend): realtime 包合入后如路径不同，只需改这一处；不可用时前端自动降级为轮询。
+ * 某次部署的实时步骤/日志 SSE 地址（v1 realtime 包：GET /console/deployments/{deployId}/events）。
+ * 不可用时前端自动降级为轮询。
  */
-export function deployEventsUrl(appId: string, deployId: string): string {
-  return `${DEPLOY_API_BASE}/apps/${seg(appId)}/deploys/${seg(deployId)}/events`;
+export function deployEventsUrl(_appId: string, deployId: string): string {
+  return `${DEPLOY_API_BASE}/deployments/${seg(deployId)}/events`;
 }
 
 function seg(id: string): string {
@@ -133,14 +133,14 @@ export function preheatVersion(appId: string, body: { version?: number } = {}): 
   return post<PreheatResponse>(`/apps/${seg(appId)}/preheat`, body);
 }
 
-/** 列出应用当前运行中的预热实例（可选接口）。 */
+/** 列出应用当前运行中的预热实例（realtime：GET /console/apps/{appId}/previews）。 */
 export function listPreheats(appId: string): Promise<PreheatListResponse> {
-  return request<PreheatListResponse>(`/apps/${seg(appId)}/preheats`);
+  return request<PreheatListResponse>(`/apps/${seg(appId)}/previews`);
 }
 
-/** 停止预热实例（可选接口）。 */
+/** 停止预热实例（realtime：POST /console/apps/{appId}/previews/{previewId}/stop）。 */
 export function stopPreheat(appId: string, instanceId: string): Promise<{ ok?: boolean }> {
-  return del<{ ok?: boolean }>(`/apps/${seg(appId)}/preheats/${seg(instanceId)}`);
+  return post<{ ok?: boolean }>(`/apps/${seg(appId)}/previews/${seg(instanceId)}/stop`, {});
 }
 
 /** 回滚到指定版本（hemlper: 危险操作，UI 需弹窗确认）。 */

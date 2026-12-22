@@ -535,12 +535,17 @@ func webhookDeliveryView(d *WebhookDelivery) map[string]any {
 	if len(resp) > 512 {
 		resp = resp[:512] + "…"
 	}
+	deliveredAt := d.FinishedAt
+	if deliveredAt == "" && (d.Status == "success" || d.Status == "failed") {
+		deliveredAt = d.UpdatedAt
+	}
 	return map[string]any{
-		"id": d.ID, "webhookId": d.WebhookID, "eventId": d.EventID, "eventType": d.EventType, "url": d.URL,
-		"status": d.Status, "attempts": d.Attempts, "maxAttempts": d.MaxAttempts,
-		"lastStatusCode": d.LastStatusCode, "lastError": d.LastError, "responseBody": resp,
-		"nextAttemptAt": d.NextAttemptAt, "createdAt": d.CreatedAt, "updatedAt": d.UpdatedAt,
-		"finishedAt": d.FinishedAt, "durationMs": d.DurationMs,
+		"id": d.ID, "webhookId": d.WebhookID, "eventId": d.EventID, "eventType": d.EventType, "event": d.EventType, "url": d.URL,
+		"status": d.Status, "attempts": d.Attempts, "attempt": d.Attempts, "maxAttempts": d.MaxAttempts,
+		"lastStatusCode": d.LastStatusCode, "statusCode": d.LastStatusCode, "lastError": d.LastError, "error": d.LastError,
+		"responseBody": resp, "nextAttemptAt": d.NextAttemptAt, "nextRetryAt": d.NextAttemptAt,
+		"createdAt": d.CreatedAt, "updatedAt": d.UpdatedAt, "finishedAt": d.FinishedAt, "deliveredAt": deliveredAt,
+		"durationMs": d.DurationMs,
 	}
 }
 
@@ -781,10 +786,18 @@ func webhookView(ctx context.Context, a *App, w *Webhook) map[string]any {
 	if len(last) > 0 {
 		v["lastDelivery"] = webhookDeliveryView(&last[0])
 		v["lastStatus"] = last[0].Status
+		v["lastStatusCode"] = last[0].LastStatusCode
+		v["lastDeliveryAt"] = last[0].FinishedAt
+		if v["lastDeliveryAt"] == "" {
+			v["lastDeliveryAt"] = last[0].UpdatedAt
+		}
 	} else {
 		v["lastDelivery"] = nil
 		v["lastStatus"] = ""
+		v["lastStatusCode"] = 0
+		v["lastDeliveryAt"] = ""
 	}
+	v["failureCount"] = stats["failed"]
 	return v
 }
 
@@ -863,6 +876,11 @@ func (a *App) handleConsoleCreateWebhook(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	body.Name = strings.TrimSpace(body.Name)
+	if body.Name == "" {
+		if u, perr := url.Parse(strings.TrimSpace(body.URL)); perr == nil && u.Hostname() != "" {
+			body.Name = u.Hostname()
+		}
+	}
 	if body.Name == "" || len([]rune(body.Name)) > 64 {
 		writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "webhook 名称需为 1–64 个字符", map[string]any{"field": "name"}))
 		return

@@ -353,6 +353,35 @@ func (r *fakeRuntime) Stop(ctx context.Context, inst Instance) error {
 	return nil
 }
 
+// stopAll terminates every process started by the fake runtime (used on
+// plugin/host shutdown so dev servers do not leave orphan app processes that
+// hold ports across restarts).
+func (r *fakeRuntime) stopAll() {
+	r.mu.Lock()
+	procs := make([]*fakeProc, 0, len(r.procs))
+	for _, p := range r.procs {
+		procs = append(procs, p)
+	}
+	r.procs = map[string]*fakeProc{}
+	r.mu.Unlock()
+	for _, p := range procs {
+		if p == nil || p.cmd == nil || p.cmd.Process == nil {
+			continue
+		}
+		select {
+		case <-p.done:
+			continue
+		default:
+		}
+		_ = syscall.Kill(-p.cmd.Process.Pid, syscall.SIGTERM)
+		select {
+		case <-p.done:
+		case <-time.After(2 * time.Second):
+			_ = syscall.Kill(-p.cmd.Process.Pid, syscall.SIGKILL)
+		}
+	}
+}
+
 func (r *fakeRuntime) Remove(ctx context.Context, inst Instance) error {
 	_ = r.Stop(ctx, inst)
 	r.mu.Lock()

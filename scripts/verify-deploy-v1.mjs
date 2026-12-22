@@ -545,7 +545,8 @@ function openSSE(p, { headers = {}, stopWhen = null, maxMs = 30000 } = {}) {
               const block = buf.slice(0, idx);
               buf = buf.slice(idx + 2);
               const ev = parseSSEBlock(block);
-              if (ev) {
+              // SSE comment-only blocks (": connected", ": heartbeat") are not events.
+              if (ev && !(ev.comment && !ev.event && !ev.data)) {
                 events.push(ev);
                 if (ev.event !== "close") {
                   /* keep */

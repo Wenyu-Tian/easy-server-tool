@@ -705,7 +705,7 @@ function AppDetail({
     setPreheatHint(null);
     try {
       const res = await preheatVersion(appId, { version });
-      const inst = res.preheat || {
+      const inst = res.preheat || res.preview || {
         version: res.version ?? version,
         port: res.port,
         previewUrl: res.previewUrl || res.url,
@@ -714,6 +714,7 @@ function AppDetail({
       if (!inst.previewUrl && !inst.url && !inst.tempUrl) {
         inst.previewUrl = res.previewUrl || res.url;
       }
+      if (!inst.id) inst.id = (res.previewId as string | undefined) || (res.preview?.id as string | undefined) || inst.instanceId;
       setPreheats((cur) => ({ ...cur, [version]: { ...inst, version } }));
       notify(`v${version} 预热实例已启动${inst.previewUrl || inst.url ? `：${inst.previewUrl || inst.url}` : ""}`, "success");
     } catch (err) {
