@@ -1,0 +1,1482 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nginx-stats/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>内置插件 nginx-stats — Nginx 访问日志分析（PV/UV、状态码、Top 列表、流量趋势、错误日志摘要） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nginx-stats-nginx-pvuvtop" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              内置插件 nginx-stats — Nginx 访问日志分析（PV/UV、状态码、Top 列表、流量趋势、错误日志摘要）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-internalngstatsbuiltingo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 插件清单与贡献（internal/ngstats/builtin.go）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api-apipluginsnginx-statsapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API（相对路径 = /api/plugins/nginx-stats/api + 路径）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 后端 API（相对路径 = /api/plugins/nginx-stats/api + 路径）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-logssourceshostid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /logs/sources?hostId=
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-analyzehostidrange1h6h24h7dallsitelogfilelimitsourceallwebrefresh1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /analyze?hostId=&amp;range=1h|6h|24h|7d|all&amp;site=&amp;logFile=&amp;limit=&amp;source=all|web&amp;refresh=1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-errorshostidrangelimit100sitelogfilerefresh1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /errors?hostId=&amp;range=&amp;limit=100&amp;site=&amp;logFile=&amp;refresh=1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-clear-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /clear-cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安全实现
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-nginxstatspanel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端面板（NginxStatsPanel，标题「访问统计」）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 单元测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-scriptsverify-ngstatsmjs-3203" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 后端端到端 scripts/verify-ngstats.mjs（端口 3203）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-ui-scriptsverify-ngstats-uimjs-3413" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 UI 验收 scripts/verify-ngstats-ui.mjs（端口 3413）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-docsscreenshotsnginx-stats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 截图清单（docs/screenshots/nginx-stats/）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nginx-stats-nginx-pvuvtop">内置插件 <code>nginx-stats</code> — Nginx 访问日志分析（PV/UV、状态码、Top 列表、流量趋势、错误日志摘要）<a class="headerlink" href="#nginx-stats-nginx-pvuvtop" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>通过内置 native 插件机制注册的 <code>nginx-stats</code> 插件（只读分析）：</p>
+<ul>
+<li>native 导航面板：<code>NginxStatsPanel</code>，标题「访问统计」，图标 <code>BarChart3</code>，导航 <code>nav-plugin-nginx-stats</code> / 视图 <code>view-plugin-nginx-stats</code>，<code>Order: 64</code></li>
+<li>native HTTP API：<code>/api/plugins/nginx-stats/api/*</code>（由宿主插件分发去掉前缀后交给 <code>internal/ngstats</code> 的 handler）</li>
+<li>无新增 npm 依赖；图表全部为纯 SVG 自实现</li>
+</ul>
+<p>所有远程读取都通过 SSH（<code>internal/sshpkg</code> 连接池）在目标主机执行；日志路径仅从 nginx 配置解析得到（<code>nginx -T</code>，不可用时回退读取 <code>nginx.conf</code> + <code>sites-enabled/*</code> + <code>conf.d/*.conf</code>），并做白名单校验，禁止任意文件读取。需要免密 <code>sudo -n</code>（读取 <code>/var/log/nginx/*</code> 通常为 <code>www-data:adm 0640</code>）；无权限时返回中文提示「需要免密 sudo 权限（sudo -n）」。</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/ngstats/parse.go</code></td>
+<td>Nginx combined 日志行解析（含可选 <code>$host</code> 扩展字段、IPv6、ISO 转义/<code>\xNN</code>、请求含空格、异常行跳过）；UA 分类（Chrome/Firefox/Safari/Edge/Opera/IE/curl/Wget/Googlebot/bot/…）；私有 IP 判定</td>
+</tr>
+<tr>
+<td><code>internal/ngstats/config.go</code></td>
+<td>nginx 配置解析：<code>access_log</code> / <code>error_log</code> 指令（引号/注释/块结构）、相对路径（相对 <code>/var/log/nginx</code>，<code>../</code>/<code>conf/</code> 相对 <code>/etc/nginx</code>）、<code>off</code> 跳过、多站点去重与 <code>sites</code> 归属、默认路径回退；日志路径白名单 <code>IsAllowedLogPath</code></td>
+</tr>
+<tr>
+<td><code>internal/ngstats/aggregate.go</code></td>
+<td>时间范围过滤（<code>1h/6h/24h/7d/all</code>）与趋势分桶（1 分钟 / 5 分钟 / 1 小时 / 6 小时 / all 自适应 ≤ 60 桶，升序并补齐空桶）；PV/UV/带宽/错误率/请求速率、状态类与状态码、方法分布、Top 路径/Referer/UA/IP、Bot 占比与浏览器分布</td>
+</tr>
+<tr>
+<td><code>internal/ngstats/errors.go</code></td>
+<td><code>error_log</code> 行解析（<code>YYYY/MM/DD HH:MM:SS [level] pid#tid: *cid message</code>）、level 统计、消息模板归一化（去数字/十六进制/引号内容/IP）与 Top 模板聚合、最近 N 行</td>
+</tr>
+<tr>
+<td><code>internal/ngstats/ops.go</code></td>
+<td>远程脚本生成（全部路径经 <code>ShellQuote</code>）：配置发现（<code>nginx -T</code> gzip+base64 回传）、<code>stat</code> 大小、读取尾部样本（<code>sudo -n tail -n N+1 | tail -c M+1</code>，最多 100000 行 / 32MB，超出设置 <code>truncated</code> 与 notice）；<code>Runner</code> 抽象；内存 TTL 缓存（默认 10s，<code>refresh=1</code> 绕过，<code>POST /clear-cache</code> 清空）</td>
+</tr>
+<tr>
+<td><code>internal/ngstats/handler.go</code></td>
+<td>HTTP handler（<code>net/http.ServeMux</code>，Go 1.22 方法+路径模式）；错误统一 <code>{error:"中文"}</code></td>
+</tr>
+<tr>
+<td><code>internal/ngstats/builtin.go</code></td>
+<td><code>init()</code> 中 <code>builtin.Register(...)</code>（manifest + <code>contributes.panels</code>）与 <code>builtin.RegisterNative("nginx-stats", ...)</code>；handler 单例以保留内存解析缓存</td>
+</tr>
+<tr>
+<td><code>internal/ngstats/ngstats_test.go</code></td>
+<td>单测：日志行解析（combined / 自定义字段 / IPv6 / 转义引号 / 异常行 / bot UA / 时间解析与时区）、范围过滤与分桶（补齐空桶）、聚合、error_log 解析与模板聚合、日志路径解析（主配置/相对路径/off/多站点/默认）、非法 logFile 拒绝、样本截断 notice、缓存与 refresh、HTTP handler 错误路径</td>
+</tr>
+<tr>
+<td><code>internal/api/ngstats_builtin.go</code></td>
+<td>唯一一行 blank import <code>_ "github.com/nebula-console/nebula/internal/ngstats"</code>，让插件包被链接并注册</td>
+</tr>
+<tr>
+<td><code>components/panels/ngstats/NginxStatsPanel.tsx</code></td>
+<td>面板主组件（导出 <code>NginxStatsPanel</code> 命名 + default）：顶栏（图标 + 说明 + 主机选择 + 时间范围分段 + 刷新 + 自动刷新 Switch）、日志来源状态条（路径/大小/解析行数/跳过行数/截断提示 + 日志文件选择器 + 仅浏览器 UA）、6 个指标卡、概览/错误日志二级 Tab</td>
+</tr>
+<tr>
+<td><code>components/panels/ngstats/Charts.tsx</code></td>
+<td>纯 SVG 图表：趋势面积/折线图（requests 青色线 + errors 红色面积 + bytes 紫色虚线右轴，网格/刻度/悬停十字线与自定义 tooltip）、状态码环形图 + 图例 + 明细 chips、方法分布条、指标卡 sparkline</td>
+</tr>
+<tr>
+<td><code>components/panels/ngstats/Tables.tsx</code></td>
+<td>Top 路径（搜索/排序/显示更多/占比条）、Top Referer、Top User-Agent（截断 + title tooltip）、Top 客户端 IP（含流量 + 「私有」标记）</td>
+</tr>
+<tr>
+<td><code>components/panels/ngstats/ErrorLogTab.tsx</code></td>
+<td>错误日志二级 Tab：级别徽章（可点选筛选）、Top 错误模板（计数 + 样例）、最近错误行等宽列表（复制/刷新；默认隐藏 notice/info/debug 噪声，可勾选「含提示日志」）</td>
+</tr>
+<tr>
+<td><code>components/panels/ngstats/types.ts</code></td>
+<td>API 类型、<code>statsApi</code> fetch 封装、数字/字节/百分比/时间格式化</td>
+</tr>
+<tr>
+<td><code>components/plugins/nativePanels.tsx</code></td>
+<td><strong>共享文件</strong>：在 <code>NATIVE_PANELS</code> 追加一项 <code>NginxStatsPanel: lazyNative(...)</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngstats.mjs</code></td>
+<td>后端真实端到端验证（真实 SSH + 真实 nginx + 临时测试站点）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngstats-ui.mjs</code></td>
+<td>Playwright 真实浏览器 UI 验收 + 截图</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/nginx-stats/*.png</code> + <code>report.json</code></td>
+<td>UI 验收截图与结果报告</td>
+</tr>
+</tbody>
+</table>
+<p><strong>未修改</strong>：<code>internal/nginx/**</code>、<code>internal/plugins/**</code>、<code>internal/api/server.go</code>、<code>components/layout/ConsoleShell.tsx</code>。</p>
+<hr />
+<h2 id="2-internalngstatsbuiltingo">2. 插件清单与贡献（<code>internal/ngstats/builtin.go</code>）<a class="headerlink" href="#2-internalngstatsbuiltingo" title="Permanent link">&para;</a></h2>
+<pre><code class="language-go">builtin.Register(builtin.Definition{
+    ID: &quot;nginx-stats&quot;, Name: &quot;Nginx 访问统计&quot;, Version: &quot;1.0.0&quot;, Category: &quot;ops&quot;,
+    Icon: &quot;BarChart3&quot;, Color: &quot;#22d3ee&quot;,
+    Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;},
+    Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+    Contributes: builtin.Contributes{
+        Panels: []builtin.Panel{
+            {ID: &quot;nginx-stats&quot;, Title: &quot;访问统计&quot;, Icon: &quot;BarChart3&quot;, Type: &quot;native&quot;, Entry: &quot;NginxStatsPanel&quot;, Order: 64},
+        },
+    },
+})
+builtin.RegisterNative(&quot;nginx-stats&quot;, http.HandlerFunc(... NewHandler(builtin.GetDeps()) ...))
+</code></pre>
+<ul>
+<li>Native handler 通过 <code>sync.Once</code> 单例化（<code>NewHandler</code> 内部按请求懒读取 <code>builtin.GetDeps()</code>），使进程内解析缓存跨请求生效。</li>
+<li>主机凭据/SSH 连接与 <code>internal/nginx</code> 同款：<code>builtin.Deps.HostCreds</code> → <code>*models.HostRecord</code> → <code>sshpkg.DefaultPool().Get</code> → <code>Runner</code>。</li>
+</ul>
+<hr />
+<h2 id="3-api-apipluginsnginx-statsapi">3. 后端 API（相对路径 = <code>/api/plugins/nginx-stats/api</code> + 路径）<a class="headerlink" href="#3-api-apipluginsnginx-statsapi" title="Permanent link">&para;</a></h2>
+<h3 id="get-logssourceshostid"><code>GET /logs/sources?hostId=</code><a class="headerlink" href="#get-logssourceshostid" title="Permanent link">&para;</a></h3>
+<p>自动发现 nginx 配置中的日志文件并 <code>stat</code> 大小：</p>
+<pre><code class="language-json">{
+  &quot;accessLogs&quot;: [{&quot;path&quot;: &quot;/var/log/nginx/access.log&quot;, &quot;sizeBytes&quot;: 12345, &quot;sites&quot;: [&quot;nginx.conf&quot;]}],
+  &quot;errorLogs&quot;: [{&quot;path&quot;: &quot;/var/log/nginx/error.log&quot;, &quot;sizeBytes&quot;: 6789, &quot;sites&quot;: [&quot;nginx.conf&quot;]}],
+  &quot;available&quot;: true,
+  &quot;notices&quot;: []
+}
+</code></pre>
+<ul>
+<li>配置发现：优先 <code>sudo -n nginx -T</code>（输出 <code># configuration file &lt;path&gt;:</code> 分段，gzip+base64 经 SSH 回传，服务端解析）；若 <code>nginx -T</code> 不可用则回退读取 <code>/etc/nginx/nginx.conf</code>、<code>sites-enabled/*</code>、<code>conf.d/*.conf</code>。</li>
+<li><code>access_log off;</code> 被跳过；相对路径相对 <code>/var/log/nginx</code>（<code>../</code> 或 <code>conf/</code> 开头相对 <code>/etc/nginx</code>）；含 <code>$</code> 变量的路径跳过；未发现任何 access/error 指令时回退默认 <code>/var/log/nginx/access.log</code> / <code>/var/log/nginx/error.log</code>。</li>
+<li>同一日志文件被多个站点配置引用时合并 <code>sites</code> 列表；<code>missing: true</code> 表示配置中存在但文件不存在。</li>
+</ul>
+<h3 id="get-analyzehostidrange1h6h24h7dallsitelogfilelimitsourceallwebrefresh1"><code>GET /analyze?hostId=&amp;range=1h|6h|24h|7d|all&amp;site=&amp;logFile=&amp;limit=&amp;source=all|web&amp;refresh=1</code><a class="headerlink" href="#get-analyzehostidrange1h6h24h7dallsitelogfilelimitsourceallwebrefresh1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>样本读取：对选中的每个 access_log 执行 <code>sudo -n tail -n &lt;N+1&gt; &lt;path&gt; | tail -c &lt;M+1&gt;</code>（默认 N=100000 行、M=32MB，可用 <code>NEBULA_NGSTATS_MAX_LINES</code> / <code>NEBULA_NGSTATS_MAX_BYTES</code> 覆盖），在服务端按行解析与聚合；超出上限时 <code>truncated: true</code> 且 <code>notices</code> 说明。</li>
+<li><code>site</code>：<code>all</code>（默认，汇总所有发现的 access_log）/ 路径（精确匹配）/ 配置文件名（如 <code>default</code>、<code>example.com.conf</code>，去 <code>.conf</code>）。未知站点 → 400。</li>
+<li><code>logFile</code>：必须是本次配置解析出的已知 access_log 路径，否则 <strong>400</strong>（<code>/etc/passwd</code>、<code>../../etc/passwd</code>、未发现的路径均拒绝）；服务端同时做白名单校验（<code>/var/log/nginx/**</code>、<code>/var/log/*nginx*</code>、<code>/etc/nginx/**</code>）。</li>
+<li><code>source=web</code> 仅统计浏览器类 UA（Chrome/Firefox/Safari/Edge/Opera/IE），排除 bot/curl/探针。</li>
+<li><code>limit</code>：Top 列表条数，1–100，默认 10。</li>
+<li>缓存：相同 <code>hostId + site + logFile</code> 的解析样本缓存 10 秒（<code>NEBULA_NGSTATS_CACHE_TTL</code> 秒）；<code>refresh=1</code> 强制重读；响应 <code>cached: true/false</code>。</li>
+</ul>
+<p>响应（<code>AnalyzeResponse</code>）：</p>
+<pre><code class="language-json">{
+  &quot;range&quot;: &quot;24h&quot;, &quot;rangeLabel&quot;: &quot;最近 24 小时&quot;, &quot;generatedAt&quot;: &quot;2025-10-10T14:10:00Z&quot;,
+  &quot;sourcePaths&quot;: [&quot;/var/log/nginx/access.log&quot;], &quot;source&quot;: &quot;all&quot;,
+  &quot;windowStart&quot;: &quot;...&quot;, &quot;windowEnd&quot;: &quot;...&quot;, &quot;bucketSeconds&quot;: 3600,
+  &quot;totalRequests&quot;: 180, &quot;linesParsed&quot;: 374, &quot;linesSkipped&quot;: 0, &quot;truncated&quot;: false,
+  &quot;uniqueVisitors&quot;: 8, &quot;bandwidthBytes&quot;: 2926244, &quot;avgBytesPerRequest&quot;: 16257,
+  &quot;requestsPerSec&quot;: 0.002, &quot;errorRate&quot;: 0.1222,
+  &quot;statusClasses&quot;: {&quot;2xx&quot;: 125, &quot;3xx&quot;: 15, &quot;4xx&quot;: 20, &quot;5xx&quot;: 0},
+  &quot;statusCodes&quot;: [{&quot;code&quot;: 200, &quot;count&quot;: 125}, ...],
+  &quot;methodDist&quot;: [{&quot;method&quot;: &quot;GET&quot;, &quot;count&quot;: 160}, ...],
+  &quot;topPaths&quot;: [{&quot;path&quot;: &quot;/a&quot;, &quot;count&quot;: 16, &quot;bytes&quot;: 307400, &quot;errors&quot;: 0, &quot;share&quot;: 0.1}],
+  &quot;topReferers&quot;: [{&quot;referer&quot;: &quot;-&quot;, &quot;count&quot;: 104, &quot;share&quot;: 0.65}],
+  &quot;topUserAgents&quot;: [{&quot;ua&quot;: &quot;curl/8.5.0&quot;, &quot;count&quot;: 78, &quot;share&quot;: 0.4875}],
+  &quot;topIps&quot;: [{&quot;ip&quot;: &quot;198.51.100.21&quot;, &quot;count&quot;: 23, &quot;bytes&quot;: 452700, &quot;share&quot;: 0.1438, &quot;private&quot;: false}],
+  &quot;trend&quot;: [{&quot;bucket&quot;: &quot;2025-10-10T13:00:00Z&quot;, &quot;requests&quot;: 5, &quot;errors&quot;: 1, &quot;bytes&quot;: 12345, &quot;uniqueVisitors&quot;: 3}],
+  &quot;botShare&quot;: 0.4875, &quot;botRequests&quot;: 78, &quot;browserRequests&quot;: 82,
+  &quot;browsers&quot;: [{&quot;name&quot;: &quot;Chrome&quot;, &quot;count&quot;: 78, &quot;share&quot;: 0.4875}],
+  &quot;notices&quot;: [], &quot;maxLines&quot;: 100000, &quot;cached&quot;: false, &quot;available&quot;: true,
+  &quot;sourceFiles&quot;: [{&quot;path&quot;: &quot;/var/log/nginx/access.log&quot;, &quot;sizeBytes&quot;: 55300, &quot;sites&quot;: [&quot;nginx.conf&quot;]}]
+}
+</code></pre>
+<p>分桶规则（桶按时间升序且补齐空桶，时间以 UTC RFC3339 输出）：</p>
+<table>
+<thead>
+<tr>
+<th>range</th>
+<th>窗口</th>
+<th>桶大小</th>
+<th>桶数（无数据时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1h</code></td>
+<td>最近 1 小时</td>
+<td>1 分钟</td>
+<td>60</td>
+</tr>
+<tr>
+<td><code>6h</code></td>
+<td>最近 6 小时</td>
+<td>5 分钟</td>
+<td>72</td>
+</tr>
+<tr>
+<td><code>24h</code></td>
+<td>最近 24 小时</td>
+<td>1 小时</td>
+<td>24</td>
+</tr>
+<tr>
+<td><code>7d</code></td>
+<td>最近 7 天</td>
+<td>6 小时</td>
+<td>28</td>
+</tr>
+<tr>
+<td><code>all</code></td>
+<td>全部（按样本时间跨度）</td>
+<td>自适应（≤ 60 桶）</td>
+<td>1（无数据时）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>日志时间按 <code>02/Jan/2006:15:04:05 -0700</code> 解析并转换为绝对时刻；窗口终点对齐到下一个桶边界。</li>
+<li><code>uniqueVisitors</code> 按客户端 IP 去重（不排除 bot）；<code>path</code> 已去掉查询串并截断至 1024 字节；<code>botShare = botRequests / totalRequests</code>；<code>browsers</code> 为 UA 分类计数。</li>
+<li>非法 <code>range</code> / <code>source</code> / <code>limit</code> / 未知 <code>site</code> / 非法 <code>logFile</code> → 400；缺 <code>hostId</code> → 400；主机不存在 → 404；SSH 失败 → 502；缺 sudo → 400 中文提示。</li>
+</ul>
+<h3 id="get-errorshostidrangelimit100sitelogfilerefresh1"><code>GET /errors?hostId=&amp;range=&amp;limit=100&amp;site=&amp;logFile=&amp;refresh=1</code><a class="headerlink" href="#get-errorshostidrangelimit100sitelogfilerefresh1" title="Permanent link">&para;</a></h3>
+<p>解析 error_log 尾部（默认最近 100000 行 / 32MB）：</p>
+<pre><code class="language-json">{
+  &quot;lines&quot;: [{&quot;ts&quot;: &quot;2025-10-10T13:50:00+08:00&quot;, &quot;level&quot;: &quot;error&quot;, &quot;message&quot;: &quot;open() \&quot;...\&quot; failed ...&quot;}],
+  &quot;byLevel&quot;: {&quot;error&quot;: 3, &quot;warn&quot;: 1, &quot;crit&quot;: 1},
+  &quot;topMessages&quot;: [{&quot;pattern&quot;: &quot;open() \&quot;...\&quot; failed (#: No such file or directory), client: &lt;ip&gt;, server: x, request: \&quot;...\&quot;&quot;, &quot;count&quot;: 3, &quot;sample&quot;: &quot;open() \&quot;/var/www/a.html\&quot; failed ...&quot;, &quot;level&quot;: &quot;error&quot;}],
+  &quot;total&quot;: 5, &quot;linesParsed&quot;: 5, &quot;linesSkipped&quot;: 0,
+  &quot;sourcePaths&quot;: [&quot;/var/log/nginx/error.log&quot;],
+  &quot;truncated&quot;: false, &quot;notices&quot;: [], &quot;available&quot;: true,
+  &quot;range&quot;: &quot;24h&quot;, &quot;rangeLabel&quot;: &quot;最近 24 小时&quot;
+}
+</code></pre>
+<ul>
+<li>模板归一化：引号内容 → <code>"..."</code>，十六进制 → <code>0x…</code>，IP → <code>&lt;ip&gt;</code>，数字 → <code>#</code>；<code>topMessages</code> 按 count 降序取前 20。</li>
+<li><code>lines</code> 为范围内最近 <code>limit</code> 条（1–1000，默认 100）；<code>range</code> 过滤按 error 行时间戳（无时间戳的行始终保留，如 <code>signal process started</code> 的 <code>notice</code> 行）。</li>
+<li><code>site</code> 指定站点且无专属 error_log 时回退全部 error_log（nginx 常共享 error_log）。</li>
+</ul>
+<h3 id="post-clear-cache"><code>POST /clear-cache</code><a class="headerlink" href="#post-clear-cache" title="Permanent link">&para;</a></h3>
+<p>清空内存解析缓存，返回 <code>{"ok": true, "cleared": true}</code>。</p>
+<h3 id="_1">安全实现<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>远程脚本中路径一律 <code>ShellQuote</code> 单引号转义；<code>P=&lt;quoted&gt;</code> 赋值后统一使用 <code>"$P"</code>。</li>
+<li><code>logFile</code> 参数永不被直接用于命令：先与配置解析出的已知列表比对，不在列表 → 400；即使进入 <code>IsAllowedLogPath</code> 也仅允许 <code>/var/log/nginx/**</code>、<code>/var/log/*nginx*</code>、<code>/etc/nginx/**</code>。</li>
+<li>读取使用 <code>$SUDO tail -n N -- "$P"</code>，不经 shell 解释文件内容；样本 gzip+base64 回传后由服务端解码解析。</li>
+<li>不写审计（只读操作，避免噪音）；不修改任何 nginx 配置或日志。</li>
+</ul>
+<hr />
+<h2 id="4-nginxstatspanel">4. 前端面板（<code>NginxStatsPanel</code>，标题「访问统计」）<a class="headerlink" href="#4-nginxstatspanel" title="Permanent link">&para;</a></h2>
+<ul>
+<li>顶栏：<code>BarChart3</code> 图标 + 说明 + 主机选择器 <code>stats-host-select</code>（列表项 <code>stats-host-option-&lt;hostId&gt;</code>）+ 时间范围分段控件 <code>btn-stats-range-1h|6h|24h|7d|all</code> + 刷新 <code>btn-stats-refresh</code> + 自动刷新 Switch <code>stats-auto-refresh</code>（每 10s）。</li>
+<li>日志来源状态条 <code>stats-source-bar</code>：日志文件选择 <code>stats-log-select</code>（全部日志汇总 / 单文件）、路径 chips <code>stats-source-paths</code>（路径 + 文件大小）、样本行数 <code>stats-lines-parsed</code> / 跳过行数 <code>stats-lines-skipped</code>、最近刷新 <code>stats-last-refreshed</code>、「仅浏览器 UA」<code>stats-source-web</code>、截断/提示 <code>stats-notices</code>。</li>
+<li>指标卡 <code>stats-tiles</code>（6 个，<code>tabular-nums</code>，右侧淡色 sparkline）：</li>
+<li><code>stats-pv</code> 总请求数 PV</li>
+<li><code>stats-uv</code> 独立访客 UV</li>
+<li><code>stats-bandwidth</code> 总流量（B/KB/MB/GB）</li>
+<li><code>stats-avg-bytes</code> 平均响应字节</li>
+<li><code>stats-error-rate</code> 错误率（4xx+5xx 占比）</li>
+<li><code>stats-rps</code> 请求速率（req/s）</li>
+<li>图表区（纯 SVG，深色霓虹 + 渐变填充）：</li>
+<li><code>stats-trend-card</code> / <code>stats-trend-chart</code>：requests 折线+面积、errors 红色面积/线、bytes 紫色虚线（右轴），网格与坐标轴刻度；鼠标悬停显示十字线与自定义 tooltip <code>stats-trend-tooltip</code>（请求/错误/流量/独立访客），也支持触摸。</li>
+<li><code>stats-status-card</code> / <code>stats-status-chart</code>：环形图 + 图例 <code>stats-status-legend-2xx|3xx|4xx|5xx</code>（2xx 绿 / 3xx 蓝 / 4xx 橙 / 5xx 红，数量 + 占比，可悬停高亮）+ 状态码明细 chips <code>stats-status-codes</code>（如 <code>200 × 143</code>）。</li>
+<li><code>stats-method-card</code> / <code>stats-method-dist</code>：GET/POST/HEAD… 小条；Bot/非浏览器占比条与浏览器分布 <code>stats-browsers</code>。</li>
+<li>表格卡片区（<code>stats-top-paths-card</code>、<code>stats-top-uas-card</code>、<code>stats-top-ips-card</code>、<code>stats-top-referers-card</code>）：</li>
+<li>Top 路径 <code>stats-top-paths-table</code>：路径、请求数、占比条、流量、错误数；支持搜索 <code>stats-path-search</code>、点击列头排序（路径/请求/流量/错误）、「显示更多」<code>stats-show-more-top-paths</code>。</li>
+<li>Top User-Agent <code>stats-top-uas-table</code>：截断 + <code>title</code> 完整 UA tooltip、占比条、显示更多。</li>
+<li>Top 客户端 IP <code>stats-top-ips-table</code>：IP（IPv6 完整显示）、请求数、流量、占比、私有/本地地址「私有」徽章。</li>
+<li>Top 来源 Referer <code>stats-top-referers-table</code>：<code>-</code> 显示为「（直接访问 / 无来源）」。</li>
+<li>空状态提示（无数据/无匹配），卡片内滚动。</li>
+<li>二级 Tab：<code>stats-overview-tab</code> 概览、<code>stats-errors-tab</code> 错误日志：</li>
+<li><code>stats-errors-panel</code>：<code>stats-errors-summary</code> 级别徽章 <code>stats-errors-level-&lt;level&gt;</code>（点击筛选）、<code>stats-errors-top</code> Top 错误模板（计数 ×N + 样例）、<code>stats-errors-recent</code> 最近错误日志等宽列表 <code>stats-errors-list</code>（复制/刷新 <code>stats-errors-refresh</code>；默认隐藏 notice/info/debug 噪声，可勾选 <code>stats-errors-show-noise</code> 显示全部）。</li>
+<li>空/不可用提示 <code>stats-errors-empty</code>，错误重试 <code>stats-errors-error</code>。</li>
+<li>加载骨架 <code>stats-loading</code>、错误态 <code>stats-error</code> + 重试 <code>btn-stats-retry</code>（sudo 权限不足时标题提示「需要免密 sudo 权限」）、无日志 <code>stats-empty</code>、无主机 <code>stats-no-hosts</code>。</li>
+<li>窄屏 390×844 自适应（指标卡 2 列、sparkline 隐藏、无横向溢出）。</li>
+</ul>
+<hr />
+<h2 id="5">5. 验证<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 单元测试<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">go test ./internal/ngstats/
+</code></pre>
+<p>覆盖：日志行解析（combined / <code>$host</code> 扩展 / IPv6 / 转义引号 / <code>\xNN</code> / 绝对 URI / <code>-</code> 请求 / 异常行）、UA 分类与 bot 判定、私有 IP、时间解析与时区、范围过滤与分桶（1h/6h/24h/7d/all，升序与空桶补齐）、聚合（PV/UV/带宽/平均字节/错误率/Bot 占比/状态类/方法/Top 列表 share/limit）、error_log 解析与模板聚合、日志路径解析（主配置/相对路径/off/多站点合并 sites/默认回退/白名单）、非法 logFile 拒绝、样本截断 notice、缓存命中与 <code>refresh=1</code> / <code>clear-cache</code>、HTTP handler 400/404 错误路径。</p>
+<h3 id="52-scriptsverify-ngstatsmjs-3203">5.2 后端端到端 <code>scripts/verify-ngstats.mjs</code>（端口 3203）<a class="headerlink" href="#52-scriptsverify-ngstatsmjs-3203" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">node scripts/verify-ngstats.mjs
+</code></pre>
+<ul>
+<li>临时 <code>DATA_DIR</code>，<code>NEBULA_AUTH_DISABLED=1</code>，创建 127.0.0.1 测试主机；</li>
+<li>写入临时站点 <code>/etc/nginx/sites-available/nebula-stats-test</code>（监听 <code>127.0.0.1:18096</code>，<code>access_log /var/log/nginx/nebula-stats-test.access.log; error_log /var/log/nginx/nebula-stats-test.error.log;</code>），<code>nginx -t</code> + reload；</li>
+<li>发送 36 条真实请求（<code>/a</code>、<code>/b</code>、<code>/c?x=1</code>、<code>/missing</code> 404、<code>POST /api</code> 405、<code>HEAD /a</code>；curl / Chrome / Firefox / Googlebot；含 referer），再追加 4 行伪造访问日志（203.0.113.10×2、203.0.113.11、IPv6 <code>2001:db8::5</code>，带 <code>$host</code> 扩展字段）与 6 行伪 error_log（error×3、warn×1、crit×1、一条 2020 年旧行）；</li>
+<li>断言 <code>/logs/sources</code> 发现测试日志；<code>/analyze?range=1h&amp;site=nebula-stats-test</code>：PV=40、UV=4、2xx=29 / 4xx=11、状态码 200×29 / 404×7 / 405×4、方法 GET×34 / POST×4 / HEAD×2、Top 路径 <code>/a</code>×14 <code>/b</code>×9 <code>/c</code>×6 <code>/missing</code>×7、UA 含 Googlebot/Chrome/curl、Referer 计数、Top IP 含 <code>127.0.0.1</code>（私有）与 IPv6、<code>botShare=0.475</code>、trend 60 桶且请求和=40 错误和=11；<code>source=web</code>=21；<code>site=&lt;path&gt;</code>、<code>limit</code>；<code>range=all/6h/24h/7d</code>（trend 1/72/24/28 桶）；缓存与 <code>refresh=1</code>、<code>/clear-cache</code>；非法 <code>logFile</code>（<code>../../etc/passwd</code>、<code>/etc/passwd</code>、未发现日志）400、未知 <code>site</code> 400、非法参数 400；<code>/errors</code> level 统计与 Top 模板聚合（open() ×3）；清理测试站点/日志、测试主机、nginx reload 正常。</li>
+</ul>
+<h3 id="53-ui-scriptsverify-ngstats-uimjs-3413">5.3 UI 验收 <code>scripts/verify-ngstats-ui.mjs</code>（端口 3413）<a class="headerlink" href="#53-ui-scriptsverify-ngstats-uimjs-3413" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">node scripts/verify-ngstats-ui.mjs
+</code></pre>
+<ul>
+<li>构建前端 <code>npm run build:web</code> + Go 二进制，临时 DATA_DIR，真实测试站点（<code>127.0.0.1:18097</code>）+ 24 条真实请求 + 跨 1h/24h/7d/60d 的约 350 行访问日志与 17 行错误日志；</li>
+<li>导航 <code>nav-plugin-nginx-stats</code> → <code>stats-root</code> 加载 → 选择测试日志 → 指标/趋势/状态码/表格/错误日志 Tab → 悬停趋势图 tooltip → mock 空数据 → 窄屏 390×844；</li>
+<li>断言 console error 0 / pageerror 0 / 未预期失败请求 0。</li>
+</ul>
+<h3 id="54">5.4 回归<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">go build ./...
+go vet ./...
+go test ./internal/...
+npx tsc --noEmit
+npm run build:web
+node scripts/verify-nginx.mjs
+</code></pre>
+<hr />
+<h2 id="6-docsscreenshotsnginx-stats">6. 截图清单（<code>docs/screenshots/nginx-stats/</code>）<a class="headerlink" href="#6-docsscreenshotsnginx-stats" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-stats-overview.png</code></td>
+<td>面板总览：顶栏/主机与范围控件、日志来源状态条、6 指标卡、趋势图（1h，60 桶）</td>
+</tr>
+<tr>
+<td><code>02-range-24h.png</code></td>
+<td>切换范围到 24 小时后（24 桶）的指标与趋势</td>
+</tr>
+<tr>
+<td><code>03-top-tables.png</code></td>
+<td>Top 路径表、Top User-Agent、Top 客户端 IP（含私有标记）、Top Referer</td>
+</tr>
+<tr>
+<td><code>04-error-logs.png</code></td>
+<td>错误日志 Tab：级别统计徽章、Top 错误模板（计数 + 样例）、最近错误日志</td>
+</tr>
+<tr>
+<td><code>05-chart-detail.png</code></td>
+<td>趋势图悬停自定义 tooltip + 状态码环形图/图例/明细 chips + 方法分布</td>
+</tr>
+<tr>
+<td><code>06-empty.png</code></td>
+<td>空/无数据状态（mock <code>/analyze</code> 返回 <code>available:false</code>）</td>
+</tr>
+<tr>
+<td><code>07-mobile.png</code></td>
+<td>窄屏 390×844 自适应</td>
+</tr>
+</tbody>
+</table>
+<p><code>report.json</code> 为最后一次 UI 验收的汇总结果。</p>
+<hr />
+<h2 id="7">7. 已知限制<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li>样本上限：每个日志文件最多读取最近 <code>NEBULA_NGSTATS_MAX_LINES</code>（默认 100000 行）/ <code>NEBULA_NGSTATS_MAX_BYTES</code>（默认 32MB）；更早的日志不参与统计，界面显示「样本已截断」提示。大日志文件建议按需调大环境变量或使用日志轮转后的归档分析。</li>
+<li>UV 按客户端 IP 去重，未区分 NAT 后多用户，也未排除 bot IP；日志格式假定为 Nginx combined（或带尾部 <code>$host</code> 等扩展字段），自定义 <code>log_format</code> 缺少标准字段的行会被计入 <code>linesSkipped</code>。</li>
+<li><code>access_log</code> 路径含变量（如 <code>$host</code>）无法静态解析，会被跳过；<code>nginx -T</code> 不可用且站点配置通过非标准 <code>include</code> 引入时可能漏发现（此时回退默认日志路径）。</li>
+<li><code>range=all</code> 的请求速率按整个自适应窗口（最早样本桶 ~ 最新样本桶）计算；其他范围的窗口终点对齐到下一个桶边界，因此 <code>1h</code> 实际覆盖 60–61 个桶边界内的数据（最多比"最近 1 小时"多不到 1 个桶宽）。</li>
+<li>错误日志 Top 模板展示前 20，最近行默认 100 行；<code>notice</code>/<code>info</code>/<code>debug</code> 噪声行在存在 error/warn/crit 等严重级别时默认从最近列表与 Top 模板中折叠（可勾选「含提示日志」或点击级别徽章查看）。</li>
+<li>缓存为进程内 10 秒 TTL（按 <code>hostId+site+logFile</code>），多实例部署不共享；<code>refresh=1</code> 或点击「刷新」强制重读。</li>
+<li>未实现「慢请求」列表（Nginx 默认 combined 日志不含 <code>$request_time</code>，未引入自定义 <code>slowRequests</code> 字段）。</li>
+<li>自动刷新固定 10 秒；切换范围/主机立即重新请求。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

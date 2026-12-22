@@ -1,0 +1,1725 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-security-ssh/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>安全加固 ②：SSH 主机密钥指纹校验（TOFU）+ HTTP 安全头 / CSP + 敏感数据与插件安全 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#2ssh-tofu-http-csp" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              安全加固 ②：SSH 主机密钥指纹校验（TOFU）+ HTTP 安全头 / CSP + 敏感数据与插件安全
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-ssh-tofutrust-on-first-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. SSH 主机密钥指纹校验（TOFU：Trust On First Use）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. SSH 主机密钥指纹校验（TOFU：Trust On First Use）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 策略与环境变量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-sqlite-kv-hosts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 存储（SQLite kv，不改 hosts 表结构）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 数据结构与 API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 前端
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. HTTP 安全头与响应加固
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. HTTP 安全头与响应加固">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-internalapisecuritygo-handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 响应头（internal/api/security.go，由 Handler() 中间件统一注入）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-404405" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 请求体限制与 404/405
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 审计脱敏与日志
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 插件与敏感操作安全
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 插件与敏感操作安全">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 当前分支基线说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 敏感操作二次确认复核（本分支前端）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-owner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 交给协调者 / 插件 owner 的后续加固点（合并后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 共享文件改动点（供合并参考）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 验证结果（真实执行）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 验证结果（真实执行）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-go-test-internal-count1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 后端单测（go test ./internal/... -count=1）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-node-scriptsverify-securitymjs-20-pass-0-fail-0-skip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 node scripts/verify-security.mjs — 20 PASS / 0 FAIL / 0 SKIP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-node-scriptsverify-security-uimjs-11-pass-0-fail-chromium-playwright-3172ssh_host_key_policyaccept-newnebula_test_hooks1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 node scripts/verify-security-ui.mjs — 11 PASS / 0 FAIL（真实 Chromium Playwright，端口 3172，SSH_HOST_KEY_POLICY=accept-new，NEBULA_TEST_HOOKS=1）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 回归验证（真实执行，全部 PASS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知取舍 / 说明
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hostdialog2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附：HostDialog「测试连接」与修改密码校验修复（2026-12-21）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="2ssh-tofu-http-csp">安全加固 ②：SSH 主机密钥指纹校验（TOFU）+ HTTP 安全头 / CSP + 敏感数据与插件安全<a class="headerlink" href="#2ssh-tofu-http-csp" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>工作分支：<code>ubuntu/w2-security</code>（基于 <code>d5c2949</code>）。
+本 worktree 的基线<strong>不含</strong> <code>internal/plugins/**</code>、<code>components/plugins/**</code>、<code>internal/api/plugins.go</code>、<code>examples/plugins/**</code>（插件系统在主 worktree 尚未提交，<code>internal/nginx/builtin.go</code> 对该包有 import，因此基线在本 worktree 直接 <code>go build ./...</code> 会缺包；为本地编译/测试临时从主 worktree 拷贝了未跟踪的 <code>internal/plugins/</code> 与 <code>examples/</code>，<strong>未纳入提交</strong>，合并后由协调者统一收口）。因此本分支<strong>未修改</strong>插件系统源码（<code>internal/plugins/**</code> / <code>internal/api/plugins.go</code>），仅做了兼容预留与按现存源码的审计结论（见 §4），并将对应加固点列在 §4.3 交给协调者/插件 owner 落地。
+所有新增后端逻辑集中在新增文件：<code>internal/sshpkg/hostkey.go</code>、<code>internal/api/sshkeys.go</code>、<code>internal/api/security.go</code>、<code>internal/store/sshkeys.go</code>、<code>internal/store/redact.go</code>、<code>components/hosts/HostKeyPanel.tsx</code>。</p>
+</blockquote>
+<hr />
+<h2 id="1-ssh-tofutrust-on-first-use">1. SSH 主机密钥指纹校验（TOFU：Trust On First Use）<a class="headerlink" href="#1-ssh-tofutrust-on-first-use" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 策略与环境变量<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>环境变量</th>
+<th>取值</th>
+<th>默认</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSH_HOST_KEY_POLICY</code></td>
+<td><code>accept-new</code></td>
+<td>✅</td>
+<td>首次连接（kv 中无记录）→ 计算 <code>ssh.FingerprintSHA256(pubKey)</code> 并写入 <code>status: trusted</code>、<code>firstSeenAt/lastVerifiedAt</code>，审计 <code>sshkey</code>「已记录主机密钥指纹 …」；之后指纹不匹配 → <strong>拒绝连接</strong>，返回中文错误「主机密钥指纹不匹配！可能存在中间人攻击（期望 SHA256:xxx，实际 SHA256:yyy）…」，记录 <code>status: mismatch</code> + <code>actualFingerprint</code> + <code>lastMismatchAt</code>，写审计 <code>error</code>，主机 <code>lastError</code> 同步为不匹配文案。</td>
+</tr>
+<tr>
+<td><code>SSH_HOST_KEY_POLICY</code></td>
+<td><code>strict</code></td>
+<td></td>
+<td>仅接受已记录且 <code>status: trusted</code> 的指纹。首次连接 → 记录为 <code>pending</code> 并<strong>抛错</strong>：<code>主机密钥指纹尚未信任（strict 模式）：请核对指纹 SHA256:… 后在主机设置中手动批准信任</code>（API 响应 <code>hostKeyUntrusted:true</code>）；需调用 <code>POST /api/hosts/{id}/hostkey/trust</code> 批准后连接才成功。指纹变化同样拒绝（<code>mismatch</code>）。</td>
+</tr>
+<tr>
+<td><code>SSH_HOST_KEY_POLICY</code></td>
+<td><code>off</code></td>
+<td></td>
+<td>旧行为：不阻止连接，但仍记录指纹；指纹变化时把状态记为 <code>mismatch</code> 并写一条 <code>error</code> 审计（<code>meta.policy="off", meta.blocked=false</code>，消息后缀「当前策略为 off，未阻止连接」）。</td>
+</tr>
+<tr>
+<td><code>NEBULA_TEST_HOOKS</code></td>
+<td><code>1</code></td>
+<td>未设置</td>
+<td>仅测试用：启用 <code>POST /api/_test/hosts/{id}/hostkey/tamper</code> 篡改指纹钩子；未设置时该路径 404。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>配置字段：<code>internal/config/config.go</code> 新增 <code>Config.SSHHostKeyPolicy</code>（经 <code>NormalizeSSHHostKeyPolicy</code> 归一化，未知值回退 <code>accept-new</code>）与 <code>Config.TestHooks</code>。<code>.env.example</code> 已补充注释示例。</li>
+<li>策略传递：<code>api.Server.New</code> 调 <code>sshpkg.SetDefaultHostKeyPolicy(cfg.SSHHostKeyPolicy)</code> 设置进程默认策略；<code>dialHost</code> / <code>handleTestHost</code> 通过 <code>Options.HostKeyPolicy</code> 显式传入 <code>s.hostKeyPolicy()</code>（测试工程可单独覆盖）。<code>sshpkg.Dial</code> 的 <code>Options</code> 还新增 <code>HostKeyRecorder func(rec models.HostKeyInfo)</code> 回调。</li>
+<li><strong>统一生效范围</strong>：所有经 <code>sshpkg.Dial</code> 的路径（<code>dialHost</code> → 终端 WebSocket、SFTP 文件、端口转发、批量执行、安装器/软件中心、tmux 快捷操作、对象存储备份/传输、仪表盘 host-stats、nginx native 插件默认 <code>sshpkg.Dial(rec, sshpkg.DefaultOptions)</code>）均自动走同一 <code>HostKeyCallback</code>。<code>ssh_test</code> 类 <code>ssh.ServerConfig</code> 单元测试使用假的 ed25519 密钥握手验证。</li>
+</ul>
+<h3 id="12-sqlite-kv-hosts">1.2 存储（SQLite <code>kv</code>，不改 hosts 表结构）<a class="headerlink" href="#12-sqlite-kv-hosts" title="Permanent link">&para;</a></h3>
+<p>键：<code>ssh_hostkeys.json</code>，值为 JSON map：</p>
+<pre><code class="language-json">{
+  &quot;&lt;hostId&gt;&quot;: {
+    &quot;hostId&quot;: &quot;host_xxx&quot;,
+    &quot;fingerprint&quot;: &quot;SHA256:...&quot;,
+    &quot;keyType&quot;: &quot;ssh-ed25519&quot;,
+    &quot;host&quot;: &quot;127.0.0.1&quot;,
+    &quot;port&quot;: 22,
+    &quot;firstSeenAt&quot;: &quot;2026-12-21T04:00:00.000Z&quot;,
+    &quot;lastVerifiedAt&quot;: &quot;2026-12-21T04:00:05.000Z&quot;,
+    &quot;status&quot;: &quot;trusted&quot;,            // trusted | pending | mismatch
+    &quot;actualFingerprint&quot;: &quot;&quot;,        // 仅 mismatch 时记录实际观察到的指纹
+    &quot;lastMismatchAt&quot;: &quot;&quot;
+  }
+}
+</code></pre>
+<ul>
+<li>键为 <code>hostId</code>（受管主机）；无 <code>hostId</code> 的裸连接（直接 <code>sshpkg.Dial(&amp;models.HostRecord{Host,Port})</code> 且未注入 store 时不会持久化，注入 store 时按 <code>net.JoinHostPort(host, port)</code> 存放）。</li>
+<li><code>internal/store/sshkeys.go</code>：<code>LoadHostKeys</code>（每次从 SQLite 现读，不做内存缓存，因此外部直接改 kv 立即生效）、<code>GetHostKey</code>、<code>SaveHostKey</code>（<code>Store.Lock</code> 保护读改写）、<code>DeleteHostKey</code>。</li>
+<li><code>internal/api/sshkeys.go</code> 中 <code>storeHostKeyStore</code> 适配器实现 <code>sshpkg.HostKeyStore</code> 接口，在 <code>api.New</code> 注入，避免 <code>sshpkg → store</code> 循环依赖（<code>sshpkg</code> 不 import <code>store</code>）。</li>
+<li><strong>host/port 变更</strong>：<code>hostKeyStaleAfterLocationChange</code> 在 <code>PATCH/PUT /api/hosts/{id}</code> 且 <code>host</code> 或 <code>port</code> 变化时删除旧记录并写 <code>sshkey</code> 审计「主机地址已变更（旧 → 新），已清除旧主机密钥指纹」；仅改名/分组/备注/凭据时保留指纹。<code>verifyHostKey</code> 内部另有兜底：若记录中的 <code>host/port</code> 与当前拨号目标不一致，同样视为新主机重新记录并写 <code>host_changed</code> 审计（适用于 kv 被外部写入旧地址的情况）。删除主机时同步 <code>DeleteHostKey</code>。</li>
+<li>测试环境 <code>127.0.0.1</code> 重复连接：命中 <code>trusted</code> 且指纹一致，仅刷新 <code>lastVerifiedAt</code>，连接正常。</li>
+</ul>
+<h3 id="13-api">1.3 数据结构与 API<a class="headerlink" href="#13-api" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>internal/models/models.go</code>（仅 gfmt 重排 + 新增字段）：</li>
+<li><code>HostPublic</code> 新增 <code>hostKeyFingerprint?: string</code>、<code>hostKeyStatus?: "trusted"|"pending"|"mismatch"</code>、<code>hostKeyUpdatedAt?: string</code>（均 <code>omitempty</code>）。</li>
+<li>新增 <code>HostKeyInfo</code> 结构体（kv 存储与 API 共用）。</li>
+<li>API 层 <code>decorateHost/decorateHosts</code> 在 <code>/api/hosts</code>（列表）、<code>/api/hosts/{id}</code>（详情）、创建/更新/测试响应中合并指纹字段；<code>mismatch</code> 时 <code>lastError</code> 填充不匹配文案。<code>store.GetHostPublic</code> 保持不带这些字段（不改 DB schema）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/hosts/{id}/hostkey</code></td>
+<td><code>{ hostId, fingerprint?, keyType?, status?, host?, port?, firstSeenAt?, lastVerifiedAt?, actualFingerprint?, lastMismatchAt?, policy }</code>；无记录时仅返回 <code>hostId</code> + <code>policy</code>；主机不存在 404。</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/hosts/{id}/hostkey/trust</code></td>
+<td>手动批准/信任当前记录指纹：<code>pending → trusted</code>；<code>mismatch</code> 时把 <code>fingerprint</code> 轮换为 <code>actualFingerprint</code> 并清空 mismatch 细节（审计「已信任新的主机密钥指纹 …（原 …）」）；无记录返回 409「尚未记录主机密钥指纹，请先测试连接以获取指纹」。响应 <code>{ok, hostkey, host}</code>。</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/hosts/{id}/hostkey</code></td>
+<td>忘记已记录指纹（审计「已重置主机密钥指纹」）；响应 <code>{ok, hostkey, host}</code>。</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/hosts/{id}/test</code></td>
+<td>原有字段 <code>ok/latencyMs/error/serverInfo/host</code> 不变；mismatch 时额外返回 <code>hostKeyMismatch:true, expected, actual, hostKeyReason:"mismatch"</code>；strict 未信任时 <code>hostKeyUntrusted:true, hostKeyReason:"untrusted", expected, actual</code>；<code>error</code> 为中文错误。审计类型为 <code>sshkey</code>（含 <code>expected/actual/hostKeyMismatch/hostKeyReason</code> meta）。</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/_test/hosts/{id}/hostkey/tamper</code></td>
+<td>仅 <code>NEBULA_TEST_HOOKS=1</code>；body <code>{fingerprint?}</code>（缺省 <code>SHA256:AAAA…</code>），用于 UI 自动化模拟服务器密钥变化。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>审计类型：新增 <code>sshkey</code>（首次记录/待批准/地址变更/信任/重置）与不匹配时的 <code>error</code>；前端 <code>lib/audit-shared.ts</code> 的 <code>AUDIT_TYPES/AUDIT_TYPE_STYLES</code> 增加 <code>sshkey/system/storage/test/plugin</code> 标签与样式（<code>AuditLog</code> 筛选下拉同步）。</li>
+</ul>
+<h3 id="14">1.4 前端<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<ul>
+<li>新增 <code>components/hosts/HostKeyPanel.tsx</code>（编辑模式嵌入 <code>HostDialog</code>）：</li>
+<li>状态徽标（<code>data-testid="hostkey-status"</code>）：<code>已信任 ✓</code> / <code>首次信任 · 待批准</code> / <code>不匹配 ⚠</code> / <code>尚未记录</code>；指纹文本 <code>hostkey-fingerprint</code>（等宽、可复制 <code>btn-hostkey-copy</code>）；策略说明 <code>hostkey-policy</code>；<code>keyType / host:port / 最近校验 / 首次记录</code> 元信息。</li>
+<li>按钮：<code>btn-hostkey-test</code>（测试连接）、<code>btn-hostkey-trust</code>（待批准/不匹配时显示）、<code>btn-hostkey-reset</code>（重置指纹，弹出 <code>ConfirmDialog</code> 二次确认，<code>confirm-dialog</code> + <code>btn-confirm</code>）、<code>btn-hostkey-refresh</code>。</li>
+<li>失败且 <code>hostKeyMismatch</code> 时显示醒目警告框 <code>hostkey-mismatch-warning</code>（含 <code>hostkey-expected</code> / <code>hostkey-actual</code> 期望/实际指纹 + <code>btn-hostkey-trust-mismatch</code>「信任新指纹」）并 toast 告警。</li>
+<li>在 <code>HostDialog</code> 编辑模式放置于凭据区之后；新增可选 prop <code>onHostUpdated</code>，由 <code>ConsoleShell</code> 传入 <code>patchHostInList</code> 实时刷新列表徽标。</li>
+<li><code>ConsoleShell.testHost</code>：主机卡片/侧栏「测试连接」遇到 <code>hostKeyMismatch</code> 时弹 12s 醒目错误 toast（标题「主机密钥指纹不匹配！可能存在中间人攻击」+ 期望/实际指纹），并带「信任新指纹」action（调用前 <code>window.confirm</code> 确认）→ 成功后刷新主机列表。</li>
+<li>主机列表徽标：<code>Sidebar</code> 主机项与 <code>HostCard</code> 在 <code>hostKeyStatus === "mismatch"</code> 显示「密钥不匹配」（<code>data-testid="host-key-badge-&lt;hostId&gt;"</code>），<code>pending</code> 显示「待信任」。</li>
+<li><code>lib/types.ts</code>：<code>HostPublic</code> 增加指纹字段；新增 <code>HostKeyInfo</code>、<code>HostTestResult</code>。</li>
+</ul>
+<hr />
+<h2 id="2-http">2. HTTP 安全头与响应加固<a class="headerlink" href="#2-http" title="Permanent link">&para;</a></h2>
+<h3 id="21-internalapisecuritygo-handler">2.1 响应头（<code>internal/api/security.go</code>，由 <code>Handler()</code> 中间件统一注入）<a class="headerlink" href="#21-internalapisecuritygo-handler" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>头</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Content-Security-Policy</code>（宿主 SPA / API）</td>
+<td><code>default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'</code></td>
+</tr>
+<tr>
+<td><code>Content-Security-Policy</code>（插件静态资源 <code>/api/plugins/{id}/assets...</code>）</td>
+<td><code>default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:*; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'</code></td>
+</tr>
+<tr>
+<td><code>X-Content-Type-Options</code></td>
+<td><code>nosniff</code>（保持）</td>
+</tr>
+<tr>
+<td><code>Referrer-Policy</code></td>
+<td><code>same-origin</code>（保持）</td>
+</tr>
+<tr>
+<td><code>X-Frame-Options</code></td>
+<td><code>SAMEORIGIN</code>（保持）</td>
+</tr>
+<tr>
+<td><code>Permissions-Policy</code></td>
+<td><code>camera=(), microphone=(), geolocation=(), payment=(), usb=()</code></td>
+</tr>
+<tr>
+<td><code>Cross-Origin-Opener-Policy</code></td>
+<td><code>same-origin-allow-popups</code>（保持跨源隔离，同时允许沙箱插件 iframe 弹窗保留 handle；比 <code>same-origin</code> 略宽，闭合度不变）</td>
+</tr>
+<tr>
+<td><code>Cross-Origin-Resource-Policy</code></td>
+<td><code>same-origin</code></td>
+</tr>
+<tr>
+<td><code>Strict-Transport-Security</code></td>
+<td><code>max-age=31536000; includeSubDomains</code> — <strong>仅当</strong> <code>r.TLS != nil</code> 或 <code>X-Forwarded-Proto</code> 首段为 <code>https</code></td>
+</tr>
+<tr>
+<td><code>Server</code></td>
+<td>不设置（无泄露）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>CSP 说明：Vite 构建产物为外部 JS/CSS（<code>dist/web/index.html</code> 仅 <code>&lt;script type="module" src="/assets/index-*.js"&gt;</code> 与 <code>&lt;link rel="stylesheet"&gt;</code>，无内联脚本），故 <code>script-src 'self'</code>、生产版无需 <code>unsafe-eval</code>；组件中大量 <code>style="..."</code> 行内属性、xterm.js / sonner toast 行内样式 → <code>style-src 'self' 'unsafe-inline'</code>；终端 WebSocket 同源 → <code>connect-src 'self' ws: wss:</code>；Radix Dialog 使用 portal（同文档）无需额外放宽。</li>
+<li>插件 iframe 兼容：同源 iframe 文档会继承宿主 CSP，而示例插件 <code>examples/plugins/*/ui/index.html</code>（主 worktree）含内联 <code>&lt;style&gt;</code> 与 <code>&lt;script&gt;</code>，因此对 <code>/api/plugins/{id}/assets*</code>（精确前缀判定 <code>isPluginAssetRequest</code>）在中间件中覆盖为 <code>pluginCSP</code>；宿主页面与 <code>/api/plugins/{id}/api/*</code> 仍为严格 <code>hostCSP</code>。该覆盖在插件路由合并后自动生效（当前基线无插件路由，属预留；<code>PluginFrame.tsx</code> sandbox 为 <code>allow-scripts allow-same-origin allow-forms allow-popups allow-downloads</code>）。</li>
+<li><code>Cache-Control: no-store</code>：<code>writeJSON</code> 统一为 API 响应设置（保持）。</li>
+<li>历史问题修复（与 COOP 相关）：<code>COOP</code> 头会让无头 Chromium 的 <code>@media (hover: hover)</code> 判定为 false，而 Tailwind v4 的 <code>hover:</code>/<code>group-hover:</code> 工具类包在该媒体查询内，导致 <code>Sidebar</code> 主机项的悬停操作浮层（<code>group-hover:pointer-events-auto</code>）永远无法点击（既有 <code>verify-settings-ui.mjs</code> 等脚本依赖 <code>host-item-connect-*</code> 点击）。<code>src/styles/globals.css</code> 增加 <code>.group:hover .host-item-actions / .group:focus-within .host-item-actions</code> 普通选择器回退（<code>Sidebar.tsx</code> 给浮层加 <code>host-item-actions</code> 类与 <code>data-testid="host-item-actions-&lt;id&gt;"</code>），不依赖媒体查询，桌面/触屏（聚焦）均可用。</li>
+</ul>
+<h3 id="22-404405">2.2 请求体限制与 404/405<a class="headerlink" href="#22-404405" title="Permanent link">&para;</a></h3>
+<ul>
+<li>全局中间件 <code>applyBodyLimit</code>：所有 <code>/api/*</code> 请求的 <code>r.Body</code> 用 <code>http.MaxBytesReader(w, r.Body, 64MB)</code> 包裹；超限时 <code>readJSONBody</code> 返回「请求体过大（上限 64 MB）」（400），multipart 上传（<code>/api/files/upload</code>、<code>/api/storage/connections/{id}/upload</code>）在解析/读写错误路径识别 <code>http.MaxBytesError</code> 并返回 413 同文案；服务保持正常。</li>
+<li>各接口原有更小限制保留：<code>/api/settings</code> 16KB（413）、nginx handler 4MB、插件/文件上传等。</li>
+<li><code>apiJSONWriter</code>：对 <code>/api/*</code> 的 <code>405 Method Not Allowed</code>（Go ServeMux 原生纯文本）重写为 <code>{"error":"不支持的请求方法"}</code> JSON（保留 <code>Allow</code> 头）；未知 <code>/api/*</code> 仍为 <code>{"error":"接口不存在"}</code> 404。</li>
+<li><code>/api/*</code> 与静态资源响应统一带 <code>X-Content-Type-Options</code> 等安全头。</li>
+</ul>
+<hr />
+<h2 id="3">3. 审计脱敏与日志<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>internal/store/redact.go</code>：</li>
+<li><code>RedactAuditMeta(meta)</code>：不修改入参，递归复制；键名（小写、<code>-</code> 归一为 <code>_</code>）包含 <code>password / secret / privatekey / passphrase / token / authorization / credential / apikey / accesskey / sessionkey / encryptionkey</code> 的值替换为 <code>"***"</code>；<code>accessKeyId</code>（非机密标识）保留；嵌套 map / slice 递归；字符串值内联的 <code>password=…</code>、<code>token=…</code>、PEM 私钥块、<code>AKIA/ASIA…</code> 访问密钥 ID 也被掩码。</li>
+<li><code>RedactAuditText(msg)</code>：对 <code>message</code> 做同样的内联密钥/PEM 私钥/AWS KeyId 掩码。</li>
+<li>在 <code>store.AppendAudit</code> 落库前统一调用（<code>ev.Message = RedactAuditText(...)</code>、<code>ev.Meta = RedactAuditMeta(...)</code>），因此所有 <code>s.audit(...)</code> 调用、<code>POST /api/audit</code> 外部写入、插件审计均被覆盖。</li>
+<li>主机创建/更新、存储连接创建/更新、测试连接/存储测试等接口本身不把密码/私钥/SecretAccessKey 写入 <code>message/meta</code>（审计仅含名称、地址、端口、authType、endpoint、bucket 等）；响应不回传凭据（既有行为，回归验证覆盖）。</li>
+<li><code>log.Printf</code> 审计（grep 全仓库）：仅打印文件路径/错误、批量/插件遥测、启动信息，不打印凭据；<code>cmd/nebula-desktop</code> 仅打印路径与 URL。</li>
+<li>清空审计 <code>DELETE /api/audit</code>：评估后<strong>未</strong>追加「审计记录已被清空（原 N 条）」首条事件——既有回归 <code>verify-core.mjs</code> 明确断言全部清空后 <code>GET /api/audit</code> 的 <code>total===0</code>，写入标记事件会破坏该回归；改为在本文档记录该取舍（UI 侧保留二次确认对话框；事件表最多保留 2000 条由 <code>MaxAuditEvents</code> 自动裁剪）。</li>
+</ul>
+<hr />
+<h2 id="4">4. 插件与敏感操作安全<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 当前分支基线说明<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p>本 worktree 基线（<code>d5c2949</code>）<strong>没有</strong>插件系统源码与路由（<code>internal/plugins/**</code>、<code>internal/api/plugins.go</code>、<code>components/plugins/**</code>、<code>examples/plugins/**</code> 均由主 worktree 的插件 worker 未提交改动提供），因此本分支未改动插件代码。对主 worktree 现存 <code>internal/plugins/**</code>（已本地拷贝用于编译/跑单测，未提交）的只读审计结论如下：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>现状（主 worktree 插件系统）</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>zip-slip / 绝对路径 / <code>..</code> / 反斜杠 / NUL / 符号链接 / 设备文件</td>
+<td><code>internal/plugins/zip.go</code> <code>inspectZip</code> 全部拒绝（<code>strings.ContainsRune(name,0)</code>, <code>\</code>, 绝对路径、盘符、<code>..</code> 段、<code>mode&amp;ModeSymlink</code>、<code>!mode.IsRegular()</code>）</td>
+<td>✅ 已覆盖</td>
+</tr>
+<tr>
+<td>解压大小与文件数限制</td>
+<td><code>MaxZipBytes=20MB</code>、<code>MaxUnzipBytes=100MB</code>（流式写入时再次按剩余配额截断）、<code>MaxZipEntries=5000</code>（要求 ≤2000 更严，可调为 2000 并补单测）</td>
+<td>⚠️ 文件数上限建议 5000 → 2000</td>
+</tr>
+<tr>
+<td>manifest id 白名单</td>
+<td><code>rePluginID = ^[a-z0-9][a-z0-9-]{1,40}$</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>sidecar <code>command[0]</code></td>
+<td><code>manifest.go</code> 拒绝绝对路径、<code>\\</code>、<code>..</code>；允许 <code>allowedSidecarBinaries</code>（node/python3/sh/bash/deno/bun）或插件目录内相对路径（<code>safeRelPath</code>）；<code>sidecar.go</code> 启动时仅 <code>./</code> 前缀或白名单才直接执行，否则拼到插件目录</td>
+<td>✅（可收紧为仅 <code>node/python3/sh/bash</code>，去掉 deno/bun 若不需要）</td>
+</tr>
+<tr>
+<td>sidecar 环境变量</td>
+<td>manifest 拒绝 <code>NEBULA_</code> 前缀自定义 env；但 <code>sidecar.go</code> 以 <code>os.Environ()</code> 继承宿主全部环境变量 → <strong>会继承 <code>CONSOLE_ENCRYPTION_KEY</code> 等宿主机密</strong></td>
+<td>❌ 缺口：需改为白名单环境（<code>PATH/HOME/LANG/TZ/TMPDIR</code> + 约定 <code>NEBULA_*</code>），显式剔除 <code>CONSOLE_ENCRYPTION_KEY</code> 等</td>
+</tr>
+<tr>
+<td>代理仅回环 + token</td>
+<td>代理转发到 sidecar <code>127.0.0.1:&lt;port&gt;</code>，每次启动 <code>randomToken()</code> 注入 <code>X-Nebula-Plugin-Token</code>（剥离调用方同名头）</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>/assets/</code> 路径穿越</td>
+<td><code>AssetPath</code> 校验 <code>safeRelPath</code>、<code>Abs</code> 前缀、<code>EvalSymlinks</code>；handler 额外拒绝 <code>%2e/%5c/..</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>插件资源 CSP</td>
+<td>本分支 <code>security.go</code> 已按路径覆盖 <code>pluginCSP</code>（允许内联 script/style），宿主严格策略保持不变</td>
+<td>✅（合并后生效）</td>
+</tr>
+<tr>
+<td>插件卸载/安装确认 UI</td>
+<td>主 worktree <code>PluginsPanel.tsx</code> 有 <code>UninstallDialog</code>（<code>plugin-uninstall-dialog</code>、<code>btn-plugin-uninstall-confirm</code>）</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2 敏感操作二次确认复核（本分支前端）<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<ul>
+<li>删除主机：<code>ConsoleShell</code> → <code>ConfirmDialog</code> ✅</li>
+<li>删除对象存储连接：<code>StoragePanel</code> → <code>StorageConfirmDialog</code>（<code>confirmTestId="btn-confirm-storage-connection-delete"</code>）✅</li>
+<li>删除定时备份：<code>BackupsPanel</code> → <code>StorageConfirmDialog</code> ✅</li>
+<li>删除转发规则：<code>ForwardsPanel</code> → <code>DeleteRuleDialog</code> ✅</li>
+<li>清空审计：<code>AuditLog</code> 内置确认对话框 ✅</li>
+<li>删除快捷命令：<code>Snippets</code> → <code>snippet-delete-dialog</code> ✅</li>
+<li>删除文件/对象：<code>FileManager</code> <code>delete-confirm-dialog</code> / <code>StorageBrowser</code> <code>StorageConfirmDialog</code> ✅</li>
+<li>nginx 站点删除：<code>SitesTab</code> 确认对话框 ✅（基线 <code>d5c2949</code> 已含）</li>
+<li>插件卸载：主 worktree <code>UninstallDialog</code> ✅（本分支基线不可见）</li>
+<li>新增：重置主机密钥指纹 → <code>ConfirmDialog</code>；信任新指纹（from test toast）→ <code>window.confirm</code>；HostKeyPanel 内 mismatch 警告按钮直接信任（已在警告框内明示期望/实际指纹与风险提示）。</li>
+</ul>
+<h3 id="43-owner">4.3 交给协调者 / 插件 owner 的后续加固点（合并后）<a class="headerlink" href="#43-owner" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>internal/plugins/sidecar.go</code> <code>launch()</code>：不要用 <code>os.Environ()</code> 全量继承，改为白名单构造（<code>PATH/HOME/USER/LANG/LC_ALL/TZ/TMPDIR</code> + <code>NEBULA_PLUGIN_*</code> / <code>NEBULA_DATA_DIR</code> / <code>NEBULA_API_BASE</code>）并强制 <code>CONSOLE_ENCRYPTION_KEY</code> 不可见；补单测断言 <code>cmd.Env</code> 不含 <code>CONSOLE_ENCRYPTION_KEY</code>。</li>
+<li><code>internal/plugins/zip.go</code>：<code>MaxZipEntries</code> 5000 → 2000（≤2000 文件），并增加总解压字节的流式累计断言单测。</li>
+<li><code>internal/plugins/manifest.go</code>：<code>allowedSidecarBinaries</code> 如需严格按 spec 可收敛为 <code>node/python3/sh/bash</code>。</li>
+<li>合并本分支后验证插件 iframe：<code>GET /api/plugins/{id}/assets/ui/index.html</code> 响应头应为 <code>pluginCSP</code>（允许内联脚本）；宿主 <code>/</code> 仍为 <code>hostCSP</code>。</li>
+</ol>
+<hr />
+<h2 id="5">5. 共享文件改动点（供合并参考）<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动摘要</th>
+<th>与 W1/插件分支潜在冲突</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/api/server.go</code></td>
+<td><code>New()</code> 注入 <code>sshpkg</code> 宿主密钥 store/策略/audit 钩子；<code>Handler()</code> 改为 <code>setSecurityHeaders</code> + 插件资源 CSP 覆盖 + <code>applyBodyLimit</code> + <code>/api/*</code> <code>apiJSONWriter</code>；<code>readJSONBody</code> 改读 <code>r.Body</code>（受 MaxBytesReader 限制）；<code>dialHost</code> 设 <code>HostKeyPolicy/HostKeyRecorder</code>；<code>routes()</code> 在 <code>/api/hosts/{id}/test</code> 后新增 4 条 hostkey 路由</td>
+<td><strong>与 W1</strong>：W1 也改 <code>Handler()</code>/<code>routes()</code>（鉴权中间件）。合并时保留 W1 鉴权包裹在 <code>setSecurityHeaders</code> 之后、<code>s.Mux</code> 之前；hostkey 路由组紧邻 host 路由即可。<strong>与插件分支</strong>：主 worktree 已在 <code>routes()</code> 加 <code>s.registerPluginRoutes(m)</code>，并在 <code>New()</code> 加 <code>s.initPlugins</code>——两处均为独立插入点，合并无逻辑冲突（host key 路由不依赖 plugins 字段）。</td>
+</tr>
+<tr>
+<td><code>internal/api/handlers_core.go</code></td>
+<td>主机列表/详情/创建/更新/测试响应 <code>decorateHost(s)</code>；更新时地址变更清指纹；删除时删指纹；测试改用 <code>TestConnectionWithOptions</code> 并输出 mismatch/untrusted 字段与 <code>sshkey</code> 审计</td>
+<td>W1 若在 handlers 加鉴权包装，不影响函数体。</td>
+</tr>
+<tr>
+<td><code>internal/api/storage.go</code></td>
+<td>仅上传 multipart 错误路径识别 <code>isBodyTooLarge</code> → 413（+8 行）</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>internal/api/files_upload.go</code></td>
+<td>上传 <code>NextPart</code>/写入错误识别 <code>isBodyTooLarge</code> → 413（+8 行）</td>
+<td>低（W4 若改 SFTP 上传需保留该分支）</td>
+</tr>
+<tr>
+<td><code>internal/config/config.go</code></td>
+<td>新增 <code>SSHHostKeyPolicy</code>、<code>TestHooks</code> 字段与 <code>NormalizeSSHHostKeyPolicy</code></td>
+<td>低（W1 可能加鉴权配置字段，结构体追加即可）</td>
+</tr>
+<tr>
+<td><code>internal/models/models.go</code></td>
+<td><code>HostPublic</code> 新增 3 个 omitempty 字段；新增 <code>HostKeyInfo</code>（文件其余为 gofmt 对齐）</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>internal/sshpkg/ssh.go</code></td>
+<td><code>Options</code> 新增 <code>HostKeyPolicy</code>/<code>HostKeyRecorder</code>；<code>Dial</code> 换用策略化 <code>HostKeyCallback</code>；<code>DescribeError</code> 优先识别 <code>*HostKeyError</code>；<code>TestConnection</code> 拆出 <code>TestConnectionWithOptions</code> 并补 hostKey 字段</td>
+<td>低（W3 若改连接池/重连需保留 HostKeyCallback 逻辑与 Options 字段）</td>
+</tr>
+<tr>
+<td><code>internal/store/audit.go</code></td>
+<td><code>AppendAudit</code> 落库前调用 <code>RedactAuditText</code>/<code>RedactAuditMeta</code></td>
+<td>低（W3 日志相关若改 audit 写入需保留 redact）</td>
+</tr>
+<tr>
+<td><code>internal/store/store.go</code></td>
+<td><strong>仅 gofmt 空白对齐</strong>（<code>Store</code> 结构体字段对齐），无逻辑改动</td>
+<td>可忽略/冲突时取任意</td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td><code>testHost</code> 处理 <code>hostKeyMismatch</code>/<code>hostKeyUntrusted</code>（告警 toast + 信任 action）；<code>HostDialog</code> 传 <code>onHostUpdated={patchHostInList}</code></td>
+<td><strong>与 W1</strong>：W1 也改该文件（鉴权/登录态）。改点位于 <code>testHost</code>（约 713-785 行）与底部 <code>&lt;HostDialog .../&gt;</code>（约 1304 行），保持最小 insert。<strong>与 W4</strong> 若同改 <code>testHost</code> 需手工合并。</td>
+</tr>
+<tr>
+<td><code>components/hosts/HostDialog.tsx</code></td>
+<td>引入 <code>HostKeyPanel</code>（编辑模式）；新增 <code>onHostUpdated?</code> prop</td>
+<td>低（W4 的 SSH 导入可能加字段）</td>
+</tr>
+<tr>
+<td><code>components/hosts/HostCard.tsx</code></td>
+<td>新增 mismatch/pending 徽标（<code>host-key-badge-&lt;id&gt;</code>）</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>components/layout/Sidebar.tsx</code></td>
+<td>主机项新增 mismatch/pending 徽标；悬停操作浮层加 <code>host-item-actions</code> 类与 <code>data-testid="host-item-actions-&lt;id&gt;"</code>（配合 globals.css 回退）</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>components/panels/audit/AuditLog.tsx</code></td>
+<td><code>FILTER_TYPES/EXTRA_TYPES</code> 加入 <code>sshkey/storage/plugin/test/system</code>；<code>Fingerprint</code> 图标</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>lib/types.ts</code></td>
+<td><code>HostPublic</code> 指纹字段；新增 <code>HostKeyInfo</code>/<code>HostTestResult</code></td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>lib/audit-shared.ts</code></td>
+<td><code>AUDIT_TYPES</code> 与 <code>AUDIT_TYPE_LABELS/STYLES</code> 增加 <code>sshkey/system/storage/test/plugin</code></td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>src/styles/globals.css</code></td>
+<td>新增 <code>.host-item:hover .host-item-actions</code> / <code>.group:hover</code> / <code>:focus-within</code> 回退（修复 COOP 下 <code>@media (hover:hover)</code> 失效）</td>
+<td>低</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td>末尾追加 <code>SSH_HOST_KEY_POLICY</code> 注释</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p><strong>新增文件</strong>：<code>internal/sshpkg/hostkey.go</code>、<code>internal/sshpkg/hostkey_test.go</code>、<code>internal/api/sshkeys.go</code>、<code>internal/api/sshkeys_test.go</code>、<code>internal/api/security.go</code>、<code>internal/api/security_headers_test.go</code>、<code>internal/store/sshkeys.go</code>、<code>internal/store/redact.go</code>、<code>internal/store/redact_test.go</code>、<code>components/hosts/HostKeyPanel.tsx</code>、<code>scripts/verify-security.mjs</code>、<code>scripts/verify-security-ui.mjs</code>、<code>docs/GO-security-ssh.md</code>、<code>docs/screenshots/security/*</code>。</p>
+<blockquote>
+<p>本分支<strong>未修改</strong> <code>components/settings/TerminalSettingsPanel.tsx</code>、<code>components/terminal/**</code>、<code>lib/api.ts</code>、<code>scripts/verify-*.mjs</code> 的启动 env（<code>verify-settings-ui/dialogs/core/web</code> 均未改），不触碰 W1 的登录鉴权逻辑。</p>
+</blockquote>
+<hr />
+<h2 id="6">6. 验证结果（真实执行）<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61-go-test-internal-count1">6.1 后端单测（<code>go test ./internal/... -count=1</code>）<a class="headerlink" href="#61-go-test-internal-count1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/sshpkg</code></td>
+<td>✅ PASS</td>
+<td><code>hostkey_test.go</code>：指纹计算（= <code>ssh.FingerprintSHA256</code>）、accept-new 首次记录 trusted、二次连接、mismatch 拒绝 + 中文错误 + <code>HostKeyError</code> expected/actual + 审计、<code>TestConnection</code> mismatch 字段、strict 首次 untrusted→pending→trust 后成功→篡改后 mismatch、off 不阻止但记录 mismatch + 审计、<code>Options.HostKeyPolicy</code> 覆盖、裸连接按 <code>host:port</code> 存、地址变化视为新主机 + 审计、<code>HostKeyRecorder</code> 回调（12 个用例，使用进程内 ed25519 假 SSH 服务）。</td>
+</tr>
+<tr>
+<td><code>internal/api</code></td>
+<td>✅ PASS</td>
+<td><code>sshkeys_test.go</code>：hostkey API 全流程（accept-new 记录/装饰列表/审计、tamper→mismatch→files/list 拒绝→trust→reset、strict pending→trust、off 放行、地址变更清除+保留改名、404/钩子关闭）；<code>security_headers_test.go</code>：CSP 11 指令 + Permissions-Policy/COOP/CORP/无 HSTS(HTTP)、X-Forwarded-Proto https→HSTS、API 405/404 JSON、65MB body→中文错误且服务存活、审计脱敏端到端（mock <code>/api/audit</code>、storage 连接、host 创建/更新）、插件资源路径判定/<code>pluginCSP</code>；原有 <code>core_http_test.go</code>、<code>settings_test.go</code>、<code>tmux_test.go</code> 全部通过。</td>
+</tr>
+<tr>
+<td><code>internal/store</code></td>
+<td>✅ PASS</td>
+<td><code>redact_test.go</code>：键名脱敏、非敏感字段保留、消息内联 <code>password=/token=/passphrase=/PEM 私钥/AKIA…</code> 掩码、<code>AppendAudit</code> 落库前脱敏；原有 <code>store_test.go</code> 通过。</td>
+</tr>
+<tr>
+<td><code>internal/crypto</code> / <code>installer</code> / <code>nginx</code> / <code>plugins</code></td>
+<td>✅ PASS</td>
+<td>本地临时拷贝主 worktree 未跟踪的 <code>internal/plugins/**</code> 与 <code>examples/**</code> 后全部通过（这些目录不纳入本分支提交）。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>go build ./...</code>（含本地临时 <code>internal/plugins</code>）✅；<code>go vet ./internal/... ./cmd/nebula</code> ✅；<code>npx tsc --noEmit</code> ✅；<code>npm run build:web</code> ✅（产物 <code>dist/web/index.html</code> 无内联脚本）。</li>
+</ul>
+<h3 id="62-node-scriptsverify-securitymjs-20-pass-0-fail-0-skip">6.2 <code>node scripts/verify-security.mjs</code> — <strong>20 PASS / 0 FAIL / 0 SKIP</strong><a class="headerlink" href="#62-node-scriptsverify-securitymjs-20-pass-0-fail-0-skip" title="Permanent link">&para;</a></h3>
+<p>临时 DATA_DIR、端口 3171；覆盖：
+1. accept-new：创建 127.0.0.1 主机 → <code>/test</code> 成功 → <code>/hostkey</code> 有 <code>SHA256:</code> 指纹且 <code>trusted</code>、<code>keyType</code>、<code>firstSeenAt/lastVerifiedAt</code> → <code>/api/hosts</code> 与 <code>/api/hosts/{id}</code> 带 <code>hostKeyFingerprint/hostKeyStatus/hostKeyUpdatedAt</code> → <code>sshkey</code> 审计「已记录主机密钥指纹」。
+2. 直接开 SQLite（<code>node:sqlite</code>）把 kv <code>ssh_hostkeys.json</code> 改为 <code>SHA256:AAAA…</code> → <code>/test</code> 返回 <code>ok:false</code> + <code>hostKeyMismatch:true</code> + <code>expected=badFP</code> + <code>actual=真实指纹</code> + 中文错误（含期望/实际）；<code>/api/files/list</code> 同样 502 + 中文不匹配错误；主机列表 <code>hostKeyStatus=mismatch</code> 且 <code>lastError</code> 同步；审计 <code>error</code> 含 <code>expected/actual</code> meta；<code>POST /hostkey/trust</code> 后恢复成功并写「已信任新的主机密钥指纹」；<code>DELETE /hostkey</code> 清空后重新测试重新记录并写「已重置主机密钥指纹」。
+3. <code>PATCH</code> 修改端口 → 指纹清除 + 审计「主机地址已变更」；改回 22 后首次测试重新记录不报 mismatch；仅改名保留指纹。
+4. 安全头：<code>GET /</code> 断言 CSP 全 11 指令且无 <code>unsafe-eval</code>、<code>Referrer-Policy</code>、<code>X-Frame-Options</code>、<code>X-Content-Type-Options</code>、<code>Permissions-Policy</code>、<code>COOP=same-origin-allow-popups</code>、<code>CORP=same-origin</code>、无 HSTS（HTTP）、无 <code>Server</code>；<code>/api/health</code> 带安全头 + <code>no-store</code>；<code>X-Forwarded-Proto: https</code> 时 HTML 与 API 均下发 <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>；不支持方法返回 JSON 405/404、未知 API 404 JSON。
+5. 审计脱敏：创建含密码主机 + 含 <code>SecretAccessKey</code> 的对象存储连接 + PATCH 新密码 + <code>POST /api/audit</code> 带敏感 meta → 响应与 <code>GET /api/audit?limit=200</code> 均不含任何明文/密文（<code>enc:v1:</code>），meta 中敏感键为 <code>***</code>、非敏感字段保留、message 内联 <code>password=/token=</code> 掩码。
+6. 65MB 请求体 → HTTP 400 <code>请求体过大（上限 64 MB）</code>，随后 <code>/api/health</code> 正常。
+7. <code>SSH_HOST_KEY_POLICY=strict</code>：新主机首次 <code>/test</code> → <code>ok:false, hostKeyUntrusted:true</code>、错误含「尚未信任」、<code>/hostkey</code> 为 <code>pending</code> + 指纹、<code>/api/files/list</code> 拒绝；<code>trust</code> 后测试成功。<code>SSH_HOST_KEY_POLICY=off</code>：首次放行并记录；篡改 kv 后连接仍放行、状态记 <code>mismatch</code>、写 <code>error</code> 审计（「策略为 off」）。<code>NEBULA_TEST_HOOKS</code> 未启用时 <code>/api/_test/*</code> 404。</p>
+<h3 id="63-node-scriptsverify-security-uimjs-11-pass-0-fail-chromium-playwright-3172ssh_host_key_policyaccept-newnebula_test_hooks1">6.3 <code>node scripts/verify-security-ui.mjs</code> — <strong>11 PASS / 0 FAIL</strong>（真实 Chromium Playwright，端口 3172，<code>SSH_HOST_KEY_POLICY=accept-new</code>，<code>NEBULA_TEST_HOOKS=1</code>）<a class="headerlink" href="#63-node-scriptsverify-security-uimjs-11-pass-0-fail-chromium-playwright-3172ssh_host_key_policyaccept-newnebula_test_hooks1" title="Permanent link">&para;</a></h3>
+<ol>
+<li>主界面加载 + 仪表盘/文件/软件/网盘/转发/批量/快捷命令/会话记录 8 个视图切换 → console error 0（CSP 违规会被 Chromium 记为 console error）。</li>
+<li>终端连接（WebSocket + xterm.js WebGL）并 <code>echo NEBULA_CSP_TERMINAL_OK</code> 回显成功。</li>
+<li>SFTP 文件视图打开并加载远程目录（无错误横幅）。</li>
+<li>外观设置面板（Radix/内联样式）+ 主机右键菜单（自定义 ContextMenu）渲染正常。</li>
+<li>插件 iframe 探测：当前分支基线无 <code>/api/plugins/contributions</code>（404）→ <strong>SKIP</strong>（已按预期错误处理，不计入 console error）；插件分支合并后由 <code>verify-plugins-ui.mjs</code> 覆盖，本分支 <code>pluginCSP</code> 为其预留。</li>
+<li>HostDialog 编辑 127.0.0.1 主机：<code>hostkey-status</code> = 「已信任 ✓」、<code>hostkey-fingerprint</code> 与 API 一致。</li>
+<li>点击「重置指纹」→ 确认对话框（<code>confirm-dialog</code> 文案含「重置主机密钥指纹」）→ 确认后显示「尚未记录」→ 点击面板内「测试连接」→ 重新记录并回到「已信任 ✓」。</li>
+<li>直接改 SQLite kv 指纹为 <code>SHA256:AAAA…</code> → 点击「测试连接」→ 显示 <code>hostkey-mismatch-warning</code>（标题「主机密钥指纹不匹配！可能存在中间人攻击」+ <code>hostkey-expected</code>=错误值 + <code>hostkey-actual</code>=真实值）+ 状态「不匹配 ⚠」+「信任新指纹」按钮 + 侧栏主机项「密钥不匹配」徽标（<code>host-key-badge-&lt;id&gt;</code>）。</li>
+<li>点击「信任新指纹」→ 警告消失、状态回到「已信任 ✓」、API <code>status=trusted</code>、再次测试连接无警告。</li>
+<li>窄屏 390×844 HostDialog：指纹区 <code>scrollWidth-clientWidth=0</code>（无横向溢出）、指纹完整换行在对话框内、按钮可见。</li>
+<li>全程 console error 0 / pageerror 0 / 失败请求 0。</li>
+</ol>
+<p>截图（<code>docs/screenshots/security/</code>，已逐张查看核对）：
+| 文件 | 内容 |
+| --- | --- |
+| <code>01-console-after-csp.png</code> | 主界面（终端会话 + 侧栏主机列表）在严格 CSP 下加载，终端 echo 成功，无 CSP 违规 |
+| <code>02-host-fingerprint.png</code> | HostDialog 编辑主机：指纹区显示「已信任 ✓」状态徽标、策略说明与可复制指纹（对话框主体滚动可见） |
+| <code>03-hostkey-recorded.png</code> | 重置后重新测试连接：指纹重新记录、状态「已信任 ✓」、测试成功 toast |
+| <code>04-hostkey-mismatch.png</code> | 篡改后测试连接：红色 mismatch 警告框（期望/实际指纹 + 「信任新指纹」）+ 状态「不匹配 ⚠」+ 醒目错误 toast |
+| <code>05-mobile-hostkey.png</code> | 390×844 窄屏指纹区：单列换行完整显示、按钮并排不溢出 |</p>
+<p>核对结论：<code>02/03/04</code> 中指纹区位于对话框滚动主体内（紧凑布局下需滚动到凭据区下方），未被固定头部/底部遮挡；mismatch 警告框与按钮完整可点；窄屏下指纹自动换行无溢出。</p>
+<h3 id="64-pass">6.4 回归验证（真实执行，全部 PASS）<a class="headerlink" href="#64-pass" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node scripts/verify-core.mjs</code></td>
+<td>✅ 28 / 28 PASS</td>
+<td>安全头（原有 3 头 + no-store）兼容；审计清空后 total=0 兼容（未写清空标记事件）；SSH 测试成功并写 <code>sshkey</code> 首次记录审计。</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-web.mjs --base-url http://127.0.0.1:3193</code></td>
+<td>✅ 22 / 22 PASS</td>
+<td>console error 0 / pageerror 0 / 404·500 0。</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs --skip-build</code></td>
+<td>✅ 18 / 18 PASS</td>
+<td>首轮因 COOP 令 <code>@media (hover:hover)</code> 失效导致 <code>host-item-connect-*</code> 不可点（13 FAIL）；补 <code>globals.css</code> 悬停回退后全 PASS。</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dialogs-ui.mjs --skip-build</code></td>
+<td>✅ 15 / 15 PASS</td>
+<td>含 HostDialog 1440×900 无需滚动断言（新增指纹区仅在编辑模式，不影响「添加主机」对话框）。</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>✅ 0 错误</td>
+<td></td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>✅</td>
+<td>产物同步至 <code>cmd/nebula/webui_dist</code>（gitignored）。</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 已知取舍 / 说明<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>插件系统未在本分支基线</strong>：插件代码加固（sidecar 环境变量白名单、zip 文件数 2000 上限）未在本分支落地，已列 §4.3 交协调者/插件 owner；本分支已预留 <code>pluginCSP</code> 按 <code>/api/plugins/{id}/assets*</code> 路径覆盖并附单测。</li>
+<li><strong><code>DELETE /api/audit</code> 未写清空标记事件</strong>：与既有 <code>verify-core.mjs</code> 断言冲突（清空后 total 必须为 0），已保留二次确认 UI 并在 §3 说明。</li>
+<li><strong>COOP 取值</strong>：使用 <code>same-origin-allow-popups</code>（而非 <code>same-origin</code>），以兼容插件 iframe 的 <code>allow-popups</code> 行为；隔离强度与 <code>same-origin</code> 基本一致（仅允许弹窗 opener）。</li>
+<li><strong>COOP 与 Tailwind hover 媒体查询</strong>：无头 Chromium 在 COOP 响应头下 <code>(hover:hover)</code> 为 false；已用不依赖媒体查询的 CSS 回退修复侧栏悬停操作浮层，真实桌面浏览器亦有同样风险（部分环境将 hover 能力报告为 none），因此回退是通用修复而非测试专用。</li>
+<li><strong><code>off</code> 策略</strong>：仍写入 kv 记录与 mismatch 审计（仅放行连接），便于事后发现中间人迹象；strict 模式首次连接也会把待批准指纹存为 <code>pending</code> 供 UI 展示与「信任此指纹」。</li>
+<li><strong><code>localhost</code>/<code>127.0.0.1</code> 哈希标识</strong>：主机键为 <code>hostId</code>，因此同一主机改地址后旧记录必被清除；裸连接无 hostId 时按 <code>host:port</code> 存储。</li>
+</ol>
+<h2 id="hostdialog2026-12-21">附：HostDialog「测试连接」与修改密码校验修复（2026-12-21）<a class="headerlink" href="#hostdialog2026-12-21" title="Permanent link">&para;</a></h2>
+<ul>
+<li>后端新增 <code>POST /api/hosts/test-draft</code>（<code>internal/api/host_draft.go</code>）：用对话框当前表单值测试 SSH 连通性，<strong>不落库、不写审计</strong>；新建模式主机密钥校验为 dry-run（<code>sshpkg.Options.HostKeyDryRun</code>），编辑模式按 hostId 记录/校验（TOFU）；编辑时 <code>keepSecret</code> 且密钥留空则回退到已保存凭据。响应包含 <code>hostKeyFingerprint</code>，编辑模式附带最新 <code>host</code>（含指纹状态），供侧栏徽标刷新。</li>
+<li><code>HostDialog</code> 底部新增「测试连接」<code>btn-test-host</code> 与内联结果条 <code>host-test-result</code>；编辑模式指纹区 <code>btn-hostkey-test</code> 也走草稿接口（使用表单当前值）；<strong>输入新密码/私钥会自动取消「保留已保存凭据」</strong>（此前保持勾选会导致保存/测试沿用旧密码 → 出现"密码正确却提示认证失败"）。</li>
+<li><code>HostKeyPanel</code> 新增 <code>onTest</code> 可覆盖测试行为，测试成功后始终 <code>reload()</code> 指纹信息。</li>
+<li>验证：<code>internal/api/host_draft_test.go</code>（无副作用/错误路径/校验/编辑 keepSecret）、<code>scripts/verify-host-test-dialog-ui.mjs</code> 7/7 PASS（截图 <code>docs/screenshots/host-dialog/</code>）、<code>verify-security-ui</code> 11/11 PASS、<code>verify-dialogs-ui</code> 15/15 PASS。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

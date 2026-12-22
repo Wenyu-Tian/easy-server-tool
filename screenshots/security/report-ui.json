@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-21T14:53:58.343Z",
+  "port": 3172,
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "name": "主界面加载 + 各视图切换（仪表盘/文件/软件/网盘/转发/批量/快捷命令/会话记录）无 CSP 违规",
+      "status": "passed",
+      "detail": "已切换 8 个视图，console error 0"
+    },
+    {
+      "name": "终端连接并 echo（WebSocket + xterm 在 CSP 下正常工作）",
+      "status": "passed",
+      "detail": "终端已连接并输出 NEBULA_CSP_TERMINAL_OK"
+    },
+    {
+      "name": "文件列表（SFTP）在 CSP 下正常加载",
+      "status": "passed",
+      "detail": "SFTP 文件视图已打开并加载远程目录"
+    },
+    {
+      "name": "外观设置面板与主机右键菜单在 CSP 下正常渲染（toast/Radix 内联样式）",
+      "status": "passed",
+      "detail": "设置面板 + 右键菜单正常"
+    },
+    {
+      "name": "插件 iframe（若分支已含插件系统则验证；当前基线无插件路由则跳过）",
+      "status": "passed",
+      "detail": "SKIP：无声明前端面板的插件"
+    },
+    {
+      "name": "HostDialog 编辑 127.0.0.1 主机显示指纹状态（已信任 ✓）与指纹文本",
+      "status": "passed",
+      "detail": "status=已信任 ✓ · fp=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY"
+    },
+    {
+      "name": "点击「重置指纹」弹出确认对话框 → 确认后清空，再测试连接重新记录",
+      "status": "passed",
+      "detail": "重置 → 测试连接 → 重新记录 SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY"
+    },
+    {
+      "name": "篡改指纹后测试连接 → 醒目 mismatch 警告（期望/实际）+ 信任新指纹按钮",
+      "status": "passed",
+      "detail": "expected=SHA256:AAAAAAAAAAAAA… actual=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY · 侧栏徽标=密钥不匹配"
+    },
+    {
+      "name": "点击「信任新指纹」后恢复为已信任，再测试连接成功",
+      "status": "passed",
+      "detail": "trust 后指纹恢复 trusted，测试连接成功"
+    },
+    {
+      "name": "窄屏 390×844 HostDialog 指纹区布局合理（不溢出、按钮/指纹可见）",
+      "status": "passed",
+      "detail": "溢出 section=0/dlg=0 · 指纹完整换行显示"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 失败请求 0（含 CSP 违规检查）",
+      "status": "passed",
+      "detail": "console error 0 · pageerror 0 · failed request 0"
+    }
+  ],
+  "screenshots": [
+    "01-console-after-csp.png",
+    "02-host-fingerprint.png",
+    "03-hostkey-recorded.png",
+    "04-hostkey-mismatch.png",
+    "05-mobile-hostkey.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

@@ -1,0 +1,1291 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/CI/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Console CI 说明 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-console-ci" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Console CI 说明
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-ci-ciyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. CI 工作流（ci.yml）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. CI 工作流（ci.yml）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-go-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 go job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-web-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 web job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-integration-job" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 integration job
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 已知限制与处理方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-desktop-releaseyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. desktop-release.yml 检查与更新
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 本地复现 CI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 新增验证脚本的约定
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-console-ci">NEBULA Console CI 说明<a class="headerlink" href="#nebula-console-ci" title="Permanent link">&para;</a></h1>
+<p>仓库包含两个 GitHub Actions 工作流：</p>
+<table>
+<thead>
+<tr>
+<th>工作流</th>
+<th>文件</th>
+<th>触发</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CI</strong></td>
+<td><code>.github/workflows/ci.yml</code></td>
+<td><code>push</code>（<code>main</code> 及所有分支）、<code>pull_request</code>、<code>workflow_dispatch</code></td>
+<td>Go 质量门禁、前端构建、端到端集成验证（<code>verify-all.mjs</code>）</td>
+</tr>
+<tr>
+<td><strong>desktop-release</strong></td>
+<td><code>.github/workflows/desktop-release.yml</code></td>
+<td><code>push</code> tags <code>v*</code> / <code>main</code>、<code>pull_request</code>、<code>workflow_dispatch</code></td>
+<td>Linux <code>.deb</code> + <code>.tar.gz</code>、Windows Inno Setup <code>.exe</code> + zip、macOS <code>.app</code> + <code>.dmg</code> 三平台打包；tag 时创建 GitHub Release</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不需要任何仓库 Secrets</strong>（<code>GITHUB_TOKEN</code> 由 Actions 自动提供，仅 <code>desktop-release</code> 的 Release 步骤使用 <code>contents: write</code>）。</p>
+<hr />
+<h2 id="1-ci-ciyml">1. CI 工作流（<code>ci.yml</code>）<a class="headerlink" href="#1-ci-ciyml" title="Permanent link">&para;</a></h2>
+<pre><code>push / pull_request / workflow_dispatch
+        │
+        ├── job go   (ubuntu-latest)   gofmt -l · go vet ./... · go build ./... · go test ./... -race -count=1
+        │
+        └── job web  (ubuntu-latest)   npm ci · npx tsc --noEmit · npm run build:web (+ sync) → 上传 webui-dist artifact
+                    │
+                    ▼
+            job integration (ubuntu-latest, needs [go, web])
+              ├─ 安装 nginx / tmux / jq / s3rver（/tmp/nebula-s3rver-tool）
+              ├─ 配置本地 sshd + ubuntu 用户 + ~/.ssh/id_ed25519 公钥登录（免密 sudo）
+              ├─ 安装 Playwright Chromium（~/.cache/ms-playwright/chromium-1187）
+              ├─ 下载 webui-dist artifact → dist/web → sync-webui.mjs / sync-desktop-web.mjs
+              ├─ go build -o /tmp/nebula-all ./cmd/nebula
+              ├─ 核心套件（阻塞）: verify-all.mjs --no-build --only=core,terminal,files,settings,batch,forward,web
+              ├─ 扩展套件（continue-on-error）: verify-all.mjs --no-build --skip=core,terminal,files,settings,batch,forward,web
+              └─ 上传 verify-reports（/tmp/*report*.json + docs/screenshots/**/report*.json）与 ui-screenshots（PNG）
+</code></pre>
+<h3 id="11-go-job">1.1 <code>go</code> job<a class="headerlink" href="#11-go-job" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>actions/setup-go@v5</code>，<code>go-version-file: go.mod</code>（当前 <code>go 1.27</code>），启用模块缓存。</li>
+<li><code>gofmt -l cmd internal</code>：若有未格式化文件则列出并失败（本地修复：<code>make fmt</code> 或 <code>gofmt -w</code>）。</li>
+<li><code>go vet ./...</code>、<code>go build ./...</code>。</li>
+<li><code>go test ./... -race -count=1 -timeout 15m</code>：SQLite 使用纯 Go 驱动 <code>modernc.org/sqlite</code>，<code>-race</code> 依赖 runner 预装的 gcc；依赖本机 sshd / <code>~/.ssh/id_ed25519</code> 的测试在不可用时自动 <code>t.Skip</code>。</li>
+</ul>
+<h3 id="12-web-job">1.2 <code>web</code> job<a class="headerlink" href="#12-web-job" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Node 24 + npm 缓存；<code>npm ci --no-audit --no-fund</code>。<blockquote>
+<p>注意：<code>package-lock.json</code> 已与本仓库 <code>package.json</code> 同步（补充了 <code>@tailwindcss/oxide-*</code> / <code>lightningcss-*</code> 平台可选依赖条目），<code>npm ci</code> 在干净环境可用。</p>
+</blockquote>
+</li>
+<li><code>npx tsc --noEmit</code>（<code>tsconfig.json</code> 排除 <code>scripts/</code>、<code>cmd/</code>、<code>internal/</code>）。</li>
+<li><code>npm run build:web</code>（<code>vite build &amp;&amp; node scripts/sync-webui.mjs</code>）并 <code>node scripts/sync-desktop-web.mjs</code>，校验 <code>dist/web/index.html</code>、<code>cmd/nebula/webui_dist/index.html</code>、<code>cmd/nebula-desktop/webui_dist/index.html</code> 存在。</li>
+<li>上传 artifact <code>webui-dist</code>（<code>dist/web</code> + 两个内嵌目录，保留 3 天）。</li>
+</ul>
+<h3 id="13-integration-job">1.3 <code>integration</code> job<a class="headerlink" href="#13-integration-job" title="Permanent link">&para;</a></h3>
+<p>依赖 <code>go</code> 与 <code>web</code> 均通过。</p>
+<p>环境准备：</p>
+<ul>
+<li><code>nginx</code>、<code>tmux</code>、<code>jq</code>、<code>openssh-client</code>（apt）；<code>s3rver@3.7.1</code> 安装到 <code>/tmp/nebula-s3rver-tool</code>（<code>scripts/verify-storage.mjs</code> 与 UI 脚本硬编码该路径）。</li>
+<li><strong>sshd</strong>：集成脚本全部假定存在可通过 <code>~/.ssh/id_ed25519</code> 免密登录的 <code>ubuntu@127.0.0.1:22</code>（与开发机一致）。GitHub runner 默认用户是 <code>runner</code>，因此步骤会：</li>
+<li>创建 <code>ubuntu</code> 用户（<code>/bin/bash</code>）并授予免密 sudo（<code>/etc/sudoers.d/90-nebula-ci</code>）；软件中心 <code>verify-install.mjs</code> 与 Nginx 面板脚本需要免密 <code>sudo -n</code>；</li>
+<li>生成 <code>~/.ssh/id_ed25519</code> 并把公钥写入 <code>/home/ubuntu/.ssh/authorized_keys</code>；</li>
+<li>启动 <code>ssh</code>/<code>sshd</code> 服务并循环验证 <code>ssh -i ~/.ssh/id_ed25519 ubuntu@127.0.0.1 true</code>。</li>
+<li><strong>Playwright Chromium</strong>：<code>./node_modules/.bin/playwright-core install chromium</code>（锁定 <code>playwright-core@1.55.0</code> → Chromium 140 / revision <code>1187</code>，安装到 <code>~/.cache/ms-playwright/chromium-1187/chrome-linux/chrome</code>，与各 UI 脚本 <code>findChromium()</code> 的查找路径一致）；<code>playwright-core install-deps chromium</code> 安装系统库（若失败回退安装 <code>fonts-noto-cjk</code>）。不新增 npm 依赖。</li>
+<li>下载 <code>webui-dist</code> artifact 并在工作区还原 <code>dist/web</code> 与内嵌目录；<code>go build -o /tmp/nebula-all ./cmd/nebula</code>。</li>
+</ul>
+<p>运行验证：</p>
+<ul>
+<li>所有子脚本通过 <code>scripts/verify-all.mjs --no-build</code> 调度：自动发现 <code>scripts/verify-*.mjs</code>（无需在 CI 里列举脚本名），<code>--no-build</code> 复用已构建的 <code>/tmp/nebula-all</code> 与 <code>dist/web</code>，子进程统一注入 <code>NEBULA_AUTH_DISABLED=1</code> 与 <code>NEBULA_WEB_DIR=dist/web</code>。</li>
+<li><strong>核心套件（阻塞）</strong>：<code>--only=core,terminal,files,settings,batch,forward,web</code>。
+  这些脚本仅依赖本机 SSH、Go 二进制与 Chromium，不访问公网（<code>forward</code> 使用共享二进制与独立端口 3196；<code>files</code>/<code>web</code> 由 verify-all 启动独立服务）。</li>
+<li><strong>扩展套件（非阻塞，<code>continue-on-error: true</code>）</strong>：其余全部自动发现的脚本：</li>
+<li><code>storage</code>：需要 <code>/tmp/nebula-s3rver-tool</code>（已安装）；</li>
+<li><code>install</code> / <code>install-versions</code>：真实 apt / npm / nvm 安装/切换，依赖 <code>registry.npmjs.org</code>、<code>nodejs.org</code> 等外网源，可能较慢或受网络限制；</li>
+<li><code>plugins</code> / <code>nginx</code>：插件系统与内置 nginx 面板（真实安装 nginx 并重启服务，需要 sudo）；</li>
+<li><code>auth</code> / <code>security</code> / <code>stability</code> / <code>ux</code> 及各 <code>*-ui</code>：由并行分支合并后自动纳入发现列表（无需改动 workflow）；UI 套件需要 Chromium；</li>
+<li><code>desktop</code>：三平台交叉编译 + 打包校验（约数分钟）。
+  扩展套件失败不会让 CI 失败，但结果仍写入 <code>verify-reports</code> artifact 供排查。</li>
+<li>超时：核心步骤 <code>timeout-minutes: 30</code>，扩展步骤 <code>timeout-minutes: 45</code>，job 总超时 60 分钟。</li>
+<li>Artifacts：<code>verify-reports</code>（<code>/tmp/nebula-verify-all-report.json</code>、<code>/tmp/*report*.json</code>、<code>docs/screenshots/**/report*.json</code>）与 <code>ui-screenshots</code>（<code>docs/screenshots/**/*.png</code>），<code>if: always()</code>，保留 7 天。</li>
+</ul>
+<h3 id="14">1.4 已知限制与处理方式<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外部网络依赖</td>
+<td><code>verify-install*</code> 访问 npm registry / nodejs.org（nvm）；部分 <code>verify-*</code> 使用 apt 源；s3rver 需要 npm 安装</td>
+<td>放进扩展套件（<code>continue-on-error</code>）；本地/内网 CI 可预装 s3rver 并缓存 npm</td>
+</tr>
+<tr>
+<td>真实 apt 安装修改 runner</td>
+<td><code>verify-install.mjs</code> / <code>verify-nginx.mjs</code> 会通过 <code>sudo -n apt-get install</code> 安装工具；<code>verify-nginx.mjs</code> 保留已安装的 nginx</td>
+<td>仅在一次性 runner 上运行；本地执行前留意</td>
+</tr>
+<tr>
+<td>端口/进程</td>
+<td>脚本各自使用独立端口（3185–3189、3191–3199、3317–3326、4568、18081–18091），verify-all 顺序执行并在结束时清理服务与临时数据</td>
+<td>不并行运行多个验证脚本；如有残留用 <code>ss -ltnp</code> 排查</td>
+</tr>
+<tr>
+<td>Playwright 浏览器版本</td>
+<td>UI 脚本 <code>findChromium()</code> 只认 revision <code>1187</code> 或系统 <code>/usr/bin/chromium-browser</code>、<code>/usr/bin/chromium</code>、<code>/usr/bin/google-chrome</code></td>
+<td><code>ci.yml</code> 用锁定的 <code>playwright-core@1.55.0</code> 安装 <code>chromium-1187</code>；如升级 <code>playwright-core</code> 需同步更新脚本查找列表或 CI 安装的 revision</td>
+</tr>
+<tr>
+<td>鉴权默认开启（合并后）</td>
+<td>并行分支 W1 合并后服务默认要求登录；旧回归脚本靠 <code>NEBULA_AUTH_DISABLED=1</code> 兼容</td>
+<td><code>verify-all.mjs</code> 已为所有子进程注入 <code>NEBULA_AUTH_DISABLED=1</code>；<code>verify-auth*.mjs</code> 自行删除该变量以测试鉴权</td>
+</tr>
+<tr>
+<td>插件/nginx 基线</td>
+<td>当前基线 <code>d5c2949</code> 包含 <code>internal/nginx/**</code> 与前端 <code>components/panels/nginx/**</code>，但插件系统 <code>internal/plugins/**</code> 尚未合并（主分支合并中）</td>
+<td>合并后 <code>verify-plugins*.mjs</code> 与 <code>/api/plugins</code> 路由自动生效并被自动发现；合并前 <code>verify-nginx.mjs</code> 在基线编译（临时补 <code>internal/plugins/builtin</code>）下会因缺插件路由 FAIL</td>
+</tr>
+<tr>
+<td>Windows/macOS 安装包</td>
+<td><code>ci.yml</code> 不构建桌面安装包；由 <code>desktop-release.yml</code> 在原生 runner 上实测</td>
+<td>修改打包脚本后检查 <code>desktop-release</code> 的 <code>pull_request</code> 运行</td>
+</tr>
+<tr>
+<td>Go 版本</td>
+<td><code>go.mod</code> 为 <code>go 1.27</code>；setup-go 直接读取 <code>go.mod</code></td>
+<td>若镜像源尚未提供 1.27，可由 Actions 自动下载对应工具链（<code>GOTOOLCHAIN=auto</code> 默认）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-desktop-releaseyml">2. <code>desktop-release.yml</code> 检查与更新<a class="headerlink" href="#2-desktop-releaseyml" title="Permanent link">&para;</a></h2>
+<p>已核对原有三平台发布工作流：</p>
+<ul>
+<li><code>web</code> job：Node 版本由 <code>22</code> 更新为 <strong><code>24</code></strong>（与 <code>package.json</code>/CI 的 Node 24 一致），执行 <code>npm ci</code> → <code>npm run build:web</code> → <code>sync-desktop-web.mjs</code> → 校验两个内嵌目录 → 上传 <code>webui_dist</code> artifact。</li>
+<li><code>linux</code> / <code>windows</code> / <code>macos</code> job：Go 版本由硬编码 <code>"1.24"</code>（低于 <code>go.mod</code> 的 <code>go 1.27</code>，会导致构建失败）更新为 <strong><code>go-version-file: go.mod</code></strong>，与本地/CI 使用的 1.27 工具链保持一致；其余步骤（三平台交叉编译、Linux deb/tar.gz、Windows Inno Setup + 便携 zip、macOS <code>.app</code> + <code>.dmg</code>、tag <code>v*</code> 时 <code>softprops/action-gh-release</code> 创建 Release）保持不变。</li>
+<li><code>permissions: contents: write</code> 仅用于 tag Release；<code>pull_request</code> 场景不会写入仓库。</li>
+</ul>
+<hr />
+<h2 id="3-ci">3. 本地复现 CI<a class="headerlink" href="#3-ci" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash"># 依赖：Go 1.27、Node 24、npm；可选 nginx / tmux / jq / sshd（本地 sshd + ubuntu + ~/.ssh/id_ed25519）
+
+# 1) Go 质量门禁
+gofmt -l cmd internal            # 应无输出
+go vet ./...
+go build ./...
+go test ./... -race -count=1 -timeout 15m
+
+# 2) 前端
+npm ci --no-audit --no-fund
+npx tsc --noEmit
+npm run build:web
+node scripts/sync-desktop-web.mjs
+
+# 3) 集成验证（等价于 CI 的核心套件）
+go build -o /tmp/nebula-all ./cmd/nebula
+node scripts/verify-all.mjs --no-build --only=core,terminal,files,settings,batch,forward,web
+
+# 4) 查看自动发现的全部模块并运行快速模式（跳过 UI 与桌面打包）
+node scripts/verify-all.mjs --list
+node scripts/verify-all.mjs --quick --no-build --binary=/tmp/nebula-all
+
+# 5) 运行某个模块或单个 UI 脚本
+node scripts/verify-all.mjs --only=storage --no-build --binary=/tmp/nebula-all
+node scripts/verify-all.mjs --only=settings-ui --no-build --binary=/tmp/nebula-all
+
+# 6) 准备 Playwright Chromium（本地已有系统 chromium 时可跳过）
+./node_modules/.bin/playwright-core install chromium
+./node_modules/.bin/playwright-core install-deps chromium
+
+# 7) 准备 s3rver（verify-storage / dialogs-ui 需要）
+mkdir -p /tmp/nebula-s3rver-tool
+npm install --prefix /tmp/nebula-s3rver-tool --no-save s3rver@3.7.1
+
+# 8) Docker 与 systemd 静态检查
+docker build -t nebula-console:test .
+docker compose config
+systemd-analyze verify deploy/systemd/nebula.service
+</code></pre>
+<p><code>verify-all.mjs</code> 常用参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--list</code></td>
+<td>列出自动发现的模块（key / 类别 / 模式 / 端口 / 超时），不执行</td>
+</tr>
+<tr>
+<td><code>--only=core,web</code> / <code>--only=ui</code></td>
+<td>只运行指定模块或类别（<code>backend</code> / <code>ui</code> / <code>desktop</code>）</td>
+</tr>
+<tr>
+<td><code>--skip=desktop,storage</code></td>
+<td>跳过指定模块或类别</td>
+</tr>
+<tr>
+<td><code>--quick</code></td>
+<td>跳过 <code>ui</code> 与 <code>desktop</code> 类模块</td>
+</tr>
+<tr>
+<td><code>--no-build</code></td>
+<td>不执行 <code>npm run build:web</code> / <code>go build</code>，复用已有 <code>/tmp/nebula-all</code> 与 <code>dist/web</code></td>
+</tr>
+<tr>
+<td><code>--binary=/path/to/nebula</code></td>
+<td>指定共享二进制路径</td>
+</tr>
+<tr>
+<td><code>--timeout=600</code></td>
+<td>覆盖单模块超时秒数</td>
+</tr>
+<tr>
+<td><code>--quiet</code></td>
+<td>仅输出汇总（不逐行回显子脚本日志）</td>
+</tr>
+<tr>
+<td><code>--keep-data</code></td>
+<td>保留临时 DATA_DIR 排查</td>
+</tr>
+</tbody>
+</table>
+<p>报告：<code>/tmp/nebula-verify-all-report.json</code>（及副本 <code>/tmp/nebula-verify-all-latest.json</code>），包含每个模块的 <code>status</code>（PASS/FAIL/SKIP）、<code>passCount</code>、<code>failCount</code>、<code>exitCode</code>、<code>durationMs</code> 与总耗时。</p>
+<hr />
+<h2 id="4">4. 新增验证脚本的约定<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p><code>scripts/verify-all.mjs</code> 会自动发现 <code>scripts/verify-*.mjs</code>（排除自身），无需修改 <code>verify-all.mjs</code>：</p>
+<ul>
+<li>文件名 <code>verify-&lt;key&gt;.mjs</code> → 模块 key 为 <code>&lt;key&gt;</code>（如 <code>verify-auth.mjs</code> → <code>auth</code>）。</li>
+<li>文件名以 <code>-ui.mjs</code> 结尾（或 <code>ui-verify.mjs</code>）自动归为 <code>ui</code> 类，<code>--quick</code> 时跳过；<code>verify-desktop.mjs</code> 为 <code>desktop</code> 类。</li>
+<li>默认按 <code>self</code> 模式运行（脚本自行构建/启动/停止服务，使用独立端口与临时 <code>DATA_DIR</code>）；若脚本只读取 <code>process.env.BASE_URL</code> 且不 <code>spawn</code> 子进程，会自动按 <code>server</code> 模式由 verify-all 在端口 <code>31xx</code> 启动共享服务并提供 <code>BASE_URL</code> / <code>--base-url</code>。如需固定端口或超时，在 <code>verify-all.mjs</code> 顶部 <code>KNOWN</code> 表登记。</li>
+<li>启动的服务应支持 <code>NEBULA_AUTH_DISABLED=1</code>（合并 W1 后）；鉴权专属脚本自行删除该环境变量。</li>
+<li>退出码 0 记为 PASS，非 0 记为 FAIL；脚本未找到 Chromium 并以退出码 2 退出且输出「Chromium/浏览器」相关提示时记为 SKIP。</li>
+<li>新脚本应保证：清理自身进程与临时目录；使用与其他脚本不冲突的端口（避免 3185–3199、3317–3326、4568 等已占用端口）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

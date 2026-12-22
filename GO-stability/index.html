@@ -1,0 +1,1815 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-stability/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>W3 — 稳定性与可观测性（SQLite 自动备份/恢复、结构化日志、/metrics、SSH 连接池、优雅停机） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#w3-sqlite-metricsssh" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              W3 — 稳定性与可观测性（SQLite 自动备份/恢复、结构化日志、/metrics、SSH 连接池、优雅停机）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-sqlite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. SQLite 自动备份与恢复
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. SQLite 自动备份与恢复">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 备份策略
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 恢复流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 结构化日志
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-metricsprometheus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 指标 /metrics（Prometheus 文本格式，零新依赖）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. SSH 连接复用（连接池）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. SSH 连接复用（连接池）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 接入范围与安全边界
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 优雅停机与健壮性
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 共享文件改动点（便于合并）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 环境变量总览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 单测 / 静态检查
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-node-scriptsverify-stabilitymjs-pass-17-fail-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 node scripts/verify-stability.mjs — PASS 17 / FAIL 0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-node-scriptsverify-stability-uimjs-pass-6-fail-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 node scripts/verify-stability-ui.mjs — PASS 6 / FAIL 0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 已知限制与后续
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="w3-sqlite-metricsssh">W3 — 稳定性与可观测性（SQLite 自动备份/恢复、结构化日志、/metrics、SSH 连接池、优雅停机）<a class="headerlink" href="#w3-sqlite-metricsssh" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>分支：<code>ubuntu/w3-stability</code>（基线 <code>d5c2949</code>）。本文件记录设计、环境变量、指标清单、
+共享文件改动点、验证结果与截图，便于合并回主分支并统一回归。</p>
+<p>基线说明：本 worktree 基线已包含 <code>internal/nginx/**</code>、<code>components/panels/nginx/**</code>、
+<code>components/context/**</code>、<code>internal/api/tmux.go</code>，但<strong>不包含</strong> <code>internal/plugins/**</code>
+（插件系统在主 worktree 开发中）。为便于本地编译验证，本 worktree 临时复制了主
+worktree 的 <code>internal/plugins/**</code> 与 <code>examples/</code> 作为<strong>未跟踪文件</strong>（不提交）；合并后
+插件系统与本改动通过 <code>Shutdown()</code> 预留的 <code>s.plugins.StopAll()</code> 挂接点衔接。</p>
+</blockquote>
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>新增（独立文件，基本无冲突）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/obs/logger.go</code></td>
+<td>零依赖 <code>log/slog</code> 日志 + <code>RotatingWriter</code> 按大小轮转文件 + tail 读取</td>
+</tr>
+<tr>
+<td><code>internal/obs/metrics.go</code></td>
+<td>线程安全计数器/直方图/gauge 与 Prometheus 文本渲染</td>
+</tr>
+<tr>
+<td><code>internal/obs/http.go</code></td>
+<td>HTTP 日志/指标中间件（<code>X-Request-Id</code>）与 <code>/metrics</code> handler</td>
+</tr>
+<tr>
+<td><code>internal/obs/logger_test.go</code>、<code>internal/obs/metrics_test.go</code></td>
+<td>单测：轮转、tail、level 过滤、指标计数/格式、中间件、token</td>
+</tr>
+<tr>
+<td><code>internal/store/backup.go</code></td>
+<td><code>VACUUM INTO</code> 备份、保留策略、恢复（校验/快照/原子替换/回滚）、启动/定时调度器</td>
+</tr>
+<tr>
+<td><code>internal/store/backup_test.go</code></td>
+<td>单测：备份/meta/保留/恢复往返/非法备份不改库/删除/调度器</td>
+</tr>
+<tr>
+<td><code>internal/sshpkg/pool.go</code></td>
+<td>按 hostId 的 SSH 连接池（idle 超时、maxIdle、健康探测、Stats、CloseAll）</td>
+</tr>
+<tr>
+<td><code>internal/sshpkg/pool_test.go</code></td>
+<td>单测：用进程内 mock SSH server 验证复用/并发/断线重拨/evict/maxIdle/CloseAll</td>
+</tr>
+<tr>
+<td><code>internal/api/obs.go</code></td>
+<td><code>/api/system/*</code>（backups/restore/info/logs）与 <code>/metrics</code> 路由注册</td>
+</tr>
+<tr>
+<td><code>internal/api/obs_helpers.go</code></td>
+<td>小工具（JSON、tmux/版本缓存清理）</td>
+</tr>
+<tr>
+<td><code>internal/api/health.go</code></td>
+<td>启动 DB 完整性检查（<code>NEBULA_AUTO_RESTORE=1</code> 自动恢复）、<code>StartupChecks()</code></td>
+</tr>
+<tr>
+<td><code>components/system/BackupPanel.tsx</code></td>
+<td>仪表盘「数据备份」卡片 + 恢复/删除确认框 + 系统信息/日志对话框</td>
+</tr>
+<tr>
+<td><code>scripts/verify-stability.mjs</code></td>
+<td>稳定性后端端到端真实验收（17 项）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-stability-ui.mjs</code></td>
+<td>数据备份/系统信息 UI Playwright 验收（6 项 + 4 张截图）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/stability/*.png</code></td>
+<td>UI 截图与 <code>report.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>共享文件最小改动（合并时请留意，详见 §6）：</p>
+<ul>
+<li><code>cmd/nebula/main.go</code></li>
+<li><code>internal/api/server.go</code></li>
+<li><code>internal/api/stub_misc.go</code></li>
+<li><code>internal/api/dashboard.go</code>、<code>internal/api/files.go</code>、<code>internal/api/install.go</code>、<code>internal/api/tmux.go</code></li>
+<li><code>internal/installer/platform.go</code>、<code>internal/nginx/handler.go</code>、<code>internal/sshpkg/ssh.go</code></li>
+<li><code>internal/store/store.go</code>、<code>components/panels/dashboard/Dashboard.tsx</code></li>
+<li><code>scripts/verify-core.mjs</code></li>
+</ul>
+<h2 id="2-sqlite">2. SQLite 自动备份与恢复<a class="headerlink" href="#2-sqlite" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 备份策略<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<ul>
+<li>目录：<code>DATA_DIR/backups/</code>，文件名 <code>nebula-&lt;YYYYMMDD-HHMMSS&gt;.db</code>（同秒再次备份自动追加 <code>-2</code>、<code>-3</code>）。</li>
+<li>生成方式：先 <code>PRAGMA wal_checkpoint(TRUNCATE)</code>，再 <code>VACUUM INTO '&lt;path&gt;'</code>，得到自包含一致性快照。</li>
+<li>启动时：若从未备份（<code>meta.db.lastBackupAt</code> 为空且目录无备份）或距上次备份超过
+  <code>BACKUP_INTERVAL_HOURS</code>（默认 24h），立即备份一次。</li>
+<li>定时：后台 goroutine 每 <code>BACKUP_INTERVAL_MINUTES</code>（默认 60）检查一次；设为 <code>0</code> 关闭启动与定时备份
+  （手动备份 API 仍可用）。</li>
+<li>保留：仅对自动备份 <code>nebula-*.db</code> 应用 <code>BACKUP_KEEP</code>（默认 7），超出删除最旧；
+  <code>pre-restore-*.db</code> 手动/恢复前快照不自动清理。</li>
+<li>元数据：<code>meta.db.lastBackupAt</code>（RFC3339 UTC）与 <code>meta.db.backupCount</code>（累计成功次数）。</li>
+<li>失败只记 <code>obs</code> 日志，不影响服务运行。</li>
+</ul>
+<h3 id="22">2.2 恢复流程<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p><code>POST /api/system/restore</code> <code>{ "backup": "&lt;name&gt;", "confirm": true }</code></p>
+<ol>
+<li>校验 <code>confirm: true</code>，否则 <code>400</code>「恢复操作会覆盖当前数据库，请传入 confirm: true 确认」。</li>
+<li>校验备份名（仅 <code>[A-Za-z0-9][A-Za-z0-9._-]*\.db</code>，禁止路径分隔符/<code>..</code>）。</li>
+<li>校验备份位于 <code>DATA_DIR/backups/</code> 且是合法 SQLite：文件头 <code>SQLite format 3\0</code> +
+   只读 <code>PRAGMA integrity_check</code> 返回 <code>ok</code>；否则 <code>400</code>「备份文件不是合法的 SQLite 数据库，当前数据库未做任何修改」。
+   不存在返回 <code>404</code>。</li>
+<li>自动把当前库备份为 <code>pre-restore-&lt;ts&gt;.db</code>（同时 checkpoint WAL）。</li>
+<li>将备份复制到同目录临时文件 → 关闭 DB 连接 → 删除旧 <code>-wal</code>/<code>-shm</code> → <code>os.Rename</code> 原子替换
+   <code>nebula.db</code> → 重新打开 DB 并重建 schema/加密主密钥回调（<code>crypto.Reset</code> + <code>Configure</code>）→
+   清理内存缓存（tmux 状态缓存、安装器版本缓存）。</li>
+<li>失败处理：替换前任何失败都会删除临时文件并删除本次 <code>pre-restore</code> 快照，当前库保持不变；
+   重命名/重开失败时用 <code>pre-restore</code> 快照回滚并重开。成功后返回
+   <code>{ ok: true, restored, preRestoreBackup }</code>。</li>
+<li>审计类型 <code>system</code>：备份、恢复、删除均写审计（<code>meta.action</code> = <code>backup</code>/<code>restore</code>/<code>backup-delete</code>）。</li>
+</ol>
+<p>其它接口：</p>
+<ul>
+<li><code>GET /api/system/backups</code> → <code>{ backups: [{name, path, size, createdAt}], policy: {intervalHours, keep, checkMinutes, enabled}, lastBackupAt?, backupCount }</code></li>
+<li><code>POST /api/system/backups</code>（可带 <code>{note?}</code>）→ <code>201 { backup }</code></li>
+<li><code>POST /api/system/backups/{name}/delete</code>（也支持 <code>DELETE /api/system/backups/{name}</code>）→ <code>{ ok, deleted }</code></li>
+<li><code>GET /api/system/backups/{name}/download</code> → 流式下载（<code>application/octet-stream</code> + <code>Content-Disposition</code>）</li>
+<li><code>GET /api/system/info</code> → <code>{ version, goVersion, os, arch, pid, startedAt, uptimeSec, dataDir, dbPath, dbSizeBytes, walSizeBytes, counts:{hosts,snippets,sessions,auditEvents,forwards,storageConnections}, backup:{count,keep,intervalHours,lastBackupAt?} }</code></li>
+<li><code>GET /api/system/logs?lines=200&amp;level=</code> → <code>{ lines, files:[{name,size}], level, format }</code>（最多 500 行；level 为 debug/info/warn/error）</li>
+</ul>
+<p>启动 DB 健康检查：<code>PRAGMA integrity_check</code> 失败时记录 ERROR 日志并提示用 restore API；
+若设置 <code>NEBULA_AUTO_RESTORE=1</code>（或 <code>true</code>/<code>yes</code>），自动从最近一份通过校验的备份恢复。
+Shutdown 时执行 <code>PRAGMA wal_checkpoint(TRUNCATE)</code> 并 <code>db.Close()</code>。</p>
+<h2 id="3">3. 结构化日志<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>internal/obs/logger.go</code>：使用标准库 <code>log/slog</code>，全局 <code>obs.L()</code>；启动时 <code>obs.InitLogger(cfg.DataDir)</code>。</li>
+<li>输出：stdout（保留原启动 banner 文本）+ 文件 <code>DATA_DIR/logs/nebula.log</code>
+  （<code>io.MultiWriter</code>，线程安全 <code>RotatingWriter</code>）。</li>
+<li>轮转：单文件达到 <code>LOG_MAX_MB</code>（默认 20MB）时 <code>nebula.log → nebula.log.1 → ...</code>，
+  最多保留 <code>LOG_MAX_FILES</code>（默认 5，含当前文件）。旧文件按 <code>.1</code>…<code>.N</code> 编号，超出丢弃最旧。</li>
+<li>格式：<code>LOG_FORMAT=text</code>（默认，易读）或 <code>json</code>。</li>
+<li>级别：<code>LOG_LEVEL=debug|info|warn|error</code>（默认 <code>info</code>）。</li>
+<li><code>log.SetOutput</code> 被重定向到 slog，遗留 <code>log.Printf</code> 也会进入文件。</li>
+<li>HTTP 中间件（<code>obs.Middleware</code>，包裹在 <code>Server.Handler()</code> 最外层）：</li>
+<li>请求头 <code>X-Request-Id</code>：客户端提供则沿用，否则生成 8 位 hex 并写入响应头。</li>
+<li>记录字段：<code>requestId, method, path, status, durationMs, bytes, remoteIp</code>。</li>
+<li><code>LOG_HTTP=api</code>（默认）：仅记录 <code>/api/*</code>；<code>/api/health</code>、<code>/metrics</code>、静态资源默认不记
+    （debug 级别可记）；<code>LOG_HTTP=all</code> 记录全部；<code>LOG_HTTP=off</code> 关闭请求日志。</li>
+<li>慢请求（&gt; 1s）与 4xx 用 WARN 级别；5xx 用 ERROR 级别。</li>
+<li>指标采集：除 <code>/metrics</code> 自身外，所有请求都会计入 Prometheus 指标。</li>
+<li><code>GET /api/system/logs</code> 从当前活动日志文件尾部读取最近 N 行（≤500），支持按级别过滤。</li>
+</ul>
+<h2 id="4-metricsprometheus">4. 指标 <code>/metrics</code>（Prometheus 文本格式，零新依赖）<a class="headerlink" href="#4-metricsprometheus" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>GET /metrics</code>（同时暴露 <code>GET /api/metrics</code>），<code>Content-Type: text/plain; version=0.0.4; charset=utf-8</code>。</li>
+<li><code>METRICS_DISABLED=1</code> 关闭（返回 404）；<code>METRICS_TOKEN=&lt;token&gt;</code> 时要求 <code>Authorization: Bearer &lt;token&gt;</code>（否则 401）。</li>
+<li><code>/metrics</code> 位于 <code>/api/</code> 之外，W1 鉴权合并后仍可直接抓取；如需保护请设置 <code>METRICS_TOKEN</code>。</li>
+</ul>
+<p>指标清单（前缀 <code>nebula_</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>类型</th>
+<th>标签</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nebula_http_requests_total</code></td>
+<td>counter</td>
+<td><code>method, group, status</code></td>
+<td><code>group</code> 为路径第一段（<code>/api/&lt;group&gt;</code>；<code>/metrics</code>、<code>static</code>、<code>ws</code>）</td>
+</tr>
+<tr>
+<td><code>nebula_http_request_duration_seconds</code></td>
+<td>histogram</td>
+<td><code>le</code>（0.05/0.1/0.25/0.5/1/2.5/5/10/+Inf）</td>
+<td><code>_bucket</code>、<code>_sum</code>、<code>_count</code></td>
+</tr>
+<tr>
+<td><code>nebula_http_response_bytes_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>响应字节总数</td>
+</tr>
+<tr>
+<td><code>nebula_terminal_sessions_active</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>活动 WebSocket 终端会话数（wsHub）</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_open</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>连接池空闲连接数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_hits_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>命中复用次数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_misses_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>未命中（新建 Dial）次数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_created_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>池创建连接数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_closed_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>池关闭连接数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_pool_evicted_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td>健康探测失败/空闲超时被剔除数</td>
+</tr>
+<tr>
+<td><code>nebula_ssh_operations_total</code></td>
+<td>counter</td>
+<td><code>op</code></td>
+<td><code>dial, exec, sftp, shell, pool_reuse</code></td>
+</tr>
+<tr>
+<td><code>nebula_sftp_operations_total</code></td>
+<td>counter</td>
+<td><code>op</code></td>
+<td>如 <code>list</code></td>
+</tr>
+<tr>
+<td><code>nebula_forwards_running</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>运行中的端口转发规则数</td>
+</tr>
+<tr>
+<td><code>nebula_db_size_bytes</code></td>
+<td>gauge</td>
+<td>—</td>
+<td><code>nebula.db</code> 大小</td>
+</tr>
+<tr>
+<td><code>nebula_db_wal_size_bytes</code></td>
+<td>gauge</td>
+<td>—</td>
+<td><code>nebula.db-wal</code> 大小</td>
+</tr>
+<tr>
+<td><code>nebula_db_backups_count</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>磁盘备份数量</td>
+</tr>
+<tr>
+<td><code>nebula_db_last_backup_timestamp_seconds</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>最近备份 Unix 时间戳（有备份时输出）</td>
+</tr>
+<tr>
+<td><code>nebula_uptime_seconds</code>、<code>nebula_start_time_seconds</code></td>
+<td>gauge</td>
+<td>—</td>
+<td>运行时长/启动时间</td>
+</tr>
+<tr>
+<td><code>nebula_go_goroutines</code></td>
+<td>gauge</td>
+<td>—</td>
+<td><code>runtime.NumGoroutine()</code></td>
+</tr>
+<tr>
+<td><code>nebula_go_mem_alloc_bytes</code> / <code>nebula_go_mem_sys_bytes</code> / <code>nebula_go_mem_heap_inuse_bytes</code></td>
+<td>gauge</td>
+<td>—</td>
+<td><code>runtime.MemStats</code></td>
+</tr>
+<tr>
+<td><code>nebula_go_gc_cycles_total</code></td>
+<td>counter</td>
+<td>—</td>
+<td><code>MemStats.NumGC</code></td>
+</tr>
+</tbody>
+</table>
+<p>示例输出片段：</p>
+<pre><code># HELP nebula_http_requests_total Total HTTP requests handled.
+# TYPE nebula_http_requests_total counter
+nebula_http_requests_total{method=&quot;GET&quot;,group=&quot;hosts&quot;,status=&quot;200&quot;} 6
+nebula_http_request_duration_seconds_bucket{le=&quot;0.05&quot;} 12
+nebula_http_request_duration_seconds_bucket{le=&quot;+Inf&quot;} 14
+nebula_http_request_duration_seconds_sum 0.312
+nebula_http_request_duration_seconds_count 14
+nebula_terminal_sessions_active 0
+nebula_ssh_pool_open 1
+nebula_ssh_pool_hits_total 2
+nebula_db_size_bytes 126976
+nebula_uptime_seconds 42
+nebula_go_goroutines 31
+nebula_go_mem_alloc_bytes 4718592
+</code></pre>
+<p>说明：基线未含插件管理器，因此未输出 <code>nebula_plugins_running</code>；<code>obs.SetPluginRunningFunc</code>
+已预留，合并插件系统后可在 <code>initPlugins</code> 注入。</p>
+<h2 id="5-ssh">5. SSH 连接复用（连接池）<a class="headerlink" href="#5-ssh" title="Permanent link">&para;</a></h2>
+<p><code>internal/sshpkg/pool.go</code>：</p>
+<ul>
+<li><code>Pool.Get(rec, opts) (*Conn, release func(), error)</code>：按 <code>hostId</code> 取空闲连接 → 先用
+  <code>keepalive@nebula</code> 全局请求做健康探测（2s 超时）→ 通过则命中（<code>hits++</code>）并返回；失败则剔除
+  （<code>evicted++</code>）并重新 Dial 一次。无空闲连接时 Dial 新建（<code>misses++</code>、<code>created++</code>）。</li>
+<li><code>release()</code>：连接仍健康且未关闭则放回该 host 的空闲栈；池已关闭或空闲数达到
+  <code>maxIdle</code>（默认 16）时直接关闭（<code>closed++</code>）。同一连接借出期间不会同时借给第二个调用者；
+  <code>x/crypto/ssh</code> 的 <code>Client</code> 支持多 channel 并发，并发调用各自在同一连接上开新 session。</li>
+<li>后台 reaper 每 15s 清理空闲超过 <code>idleTimeout</code>（默认 60s）的连接。</li>
+<li><code>Pool.Stats()</code> 返回 <code>{open, hits, misses, created, closed, evicted}</code>；<code>Pool.CloseAll()</code> 关闭所有空闲
+  连接并停止 reaper；<code>DefaultPool()</code> / <code>CloseAllPools()</code> 为进程级默认池。</li>
+<li>观测：每次池操作同步更新 <code>obs</code> 中的 <code>nebula_ssh_pool_*</code> 指标。</li>
+</ul>
+<h3 id="51">5.1 接入范围与安全边界<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>是否走池</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/dashboard/host-stats</code>（<code>dashboard.go</code>）</td>
+<td>✅ <code>WithHostSSH</code></td>
+<td>高频短 exec</td>
+</tr>
+<tr>
+<td><code>GET|POST /api/install/check</code>、<code>GET /api/install/versions</code>（<code>install.go</code>）</td>
+<td>✅ <code>WithHostSSH</code> + <code>installer.CheckToolsOnConn</code></td>
+<td>并发工具检测作为共享连接上的多 session</td>
+</tr>
+<tr>
+<td><code>/api/tmux/session</code>、<code>/api/tmux/sessions</code>、<code>/api/tmux/kill</code>（<code>tmux.go</code>）</td>
+<td>✅ <code>WithHostSSH</code></td>
+<td>短 exec；会话列表刷新复用同一借出连接</td>
+</tr>
+<tr>
+<td><code>/api/plugins/nginx/api/*</code>（<code>internal/nginx/handler.go</code>）</td>
+<td>✅ <code>sshpkg.DefaultPool().Get</code></td>
+<td>每次请求借还；单测注入的 <code>Deps.Dial</code> 仍独立拨号</td>
+</tr>
+<tr>
+<td><code>GET /api/files/list</code>（<code>files.go</code>）</td>
+<td>✅ <code>WithHostSSH</code> + 临时 SFTP channel</td>
+<td>仅列目录；返回前关闭 SFTP channel</td>
+</tr>
+<tr>
+<td><code>/api/files/download|upload|zip</code>、<code>mkdir/rename/delete</code></td>
+<td>❌ 独立 Dial</td>
+<td>长流/大文件操作持有专用连接，避免长时间占用池连接</td>
+</tr>
+<tr>
+<td><code>POST /api/hosts/{id}/test</code>（<code>sshpkg.TestConnection</code>）</td>
+<td>❌ 独立 Dial</td>
+<td>连接测试必须验证真实新建连接</td>
+</tr>
+<tr>
+<td>终端 WebSocket（<code>ws_terminal.go</code>）、端口转发（<code>forward_manager.go</code>）、批量执行（<code>batch.go</code>）、安装执行（<code>install.go</code> run）、对象存储传输（<code>storage.go</code>）</td>
+<td>❌ 独立 Dial</td>
+<td>长连接/可取消/持有到任务结束</td>
+</tr>
+</tbody>
+</table>
+<p>安全边界：</p>
+<ul>
+<li>池连接可能已被远端空闲超时断开：<code>Get</code> 时先做健康探测，死连接直接剔除并重拨一次；若拨号后
+  首次 Exec 仍因传输中断失败，调用方按原有错误处理返回（不会无限重试）。</li>
+<li>借出的连接在 <code>release()</code> 前不共享给其他调用者；单连接上的并发操作依赖 SSH 多 channel。</li>
+<li>主机凭据变更或删除：池以 <code>hostId</code> 为键，凭据更新后旧连接仍指向同一远端账号；删除主机时不会
+  自动驱逐池连接（空闲 60s 后自然回收），与转发/终端行为一致。</li>
+<li>优雅停机 <code>Shutdown()</code> 调用 <code>sshpkg.CloseAllPools()</code>，借出中的连接在归还时关闭。</li>
+</ul>
+<h2 id="6">6. 优雅停机与健壮性<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p><code>main.go</code>：</p>
+<ul>
+<li>启动顺序：参数解析 → <code>config.Load</code> → <code>checkDataDirWritable</code>（中文错误提示：不可写/磁盘满）→
+  <code>obs.InitLogger</code> → <code>store.Open</code> → <code>api.New</code> → <code>srv.StartupChecks()</code>（DB 完整性检查 + 定时备份调度器）
+  → 启动 HTTP 服务并打印原格式 banner + <code>obs</code> 结构化日志（版本/数据目录/日志/监听地址）。</li>
+<li>信号处理：<code>SIGINT</code>/<code>SIGTERM</code> 触发 5s 超时的 <code>httpSrv.Shutdown</code> → <code>srv.Shutdown()</code> → <code>db.Close()</code>
+  → <code>obs.Close()</code>；收到二次信号立即强制退出（退出码 130）。</li>
+<li>监听失败退出码 1，同样执行清理。</li>
+</ul>
+<p><code>api.Server.Shutdown()</code>（<code>internal/api/stub_misc.go</code>）顺序：</p>
+<ol>
+<li><code>wsHub.closeAll()</code> 关闭终端会话</li>
+<li><code>fwd.stopAll()</code> 停止端口转发</li>
+<li>插件侧车停止（<code>s.plugins.StopAll()</code>，合并插件系统后启用；本基线此处为注释挂接点）</li>
+<li><code>storeS.eng.StopScheduler()</code> 停止对象存储定时任务</li>
+<li><code>sshpkg.CloseAllPools()</code> 关闭 SSH 池</li>
+<li><code>store.StopBackupScheduler()</code> 停止备份调度器</li>
+<li><code>s.DB.Checkpoint()</code> 执行 <code>PRAGMA wal_checkpoint(TRUNCATE)</code></li>
+<li>记录 <code>shutdown complete</code> 并 <code>obs.Close()</code> 刷新/关闭日志文件</li>
+<li><code>db.Close()</code> 由 <code>main</code> 执行</li>
+</ol>
+<h2 id="7">7. 共享文件改动点（便于合并）<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cmd/nebula/main.go</code></td>
+<td>重写 <code>main()</code>：<code>--version</code>、数据目录可写检查、<code>obs.InitLogger</code>、<code>srv.StartupChecks()</code>、5s 超时 + 二次信号强退、退出码 0、启动/关闭日志。（其他 worker 若改 main.go 请合并保留上述步骤）</td>
+</tr>
+<tr>
+<td><code>internal/api/server.go</code></td>
+<td><code>Server</code> 增加 <code>New</code> 中 <code>s.wireObs(s)</code>、<code>WithHostSSH(...)</code>、<code>Handler()</code> 外层包 <code>obs.Middleware(inner)</code>（W1/W2 改中间件链时请把安全头放内层、<code>obs.Middleware</code> 保持最外层以便记录最终状态码与 <code>X-Request-Id</code>）、<code>routes()</code> 首行 <code>s.registerObsRoutes(m)</code>。<strong>未</strong>引入 <code>internal/plugins</code> 引用（由主分支合并时保留 <code>initPlugins</code>/<code>s.plugins</code> 行）。</td>
+</tr>
+<tr>
+<td><code>internal/api/stub_misc.go</code></td>
+<td><code>Shutdown()</code> 重写为上述顺序；合并插件系统时在 fwd 之后加入 <code>if s.plugins != nil { s.plugins.StopAll() }</code>。</td>
+</tr>
+<tr>
+<td><code>internal/api/dashboard.go</code></td>
+<td><code>handleHostStats</code> 改用 <code>WithHostSSH</code>。</td>
+</tr>
+<tr>
+<td><code>internal/api/files.go</code></td>
+<td><code>handleFilesList</code> 改用 <code>WithHostSSH</code> + 临时 SFTP channel（独立 <code>filesDial</code> 保留给下载/上传/zip/mutate）。</td>
+</tr>
+<tr>
+<td><code>internal/api/install.go</code></td>
+<td><code>handleInstallVersions</code>、<code>handleInstallCheck</code> 改用 <code>WithHostSSH</code>（<code>CheckToolsForHost</code> 保留未删，新增 <code>CheckToolsOnConn</code>）。</td>
+</tr>
+<tr>
+<td><code>internal/api/tmux.go</code></td>
+<td>3 个 handler 改用 <code>WithHostSSH</code>，新增 <code>isTmuxConnErr</code>。</td>
+</tr>
+<tr>
+<td><code>internal/installer/platform.go</code></td>
+<td>末尾新增 <code>CheckToolsOnConn(conn, toolIDs)</code>。</td>
+</tr>
+<tr>
+<td><code>internal/nginx/handler.go</code></td>
+<td><code>openHost</code> 默认走 <code>sshpkg.DefaultPool().Get</code>（注入 <code>Deps.Dial</code> 时仍独立拨号）。</td>
+</tr>
+<tr>
+<td><code>internal/sshpkg/ssh.go</code></td>
+<td><code>Dial/Exec/SFTP/Shell</code> 增加 <code>obs.IncSSHOp(...)</code> 计数。</td>
+</tr>
+<tr>
+<td><code>internal/store/store.go</code></td>
+<td><code>Store</code> 增加 <code>DataDir</code> 字段与 <code>backupMu</code>，<code>Open</code> 填入 <code>DataDir</code>。</td>
+</tr>
+<tr>
+<td><code>components/panels/dashboard/Dashboard.tsx</code></td>
+<td>导入 <code>SystemBackupCard</code> 并在 <code>&lt;footer&gt;</code> 前挂载 <code>&lt;SystemBackupCard /&gt;</code>（2 处小改动）。</td>
+</tr>
+<tr>
+<td><code>scripts/verify-core.mjs</code></td>
+<td>数据目录断言允许 <code>logs/</code>、<code>backups/</code> 子目录（仍不允许 JSON 文件、仍扫描明文凭据）。</td>
+</tr>
+<tr>
+<td><code>components/system/BackupPanel.tsx</code>（新）</td>
+<td><code>data-testid</code>：<code>system-backup-card</code>、<code>btn-backup-now</code>、<code>backup-row-&lt;name&gt;</code>、<code>btn-backup-restore-&lt;name&gt;</code>、<code>btn-backup-delete-&lt;name&gt;</code>、<code>btn-backup-download-&lt;name&gt;</code>、<code>backup-restore-dialog</code>、<code>btn-backup-restore-confirm</code>、<code>backup-delete-dialog</code>、<code>btn-backup-delete-confirm</code>、<code>btn-system-info</code>、<code>system-info-dialog</code>、<code>system-logs-content</code>、<code>btn-system-info-close</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8">8. 环境变量总览<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BACKUP_INTERVAL_HOURS</code></td>
+<td><code>24</code></td>
+<td>距上次备份超过该小时数则备份</td>
+</tr>
+<tr>
+<td><code>BACKUP_INTERVAL_MINUTES</code></td>
+<td><code>60</code></td>
+<td>定时检查间隔分钟；<code>0</code> 关闭启动/定时自动备份</td>
+</tr>
+<tr>
+<td><code>BACKUP_KEEP</code></td>
+<td><code>7</code></td>
+<td>自动备份保留份数</td>
+</tr>
+<tr>
+<td><code>NEBULA_AUTO_RESTORE</code></td>
+<td>空</td>
+<td><code>1</code> 时 DB 完整性检查失败自动恢复最近有效备份</td>
+</tr>
+<tr>
+<td><code>LOG_FORMAT</code></td>
+<td><code>text</code></td>
+<td><code>text</code> 或 <code>json</code></td>
+</tr>
+<tr>
+<td><code>LOG_LEVEL</code></td>
+<td><code>info</code></td>
+<td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></td>
+</tr>
+<tr>
+<td><code>LOG_MAX_MB</code></td>
+<td><code>20</code></td>
+<td>单个日志文件上限（MB）</td>
+</tr>
+<tr>
+<td><code>LOG_MAX_FILES</code></td>
+<td><code>5</code></td>
+<td>保留日志文件数（含当前）</td>
+</tr>
+<tr>
+<td><code>LOG_HTTP</code></td>
+<td><code>api</code></td>
+<td><code>off</code> / <code>all</code> / <code>api</code></td>
+</tr>
+<tr>
+<td><code>METRICS_DISABLED</code></td>
+<td>空</td>
+<td><code>1</code> 关闭 <code>/metrics</code></td>
+</tr>
+<tr>
+<td><code>METRICS_TOKEN</code></td>
+<td>空</td>
+<td>设置后要求 <code>Authorization: Bearer &lt;token&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9">9. 验证结果<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p>环境：Linux 5.15，Go 1.27.5，Node v24.24.0，本机 sshd（ubuntu + <code>~/.ssh/id_ed25519</code>）。</p>
+<h3 id="91">9.1 单测 / 静态检查<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go test ./internal/obs/</code></td>
+<td>PASS（日志轮转、tail/level 过滤、JSON 格式、指标计数/输出、中间件 requestId、metrics token/disabled）</td>
+</tr>
+<tr>
+<td><code>go test ./internal/store/</code></td>
+<td>PASS（含 <code>backup_test.go</code>：<code>VACUUM INTO</code>、meta、保留策略、恢复往返、非法备份不改库、删除、调度器、LatestValidBackup）</td>
+</tr>
+<tr>
+<td><code>go test ./internal/sshpkg/</code></td>
+<td>PASS（含 <code>pool_test.go</code>：复用、并发共享连接、断线检测重拨、idle evict、maxIdle、CloseAll、dial 错误、默认池）</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>PASS（<code>internal/plugins</code> 需未跟踪的 <code>examples/</code>，来自主 worktree 副本；合并后由主分支提供）</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-node-scriptsverify-stabilitymjs-pass-17-fail-0">9.2 <code>node scripts/verify-stability.mjs</code> — PASS 17 / FAIL 0<a class="headerlink" href="#92-node-scriptsverify-stabilitymjs-pass-17-fail-0" title="Permanent link">&para;</a></h3>
+<ol>
+<li>启动日志 <code>DATA_DIR/logs/nebula.log</code> 存在且含 <code>starting NEBULA Console</code> / <code>server listening</code>；启动自动备份创建（<code>nebula-&lt;ts&gt;.db</code>，大小 &gt;0）</li>
+<li>创建 127.0.0.1 主机 + 2 条快捷命令</li>
+<li><code>POST /api/system/backups</code> → 201，列表/文件/大小/<code>policy</code>（<code>intervalHours:24, keep:2</code>）/<code>lastBackupAt</code>；<code>GET .../download</code> 返回完整 SQLite 字节</li>
+<li><code>GET /api/system/info</code> 字段齐全，<code>counts.hosts=1, snippets=2, auditEvents&gt;0</code>，<code>dbSizeBytes&gt;0</code></li>
+<li>再备份 2 次，<code>BACKUP_KEEP=2</code> 下旧备份（启动备份与首次手动备份）被清理</li>
+<li>删除一条 snippet → 未带 confirm 返回 400 中文提示；不存在备份 404；伪造非法 SQLite 400 中文错误且当前库无损；路径穿越 400</li>
+<li><code>POST /api/system/restore {backup, confirm:true}</code> → 200，<code>pre-restore-*.db</code> 生成，数据恢复（2 条 snippet + 主机），主机凭据仍可解密，审计含 <code>system</code> 恢复事件</li>
+<li><code>GET /metrics</code> 文本格式/Content-Type 正确，含 <code>nebula_http_requests_total</code>、<code>nebula_http_request_duration_seconds_bucket</code>、<code>nebula_db_size_bytes</code>、<code>nebula_uptime_seconds</code>、<code>nebula_go_goroutines</code>、<code>nebula_go_mem_alloc_bytes</code>、<code>nebula_terminal_sessions_active</code>、<code>nebula_ssh_pool_*</code>；3 次 <code>/api/hosts</code> 后 <code>hosts</code> 计数 3 → 6</li>
+<li><code>GET /api/system/logs?lines=500</code> 返回日志，含 HTTP 访问日志与 <code>requestId=</code> 及 <code>/api/hosts</code> 记录；<code>level=warn</code> 仅返回 WARN 行；<code>lines=9999</code> 上限 500；<code>files</code> 列出 <code>nebula.log</code></li>
+<li>连续 3 次 <code>POST /api/dashboard/host-stats</code> 均 <code>ok:true</code>，<code>nebula_ssh_pool_hits_total</code> 0 → 2，<code>nebula_ssh_operations_total{op="exec"}</code> 存在</li>
+<li><code>GET /api/install/check?hostId=...&amp;toolIds=tmux</code> 200（走池）</li>
+<li><code>GET /api/files/list?hostId=...&amp;path=/tmp</code> 200（走池，entries=1252）</li>
+<li>响应头 <code>X-Request-Id</code>：自动生成 8hex；客户端提供 <code>abcd1234</code> 原样返回</li>
+<li><code>POST /api/system/backups/{name}/delete</code> 删除 <code>pre-restore-*</code>，重复删除 404，非法名 400，审计含删除记录</li>
+<li>SIGTERM：退出码 0，<code>nebula.db-wal</code> 不存在或为 0 字节（已 checkpoint），日志含 <code>shutdown signal received</code> / <code>shutdown started</code> / <code>shutdown complete</code>，进程无残留</li>
+<li>重启（<code>BACKUP_INTERVAL_MINUTES=0</code>）：2 条 snippet + 1 台主机仍在，<code>/api/system/info</code> 正常</li>
+<li>二次 SIGTERM 退出码 0，无孤儿进程</li>
+</ol>
+<h3 id="93-node-scriptsverify-stability-uimjs-pass-6-fail-0">9.3 <code>node scripts/verify-stability-ui.mjs</code> — PASS 6 / FAIL 0<a class="headerlink" href="#93-node-scriptsverify-stability-uimjs-pass-6-fail-0" title="Permanent link">&para;</a></h3>
+<ul>
+<li>仪表盘底部显示「数据备份」卡片（策略 <code>每 24 小时 · 保留 5 份</code>、最近备份时间、立即备份按钮）</li>
+<li>点击「立即备份」→ toast「数据库备份已完成」+ 列表新增一行（含下载/恢复/删除按钮）→ <code>01-backup-card.png</code></li>
+<li>恢复确认对话框（高度 317px ≤ 720px 上限，显示备份名/大小/pre-restore 提示）→ <code>02-restore-dialog.png</code> → 取消</li>
+<li>系统信息对话框（版本/运行时长/PID/Go 版本/平台/数据库大小/计数/数据目录/日志 17 行，高度在上限内）→ <code>03-system-info.png</code> → 关闭</li>
+<li>窄屏 390×844：无横向溢出（overflow=0），卡片宽 334px，立即备份按钮可见 → <code>04-mobile.png</code></li>
+<li>console error 0 / pageerror 0 / 失败请求 0</li>
+</ul>
+<p>截图已逐一查看：卡片与现有仪表盘玻璃拟态风格一致；恢复对话框头部图标为中性边框（避免与 <code>icon-tile</code> 背景叠加）；
+移动端卡片/按钮换行正常。</p>
+<h3 id="94">9.4 回归<a class="headerlink" href="#94" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node scripts/verify-core.mjs</code>（<code>PORT=3195</code>）</td>
+<td>PASS 28 / 28</td>
+<td>默认端口 3191 当时被另一并行 worker 的残留进程占用，改用空闲端口验证；<code>scripts/verify-core.mjs</code> 已放宽数据目录断言允许 <code>logs/</code>、<code>backups/</code> 子目录</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-web.mjs --base-url=http://127.0.0.1:3197</code></td>
+<td>PASS 22 / 22</td>
+<td>临时启动本分支构建</td>
+</tr>
+<tr>
+<td><code>DIALOGS_UI_PORT=3325 DIALOGS_UI_S3_PORT=4571 node scripts/verify-dialogs-ui.mjs</code></td>
+<td>PASS 15 / 15</td>
+<td>因 3320 默认端口可能被占用而换端口</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-nginx.mjs</code> / <code>verify-nginx-ui.mjs</code></td>
+<td>未运行</td>
+<td>二者依赖 <code>internal/plugins/**</code>（基线缺失），合并插件系统后由协调者统一回归；<code>internal/nginx</code> Go 单测 PASS（含注入 Dial 路径）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10">10. 已知限制与后续<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<ul>
+<li>连接池未对“主机凭据更新”主动驱逐旧连接，空闲连接 60s 内自然回收；如需立即生效可在
+  <code>handleUpdateHost</code>/<code>handleDeleteHost</code> 后调用按 hostId 的驱逐（当前 <code>Pool</code> 未暴露该接口）。</li>
+<li><code>nebula_plugins_running</code> 等插件相关指标待插件系统合并后注入。</li>
+<li><code>GET /metrics</code> 默认无鉴权（位于 <code>/api/</code> 外以兼容 W1 鉴权），生产可通过 <code>METRICS_TOKEN</code> 或反向代理限制。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

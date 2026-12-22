@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-12-21T14:57:07.495Z",
+  "baseUrl": "http://127.0.0.1:3323",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "screenshots": 11,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "打开终端并输出彩色文本",
+      "status": "passed",
+      "detail": "终端已连接并输出彩色文本"
+    },
+    {
+      "name": "默认状态：三段全部展开，既有 testid 元素可见",
+      "status": "passed",
+      "detail": "标签栏 48px · 头部栏 61px · 状态栏 40px · 终端 133×24 (高 551px)"
+    },
+    {
+      "name": "折叠标签栏：标签行隐藏为紧凑胶囊 + 计数徽标，终端变高/行数增加，可下拉切换标签",
+      "status": "passed",
+      "detail": "标签栏 48px → 32px · 终端高 551 → 571px · 133×24 → 133×25"
+    },
+    {
+      "name": "折叠头部栏：仅保留终端右上角状态点 + 展开把手 + 更多操作菜单",
+      "status": "passed",
+      "detail": "头部栏 61px → 0px · 终端高 571 → 644px · 状态点 connected"
+    },
+    {
+      "name": "悬浮把手展开头部栏：进入紧凑单行模式（高度约 40px，图标按钮可点）",
+      "status": "passed",
+      "detail": "紧凑头部栏 40px（完整 61px），图标按钮齐全"
+    },
+    {
+      "name": "折叠底部状态栏：收缩为细条，心跳计数仍可见、testid 保留",
+      "status": "passed",
+      "detail": "状态栏 40px → 24px · 终端高 644 → 660px"
+    },
+    {
+      "name": "三段全部折叠：终端几乎占满主区域，行列数随之增大",
+      "status": "passed",
+      "detail": "终端高 551 → 660px（+109px）· 133×24 → 133×29"
+    },
+    {
+      "name": "折叠左侧主机侧栏为窄条（保留展开按钮与在线计数）",
+      "status": "passed",
+      "detail": "侧栏 300px → 窄条 · 终端宽度 1108 → 1360px"
+    },
+    {
+      "name": "专注模式：隐藏 TopBar/侧栏/标签栏/头部/状态栏，仅终端 + 悬浮退出按钮",
+      "status": "passed",
+      "detail": "专注模式终端高 870/900px · 174×38；退出后恢复窄条侧栏与三段折叠"
+    },
+    {
+      "name": "快捷键 Ctrl+Shift+Enter 进出专注模式（再次按键恢复，不抢终端 Esc）",
+      "status": "passed",
+      "detail": "Ctrl+Shift+Enter 进入 / 退出正常"
+    },
+    {
+      "name": "恢复侧栏与标签栏（保留：标签折叠、头部折叠、状态栏折叠）",
+      "status": "passed",
+      "detail": "侧栏已展开，三段折叠状态保留"
+    },
+    {
+      "name": "清 localStorage 后刷新：折叠状态从服务器恢复并生效",
+      "status": "passed",
+      "detail": "tabBarCollapsed=true headerMode=hidden statusBarCollapsed=true（服务器读回）"
+    },
+    {
+      "name": "设置面板「界面布局」：显示当前折叠状态，紧凑预设与恢复默认均实时生效并持久化",
+      "status": "passed",
+      "detail": "紧凑预设（标签折叠/头部紧凑/状态栏折叠）→ 恢复默认（全部展开）并保存"
+    },
+    {
+      "name": "窄屏 390×844：展开与折叠均无横向溢出、终端自适应",
+      "status": "passed",
+      "detail": "展开终端 364×429px → 折叠 364×612px，无横向溢出"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-expanded.png",
+    "02-tabbar-collapsed.png",
+    "03-header-collapsed.png",
+    "04-statusbar-collapsed.png",
+    "05-all-collapsed.png",
+    "05a-sidebar-collapsed.png",
+    "06-focus-mode.png",
+    "07-after-reload.png",
+    "08-settings-layout.png",
+    "09-mobile-expanded.png",
+    "10-mobile-collapsed.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

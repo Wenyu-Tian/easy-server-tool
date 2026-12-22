@@ -1,0 +1,1288 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-frontend/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Go 后端前端改造说明 — Vite 静态 SPA - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-vite-spa" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Go 后端前端改造说明 — Vite 静态 SPA
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 构建方式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-npm-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. npm scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 开发模式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 目录变化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后端尚未就绪的 API（记录，不判前端失败）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 遗留
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-vite-spa">Go 后端前端改造说明 — Vite 静态 SPA<a class="headerlink" href="#go-vite-spa" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>本文档记录前端从 Next.js App Router 迁移为 <strong>Vite + React 19 + TypeScript 单页静态应用</strong> 的结果，
+产物输出到 <code>dist/web/</code>，并由 <code>scripts/sync-webui.mjs</code> 同步到 <code>cmd/nebula/webui_dist/</code>，
+通过 <code>//go:embed all:webui_dist</code> 打进 Go 单二进制。</p>
+</blockquote>
+<h2 id="1">1. 构建方式<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash"># 1) 安装依赖（npmmirror 镜像）
+npm install
+
+# 2) 类型检查（0 错误）
+npx tsc --noEmit        # 或 npm run typecheck
+
+# 3) 构建前端并同步到 cmd/nebula/webui_dist/
+npm run build:web       # = vite build &amp;&amp; node scripts/sync-webui.mjs
+#   -&gt; dist/web/index.html + dist/web/assets/* + dist/web/icon.svg
+#   -&gt; cmd/nebula/webui_dist/{index.html,icon.svg,assets/*}（旧产物清空，保留 placeholder.txt）
+
+# 4) 构建 Go 单二进制（前端产物已嵌入）
+go build -o /tmp/nebula-w ./cmd/nebula
+/tmp/nebula-w -port 3193 -data-dir /tmp/nebula-w-data
+</code></pre>
+<blockquote>
+<p>⚠️ <code>dist/</code> 与 <code>cmd/nebula/webui_dist/{index.html,icon.svg,assets/}</code> 均被 <code>.gitignore</code> 忽略（由构建脚本生成）。
+仓库只保留 <code>cmd/nebula/webui_dist/placeholder.txt</code>，使未构建前端时 <code>go:embed all:webui_dist</code> 仍可编译。
+<strong>发布二进制前请先执行 <code>npm run build:web</code> 再 <code>go build</code>。</strong></p>
+</blockquote>
+<h2 id="2-npm-scripts">2. npm scripts<a class="headerlink" href="#2-npm-scripts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev</code> / <code>dev:web</code></td>
+<td><code>vite</code></td>
+<td>开发服务器，默认端口 5173，代理 <code>/api</code> → <code>http://127.0.0.1:3000</code>、<code>/ws</code>（<code>ws: true</code>）→ <code>http://127.0.0.1:3000</code></td>
+</tr>
+<tr>
+<td><code>build</code> / <code>build:web</code></td>
+<td><code>vite build &amp;&amp; node scripts/sync-webui.mjs</code></td>
+<td>生产构建 + 同步到 <code>cmd/nebula/webui_dist/</code></td>
+</tr>
+<tr>
+<td><code>build:web:only</code></td>
+<td><code>vite build</code></td>
+<td>仅构建到 <code>dist/web/</code></td>
+</tr>
+<tr>
+<td><code>build:web:sync</code></td>
+<td><code>node scripts/sync-webui.mjs</code></td>
+<td>仅同步 <code>dist/web/*</code> → <code>cmd/nebula/webui_dist/</code></td>
+</tr>
+<tr>
+<td><code>preview:web</code></td>
+<td><code>vite preview</code></td>
+<td>预览 <code>dist/web</code></td>
+</tr>
+<tr>
+<td><code>typecheck</code></td>
+<td><code>tsc --noEmit</code></td>
+<td>TypeScript 严格模式检查</td>
+</tr>
+<tr>
+<td><code>verify:web</code></td>
+<td><code>node scripts/verify-web.mjs</code></td>
+<td>Playwright 联调校验（需先启动 Go 服务，见下）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 开发模式<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash"># 终端 1：启动 Go 后端（默认 127.0.0.1:3000）
+go run ./cmd/nebula -port 3000 -data-dir ./data
+
+# 终端 2：启动 Vite 开发服务器（http://localhost:5173）
+npm run dev
+</code></pre>
+<p>Vite 开发服务器把 <code>/api/*</code> 与 <code>/ws/*</code>（WebSocket，<code>ws: true</code>）代理到 <code>http://127.0.0.1:3000</code>；
+浏览器端始终使用同源路径（<code>components/terminal/sessionClient.ts</code> 用 <code>window.location.host</code> + <code>/ws/terminal</code>），
+因此在 dev 模式下终端 WebSocket 也会经 Vite 代理到 Go 后端。
+生产模式下 Go 直接提供 <code>dist/web</code> 或嵌入的 <code>webui_dist</code>，并对未知路径做 SPA fallback 到 <code>index.html</code>。</p>
+<h2 id="4">4. 目录变化<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>旧（Next.js）</th>
+<th>新（Vite SPA）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/layout.tsx</code>、<code>app/page.tsx</code></td>
+<td>删除；新增 <code>index.html</code> + <code>src/main.tsx</code> + <code>src/App.tsx</code></td>
+<td><code>index.html</code> 含 <code>lang="zh-CN" class="dark"</code>、title、meta description/theme-color/viewport、favicon</td>
+</tr>
+<tr>
+<td><code>app/globals.css</code></td>
+<td><code>src/styles/globals.css</code></td>
+<td>Tailwind v4 <code>@import "tailwindcss"; @import "tw-animate-css";</code> 保持；<code>@theme</code>/自定义 utilities 原样保留</td>
+</tr>
+<tr>
+<td><code>app/icon.svg</code></td>
+<td><code>public/icon.svg</code></td>
+<td>Vite public 资源，构建时复制到 <code>dist/web/icon.svg</code></td>
+</tr>
+<tr>
+<td><code>next.config.ts</code>、<code>next-env.d.ts</code>、<code>postcss.config.mjs</code>、<code>eslint.config.mjs</code></td>
+<td>删除；新增 <code>vite.config.ts</code></td>
+<td>Tailwind v4 使用 <code>@tailwindcss/vite</code> 插件（不再需要 PostCSS）</td>
+</tr>
+<tr>
+<td><code>geist</code>（<code>geist/font/sans</code>、<code>geist/font/mono</code>，Next 专用）</td>
+<td><code>@fontsource-variable/geist</code>、<code>@fontsource-variable/geist-mono</code></td>
+<td>在 <code>src/main.tsx</code> 引入 <code>index.css</code>；<code>globals.css</code> 中 <code>--font-sans</code> 使用 <code>"Geist Variable"</code>，<code>--font-mono</code> 使用 <code>"JetBrains Mono Variable", "Geist Mono Variable"</code></td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code> 的 <code>next/dynamic</code></td>
+<td><code>React.lazy</code> + <code>React.Suspense</code>（本地 <code>lazyPanel()</code> 辅助函数）</td>
+<td>9 个懒加载面板 + 命令面板保留原有加载态 <code>&lt;PanelLoading label=.../&gt;</code> 与缺失时 <code>&lt;PanelUnavailable&gt;</code> 容错（<code>import(...).then(...).catch(...)</code> → <code>{ default: MissingPanel }</code>）</td>
+</tr>
+<tr>
+<td><code>lib/**</code>（<code>0b0b460</code> 中随 Node 服务端一起被删除）</td>
+<td>恢复 10 个纯前端模块</td>
+<td><code>lib/api.ts</code>、<code>lib/utils.ts</code>、<code>lib/types.ts</code>、<code>lib/audit-shared.ts</code>、<code>lib/nebula-events.ts</code>、<code>lib/snippet-types.ts</code>、<code>lib/batch/types.ts</code>、<code>lib/storage/types.ts</code>、<code>lib/panels/installer-catalog.ts</code>、<code>lib/dashboard.ts</code>（从旧 <code>lib/dashboard.ts</code> 拆出的纯类型文件，无 Node 依赖；原服务端采集逻辑由 <code>internal/api/dashboard.go</code> 实现）</td>
+</tr>
+<tr>
+<td><code>package.json</code></td>
+<td>移除 <code>next</code>、<code>eslint-config-next</code>、<code>eslint</code>、<code>geist</code>、<code>@tailwindcss/postcss</code>、<code>@aws-sdk/*</code>、<code>ssh2</code>、<code>ws</code>、<code>archiver</code>、<code>better-sqlite3</code> 等 Node 服务端依赖；新增 <code>vite</code>、<code>@vitejs/plugin-react</code>、<code>@tailwindcss/vite</code>、<code>vite-tsconfig-paths</code>、<code>@fontsource-variable/geist(-mono)</code>；设置 <code>"type": "module"</code></td>
+<td>重新生成并提交 <code>package-lock.json</code></td>
+</tr>
+<tr>
+<td><code>tsconfig.json</code></td>
+<td>移除 <code>plugins: [{name:"next"}]</code>、<code>.next</code> include、<code>next-env.d.ts</code>；新增 <code>types: ["vite/client"]</code>，<code>include</code> 限定为 <code>src/</code>、<code>components/</code>、<code>lib/</code>、<code>vite.config.ts</code>；保留 <code>paths: {"@/*": ["./*"]}</code>、<code>jsx: react-jsx</code>、<code>strict</code></td>
+<td>索引脚本、Go 目录不参与 <code>tsc</code></td>
+</tr>
+<tr>
+<td>—</td>
+<td>新增 <code>scripts/sync-webui.mjs</code>、<code>scripts/verify-web.mjs</code></td>
+<td>同步产物 / Playwright 联调校验</td>
+</tr>
+<tr>
+<td>—</td>
+<td>新增 <code>docs/screenshots/W-*.png</code>、<code>docs/screenshots/W-report.json</code></td>
+<td>本次验证截图与报告</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：<code>components/**</code> 中的 <code>"use client"</code> 指令对 Vite 构建无影响，保留原样未批量删除。
+<code>grep -rn 'from "next/' components lib src</code> 为空；代码中无 <code>process.env.*</code> / <code>next/link</code> / <code>next/image</code> / <code>next/navigation</code> / <code>next/font</code> 引用。</p>
+</blockquote>
+<h2 id="5">5. 验证结果<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>环境：Linux，Node v24.24.0，npm 11.21.3，Chromium（playwright-core 1.55.0，<code>~/.cache/ms-playwright/chromium-1187</code>），
+Go 服务 <code>/tmp/nebula-w -port 3193 -data-dir /tmp/nebula-w-data</code>。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm install</code></td>
+<td>PASS</td>
+<td>新增 <code>vite@8.4.4</code>、<code>@vitejs/plugin-react@6.3.1</code>、<code>@tailwindcss/vite@4.3.5</code>、<code>vite-tsconfig-paths@6.1.1</code>、<code>@fontsource-variable/geist@5.3.1</code>、<code>@fontsource-variable/geist-mono@5.3.1</code></td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS</td>
+<td>49 个文件、约 1.78 MB 同步至 <code>cmd/nebula/webui_dist/</code>；产物：<code>dist/web/index.html</code>、<code>dist/web/icon.svg</code>、<code>dist/web/assets/*</code>（主 bundle <code>index-*.js</code> 997.76 kB / gzip 286.48 kB，CSS 173.41 kB / gzip 27.66 kB，各面板为独立懒加载 chunk）</td>
+</tr>
+<tr>
+<td><code>go build -o /tmp/nebula-w ./cmd/nebula</code></td>
+<td>PASS</td>
+<td>嵌入 <code>webui_dist</code> 成功</td>
+</tr>
+<tr>
+<td>Go 静态托管 / SPA fallback</td>
+<td>PASS</td>
+<td><code>/</code> 200 <code>text/html</code>；<code>/assets/index-*.js</code> 200 <code>text/javascript</code>；<code>/some/deep/route</code> 200 且返回 <code>index.html</code></td>
+</tr>
+<tr>
+<td>Vite dev 代理</td>
+<td>PASS</td>
+<td>Go 监听 3000 时，<code>http://127.0.0.1:5173/</code> 200，<code>/api/hosts</code> 200 <code>{"hosts":[]}</code>，<code>/api/dashboard/overview</code> 200，501 API 原样透传 501</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-web.mjs</code>（Playwright 联调）</td>
+<td>PASS <strong>22 / 22</strong></td>
+<td>见下</td>
+</tr>
+</tbody>
+</table>
+<p>Playwright 校验（1440×900 + 390×844 窄屏）：
+- 首页 200，title 为 <code>NEBULA Console · 星云终端管理控制台</code>，<code>&lt;html lang="zh-CN" class="dark"&gt;</code>，<code>[data-testid="shell-root"]</code> 可见；
+- 仪表盘渲染正常（宿主机 CPU/内存/磁盘指标图表、0 台主机统计等）；
+- 9 个导航项 <code>nav-dashboard / nav-terminal / nav-files / nav-software / nav-storage / nav-forwards / nav-batch / nav-snippets / nav-audit</code> 均可见；
+- 逐个点击导航后对应 <code>view-*</code> 容器可见，<strong>未出现</strong>「模块暂不可用」占位或残留加载态（9 个懒加载面板全部正常渲染）；
+- 仪表盘真实数据加载、各面板空状态/初始化页面正常；
+- <code>Ctrl+K</code> 打开命令面板、<code>Esc</code> 关闭、<code>Ctrl+K</code> 再次切换关闭均通过；
+- <strong>console error：0</strong>（另有 3 条浏览器网络错误 <code>Failed to load resource: 501</code> 来自尚未实现的 Go API，见下，不属前端问题，脚本单独归类为 <code>pendingConsoleErrors</code>）；
+- <strong>pageerror：0</strong>；<strong>404/500 资源或 API 请求：0</strong>；1440 宽度无横向溢出；
+- 截图（保存于 <code>docs/screenshots/</code>，已用 Read 逐张核对中文显示正常、布局无溢出、无乱码）：
+  - <code>W-01-dashboard.png</code>、<code>W-02-dashboard.png</code>（仪表盘）
+  - <code>W-03-terminal.png</code>（终端）、<code>W-04-files.png</code>（文件管理）、<code>W-05-software.png</code>（软件中心）
+  - <code>W-06-storage.png</code>（网盘）、<code>W-07-forwards.png</code>（端口转发）、<code>W-08-batch.png</code>（批量执行）
+  - <code>W-09-snippets.png</code>（快捷命令）、<code>W-10-audit.png</code>（会话记录）
+  - <code>W-11-command-palette.png</code>（命令面板）、<code>W-12-mobile-dashboard.png</code>（390 窄屏）
+  - 原始结果：<code>docs/screenshots/W-report.json</code></p>
+<h3 id="api">后端尚未就绪的 API（记录，不判前端失败）<a class="headerlink" href="#api" title="Permanent link">&para;</a></h3>
+<p>联调时以下 Go 路由仍返回 <code>501 {"error":"not implemented"}</code>（对应 worker 尚在实现，前端展示空状态/默认错误提示属预期）：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>前端表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/forward/rules</code></td>
+<td>端口转发面板显示“转发规则加载失败 / not implemented”+ 重试按钮（同时弹出 toast）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/storage/connections</code></td>
+<td>网盘面板左侧显示“读取连接失败 / not implemented”，右侧显示“无法加载对象存储连接”+ 重试按钮</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/install/tools</code></td>
+<td>软件中心在无主机时展示“还没有可安装软件的主机”空状态；配置主机后调用该接口会提示 501 错误</td>
+</tr>
+</tbody>
+</table>
+<p>其余已就绪接口（<code>/api/hosts</code>、<code>/api/dashboard/overview</code>、<code>/api/snippets</code>、<code>/api/audit</code>、<code>/api/sessions</code>、<code>/api/batch/executions</code>）均返回 200 且被前端正常消费。</p>
+<h2 id="6">6. 遗留<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ol>
+<li>上述 3 个 501 API 待对应后端 worker 完成后，重跑 <code>npm run build:web &amp;&amp; go build &amp;&amp; node scripts/verify-web.mjs</code> 可消除 3 条 501 网络错误（预期 console error 与 pending 均归零）。</li>
+<li>根目录遗留的旧 <code>scripts/ui-verify.mjs</code>（仍引用 <code>next build</code> / <code>server.mjs</code>）已失效；未在本次所有权内删除，建议统一清理或由 QA 替换为 <code>scripts/verify-web.mjs</code> / 新的 Go 版全流程 UI 脚本。</li>
+<li><code>README.md</code> 仍为 Next.js 时代的构建/启动说明（不在本 worker 所有权内）；新的前端构建方式以本文档为准，README 由负责文档的 worker 更新。</li>
+<li>主 JS bundle 约 1 MB（gzip 约 286 KB），主要来自 React、xterm.js 及 Radix 组件；面板均已按路由懒加载拆分，如后续需要可继续对 xterm / Radix 做 <code>manualChunks</code> 拆分。</li>
+<li><code>next/dynamic</code> 的 <code>ssr: false</code> 在纯 SPA 中无意义；<code>lazyPanel</code> 以 <code>React.lazy</code> + <code>Suspense</code> 等价替代，加载态文案（“正在加载{label}…”）与缺失容错（<code>PanelUnavailable</code>）保持一致。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

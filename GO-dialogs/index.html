@@ -1,0 +1,1306 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-dialogs/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>弹窗尺寸 / 布局优化（"新建对象存储连接"等所有大对话框） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              弹窗尺寸 / 布局优化（"新建对象存储连接"等所有大对话框）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 优化点
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 优化点">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-componentsuidialogtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 对话框基础原语（components/ui/dialog.tsx）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 统一标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-componentspanelsstorageconnectiondialogtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 对象存储连接对话框（components/panels/storage/ConnectionDialog.tsx，重点）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 其他大弹窗
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-1440900-scriptsverify-dialogs-uimjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 各对话框前后尺寸对比（1440×900 视口，scripts/verify-dialogs-ui.mjs 实测）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-docsscreenshotsdialogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 截图清单（docs/screenshots/dialogs/）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 验证结果（真实执行）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 说明 / 遗留
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">弹窗尺寸 / 布局优化（"新建对象存储连接"等所有大对话框）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应 owner 反馈（附「新建对象存储连接」对话框截屏）：<strong>「新建窗口，太大了，看看怎么优化」</strong>——大型表单弹窗占满整屏高度、纵向一长条需要滚很久才能看到底部保存按钮，视觉压迫。
+交付：统一 <code>DialogPanel</code> 大表单外壳（固定最大高度 <code>min(85dvh, 720px)</code>、头部/底部固定、主体独立滚动）+ 逐个收紧 7 类大弹窗尺寸与间距 + 真实浏览器尺寸验收脚本 <code>scripts/verify-dialogs-ui.mjs</code> + 12 张截图。</p>
+</blockquote>
+<h2 id="1">1. 优化点<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-componentsuidialogtsx">1.1 对话框基础原语（<code>components/ui/dialog.tsx</code>）<a class="headerlink" href="#11-componentsuidialogtsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>DialogContent</code>：由 <code>grid</code> 改为 <code>flex flex-col</code>，增加 <code>max-h-[calc(100dvh-2rem)]</code>（<code>dvh</code> 兼容移动端地址栏）、<code>overflow-x-hidden overflow-y-auto scrollbar-thin</code>，默认内边距 <code>p-5 sm:p-6</code>，圆角 <code>rounded-2xl</code>、玻璃拟态遮罩/边框/阴影保持不变；小确认框（<code>max-w-md</code>）布局与视觉不变。</li>
+<li>新增可选辅助导出：</li>
+<li><code>DialogPanel</code>：大表单弹窗标准外壳，<code>max-w-xl</code> + <code>max-h-[min(85dvh,720px)]</code> + <code>gap-0 p-0</code>，配合固定头部/底部使用；</li>
+<li><code>DialogBody</code>：<code>min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin</code> 的滚动主体；</li>
+<li><code>DialogHeader</code> / <code>DialogFooter</code> 增加 <code>shrink-0</code>，在 flex 纵向布局中不被压缩。</li>
+<li>对原有 <code>p-0</code> 自定义结构（如版本详情弹窗）完全兼容，未改变其尺寸与内部结构。</li>
+</ul>
+<h3 id="12">1.2 统一标准<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>优化前</th>
+<th>优化后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大表单宽度</td>
+<td><code>max-w-2xl</code>（672px）</td>
+<td><code>max-w-xl</code>（576px），对象存储连接 <code>max-w-[680px]</code>（字段较多，两列排布）</td>
+</tr>
+<tr>
+<td>最大高度</td>
+<td>无上限 / <code>max-h-[92vh]</code> / <code>max-h-[calc(100vh-13rem)]</code> 主体滚动</td>
+<td><code>DialogPanel</code> 统一 <code>min(85dvh, 720px)</code></td>
+</tr>
+<tr>
+<td>头部</td>
+<td>图标 44px、<code>text-lg</code> 标题、两行描述、<code>pt-5 pb-4</code></td>
+<td>图标 36px、<code>text-base</code> 标题、<code>text-xs</code> 单行截断描述、<code>py-2.5~3</code></td>
+</tr>
+<tr>
+<td>底部按钮栏</td>
+<td>随内容/主体滚动、无背景</td>
+<td><strong>固定于对话框底部</strong>，<code>border-t bg-[#070c1a]/60 backdrop-blur py-2.5~3</code>，始终在视口内可点击</td>
+</tr>
+<tr>
+<td>主体间距</td>
+<td><code>space-y-4/5 px-6 py-5</code>，<code>gap-4</code></td>
+<td><code>space-y-2~2.5 px-5 py-2.5~3.5</code>，<code>gap-3</code></td>
+</tr>
+<tr>
+<td>字段辅助说明</td>
+<td>多行小字</td>
+<td><code>text-[11px] truncate</code> 单行 + <code>title</code> 悬浮完整说明；标签 <code>text-xs</code>、输入 <code>h-9</code></td>
+</tr>
+<tr>
+<td>移动端</td>
+<td>双列回退单列但部分区域溢出</td>
+<td>单列、<code>w-[calc(100vw-2rem)]</code>、按钮栏 <code>flex-col-reverse</code> 纵向堆叠，全部在视口内</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-componentspanelsstorageconnectiondialogtsx">1.3 对象存储连接对话框（<code>components/panels/storage/ConnectionDialog.tsx</code>，重点）<a class="headerlink" href="#13-componentspanelsstorageconnectiondialogtsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li>宽度 <code>max-w-2xl</code> → <code>max-w-[680px]</code>；原 6 个纵向分区压缩为 4 个紧凑区块：</li>
+<li><strong>服务商预设</strong>：6 个卡片由 2 行高卡片（图标+标题+副标题）改为紧凑 3×2 单行卡片（<code>h-9</code>，36px 图标球 + 名称），副标题/详情收进 <code>title</code> tooltip 与一行截断说明；</li>
+<li><strong>连接名称 + 默认 Bucket</strong> 一行两列（<code>sm:grid-cols-2</code>）；</li>
+<li><strong>Endpoint</strong> 独占一行；</li>
+<li><strong>Region + Force Path Style</strong> 一行两列，Path Style 开关行内展示含义（<code>endpoint/bucket/key</code> ↔ <code>bucket.endpoint</code>），长说明收进 <code>title</code>；</li>
+<li><strong>访问凭据</strong>：Access Key ID + Secret Access Key 并排两列，密钥提示单行截断；</li>
+<li><strong>更多选项</strong>（默认折叠）：默认前缀、标识颜色、备注；编辑已有连接且已填写前缀/备注/自定义颜色时<strong>自动展开</strong>，避免隐藏已有数据。</li>
+<li>测试连接结果条固定显示在按钮栏上方（不随主体滚动），测试后仍立即可见。</li>
+<li>保持全部 <code>data-testid</code>（<code>storage-connection-dialog</code>、<code>input-storage-*</code>、<code>switch-storage-path-style</code>、<code>btn-test-storage</code>、<code>btn-save-storage</code>、<code>btn-cancel-storage</code>、<code>provider-option-*</code>、<code>storage-color-*</code>、<code>storage-test-result</code>、<code>storage-form-error</code>）与校验/测试/保存逻辑不变；新增 <code>btn-storage-advanced</code> 折叠按钮。</li>
+</ul>
+<h3 id="14">1.4 其他大弹窗<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>HostDialog</strong>（<code>components/hosts/HostDialog.tsx</code>）：<code>max-w-2xl p-0</code> → <code>DialogPanel</code>（<code>max-w-xl</code>，最大 720px）。用户名与身份认证并排（认证选项改为紧凑单选按钮组）；标识颜色与备注并排；头部/底部固定，1440×900 下<strong>无需滚动</strong>全部可见。保留 <code>host-dialog</code>、<code>input-host-*</code>、<code>btn-auth-*</code>、<code>btn-save-host</code>、<code>host-form-error</code> 等全部 testid 与校验文案。</li>
+<li><strong>ForwardsPanel forward-dialog</strong>：<code>max-h-[92vh] max-w-2xl overflow-y-auto</code> → <code>DialogPanel max-w-xl</code>，头部/底部固定；转发类型卡片改为紧凑单行（图标 + 名称 + <code>-L · 本地</code> 副行，说明收进 tooltip + 一行），自动启动与备注并排，1440×900 无需滚动。保留 <code>forward-dialog</code>、<code>select-forward-type-*</code>、<code>input-forward-*</code>、<code>switch-forward-autostart</code>、<code>btn-save-forward</code>、<code>forward-form-error</code>。</li>
+<li><strong>BackupsPanel backup-dialog</strong>：改为 <code>DialogPanel</code>（<code>max-w-xl</code>）+ 固定头/底，头部图标 36px、<code>py-3</code> 紧凑间距，1440×900 无需滚动。<code>backup-dialog</code>、<code>input-backup-*</code>、<code>switch-backup-enabled</code>、<code>btn-save-backup</code> 等不变。</li>
+<li><strong>Snippets snippet-dialog</strong>：<code>max-h-[92vh] max-w-xl overflow-y-auto</code> → <code>DialogPanel max-w-lg</code>（512px），头部/底部固定，命令/描述文本域略降高度；保留 <code>snippet-dialog</code>、<code>input-snippet-*</code>、<code>btn-snippet-mode-*</code>、<code>switch-snippet-append-enter</code>、<code>btn-save-snippet</code>。</li>
+<li><strong>StorageBrowser share-dialog</strong>：<code>max-w-xl</code> → <code>max-w-lg</code> + <code>max-h-[min(85dvh,720px)]</code>，头部/间距收紧；rename/mkdir 对话框（<code>max-w-md</code>）保持不变。</li>
+<li><strong>common-ui RemotePathPicker</strong>：<code>max-w-2xl p-0</code> → <code>DialogPanel</code>（<code>max-w-xl</code>），头部/工具栏/底栏固定、列表区 <code>h-[min(300px,40dvh)]</code> 独立滚动。</li>
+<li><strong>ConfirmDialog / StorageConfirmDialog / forward-delete / snippet-delete / audit-clear / FileManager mkdir/rename/delete</strong>：保持 <code>max-w-md</code> 轻量不变，仅继承 <code>DialogContent</code> 新的 <code>max-h</code> 与 <code>p-5</code>（视觉一致）。</li>
+</ul>
+<h2 id="2-1440900-scriptsverify-dialogs-uimjs">2. 各对话框前后尺寸对比（1440×900 视口，<code>scripts/verify-dialogs-ui.mjs</code> 实测）<a class="headerlink" href="#2-1440900-scriptsverify-dialogs-uimjs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>对话框</th>
+<th>优化前（宽×高 / 滚动）</th>
+<th>优化后（宽×高 / 滚动）</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新建对象存储连接</td>
+<td>~672×~900（贴满视口，主体长滚动，保存按钮在折叠下方）</td>
+<td><strong>680×679</strong> / 主体<strong>无需滚动</strong>；展开「更多选项」或编辑回填时 680×720 / 主体内部滚动</td>
+<td>1280×800：680×679，无需滚动；390×844：358×717，主体滚动、底部按钮固定可见、单列</td>
+</tr>
+<tr>
+<td>添加 SSH 主机</td>
+<td>672×817（414px 宽内两列）</td>
+<td><strong>576×621</strong> / 无需滚动</td>
+<td>390×844：358×717，主体滚动、底部按钮固定</td>
+</tr>
+<tr>
+<td>新建端口转发</td>
+<td>672×840（<code>max-h-[92vh]</code> 整框滚动）</td>
+<td><strong>576×702</strong> / 无需滚动</td>
+<td>390×844：358×717 上限</td>
+</tr>
+<tr>
+<td>新建定时备份</td>
+<td>576×642（<code>calc(100vh-13rem)</code> 主体滚动）</td>
+<td><strong>576×605</strong> / 无需滚动</td>
+<td>—</td>
+</tr>
+<tr>
+<td>新建快捷命令</td>
+<td>576×792（整框滚动）</td>
+<td><strong>512×717</strong> / 无需滚动</td>
+<td>—</td>
+</tr>
+<tr>
+<td>分享链接</td>
+<td>576×~430</td>
+<td><strong>512×405</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>删除主机确认框</td>
+<td>448×~226</td>
+<td><strong>448×226</strong></td>
+<td>保持轻量不变</td>
+</tr>
+</tbody>
+</table>
+<p>所有 1440×900 大弹窗高度上限为 <code>min(85vh, 720px) = 720px</code>（900×0.85=765，取 720）；1280×800 上限为 680px；390×844 上限为 717px，均满足。</p>
+<h2 id="3-docsscreenshotsdialogs">3. 截图清单（<code>docs/screenshots/dialogs/</code>）<a class="headerlink" href="#3-docsscreenshotsdialogs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-storage-conn-1440x900.png</code></td>
+<td>新建对象存储连接 1440×900（默认折叠更多选项）</td>
+</tr>
+<tr>
+<td><code>02-storage-conn-1280x800.png</code></td>
+<td>新建对象存储连接 1280×800</td>
+</tr>
+<tr>
+<td><code>03-storage-conn-mobile.png</code></td>
+<td>新建对象存储连接 390×844 单列</td>
+</tr>
+<tr>
+<td><code>04-storage-conn-filled.png</code></td>
+<td>填写 + 展开更多选项 + 测试连接成功（1440×900）</td>
+</tr>
+<tr>
+<td><code>05-storage-conn-edit.png</code></td>
+<td>编辑已有连接回填（已保存密钥徽标、更多选项自动展开）</td>
+</tr>
+<tr>
+<td><code>06-host-dialog.png</code></td>
+<td>添加 SSH 主机 1440×900</td>
+</tr>
+<tr>
+<td><code>07-host-dialog-mobile.png</code></td>
+<td>添加 SSH 主机 390×844</td>
+</tr>
+<tr>
+<td><code>08-forward-dialog.png</code></td>
+<td>新建端口转发规则 1440×900</td>
+</tr>
+<tr>
+<td><code>09-backup-dialog.png</code></td>
+<td>新建定时备份任务 1440×900</td>
+</tr>
+<tr>
+<td><code>10-snippet-dialog.png</code></td>
+<td>新建快捷命令 1440×900</td>
+</tr>
+<tr>
+<td><code>11-share-dialog.png</code></td>
+<td>生成分享链接（预签名 URL）1440×900</td>
+</tr>
+<tr>
+<td><code>12-confirm-dialog.png</code></td>
+<td>删除主机确认框（小框保持轻量）</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>断言结果、各弹窗几何测量（<code>metrics</code>）、console/page error 记录</td>
+</tr>
+</tbody>
+</table>
+<p>每张截图已人工查看核对：无遮挡、无截断、无重叠，深色玻璃拟态风格与对比度保持一致，按钮栏固定且对齐正常。</p>
+<h2 id="4">4. 验证结果（真实执行）<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>命令 / 脚本</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS（无输出）</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS（Vite 构建 + <code>sync-webui</code> 同步 46 个文件）</td>
+</tr>
+<tr>
+<td><code>go build ./...</code></td>
+<td>本人改动完成后首次验证 PASS；最终收尾时并发 worker V 正在编辑 <code>internal/installer/plugin_tools.go</code>（<code>t.PluginID</code> 等符号暂未就绪）导致全量构建暂时失败，与本任务无关；<code>go build ./cmd/nebula</code> 在改动完成后已通过（回归脚本启动 Go 二进制成功）</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>除 <code>internal/plugins</code> 外全部 PASS；<code>internal/plugins</code> 为其他 worker 正在新增的包（<code>sidecar.go</code> <code>fmt.Sprintf</code> <code>%s</code> 参数类型 int64 的 vet 报错，非本次改动文件），与弹窗无关</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dialogs-ui.mjs</code></td>
+<td><strong>PASS 15 / FAIL 0</strong>；12 张截图；console error 0 / pageerror 0 / 失败请求 0</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs</code></td>
+<td><strong>PASS 18 / FAIL 0</strong>（终端外观面板未受影响）</td>
+</tr>
+<tr>
+<td><code>node scripts/ui-verify.mjs --only=b,d,f,g</code></td>
+<td><strong>通过 42 / 失败 0 / 跳过 0</strong>（B 主机、D 文件、F 网盘含新建/编辑/分享/备份、G 端口转发 + 批量执行全部通过，无 console/page error、无 4xx/5xx）</td>
+</tr>
+</tbody>
+</table>
+<p><code>scripts/verify-dialogs-ui.mjs</code> 复用了 <code>verify-settings-ui.mjs</code> 的临时 <code>DATA_DIR</code> + Go 二进制 + Chromium 启动模式，并额外启动 <code>s3rver</code>（若本机存在）用于真实测试连接；每个弹窗断言：
+1. 对话框完全位于视口内且高度 ≤ <code>min(85vh, 720px)</code>；
+2. 底部主按钮（<code>btn-save-storage</code> / <code>btn-save-host</code> / <code>btn-save-forward</code> / <code>btn-save-backup</code> / <code>btn-save-snippet</code> 等）的 <code>boundingBox</code> 在视口内，并用 Playwright <code>click({ trial: true })</code> 验证无需滚动即可点击；
+3. 无横向溢出（对话框与主体 <code>scrollWidth ≤ clientWidth + 2</code>）；
+4. 主体滚动状态（<code>scrollHeight</code> / <code>clientHeight</code>）；
+5. 保存/测试/编辑回填流程仍可用，且保存后 API 数据正确（含前缀等折叠字段）。</p>
+<h2 id="5">5. 说明 / 遗留<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<ul>
+<li>未改动其他 worker 负责的文件（<code>components/terminal/*</code>、<code>components/layout/*</code>、<code>components/panels/software/**</code>、<code>components/context/**</code>、<code>internal/installer/**</code> 等）及回归脚本自动重写的其他截图（<code>docs/screenshots/go/**</code>、<code>docs/screenshots/settings/**</code> 未纳入本次提交）。</li>
+<li><code>go test ./internal/...</code> 中 <code>internal/plugins</code> 的失败来自并发开发中的新包，不属于本次范围；收尾时 <code>internal/installer</code> 也因并发编辑短暂不可编译（域内无前端/弹窗改动）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

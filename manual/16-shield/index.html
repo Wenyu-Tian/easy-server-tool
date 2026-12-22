@@ -1,0 +1,1499 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/manual/16-shield/">
+      
+      
+        <link rel="prev" href="../15-settings-center/">
+      
+      
+        <link rel="next" href="../17-wenyu-bots/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>安全卫士（宿主机安全） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#16" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              安全卫士（宿主机安全）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 服务器安全（默认页签）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. SSH 管理
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. SSH 管理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 基础设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 SSH 系统账号管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 SSH 登录日志
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 系统防火墙
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 网站安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 安全检测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 违规词检测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-php" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. PHP 网站安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 入侵防御
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 系统加固
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 扫描感知
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 告警与响应式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 安全评分项与系统设置的联动
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 演示 / 测试模式
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 服务器安全（默认页签）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. SSH 管理
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. SSH 管理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 基础设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 SSH 系统账号管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 SSH 登录日志
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 系统防火墙
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 网站安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 安全检测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 违规词检测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-php" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. PHP 网站安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 入侵防御
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 系统加固
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 扫描感知
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 告警与响应式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 安全评分项与系统设置的联动
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 演示 / 测试模式
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="16">16 安全卫士（宿主机安全防护）<a class="headerlink" href="#16" title="Permanent link">&para;</a></h1>
+<p>内置插件 <code>server-shield</code>（「安全卫士」），功能大全「监控与安全」分类。它把 <strong>NEBULA Console 所在的宿主机本身当作为一台服务器</strong> 来管理和防护——无需先添加 SSH 主机。适用于 Linux 服务器（root 完整权限，<code>scripts/install-linux.sh</code> 默认安装）；Windows 宿主为只读/降级模式（页面顶部显示提示横幅）。</p>
+<p>入口：Hub 卡片「安全卫士」或「更多 → 安全卫士」。面板顶部为 10 个页签，右侧为告警铃铛（SSH/安全事件数量）、防护总开关与刷新按钮；当前页签记忆在浏览器本地存储，刷新后保持。</p>
+<p><img alt="Hub 中的安全卫士卡片" src="../../screenshots/shield/01-hub-card.png" /></p>
+<blockquote>
+<p><strong>安全边界</strong>：所有写操作先做参数与风险校验（防锁死），改动前自动备份并可回滚，全部写入审计 <code>shield-*</code>；不会回显密码/私钥/TOTP 密钥；不执行未经确认的危险操作。</p>
+</blockquote>
+<h2 id="1">1. 服务器安全（默认页签）<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p><img alt="服务器安全总览" src="../../screenshots/shield/02-server-overview.png" /></p>
+<ul>
+<li><strong>SSH 登录统计</strong>：SSH 成功登录 / 失败尝试总数；今日 / 昨日 / 7 天成功（绿）与失败（红）比例条。失败数远超成功时提示疑似暴力破解。</li>
+<li><strong>SSH 防护</strong>：总开关 +「配置」按钮；4 个指标卡：封锁的 IP 总数、连接失败总数、当前封锁 IP 数、当前连接失败次数。</li>
+<li><strong>最后登录信息</strong>：最近一次 SSH 登录（IP/时间/端口/状态/用户）与最近一次面板登录（IP/时间/端口/状态/浏览器）。</li>
+<li><strong>安全评分</strong>：0–100 分与等级（安全 ≥80 / 有风险 ≥60 / 不安全 &lt;60），10 个评分项卡片（通过为绿色勾，未通过为红色叉，点击未通过项可打开对应的安全配置）：
+  SSH 默认端口、密码复杂度策略、密码长度限制、SSH 登录告警、root 登录设置（推荐仅密钥）、SSH 防爆破、面板登录告警、面板登录动态口令认证（TOTP）、未登录响应状态码、面板开启 SSL。</li>
+<li><strong>安全配置弹窗</strong>（右上「安全配置」按钮）：SSH 端口修改（重要，建议高位端口）、密码复杂度 1–4 级、密码最低长度、SSH 登录告警、SSH 防爆破、面板登录告警、面板登录动态口令、未登录响应状态码、面板 SSL。</li>
+<li><strong>最近 5 条 SSH 登录记录</strong> / <strong>最近 5 条面板登录记录</strong> 表格。</li>
+</ul>
+<p><img alt="安全配置弹窗" src="../../screenshots/shield/03-server-config-dialog.png" /></p>
+<h2 id="2-ssh">2. SSH 管理<a class="headerlink" href="#2-ssh" title="Permanent link">&para;</a></h2>
+<p>三个子页签：基础设置 / SSH 系统账号管理 / SSH 登录日志。顶部为 SSH 服务卡片（运行状态、自启、端口、启动/停止/重启/重载按钮）。</p>
+<h3 id="21">2.1 基础设置<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>SSH 密码登录</strong> 开关、<strong>SSH 密钥登录</strong> 开关、<strong>SSH 端口</strong> 输入 + 保存、<strong>Root 登录设置</strong> 下拉（yes 可密码和密钥 / prohibit-password 仅密钥 / no 禁止 / forced-commands-only）、<strong>Root 密码重置</strong>（含弱密码检测提示，不显示明文）、最大认证次数、客户端保活间隔。</li>
+<li><strong>保存</strong> 先展示配置 diff 预览对话框，确认后才写入独立 drop-in 文件 <code>/etc/ssh/sshd_config.d/99-nebula-shield.conf</code>，执行 <code>sshd -t</code> 校验，失败自动回滚并返回错误行，成功则 reload sshd。</li>
+<li>「一键加固」：禁用 root 密码登录、禁用密码认证（若未检测到任何可用公钥会 409 提示「未检测到可用公钥，禁用密码登录可能导致无法登录」）、限制尝试次数、开启保活。</li>
+<li><strong>SSH 安全防护（防爆破）</strong>：开关、配置（阈值/封禁时长）、日志（封禁历史）。</li>
+</ul>
+<p><img alt="SSH 基础设置" src="../../screenshots/shield/04-ssh-basic.png" />
+<img alt="SSH 配置 diff 预览" src="../../screenshots/shield/05-ssh-diff-dialog.png" /></p>
+<h3 id="22-ssh">2.2 SSH 系统账号管理<a class="headerlink" href="#22-ssh" title="Permanent link">&para;</a></h3>
+<ul>
+<li>账号表：用户名、UID、状态（正常/锁定、可 sudo、NOPASSWD）、密钥数量、最近登录与来源、备注、操作。</li>
+<li><strong>新建用户</strong>：用户名、密码（或勾选自动生成随机强密码，仅一次性显示）、Shell、是否加入 sudo 组、可选初始公钥。密码经 stdin 传给 <code>chpasswd</code>，不进命令行参数。</li>
+<li><strong>修改密码 / 锁定解锁 / 删除</strong>（删除需确认；禁止删除 root、UID&lt;1000 的系统账号及当前运行用户）。</li>
+<li><strong>SSH 密钥</strong>：列出 <code>~/.ssh/authorized_keys</code> 中每把公钥（类型、指纹、备注、是否停用、弱密钥标记），支持添加、删除、停用/启用、检测弱密钥（DSA、RSA&lt;2048）。</li>
+</ul>
+<p><img alt="SSH 系统账号" src="../../screenshots/shield/06-ssh-accounts.png" />
+<img alt="新建账号对话框" src="../../screenshots/shield/07-ssh-acct-dialog.png" /></p>
+<h3 id="23-ssh">2.3 SSH 登录日志<a class="headerlink" href="#23-ssh" title="Permanent link">&para;</a></h3>
+<ul>
+<li>解析 <code>journalctl -u ssh/sshd</code> 或 <code>/var/log/auth.log</code>、<code>/var/log/secure</code>：成功（Accepted publickey/password）与失败（Failed password、Invalid user、认证失败、超过最大尝试）。</li>
+<li>列表：IP:端口、用户、状态（登录成功/登录失败）、认证方式、时间。</li>
+<li>筛选：全部 / 登录成功 / 登录失败；按 IP/用户搜索；分页。</li>
+<li>Top 失败 IP / Top 失败用户名；对某 IP 一键<strong>封禁</strong>（10 分钟/1 小时/永久）或<strong>解封</strong>；对有效会话<strong>踢下线</strong>（需确认）。</li>
+</ul>
+<p><img alt="SSH 登录日志" src="../../screenshots/shield/08-ssh-logs.png" /></p>
+<h2 id="3">3. 系统防火墙<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>自动识别后端：ufw → firewalld → nftables/iptables（后两者只读展示规则）；状态卡显示后端、是否启用、默认入站/出站策略、规则数。</li>
+<li><strong>启用/停用防火墙</strong>：启用前校验 SSH 端口已放行，否则返回 409 并提供一键放行 SSH 端口。</li>
+<li><strong>规则管理</strong>：规则表（动作 allow/deny/limit、方向、协议、端口、来源、备注、删除）；添加规则表单（动作、协议、端口/范围/逗号列表、来源 CIDR/IP 或 any、备注）。</li>
+<li><strong>防锁死</strong>：若规则会阻断 SSH 端口（如 <code>deny 22/tcp from any</code>），返回 409 提示，需在确认对话框点击「仍然添加」才会强制应用。</li>
+<li><strong>模板</strong>：一键放行 HTTP / HTTPS / SSH / 仅允许指定 IP 访问 SSH。</li>
+<li><strong>端口视角</strong>：本机监听端口（端口、协议、地址、进程）与防火墙规则对照，标注「已监听未放行 / 已放行未监听」及高危端口（Redis/MySQL/Docker API 等）。</li>
+<li><strong>黑名单</strong>：活动与历史封禁记录，手动封禁 IP、解封；限时封禁到期自动解封。</li>
+</ul>
+<p><img alt="系统防火墙" src="../../screenshots/shield/09-firewall.png" />
+<img alt="防锁死 409 确认对话框" src="../../screenshots/shield/09b-firewall-lockout-confirm.png" /></p>
+<h2 id="4">4. 网站安全<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>从 Nginx 配置自动发现站点（<code>/etc/nginx/conf.d/*.conf</code>、<code>sites-enabled/*</code>，也可在插件设置中手动登记站点）。选择站点后进入子页签：</p>
+<ul>
+<li><strong>网站防火墙（WAF）</strong>：开关、模式（仅记录 observe / 拦截 block）、规则复选（SQL 注入、XSS、路径穿越、命令注入、扫描器 UA、敏感路径 <code>/.git /.env /phpinfo.php</code>、危险方法、恶意 UA）；保存后生成 Nginx 片段（<code>conf.d/99-nebula-shield-&lt;site&gt;.conf</code> 与 <code>conf.d/99-nebula-shield-&lt;site&gt;.inc</code> 并自动在站点 server 块内插入 include），执行 <code>nginx -t</code> 校验，失败回滚；页面显示片段预览。</li>
+<li><strong>CC / 频率限制</strong>：开关、每分钟请求数、burst、限速维度（IP/URI），生成 <code>limit_req_zone</code> 与 <code>limit_req</code>。</li>
+<li><strong>IP 黑白名单</strong>：站点级 allow / deny IP 或 CIDR 列表。</li>
+<li><strong>防篡改</strong>：建立文件基线（哈希 + 可选备份）；「扫描变更」列出新增/修改/删除的文件与风险等级（新增可执行脚本、上传目录变动为高风险）；可对修改/删除文件「恢复」到基线备份。</li>
+<li><strong>Webshell 检测</strong>：扫描站点目录 PHP/JSP/ASP/SH 等文件，规则如 <code>eval($_POST)</code>、<code>assert</code>、<code>preg_replace /e</code>、<code>create_function</code>、<code>base64_decode + gzinflate</code>、命令执行 + 用户输入、动态 include、图片内嵌 PHP；显示路径:行号、命中规则、级别、代码片段；可<strong>隔离</strong>（备份后移出）或删除（需确认）。</li>
+</ul>
+<p><img alt="网站 WAF 片段预览" src="../../screenshots/shield/10-web-waf.png" />
+<img alt="防篡改变更" src="../../screenshots/shield/11-web-integrity.png" />
+<img alt="Webshell 检测" src="../../screenshots/shield/12-web-webshell.png" /></p>
+<h2 id="5">5. 安全检测<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>按需或定时执行的体检扫描，结果按严重级别展示：</p>
+<ul>
+<li>检测类型：暴露面（公网高危服务端口 Redis/MySQL/PostgreSQL/Mongo/ES/Memcached/Docker API 等、<code>ip_forward</code>、docker.sock）、弱口令（空密码账号、root 可密码登录、配置文件中明文数据库密码——只显示路径与键名，不回显密码值）、Web 敏感文件（<code>.git/HEAD</code>、<code>.env</code>、<code>wp-config.php.bak</code>、<code>phpinfo.php</code>、<code>backup.sql</code>、<code>shell.php</code>、autoindex on）、基线检查、计划任务可疑项（<code>curl|sh</code>、base64 解码管道、<code>/dev/tcp</code>、<code>nc -e</code>）、恶意进程（挖矿、反弹 shell）与临时目录可执行文件。</li>
+<li>点击「开始检测」运行；显示安全评分与高/中/低/信息数量；findings 列表含标题、详情、证据路径与修复建议。</li>
+<li>可「忽略」某项（进入已忽略列表，可恢复），保留检测历史。</li>
+</ul>
+<p><img alt="安全检测" src="../../screenshots/shield/13-detect.png" /></p>
+<h2 id="6">6. 违规词检测<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li>词库管理：内置示例词库（标注「示例词库，请按需维护」）+ 自定义词（添加、导入：每行或逗号分隔、启用/停用=排除、删除）；排除词列表。</li>
+<li>扫描：选择站点或目录、文本扩展名（html/js/css/txt/json/xml/md/php 等），点击「扫描」：结果列出路径、行号、类别、词条、掩码后的上下文片段（敏感词以首尾字符加 <code>***</code> 展示）。</li>
+<li>导出报告：CSV / JSON。</li>
+</ul>
+<p><img alt="违规词检测" src="../../screenshots/shield/14-words.png" /></p>
+<h2 id="7-php">7. PHP 网站安全<a class="headerlink" href="#7-php" title="Permanent link">&para;</a></h2>
+<ul>
+<li>状态卡：PHP 版本（及是否 EOL）、FPM 运行状态、php.ini 路径、FPM pool 列表。</li>
+<li>php.ini 体检：expose_php、display_errors、allow_url_include、allow_url_fopen、open_basedir、session.cookie_httponly/secure、disable_functions 等危险配置，列出当前值与建议值。</li>
+<li>一键修复：勾选要修复的项 → 预览 → 写入 <code>/etc/php/&lt;ver&gt;/fpm/conf.d/99-nebula-shield.ini</code>（<code>php-fpm -t</code> 校验后 reload）。</li>
+<li>按站点隔离：为站点生成独立 FPM pool（独立用户、<code>open_basedir</code> 限定站点目录、禁用危险函数、独立上传临时目录）。</li>
+<li>代码扫描：检测站点 PHP 文件中的危险函数与混淆代码。</li>
+</ul>
+<p><img alt="PHP 网站安全" src="../../screenshots/shield/15-php.png" /></p>
+<h2 id="8">8. 入侵防御<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>状态：开关、上次巡检/基线时间、监控路径（<code>/etc</code>、<code>/usr/bin</code>、<code>/usr/sbin</code>、<code>/usr/local/bin</code>、<code>/root/.ssh</code>、<code>/var/spool/cron</code>、<code>/etc/cron.d</code>、<code>/etc/systemd/system</code>）。</li>
+<li><strong>立即巡检</strong>：首次建立文件完整性基线；之后比对发现新增/修改/删除（可执行文件、authorized_keys、cron、systemd unit 变动为高风险），以及新增 UID 0 账号、空密码、SUID 文件、可疑进程与父子关系（web 用户派生 shell、反弹 shell）、异常外联连接、持久化位置（<code>ld.so.preload</code>、<code>.bashrc</code> 可疑行、<code>rc.local</code>）。</li>
+<li>事件列表：时间、类型、级别、标题、详情/证据；操作：<strong>封禁 IP</strong>、<strong>结束进程</strong>（仅限 web 用户且命令命中可疑特征）、忽略、标记已处理。</li>
+<li>白名单：路径 / 进程 / IP 白名单避免误报。</li>
+<li>可选定时巡检（间隔 ≥60 秒）。</li>
+</ul>
+<p><img alt="入侵防御" src="../../screenshots/shield/16-intrusion.png" /></p>
+<h2 id="9">9. 系统加固<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<ul>
+<li>检查项列表（按分类：ssh / sysctl / password / perms / audit / service / mac / auto-update）：每项显示当前值、期望值、风险级别、状态（已加固/未加固/未知/跳过），可勾选可自动修复项。</li>
+<li><strong>生成加固计划</strong>：对话框列出将写入的文件内容/命令与 diff 预览，勾选后点击「应用」并二次确认。</li>
+<li>应用时先备份被修改的文件，写入后重新检查；结果列表显示每项状态与备份 ID，可「回滚」到该备份。</li>
+<li>典型项：sysctl 安全参数（<code>/etc/sysctl.d/99-nebula-shield.conf</code>）、SSH 加固（drop-in）、口令策略（<code>/etc/login.defs</code>、PAM pwquality/faillock）、文件权限（shadow/passwd/root/tmp sticky）、auditd 规则、journald 持久化日志等。</li>
+<li>标记「不支持自动修复」的项仅给出建议，不做假操作；Windows 宿主检查项显示「未知/跳过」并说明。</li>
+</ul>
+<p><img alt="加固计划对话框" src="../../screenshots/shield/17-hardening-plan-dialog.png" />
+<img alt="加固已应用" src="../../screenshots/shield/18-hardening-applied.png" /></p>
+<h2 id="10">10. 扫描感知<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<ul>
+<li>点击「分析扫描行为」：采集防火墙日志（ufw/iptables/nftables 拒绝记录）、内核日志、<code>ss</code> SYN_RECV 连接、SSH 认证失败来源、Nginx 访问日志，按源 IP 识别端口扫描（短时间访问多个端口）、SYN 扫描、SSH 暴力探测、Web 目录扫描。</li>
+<li>结果：源 IP、类型、探测端口数、命中次数、首次/最近时间、严重级别；可一键<strong>封禁</strong>该 IP。</li>
+<li>历史记录查看；可配置自动封禁开关与阈值。</li>
+</ul>
+<p><img alt="扫描感知" src="../../screenshots/shield/19-scan-detect.png" /></p>
+<h2 id="11">11. 告警与响应式<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<ul>
+<li>面板右上角告警入口显示未确认告警数；告警抽屉/列表可确认单条或全部确认。</li>
+<li>告警可推送 Webhook（在插件设置 <code>notify_webhook</code> 配置 URL 与 Secret，请求头 <code>X-Nebula-Signature</code> 为 HMAC 签名）。</li>
+<li>4 档分辨率无横向溢出；页签可横向滚动。</li>
+</ul>
+<p><img alt="告警" src="../../screenshots/shield/20-alerts.png" />
+<img alt="1024 响应式" src="../../screenshots/shield/21-responsive-1024.png" />
+<img alt="768 响应式" src="../../screenshots/shield/22-responsive-768.png" />
+<img alt="390 手机响应式" src="../../screenshots/shield/23-responsive-390.png" />
+<img alt="1440 响应式" src="../../screenshots/shield/24-responsive-1440.png" />
+<img alt="刷新后页签保持" src="../../screenshots/shield/25-after-reload.png" /></p>
+<h2 id="12">12. 安全评分项与系统设置的联动<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<p>安全评分中的「密码复杂度」「密码长度」「SSH 登录告警」「面板登录告警」「未登录响应状态码」「面板 TOTP」「面板 SSL」会读取 <a href="../15-settings-center/">系统设置中心</a> 的对应配置；两处修改保持同步。其余项读取宿主机 sshd 配置、fail2ban 状态与插件自身设置。</p>
+<h2 id="13">13. 演示 / 测试模式<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
+<p>环境变量 <code>NEBULA_SHIELD_FAKE=1</code> + <code>NEBULA_SHIELD_ROOT=&lt;目录&gt;</code> 时，安全卫士的所有读写都重定向到该临时目录（模拟 <code>/etc</code>、<code>/var/log</code> 等），不会改动真实宿主机——用于自动化验证与体验。真实宿主只读检查可运行 <code>node scripts/verify-shield.mjs --real</code>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

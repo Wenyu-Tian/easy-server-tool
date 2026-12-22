@@ -1,0 +1,1415 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-collapse/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>终端界面折叠 / 专注模式（标签栏 · 头部栏 · 底部状态栏 · 侧栏） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              终端界面折叠 / 专注模式（标签栏 · 头部栏 · 底部状态栏 · 侧栏）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 快捷键
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 持久化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 设置面板「界面布局」分区
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. testid 一览（新增）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 验证记录
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 验证记录">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docsscreenshotscollapse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截图清单（docs/screenshots/collapse/）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 已知限制 / 取舍
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">终端界面折叠 / 专注模式（标签栏 · 头部栏 · 底部状态栏 · 侧栏）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应 owner 反馈：终端工作区顶部标签行、主机信息/操作头部栏、底部状态栏占用过多垂直空间，需要可折叠，让终端区域最大化。
+交付：三段独立折叠 + 头部栏三档（展开 / 紧凑 / 折叠）+ 侧栏折叠窄条 + 一键专注模式（Zen）+ 设置面板「界面布局」分区 + <code>terminal.layout</code> 持久化 + 真实浏览器验证脚本。</p>
+</blockquote>
+<h2 id="1">1. 功能概览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>展开（默认）</th>
+<th>紧凑 / 折叠</th>
+<th>入口（data-testid）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>终端标签栏</strong> <code>terminal-tab-bar</code></td>
+<td>整行多标签（高 48px），高亮当前标签、关闭按钮、新建下拉、SFTP、外观、侧栏、标签折叠、专注模式</td>
+<td>折叠为 32px 紧凑条：当前标签胶囊（可点击下拉快速切换全部标签 + 新建标签快捷入口）+ 标签数徽标 <code>tabbar-tab-count</code>（如 <code>1</code>）+ 小图标按钮（新建 / SFTP / 侧栏 / 展开 / 专注）</td>
+<td>折叠：<code>btn-toggle-tab-bar</code>；折叠态切换：<code>tabbar-collapsed-switcher</code>、<code>tabbar-collapsed-item-&lt;sid&gt;</code>；快捷新建：<code>btn-new-tab</code></td>
+</tr>
+<tr>
+<td><strong>主机信息/操作头部栏</strong> <code>terminal-header-&lt;tabId&gt;</code></td>
+<td><strong>full</strong>：完整两行（主机名 + 连接状态徽章 + <code>user@host:port</code> + 时长 / 尺寸 / 延迟）+ 文字按钮（搜索 / 复制 / 外观 / 粘贴 / 清屏 / 断开</td>
+<td>重连 / 复制标签 / 关闭）（高 61px）</td>
+<td><strong>compact</strong>：单行 40px，主机名 + 状态徽章 + 精简指标（时长 / 尺寸 / 延迟）+ 图标按钮（hover 显示 tooltip；窄屏 &lt;640px 隐藏复制/粘贴/清屏/复制标签等次要按钮以单行显示）；<strong>hidden</strong>：高度 0，终端右上角悬浮小胶囊 <code>terminal-collapsed-toolbar</code>：状态点（颜色跟随连接状态，<code>header-collapsed-status-dot[data-state]</code>）+ 展开把手（→ compact）+ <code>⋯</code> 更多操作菜单（搜索 / 复制 / 粘贴 / 清屏 / 外观 / 紧凑模式 / 完整展开 / 专注模式 / 断开</td>
+</tr>
+<tr>
+<td><strong>底部状态栏</strong> <code>terminal-status-&lt;tabId&gt;</code></td>
+<td>完整一行（高 40px）：连接状态、<code>user@host:port</code>、列×行、快捷键提示、选中字符数、心跳保活 <code>terminal-heartbeat-&lt;tabId&gt;</code>（带动画绿点 + 计数）、渲染器</td>
+<td>折叠为 24px 细条：状态点 + 状态文字 + <code>列×行</code> + 心跳图标与计数（<code>terminal-heartbeat-&lt;tabId&gt;</code> 保留且可见，悬停 tooltip 显示完整心跳详情）；整条 <code>title</code> 也可查看完整信息</td>
+<td><code>btn-toggle-status-bar</code>（<code>ChevronDown</code> 折叠 / <code>ChevronUp</code> 展开，带 aria-label / aria-expanded / tooltip）</td>
+</tr>
+<tr>
+<td><strong>左侧主机侧栏</strong>（仅终端视图）</td>
+<td>300px 完整侧栏</td>
+<td>折叠为 48px 窄条 <code>sidebar-rail</code>：展开按钮 <code>btn-sidebar-rail-expand</code> + 在线/主机数 <code>online/total</code>；终端宽度增加 252px。快捷键 <code>Alt+B</code></td>
+<td><code>btn-toggle-sidebar</code>（标签栏内，<code>PanelLeftClose/PanelLeftOpen</code>）</td>
+</tr>
+<tr>
+<td><strong>专注模式（Zen）</strong></td>
+<td>—</td>
+<td>隐藏 TopBar、视图导航栏、侧栏、标签栏、头部栏、底部状态栏；终端铺满整个窗口（无内边距、无圆角）；右上角悬浮按钮 <code>btn-exit-focus-mode</code>「退出专注 Ctrl+Shift+Enter」；<strong>不会抢占终端内 <code>Esc</code></strong>（终端内 Esc 仍发给远端）</td>
+<td><code>btn-toggle-focus-mode</code>（标签栏内，<code>Maximize2</code>）+ 快捷键 <code>Ctrl+Shift+Enter</code>（兼容 Cmd）；<code>data-legacy-testid="btn-terminal-fullscreen"</code> 保留兼容</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>默认全部展开</strong>：不破坏既有截图与 <code>scripts/ui-verify.mjs</code> / <code>scripts/verify-settings-ui.mjs</code> 对 <code>terminal-status-*</code>、<code>terminal-heartbeat-*</code>、头部文字按钮等可见性的断言。旧设置（无 <code>terminal.layout</code> 字段）读取时自动回退为默认展开。</li>
+<li><strong>实时 fit</strong>：折叠/展开/切换模式时，<code>TerminalPane</code> 在 0/120/240/320ms 四个时间点 + 现有 <code>ResizeObserver</code> 中调用 <code>fitAndSync()</code>（<code>fitAddon.fit()</code> + 同步远端 cols/rows）；实测一段折叠后终端高度与行列数立即变化（133×24 → 133×29，无裁剪）。</li>
+<li><strong>过渡动画</strong>：标签栏高度 / 头部栏高度与透明度 / 状态栏高度 / workspace gap 均为 200ms ease-out；<code>prefers-reduced-motion: reduce</code> 下由 <code>globals.css</code> 全局规则降为 0.01ms 即时切换。折叠态容器 <code>data-collapsed="true"</code>，头部栏 <code>data-mode="full|compact|hidden"</code>，面板 <code>data-header-collapsed</code> / <code>data-status-collapsed</code> / <code>data-focus-mode</code>，workspace <code>data-tab-bar-collapsed</code> / <code>data-focus-mode</code>。</li>
+<li><strong>连接状态始终可见</strong>：头部栏折叠时终端右上角悬浮按钮带状态点颜色（connected 绿 / connecting 琥珀 / error/disconnected 红 / idle 灰），状态变化实时更新；断开/错误时仍显示原有全屏遮罩（<code>terminal-disconnected</code> / <code>terminal-error</code> + 重连按钮 <code>btn-term-reconnect-overlay</code>），遮罩层级高于悬浮胶囊，可直接重连。</li>
+<li><strong>专注模式不持久化</strong>：刷新后恢复普通布局；三段折叠状态与侧栏折叠状态持久化。</li>
+</ul>
+<h2 id="2">2. 快捷键<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>作用</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Shift+Enter</code>（macOS <code>Cmd+Shift+Enter</code>）</td>
+<td>进入 / 退出专注模式</td>
+<td>仅在终端视图且已有终端标签时生效；不抢占终端内 <code>Esc</code> 与其它终端按键</td>
+</tr>
+<tr>
+<td><code>Alt+B</code></td>
+<td>折叠 / 展开左侧主机侧栏</td>
+<td>仅终端视图且非专注模式</td>
+</tr>
+<tr>
+<td><code>Alt+1..9</code> / <code>Ctrl+K</code></td>
+<td>切换视图 / 命令面板（既有）</td>
+<td>专注模式下 TopBar/导航隐藏，可用快捷键退出专注后操作</td>
+</tr>
+</tbody>
+</table>
+<p>所有按钮带 <code>title</code> + <code>aria-label</code> + Radix Tooltip；快捷键在 tooltip 与设置面板「界面布局」底部均有标注。</p>
+<h2 id="3">3. 持久化<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>存储位置：与终端外观相同，<code>/api/settings</code> 的 <code>settings.terminal.layout</code> 子对象（后端 <code>internal/api/settings.go</code> 已支持 <code>terminal</code> 一层嵌套合并，<strong>未改动 Go 代码</strong>）：
+  <code>json
+  {
+    "terminal": {
+      "layout": {
+        "tabBarCollapsed": false,
+        "headerMode": "full",   // "full" | "compact" | "hidden"
+        "statusBarCollapsed": false,
+        "sidebarCollapsed": false
+      }
+    }
+  }</code></li>
+<li>前端实现见 <code>components/terminal/TerminalChrome.ts</code>：</li>
+<li><code>useSyncExternalStore</code> 共享状态（<code>layout</code>、<code>focusMode</code>、<code>loadState</code>），React hook <code>useTerminalLayout()</code>；</li>
+<li>启动时 <code>ConsoleShell</code> 调用 <code>ensureTerminalLayoutLoaded()</code>：先读 <code>localStorage["nebula:terminal-layout:v1"]</code> 兜底，再 <code>GET /api/settings</code> 以服务器 <code>settings.terminal.layout</code> 为准并规范化（缺失字段用默认值，非法值回退默认）；服务器无 layout 但本地有缓存时回写服务器；</li>
+<li>每次修改立即生效 + 写 localStorage 备份 + 300ms 防抖 <code>PATCH /api/settings</code>，body 为 <code>{ terminal: { layout: &lt;完整 layout 对象&gt; } }</code>（与外观模块的 <code>{ terminal: &lt;外观对象&gt; }</code> 顶层 <code>terminal</code> 合并互不覆盖，因为后端对 <code>terminal</code> 的嵌套对象只做一层合并，而 <code>layout</code> 与外观字段是同级键）；</li>
+<li>保存失败：本地继续生效，弹出一次 toast「布局已在本地生效，但保存到服务器失败」；</li>
+<li><code>pagehide</code> 时 <code>flushTerminalLayoutSave()</code> 立即落盘。</li>
+<li><code>normalizeLayout</code> 规则：布尔字段仅接受 boolean，<code>headerMode</code> 仅接受 <code>full</code> / <code>compact</code> / <code>hidden</code>，其余回退默认。</li>
+</ul>
+<h2 id="4">4. 设置面板「界面布局」分区<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p><code>TerminalSettingsPanel</code> 新增 <code>terminal-layout-section</code>（位于「自定义颜色」之后、「行为」之前）：</p>
+<table>
+<thead>
+<tr>
+<th>控件</th>
+<th>data-testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一键紧凑</td>
+<td><code>btn-layout-compact</code></td>
+<td>点击设为紧凑预设：<code>tabBarCollapsed=true</code>、<code>headerMode="compact"</code>、<code>statusBarCollapsed=true</code>；生效时按钮高亮显示「紧凑中」并 toast</td>
+</tr>
+<tr>
+<td>折叠标签栏开关</td>
+<td><code>switch-layout-tab-bar</code></td>
+<td>开关，实时生效</td>
+</tr>
+<tr>
+<td>折叠底部状态栏开关</td>
+<td><code>switch-layout-status-bar</code></td>
+<td>开关，实时生效</td>
+</tr>
+<tr>
+<td>头部栏三档</td>
+<td><code>btn-header-mode-full</code> / <code>btn-header-mode-compact</code> / <code>btn-header-mode-hidden</code></td>
+<td>按钮组（<code>aria-pressed</code>），tooltip 说明每档效果</td>
+</tr>
+<tr>
+<td>折叠主机侧栏开关</td>
+<td><code>switch-layout-sidebar</code></td>
+<td>开关，仅终端视图生效</td>
+</tr>
+<tr>
+<td>恢复默认布局</td>
+<td><code>btn-layout-reset</code></td>
+<td>重置 <code>layout</code> 为全部展开/完整并落盘；当前已是默认时禁用</td>
+</tr>
+<tr>
+<td>底部快捷键提示</td>
+<td>—</td>
+<td><code>Ctrl+Shift+Enter</code> 专注模式 · <code>Alt+B</code> 侧栏</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>设置面板底部的「恢复默认」（<code>btn-terminal-settings-reset</code>）现在同时调用 <code>resetTerminalAppearance()</code> + <code>resetTerminalLayout()</code>，恢复默认外观与界面布局并保存，toast 描述同步为「… · 界面全部展开」；既有 <code>verify-settings-ui.mjs</code> 断言不受影响。</li>
+<li>设置面板头部副标题保持原文；新增分区独立编号，不改动其它分区 DOM 结构。</li>
+</ul>
+<h2 id="5-testid">5. testid 一览（新增）<a class="headerlink" href="#5-testid" title="Permanent link">&para;</a></h2>
+<ul>
+<li>容器/状态：<code>terminal-collapsed-toolbar</code>、<code>header-collapsed-status-dot</code>、<code>sidebar-rail</code>、<code>tabbar-tab-count</code>、<code>tabbar-collapsed-switcher</code>、<code>tabbar-collapsed-item-&lt;sid&gt;</code>、<code>terminal-header-&lt;tabId&gt;</code>（新增，原有 <code>terminal-status-&lt;tabId&gt;</code> / <code>terminal-heartbeat-&lt;tabId&gt;</code> 保留）。</li>
+<li>按钮：<code>btn-toggle-tab-bar</code>、<code>btn-toggle-header-inline</code>（展开态折叠头部）、<code>btn-toggle-header</code>（折叠态展开把手，<code>data-expand-header="true"</code>）、<code>btn-collapsed-more</code>、<code>btn-header-mode</code>、<code>btn-toggle-status-bar</code>、<code>btn-toggle-focus-mode</code>、<code>btn-exit-focus-mode</code>、<code>btn-toggle-sidebar</code>、<code>btn-sidebar-rail-expand</code>、<code>btn-term-search-collapsed</code> / <code>btn-term-copy-collapsed</code> / <code>btn-term-paste-collapsed</code> / <code>btn-term-clear-collapsed</code> / <code>btn-term-disconnect-collapsed</code> / <code>btn-term-reconnect-collapsed</code>。</li>
+<li>设置：<code>terminal-layout-section</code>、<code>btn-layout-compact</code>、<code>btn-layout-reset</code>、<code>switch-layout-tab-bar</code>、<code>switch-layout-status-bar</code>、<code>switch-layout-sidebar</code>、<code>btn-header-mode-full|compact|hidden</code>。</li>
+<li>既有 testid（<code>terminal-tab-bar</code>、<code>terminal-tab-&lt;sid&gt;</code>、<code>btn-new-tab</code>、<code>btn-tab-files</code>、<code>btn-workspace-appearance</code>、<code>btn-term-search/copy/appearance/paste/clear/disconnect/reconnect/close-&lt;tabId&gt;</code>、<code>session-duration-&lt;tabId&gt;</code>、<code>session-dims-&lt;tabId&gt;</code>、<code>terminal-container-&lt;tabId&gt;</code>、<code>terminal-shell-&lt;tabId&gt;</code>、<code>terminal-status-&lt;tabId&gt;</code>、<code>terminal-heartbeat-&lt;tabId&gt;</code>、<code>terminal-search-input</code> 等）全部保留；<code>data-legacy-testid="btn-terminal-fullscreen"</code> 指向新的专注模式按钮。</li>
+</ul>
+<h2 id="6">6. 文件清单<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>变更</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>components/terminal/TerminalChrome.ts</code></td>
+<td>新增</td>
+<td>布局类型/默认值/快捷键常量、<code>normalizeLayout</code>、共享 store + <code>useTerminalLayout</code>、<code>ensureTerminalLayoutLoaded</code> / <code>updateTerminalLayout</code> / <code>toggle*</code> / <code>applyCompactLayout</code> / <code>resetTerminalLayout</code> / <code>setFocusMode</code>、防抖保存与 localStorage 备份</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalWorkspace.tsx</code></td>
+<td>修改</td>
+<td>标签栏折叠态（紧凑胶囊下拉切换 + 计数徽标 + 小图标按钮）、<code>btn-toggle-tab-bar</code> / <code>btn-toggle-sidebar</code> / <code>btn-toggle-focus-mode</code>、接收 <code>focusMode</code> / <code>sidebarCollapsed</code> props（替换原 <code>fullscreen</code> / <code>onToggleFullscreen</code>）</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalPane.tsx</code></td>
+<td>修改</td>
+<td>头部栏 full / compact / hidden 三档 + 折叠态悬浮工具栏与更多菜单、底部状态栏折叠细条 + <code>btn-toggle-status-bar</code>、专注模式退出按钮、折叠后多点 fit、新增 props <code>focusMode</code></td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td>修改</td>
+<td>用 <code>TerminalChrome</code> store 替换本地 <code>fullscreen</code> 状态；<code>hideChrome = view === "terminal" &amp;&amp; focusMode</code> 同时隐藏 TopBar/侧栏/视图导航并去掉工作区内边距；侧栏折叠窄条 <code>sidebar-rail</code>；快捷键 <code>Ctrl+Shift+Enter</code>、<code>Alt+B</code>；启动加载与 <code>pagehide</code> flush</td>
+</tr>
+<tr>
+<td><code>components/settings/TerminalSettingsPanel.tsx</code></td>
+<td>修改</td>
+<td>「界面布局」分区（一键紧凑、标签栏/状态栏/侧栏开关、头部栏三档、恢复默认布局、快捷键提示）；「恢复默认」同时重置布局</td>
+</tr>
+<tr>
+<td><code>src/styles/globals.css</code></td>
+<td>修改</td>
+<td>折叠态头部栏边框/内边距归零（高度真正为 0）、折叠态悬浮工具栏立即可见、紧凑头部窄屏隐藏次要按钮</td>
+</tr>
+<tr>
+<td><code>scripts/verify-collapse-ui.mjs</code></td>
+<td>新增</td>
+<td>Playwright 真实浏览器验收脚本（17 项断言 + 11 张截图 + console/pageerror/失败请求自动断言 + 清理）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/collapse/*.png</code>、<code>report.json</code></td>
+<td>新增</td>
+<td>验证截图与结果报告</td>
+</tr>
+<tr>
+<td><code>docs/GO-collapse.md</code></td>
+<td>新增</td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>未改动 <code>internal/api/settings.go</code>（已有 <code>terminal</code> 嵌套合并即可容纳 <code>layout</code>）；未改动 <code>Sidebar.tsx</code>（侧栏折叠以窄条替代实现，位于 <code>ConsoleShell.tsx</code>）；未改动 <code>TopBar.tsx</code>。</p>
+</blockquote>
+<h2 id="7">7. 验证记录<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>验证环境：Linux，Go（<code>go build</code>/<code>vet</code>/<code>test</code>），Node v24.24.0，Chromium（playwright-core 1.55.0，<code>~/.cache/ms-playwright/chromium-1187</code>），本地 sshd（127.0.0.1:22，ubuntu + <code>~/.ssh/id_ed25519</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS</td>
+<td></td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>PASS</td>
+<td></td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>PASS</td>
+<td><code>internal/api</code>、<code>internal/store</code>、<code>internal/crypto</code> 全部通过</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS</td>
+<td>Vite 构建 + 同步 46 个文件到 <code>cmd/nebula/webui_dist/</code></td>
+</tr>
+<tr>
+<td><code>node scripts/verify-collapse-ui.mjs</code></td>
+<td>PASS <strong>17 / 17</strong></td>
+<td>截图 11 张，console error 0 / pageerror 0 / 失败请求 0</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs --skip-build</code></td>
+<td>PASS <strong>18 / 18</strong></td>
+<td>终端外观设置回归（含新增「恢复默认」同时重置布局），截图 10 张</td>
+</tr>
+<tr>
+<td><code>node scripts/ui-verify.mjs --skip-build --only=c</code></td>
+<td>PASS <strong>15 / 15</strong></td>
+<td>终端阶段既有断言全部通过（连接、echo、ls、心跳保活计数增长、resize、搜索、断开/重连、多标签、快捷命令、Ctrl+K、无横向溢出），截图 17 张</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：<code>verify-settings-ui.mjs</code> 与 <code>ui-verify.mjs --only=c</code> 跑完后会刷新 <code>docs/screenshots/settings/*</code> 与 <code>docs/screenshots/go/C-*.png</code>（截图内容为本次新界面下的同一流程）；未修改这两个脚本的任何断言——默认展开状态完全兼容既有选择器与可见性要求。</p>
+</blockquote>
+<p><code>verify-collapse-ui.mjs</code> 明细（临时 <code>DATA_DIR</code>，端口 3323，结束后清理进程、数据目录与日志）：</p>
+<ol>
+<li>默认展开：标签栏 48px / 头部栏 61px（<code>data-mode=full</code>）/ 状态栏 40px，<code>terminal-heartbeat-*</code> 可见，<code>btn-toggle-tab-bar</code>、<code>btn-toggle-focus-mode</code>、<code>btn-toggle-sidebar</code>、<code>btn-toggle-header-inline</code> 均可见；终端 133×24，容器高 551px → <code>01-expanded.png</code>。</li>
+<li>折叠标签栏：<code>terminal-tab-bar[data-collapsed=true]</code> 高度 48px → 32px，整行标签列表隐藏，当前标签胶囊 <code>tabbar-collapsed-switcher</code> 可见，计数徽标 <code>1</code>；下拉菜单可打开并显示 <code>tabbar-collapsed-item-&lt;tabId&gt;</code>，Esc 关闭后页面无遮挡；终端容器 551 → 571px，行列 133×24 → 133×25 → <code>02-tabbar-collapsed.png</code>。</li>
+<li>折叠头部栏：<code>terminal-header-*[data-collapsed=true]</code> 高度 61px → 0，<code>terminal-collapsed-toolbar</code> 可见，状态点 <code>data-state=connected</code>，<code>⋯</code> 菜单中 <code>btn-term-search-collapsed</code> / <code>btn-term-clear-collapsed</code> / <code>btn-term-disconnect-collapsed</code> 可访问；终端容器 571 → 644px → <code>03-header-collapsed.png</code>。</li>
+<li>悬浮把手展开到紧凑：<code>data-mode=compact</code>，头部栏高 40px（完整 61px），搜索/复制/粘贴/清屏/断开图标按钮可见（<code>btn-term-search/copy/paste/clear/disconnect</code> 均可见）→ 再折叠回 hidden。</li>
+<li>折叠底部状态栏：<code>terminal-status-*[data-collapsed=true]</code> 40px → 24px，<code>terminal-heartbeat-*</code> 仍在 DOM 且可见、计数 <code>(n)</code> 可读；终端容器 644 → 660px → <code>04-statusbar-collapsed.png</code>。</li>
+<li>三段全部折叠：容器 551 → 660px（+109px），行列 133×24 → 133×29 → <code>05-all-collapsed.png</code>。</li>
+<li>侧栏折叠：侧栏隐藏、<code>sidebar-rail</code> 出现（含 <code>btn-sidebar-rail-expand</code>），终端宽度 1108 → 1360px → <code>05a-sidebar-collapsed.png</code>。</li>
+<li>专注模式：TopBar / 侧栏与窄条 / 标签栏 / 头部栏 / 状态栏全部不可见，<code>btn-exit-focus-mode</code> 可见，终端容器高 870 / 视口 900px，174×38，无横向溢出 → <code>06-focus-mode.png</code>；点击退出后 TopBar 恢复、侧栏恢复为折叠窄条、三段折叠状态保持。</li>
+<li>快捷键 <code>Ctrl+Shift+Enter</code> 进入/退出专注模式正常（不抢终端 Esc）；随后展开侧栏，保留三段折叠。</li>
+<li>清 localStorage 后刷新：GET 服务器 <code>terminal.layout = {tabBarCollapsed:true, headerMode:"hidden", statusBarCollapsed:true, sidebarCollapsed:false}</code>；重开终端后三段折叠从服务器恢复生效 → <code>07-after-reload.png</code>。</li>
+<li>设置面板「界面布局」：开关/档位回显当前状态；点击「一键紧凑」→ 标签折叠 + 头部紧凑 + 状态栏折叠（<code>08-settings-layout.png</code>）；点击「恢复默认布局」→ 全部展开（标签列表/完整头部/心跳均恢复可见），服务器 <code>layout</code> 同步重置为默认。</li>
+<li>窄屏 390×844：展开态无横向溢出，终端 364×429px（<code>09-mobile-expanded.png</code>）；点击折叠三段后终端 364×612px，无横向溢出（<code>10-mobile-collapsed.png</code>）。</li>
+<li>全程 console error 0、pageerror 0、失败请求 0。</li>
+</ol>
+<h3 id="docsscreenshotscollapse">截图清单（<code>docs/screenshots/collapse/</code>）<a class="headerlink" href="#docsscreenshotscollapse" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-expanded.png</code></td>
+<td>默认展开（标签栏 / 完整头部 / 底部状态栏）</td>
+</tr>
+<tr>
+<td><code>02-tabbar-collapsed.png</code></td>
+<td>标签栏折叠为紧凑胶囊 + 计数徽标</td>
+</tr>
+<tr>
+<td><code>03-header-collapsed.png</code></td>
+<td>头部栏折叠，右上角悬浮状态点 + 展开/更多按钮</td>
+</tr>
+<tr>
+<td><code>04-statusbar-collapsed.png</code></td>
+<td>三段折叠 + 状态栏细条（状态点/尺寸/心跳计数）</td>
+</tr>
+<tr>
+<td><code>05-all-collapsed.png</code></td>
+<td>三段全折叠，终端占满主区域</td>
+</tr>
+<tr>
+<td><code>05a-sidebar-collapsed.png</code></td>
+<td>侧栏折叠为窄条，终端横向铺满</td>
+</tr>
+<tr>
+<td><code>06-focus-mode.png</code></td>
+<td>专注模式（仅终端 + 右上角「退出专注 Ctrl+Shift+Enter」）</td>
+</tr>
+<tr>
+<td><code>07-after-reload.png</code></td>
+<td>清 localStorage 后刷新，折叠状态从服务器恢复</td>
+</tr>
+<tr>
+<td><code>08-settings-layout.png</code></td>
+<td>设置面板「界面布局」分区（一键紧凑后）</td>
+</tr>
+<tr>
+<td><code>09-mobile-expanded.png</code></td>
+<td>窄屏 390×844 展开态</td>
+</tr>
+<tr>
+<td><code>10-mobile-collapsed.png</code></td>
+<td>窄屏 390×844 折叠态（三段折叠 + 悬浮把手）</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>自动化断言与截图报告</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8">8. 已知限制 / 取舍<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>头部栏折叠/紧凑为全局默认设置（所有终端标签共享），不按标签单独记忆；任一切换标签后新标签沿用同一布局。</li>
+<li>专注模式为会话级状态，不写入服务器，刷新后回到普通布局（三段与侧栏折叠状态保留）。</li>
+<li>紧凑头部栏在 &lt;640px 窄屏隐藏复制/粘贴/清屏/复制标签等次要图标按钮以保证单行；这些操作仍可通过终端快捷键（<code>Ctrl+Shift+C/V/K</code>）或折叠态「更多」菜单（先折叠）访问；桌面宽度下全部图标按钮可见。</li>
+<li>侧栏折叠窄条仅在 <code>lg</code>（≥1024px）显示；移动端使用既有抽屉侧栏。</li>
+<li><code>terminal-header-&lt;tabId&gt;</code> 折叠时保留在 DOM（<code>max-height: 0; opacity: 0; aria-hidden</code>）以获得平滑高度过渡；内部按钮不可聚焦点击（<code>pointer-events-none</code>），折叠态操作由悬浮工具栏提供。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1520 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-monitor/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>B8 — 监控告警与安全防护（内置插件 monitor-center） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#b8-monitor-center" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              B8 — 监控告警与安全防护（内置插件 monitor-center）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 插件与面板
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 本地存储
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 采集器
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 告警评估与通知
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-api-apipluginsmonitor-centerapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. API 一览（/api/plugins/monitor-center/api）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. API 一览（/api/plugins/monitor-center/api）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fail2ban" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fail2ban 安全约束
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-monitorcenterpanel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 前端面板 MonitorCenterPanel（标题「监控告警」）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 前端面板 MonitorCenterPanel（标题「监控告警」）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总览
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        告警规则 Tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tab_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        通知渠道 Tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tab_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        告警历史 Tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabfail2ban" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安全防护 Tab（fail2ban）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        主要 data-testid
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go 单测
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        端到端验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="b8-monitor-center">B8 — 监控告警与安全防护（内置插件 <code>monitor-center</code>）<a class="headerlink" href="#b8-monitor-center" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>主机指标采集与趋势 · 阈值告警规则 · Webhook / 浏览器站内通知 · 告警历史 · fail2ban 可视化管理</p>
+</blockquote>
+<h2 id="1">1. 插件与面板<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插件 ID</td>
+<td><code>monitor-center</code>（内置 native 插件，默认启用）</td>
+</tr>
+<tr>
+<td>面板</td>
+<td><code>{ID:"monitor-center", Title:"监控告警", Icon:"Activity", Type:"native", Entry:"MonitorCenterPanel", Order:68}</code></td>
+</tr>
+<tr>
+<td>导航 testid</td>
+<td><code>nav-plugin-monitor-center</code></td>
+</tr>
+<tr>
+<td>前端组件</td>
+<td><code>components/panels/monitor/MonitorCenterPanel.tsx</code>（注册于 <code>components/plugins/nativePanels.tsx</code>）</td>
+</tr>
+<tr>
+<td>后端包</td>
+<td><code>internal/monitor/**</code>（<code>init()</code> 中 <code>builtin.Register</code> + <code>builtin.RegisterNative(PluginID, NewHandlerWithDeps(Deps{}))</code>）</td>
+</tr>
+<tr>
+<td>API 前缀</td>
+<td><code>/api/plugins/monitor-center/api</code></td>
+</tr>
+<tr>
+<td>软件中心工具贡献</td>
+<td><code>fail2ban</code>（apt，<code>fail2ban-client</code>，<code>needsSudo:true</code>）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：<code>builtin.RegisterNative</code> 传入的是一个<strong>长生命周期</strong>的 handler 实例（<code>NewHandlerWithDeps(Deps{})</code>），
+首次请求时惰性读取 <code>builtin.GetDeps()</code>（HostCreds/Audit/DataDir）创建唯一 <code>Engine</code> 并启动后台采集 goroutine；
+引擎在进程生命周期内共享（store、series 环、失败计数、冷却状态、后台采集）。</p>
+</blockquote>
+<h2 id="2">2. 本地存储<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p><code>&lt;DataDir&gt;/monitor-center.json</code>（临时文件 + fsync + rename 原子写，权限 <code>0600</code>）：</p>
+<pre><code class="language-jsonc">{
+  &quot;targets&quot;:  [{ &quot;hostId&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot;, &quot;enabled&quot;: true, &quot;intervalSec&quot;: 60 }],
+  &quot;rules&quot;:    [{ &quot;id&quot;: &quot;rule_...&quot;, &quot;name&quot;: &quot;...&quot;, &quot;hostId&quot;: &quot;&quot;, &quot;metric&quot;: &quot;cpu_percent&quot;, &quot;comparator&quot;: &quot;&gt;&quot;,
+                 &quot;threshold&quot;: 85, &quot;durationSec&quot;: 0, &quot;failCount&quot;: 1, &quot;severity&quot;: &quot;warning&quot;,
+                 &quot;enabled&quot;: true, &quot;cooldownSec&quot;: 300, &quot;notifyResolved&quot;: false,
+                 &quot;target&quot;: { &quot;url&quot;: &quot;...&quot;, &quot;processName&quot;: &quot;...&quot; } }],
+  &quot;channels&quot;: [{ &quot;id&quot;: &quot;ch_...&quot;, &quot;name&quot;: &quot;...&quot;, &quot;type&quot;: &quot;webhook|browser&quot;, &quot;url&quot;: &quot;...&quot;, &quot;method&quot;: &quot;POST&quot;,
+                 &quot;headers&quot;: {}, &quot;enabled&quot;: true }],
+  &quot;history&quot;:  [{ &quot;id&quot;: &quot;alert_...&quot;, &quot;ts&quot;: 1700000000, &quot;ruleId&quot;: &quot;...&quot;, &quot;ruleName&quot;: &quot;...&quot;, &quot;hostId&quot;: &quot;...&quot;,
+                 &quot;hostName&quot;: &quot;...&quot;, &quot;metric&quot;: &quot;...&quot;, &quot;value&quot;: 95.5, &quot;threshold&quot;: 85, &quot;severity&quot;: &quot;critical&quot;,
+                 &quot;message&quot;: &quot;...&quot;, &quot;status&quot;: &quot;firing|resolved&quot;,
+                 &quot;notified&quot;: [{ &quot;channelId&quot;: &quot;...&quot;, &quot;ok&quot;: true, &quot;error&quot;: &quot;&quot;, &quot;status&quot;: &quot;&quot; }] }],
+  &quot;latest&quot;:   { &quot;&lt;hostId&gt;&quot;: { &quot;ts&quot;: 0, &quot;cpu&quot;: 12.3, &quot;mem&quot;: 40.0, &quot;disk&quot;: 9.1, &quot;load1&quot;: 0.5, &quot;...&quot;: &quot;...&quot; } },
+  &quot;series&quot;:   { &quot;&lt;hostId&gt;&quot;: [{ &quot;ts&quot;: 0, &quot;cpu&quot;: 12.3, &quot;mem&quot;: 40.0, &quot;disk&quot;: 9.1, &quot;load1&quot;: 0.5, &quot;load5&quot;: 0, &quot;load15&quot;: 0 }] }
+}
+</code></pre>
+<ul>
+<li><code>history</code> 最多保留 <strong>500</strong> 条（超出丢弃最旧）；<code>series</code> 内存环每主机最多 <strong>720</strong> 点（12h@60s，落盘同环）；</li>
+<li>每次采集（后台或 <code>collect-now</code>）即时保存（<code>latest</code>/<code>series</code> 快照随 store 落盘）。</li>
+</ul>
+<h2 id="3">3. 采集器<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<p><code>internal/monitor/collector.go</code> / <code>scripts.go</code> / <code>engine.go</code></p>
+<ul>
+<li>后台 goroutine 在首次请求 <code>ensureStarted()</code> 时启动（随宿主进程退出；<code>NEBULA_MONITOR_DISABLE_COLLECTOR=1</code> 可在单测中关闭；<code>Engine.StopCollector()</code> 供测试）。每秒 tick 一次，按每个启用 target 的 <code>intervalSec</code> 节流（默认 60s，正式最小 15s；<code>NEBULA_MONITOR_TEST=1</code> 时允许 1s）。</li>
+<li>单次 SSH 往返执行采集脚本（<code>set +e; LC_ALL=C</code>）：两次 <code>/proc/stat</code> 间隔 0.25s 求 CPU 差值；<code>/proc/meminfo</code>、<code>/proc/loadavg</code>、<code>nproc</code>、<code>df -Pk /</code>、<code>/proc/uptime</code>、<code>ps -e</code> 计数、<code>/proc/net/dev</code>（排除 lo 累计值，Go 侧用前后两次采样的差值计算 <code>netRxRate/netTxRate</code> 字节/秒）、<code>ps -eo pid=,pcpu=,pmem=,comm= --sort=-pcpu/-pmem | head -5</code>。</li>
+<li>输出为 <code>KEY=VALUE</code> 行（<code>CPU=</code>, <code>MEM_TOTAL_KB=</code>, <code>MEM_AVAIL_KB=</code>, <code>SWAP_TOTAL_KB=</code>, <code>SWAP_FREE_KB=</code>, <code>LOAD1/5/15=</code>, <code>CORES=</code>, <code>DISK_TOTAL/USED/AVAIL=</code>, <code>UPTIME=</code>, <code>PROCS=</code>, <code>NET_RX/NET_TX=</code>）+ <code>@@TOPCPU</code> / <code>@@TOPMEM</code> 段（每行 <code>pid|pcpu|pmem|comm</code>）+ <code>@@END</code>。</li>
+<li><code>Metrics</code> 字段：<code>ts, cpuPercent, memTotal, memUsed, memAvailable, memPercent, swapTotal, swapUsed, swapPercent, load1, load5, load15, loadPerCore, cpuCores, diskMount:"/", diskTotal, diskUsed, diskAvailable, diskPercent, uptimeSec, processCount, netRxBytes, netTxBytes, netRxRate?, netTxRate?, topCpu[], topMem[], collectedAt, collectionMs</code>。</li>
+<li>站点/服务探测（规则内 target）：</li>
+<li><code>site_down</code>：目标主机上 <code>curl -s -o /dev/null -w '%{http_code} %{time_total}' -m 5 --max-time 5 &lt;url&gt;</code>；状态码 <code>&lt; 500</code>（且 rc=0）视为 up。仅提供 <code>{domain, port}</code> 时探测 <code>http://127.0.0.1:&lt;port&gt;/</code>（可带 <code>Host: &lt;domain&gt;</code> 头）。URL 必须为 http/https，且不含空白/引号/反引号/反斜杠/尖括号/控制字符。</li>
+<li><code>process_missing</code>：<code>pgrep -f -- "$P"</code>（进程名经 base64 传输，避免远程命令行自匹配；仅允许 <code>[a-zA-Z0-9_.@:+-]</code>，1–64 位）。</li>
+<li><code>nginx_down</code>：<code>systemctl is-active nginx</code> != <code>active</code> 触发。</li>
+<li><code>host_down</code>：SSH 连接/采集失败即视为 down（采集失败路径 <code>handleHostUnreachable</code> 评估 <code>host_down</code> 规则；正常采集评估为 0）。</li>
+</ul>
+<h2 id="4">4. 告警评估与通知<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<ul>
+<li>每次采样后评估启用规则：<code>hostId</code> 为空（且 <code>target.hostId</code> 为空）= 所有采集主机；指定 <code>hostId</code> 仅匹配该主机。<code>host_down</code> 在采集失败时也会被评估。</li>
+<li>条件：<code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code> <code>==</code> <code>!=</code> <code>down</code>（布尔指标仅允许 <code>down</code>/<code>==</code>/<code>!=</code>；数值指标不允许 <code>down</code>）。</li>
+<li>持续时间/连续次数：<code>failCount</code>（默认 1）或 <code>durationSec</code>（按 <code>ceil(durationSec/intervalSec)</code> 折算连续次数）；未达到前不触发，条件恢复后计数清零。</li>
+<li>冷却：同一规则两次 firing 通知间隔 <code>&gt;= cooldownSec</code>（默认 300s）；冷却期内不重复写 history / 通知。</li>
+<li>恢复通知（加分项）：规则的 <code>notifyResolved=true</code> 时，已触发规则在条件恢复后发送一次 <code>status:"resolved"</code> 记录与通知。</li>
+<li>通知：</li>
+<li><code>webhook</code>：<code>POST</code>（或 <code>PUT</code>）JSON 到 channel URL，<code>Content-Type: application/json</code>，附加自定义 headers，超时 5s；2xx 视为成功。payload：
+    <code>{event:"nebula.alert", id, ruleId, ruleName, severity, metric, value, threshold, hostId, hostName, message, ts, status:"firing"|"resolved"}</code></li>
+<li><code>browser</code>：不发起外部请求（记录 <code>{ok:true,status:"browser"}</code>）；前端轮询 <code>/alerts</code> 新条目 → Toast + 系统 <code>Notification</code> API（需授权，顶栏有「开启系统通知」按钮）。</li>
+<li><code>POST /channels/{id}/test</code> 发送 <code>{event:"nebula.test", id, channelId, channelName, message, ts}</code>。</li>
+<li>审计（仅告警触发/恢复与配置变更）：规则创建/更新/删除、渠道创建/更新/删除、目标添加/更新/删除、清空历史、f2b 操作、告警触发（<code>critical</code> 级别写 <code>error</code>，其余与恢复写 <code>plugin</code>，<code>meta.plugin="monitor-center"</code>）。</li>
+</ul>
+<h2 id="5-api-apipluginsmonitor-centerapi">5. API 一览（<code>/api/plugins/monitor-center/api</code>）<a class="headerlink" href="#5-api-apipluginsmonitor-centerapi" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>插件自描述与端点列表</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/hosts?hostId=</code></td>
+<td>SSH 一次性采集当前指标 + series + latest 缓存：<code>{hostId, hostName, metrics, series, collectedAt, error?, lastMetrics?}</code>；主机不存在 404，缺 hostId 400</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/series?hostId=&amp;range=1h\|6h\|12h</code></td>
+<td><code>{hostId, range, series:[{ts,cpu,mem,disk,load1,load5,load15}]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/targets</code></td>
+<td><code>{targets:[{hostId, name, hostName, enabled, intervalSec, lastTs?, lastSnapshot?}]}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/targets</code>（或 <code>/targets/save</code>）</td>
+<td>添加/更新监控目标 <code>{hostId, name?, enabled, intervalSec}</code>；间隔校验（测试模式下最小 1，否则 15）；未知主机 404</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/targets/{hostId}</code></td>
+<td>移除目标及其 latest/series</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/collect-now</code></td>
+<td><code>{hostId}</code> 立即采集并评估规则；SSH 失败返回 <code>{error, lastMetrics?, latest?, series:[]}</code>（仍评估 host_down）；主机不存在 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/rules</code></td>
+<td><code>{rules:[{..., condition, metricLabel, lastTriggeredAt?}]}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/rules</code></td>
+<td>创建规则（201）；完整中文校验</td>
+</tr>
+<tr>
+<td>PATCH / PUT</td>
+<td><code>/rules/{id}</code></td>
+<td>更新规则（重置该规则运行时失败计数/触发状态）</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/rules/{id}</code></td>
+<td>删除规则</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/rules/{id}/test</code></td>
+<td>立即评估一次（可带 <code>{hostId}</code>），返回 <code>{triggered, value, valueText, message, condition, requiredFails}</code>；不写 history、不发通知</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/channels</code></td>
+<td><code>{channels, browserChannelBuiltin}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/channels</code></td>
+<td>创建渠道（201）；webhook URL 必须 http/https 且无非法字符；<code>headers</code> 校验 header 名称/值</td>
+</tr>
+<tr>
+<td>PATCH / PUT</td>
+<td><code>/channels/{id}</code></td>
+<td>部分更新（<code>enabled</code> 等）</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/channels/{id}</code></td>
+<td>删除渠道</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/channels/{id}/test</code></td>
+<td>发送测试 payload，返回 <code>{ok, status, message?, error?}</code>；browser 渠道直接 <code>{ok:true, status:"browser"}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/alerts?limit=100&amp;severity=&amp;ruleId=&amp;hostId=&amp;since=&amp;status=</code></td>
+<td><code>{history:[...], latest:[最近 20 条], total}</code>（按时间升序，limit 取最近 N 条）</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/alerts</code></td>
+<td>清空历史并重置冷却/触发状态，返回 <code>{ok, cleared}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/overview</code></td>
+<td><code>{targets, rules:{total, enabled, firing}, channels, alertsToday, historyTotal, latestPerHost, serverTime}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/f2b/status?hostId=</code></td>
+<td><code>{hostId, installed, version?, active, state?, jails:[{name, currentlyFailed, totalFailed, currentlyBanned, totalBanned, bannedIps, bannedIpsDetail, findtime?, bantime?, maxretry?, logpath?, ignoreself?}], bannedTotal, error?}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/f2b/action</code></td>
+<td><code>{hostId, action:"ban"\|"unban"\|"reload"\|"start"\|"stop"\|"restart", jail?, ip?}</code> → <code>{ok, action, output, status?}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/f2b/jail?hostId=&amp;jail=</code></td>
+<td>jail 详情：status 解析 + <code>get &lt;jail&gt; bantime/findtime/maxretry/logpath/ignoreself/actions</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/f2b/config?hostId=</code></td>
+<td>只读读取 <code>/etc/fail2ban/jail.local</code> + <code>jail.d</code> 文件列表</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fail2ban">fail2ban 安全约束<a class="headerlink" href="#fail2ban" title="Permanent link">&para;</a></h3>
+<ul>
+<li>jail 名 <code>^[a-zA-Z0-9_-]{1,40}$</code>；IP 用 <code>net.ParseIP</code> 校验（IPv4/IPv6）；所有参数经 <code>ShellQuote</code> 后执行 <code>sudo -n fail2ban-client set '&lt;jail&gt;' banip|unbanip '&lt;ip&gt;'</code>。</li>
+<li><strong>禁止对系统 jail（<code>sshd</code>/<code>ssh</code>/<code>sshd-ddos</code>/<code>recidive</code>/常见 web/mail jail）执行 <code>ban</code></strong>（400 中文提示）；仅允许 <code>unban</code>（安全 no-op/解封）。同时禁止封禁回环（<code>127.0.0.1</code>/<code>::1</code>）、未指定/组播地址。</li>
+<li><code>reload/start/stop/restart</code> 使用 <code>sudo -n systemctl &lt;action&gt; fail2ban</code>，不接受任意字符串。</li>
+<li>验证脚本仅做只读 <code>GET /f2b/status</code> 与参数校验（400）；未对本机 fail2ban 做任何写操作（未创建测试 jail、未 ban/unban、未 reload/restart）。</li>
+</ul>
+<h2 id="6-monitorcenterpanel">6. 前端面板 <code>MonitorCenterPanel</code>（标题「监控告警」）<a class="headerlink" href="#6-monitorcenterpanel" title="Permanent link">&para;</a></h2>
+<p>顶栏：Activity 图标 + 说明「主机指标监控 · 阈值告警 · Webhook 通知 · fail2ban 防护」+ 主机选择器（安全防护/fail2ban 用）+ 刷新 + 自动刷新 Switch（每 10s；仅页面可见时）+ 最近刷新时间 + 告警中徽章。</p>
+<p>Tabs：<strong>总览</strong> / 告警规则 / 通知渠道 / 告警历史 / 安全防护。</p>
+<h3 id="_1">总览<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>统计卡（监控主机、告警规则、当前触发、今日告警）。</li>
+<li>目标主机卡片：主机名、在线/离线状态点、CPU/内存/磁盘进度条、负载 1/5/15、运行时长、进程数、网络速率、最近采集时间、立即采集与移除按钮；点击选中。</li>
+<li>选中主机大图：纯 SVG 折线图（CPU/内存/磁盘 % 与 1 分钟负载，hover tooltip、图例开关、时间轴、1h/6h/12h 范围）；6 个实时指标卡；Top CPU / Top 内存进程表；「立即采集」。</li>
+<li>「添加监控主机」对话框（主机下拉、采集间隔、启用）。</li>
+</ul>
+<h3 id="tab">告警规则 Tab<a class="headerlink" href="#tab" title="Permanent link">&para;</a></h3>
+<ul>
+<li>规则列表：名称、严重级别徽章、人类可读条件（如「CPU 使用率 &gt; 85% 连续 2 次」）、冷却、恢复通知标识、目标主机、上次触发时间、启用 Switch、测试/编辑/删除。</li>
+<li>新建/编辑对话框：规则名、监控目标（全部主机/指定主机）、指标类型下拉（10 种）、比较符、阈值（动态显示 %/数字/URL/端口/进程名字段）、严重级别、连续次数、冷却时间、启用、恢复通知；中文校验错误。</li>
+<li>测试按钮调用 <code>/rules/{id}/test</code> 并在列表顶部展示结果条。</li>
+</ul>
+<h3 id="tab_1">通知渠道 Tab<a class="headerlink" href="#tab_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>渠道卡片（Webhook URL/方法/Header 标签、启用 Switch、发送测试并展示成功/失败结果；Browser 站内通知说明）；内置「启用站内浏览器通知」按钮。</li>
+<li>新建/编辑对话框：webhook（名称/URL/方法/可增删自定义 Headers）或 browser。</li>
+</ul>
+<h3 id="tab_2">告警历史 Tab<a class="headerlink" href="#tab_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>筛选：级别 / 规则 / 主机 / 搜索；导出 JSON；清空历史（确认框含不可恢复提示）。</li>
+<li>行：时间、级别徽章（info 蓝 / warning 黄 / critical 红，已恢复绿色）、规则名、主机、指标值与阈值、消息、各渠道通知结果（ok/失败图标 + 错误摘要）。空状态。</li>
+</ul>
+<h3 id="tabfail2ban">安全防护 Tab（fail2ban）<a class="headerlink" href="#tabfail2ban" title="Permanent link">&para;</a></h3>
+<ul>
+<li>状态卡片：已安装/版本/运行中/未运行/未安装；未安装提示 <code>apt-get install fail2ban</code> 或软件中心；未运行时「启动服务」。</li>
+<li>Jail 列表：名称、当前失败/累计失败/当前封禁/累计封禁、封禁时长/重试次数；封禁 IP chips（每个带解封按钮 + 确认）；「封禁 IP」对话框（选择 jail + 输入 IP + 确认，前端校验）；「重载配置」/「重启服务」确认框；展开查看详情（findtime/bantime/maxretry/ignoreself/logpath）；只读查看 <code>/etc/fail2ban/jail.local</code>。</li>
+<li>操作结果 toast + 最近操作输出行。</li>
+</ul>
+<h3 id="data-testid">主要 <code>data-testid</code><a class="headerlink" href="#data-testid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>testid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>根/顶栏</td>
+<td><code>monitor-root</code>, <code>mon-host-select</code>, <code>btn-mon-refresh</code>, <code>mon-auto-refresh-switch</code>, <code>mon-last-refreshed</code>, <code>mon-firing-badge</code>, <code>btn-mon-enable-system-notify</code></td>
+</tr>
+<tr>
+<td>Tabs</td>
+<td><code>mon-tabs</code>, <code>mon-tab-overview</code>, <code>mon-tab-rules</code>, <code>mon-tab-channels</code>, <code>mon-tab-alerts</code>, <code>mon-tab-f2b</code></td>
+</tr>
+<tr>
+<td>总览</td>
+<td><code>mon-overview-tab</code>, <code>btn-mon-add-target</code>, <code>mon-target-grid</code>, <code>mon-target-card-&lt;hostId&gt;</code>（<code>data-selected</code>/<code>data-online</code>）, <code>mon-target-status-dot-&lt;hostId&gt;</code>, <code>mon-target-cpu|mem|disk|load|ts-&lt;hostId&gt;</code>, <code>btn-mon-collect-&lt;hostId&gt;</code>, <code>btn-mon-remove-target-&lt;hostId&gt;</code>, <code>mon-remove-target-dialog</code>, <code>btn-mon-remove-target-confirm</code>, <code>mon-host-detail</code>, <code>mon-detail-hostname</code>, <code>mon-detail-error</code>, <code>mon-detail-uptime</code>, <code>mon-detail-procs</code>, <code>mon-metric-cpu|mem|disk|swap|load|net</code>, <code>mon-range-1h|6h|12h</code>, <code>mon-series-chart</code>（<code>-legend</code>, <code>-legend-cpu|mem|disk</code>, <code>-svg</code>, <code>-tooltip</code>, <code>-empty</code>）, <code>mon-load-chart</code>, <code>mon-top-procs</code></td>
+</tr>
+<tr>
+<td>目标对话框</td>
+<td><code>mon-target-dialog</code>, <code>mon-target-host</code>, <code>mon-target-interval</code>, <code>mon-target-enabled</code>, <code>mon-target-error</code>, <code>btn-mon-target-save</code></td>
+</tr>
+<tr>
+<td>规则</td>
+<td><code>mon-rules-tab</code>, <code>btn-mon-add-rule</code>, <code>btn-mon-add-rule-empty</code>, <code>mon-rules-list</code>, <code>mon-rule-row-&lt;id&gt;</code>（<code>data-enabled</code>）, <code>mon-rule-name-&lt;id&gt;</code>, <code>mon-rule-severity-&lt;id&gt;</code>, <code>mon-rule-condition-&lt;id&gt;</code>, <code>mon-rule-last-&lt;id&gt;</code>, <code>mon-rule-toggle-&lt;id&gt;</code>, <code>btn-mon-rule-test-&lt;id&gt;</code>, <code>btn-mon-rule-edit-&lt;id&gt;</code>, <code>btn-mon-rule-delete-&lt;id&gt;</code>, <code>mon-rule-test-result</code>（<code>data-triggered</code>）, <code>mon-rule-delete-dialog</code>, <code>btn-mon-rule-delete-confirm</code></td>
+</tr>
+<tr>
+<td>规则对话框</td>
+<td><code>mon-rule-dialog</code>, <code>mon-rule-name</code>, <code>mon-rule-host</code>, <code>mon-rule-metric</code>, <code>mon-rule-comparator</code>, <code>mon-rule-threshold</code>, <code>mon-rule-site-fields</code>, <code>mon-rule-site-url</code>, <code>mon-rule-site-port</code>, <code>mon-rule-site-domain</code>, <code>mon-rule-process-fields</code>, <code>mon-rule-process</code>, <code>mon-rule-severity</code>, <code>mon-rule-failcount</code>, <code>mon-rule-cooldown</code>, <code>mon-rule-enabled</code>, <code>mon-rule-notify-resolved</code>, <code>mon-rule-error</code>, <code>btn-mon-rule-save</code></td>
+</tr>
+<tr>
+<td>渠道</td>
+<td><code>mon-channels-tab</code>, <code>btn-mon-add-channel</code>, <code>btn-mon-add-channel-empty</code>, <code>btn-mon-enable-browser-channel</code>, <code>mon-browser-channel-hint</code>, <code>mon-channels-list</code>, <code>mon-channel-card-&lt;id&gt;</code>（<code>data-type</code>/<code>data-enabled</code>）, <code>mon-channel-name-&lt;id&gt;</code>, <code>mon-channel-toggle-&lt;id&gt;</code>, <code>btn-mon-channel-test-&lt;id&gt;</code>, <code>mon-channel-test-result-&lt;id&gt;</code>（<code>data-ok</code>）, <code>btn-mon-channel-edit-&lt;id&gt;</code>, <code>btn-mon-channel-delete-&lt;id&gt;</code>, <code>mon-channel-delete-dialog</code>, <code>btn-mon-channel-delete-confirm</code></td>
+</tr>
+<tr>
+<td>渠道对话框</td>
+<td><code>mon-channel-dialog</code>, <code>mon-channel-type-webhook</code>, <code>mon-channel-type-browser</code>, <code>mon-channel-name</code>, <code>mon-channel-url</code>, <code>mon-channel-method</code>, <code>btn-mon-channel-add-header</code>, <code>mon-channel-header-key-&lt;i&gt;</code>, <code>mon-channel-header-val-&lt;i&gt;</code>, <code>mon-channel-enabled</code>, <code>mon-channel-error</code>, <code>btn-mon-channel-save</code></td>
+</tr>
+<tr>
+<td>历史</td>
+<td><code>mon-alerts-tab</code>, <code>mon-alerts-search</code>, <code>mon-alerts-filter-severity</code>, <code>mon-alerts-filter-rule</code>, <code>mon-alerts-filter-host</code>, <code>mon-alerts-count</code>, <code>btn-mon-alerts-export</code>, <code>btn-mon-alerts-clear</code>, <code>mon-alerts-list</code>, <code>mon-alerts-no-match</code>, <code>mon-alert-row-&lt;id&gt;</code>（<code>data-severity</code>/<code>data-status</code>）, <code>mon-alert-severity-&lt;id&gt;</code>, <code>mon-alert-message-&lt;id&gt;</code>, <code>mon-alert-notify-&lt;id&gt;</code>, <code>mon-alert-notify-&lt;id&gt;-&lt;channelId&gt;</code>（<code>data-ok</code>）, <code>mon-alerts-clear-dialog</code>, <code>btn-mon-alerts-clear-confirm</code>, <code>btn-mon-alerts-clear-confirm-cancel</code></td>
+</tr>
+<tr>
+<td>安全防护</td>
+<td><code>mon-f2b-tab</code>, <code>mon-f2b-status-card</code>（<code>data-state=active|inactive|not-installed|loading</code>）, <code>mon-f2b-state-badge</code>, <code>mon-f2b-version</code>, <code>btn-mon-f2b-refresh</code>, <code>btn-mon-f2b-ban-ip</code>, <code>btn-mon-f2b-reload</code>, <code>btn-mon-f2b-restart</code>, <code>btn-mon-f2b-start</code>, <code>mon-f2b-not-installed</code>, <code>mon-f2b-inactive</code>, <code>mon-f2b-error</code>, <code>mon-f2b-last-output</code>, <code>mon-f2b-jails</code>, <code>mon-f2b-jail-&lt;name&gt;</code>, <code>btn-mon-f2b-jail-expand-&lt;name&gt;</code>, <code>mon-f2b-jail-stats-&lt;name&gt;</code>, <code>mon-f2b-banned-&lt;name&gt;</code>, <code>mon-f2b-banned-chip-&lt;name&gt;-&lt;ip&gt;</code>, <code>btn-mon-f2b-unban-&lt;name&gt;-&lt;ip&gt;</code>, <code>mon-f2b-jail-detail-&lt;name&gt;</code>, <code>btn-mon-f2b-config-toggle</code>, <code>mon-f2b-config-panel</code>, <code>mon-f2b-confirm-dialog</code>, <code>btn-mon-f2b-confirm</code>, <code>mon-f2b-ban-dialog</code>, <code>mon-f2b-ban-jail</code>, <code>mon-f2b-ban-ip</code>, <code>mon-f2b-ban-error</code>, <code>btn-mon-f2b-ban-confirm</code>, <code>mon-f2b-no-hosts</code></td>
+</tr>
+<tr>
+<td>通用确认框</td>
+<td><code>btn-mon-confirm-cancel</code>（各确认框另带 <code>&lt;confirmTestId&gt;-cancel</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7">7. 验证<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<h3 id="go">Go 单测<a class="headerlink" href="#go" title="Permanent link">&para;</a></h3>
+<p><code>go test ./internal/monitor/</code> — 覆盖：采集输出解析（KEY=VALUE + top 进程段、CRLF、缺 CPU/错误）、网络速率差值、比较符评估与 <code>down</code>/<code>!=</code>、连续次数/<code>durationSec</code>、规则校验（metric/comparator/threshold/url/port/processName/severity/cooldown、注入拒绝）、URL/进程名/jail/IP/Channel 校验、probe 输出解析、fail2ban 解析（<code>status</code> 总览、<code>status &lt;jail&gt;</code>、<code>get</code> 字段）、history 截断 500、存储原子写与 0600 权限、冷却与恢复通知、webhook payload/headers/非 2xx/连接失败、渠道投递（browser/disabled）、handler 集成（规则/渠道/目标/告警增删改查、host_down/process_missing/site_down/nginx_down 触发、f2b 动作与命令转义、审计）。</p>
+<h3 id="_2">端到端验证<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p><code>node scripts/verify-monitor.mjs</code>（端口 3208，webhook 接收 18120，<code>--skip-build</code> 可复用 <code>/tmp/nebula-monitor-verify</code>）：<strong>PASS 23 / FAIL 0</strong></p>
+<p>覆盖：插件注册与贡献；根路由与基础错误；创建 127.0.0.1 测试主机与离线主机（端口 1）；<code>POST /targets</code>（<code>intervalSec=5</code> 测试模式）；<code>POST /collect-now</code> 指标合理性；<code>/hosts</code>、<code>/series</code>、<code>/overview</code>；创建 webhook + 发送 <code>nebula.test</code> + 自定义 Header；<code>mem_percent &gt; 0</code> 触发（webhook firing payload、history notified 2 渠道 ok、冷却期内不重复通知）；<code>/rules/{id}/test</code>；更新规则后不再触发；<code>host_down</code>（离线主机 collect-now 返回 error 且 critical 告警）；<code>process_missing</code>（缺失触发 / sshd 不触发）；<code>site_down</code>（失败 URL 触发 / 本地运行端口不触发）；<code>nginx_down</code>（本机 active 不触发）；删除规则；告警筛选与 <code>DELETE /alerts</code>；<code>GET /f2b/status</code> 真实只读（本机 fail2ban 0.11.2 active，jail sshd）+ <code>GET /f2b/jail</code> + <code>GET /f2b/config</code>；fail2ban 非法参数 400（系统 jail ban / 回环 / 非法 IP / 非法 jail / 非法 action）；审计包含 plugin/error 记录；清理。</p>
+<p><code>node scripts/verify-monitor-ui.mjs</code>（端口 3418，webhook 18121，Playwright Chromium）：<strong>PASS 9 / FAIL 0</strong>，console error 0 / pageerror 0 / 失败请求 0。</p>
+<p>截图（<code>docs/screenshots/monitor/</code>）：
+- <code>01-monitor-overview.png</code> — 总览：目标卡片 + 实时指标 + 趋势图 + Top 进程
+- <code>02-monitor-series.png</code> — 趋势图 hover tooltip / 图例开关 / 范围切换
+- <code>03-rules-list.png</code> — 告警规则列表（已触发）
+- <code>04-rule-dialog.png</code> — 新建规则对话框（进程不存在，含校验错误）
+- <code>05-channels.png</code> — 通知渠道（webhook 测试成功）
+- <code>06-alerts-history.png</code> — 告警历史（级别徽章 + 通知结果）
+- <code>07-fail2ban.png</code> — 安全防护：fail2ban 状态卡片 + sshd jail 展开详情 + 只读配置
+- <code>08-alerts-clear-confirm.png</code> — 清空历史确认框
+- <code>09-mobile.png</code> — 窄屏 390×844 总览
+- <code>report.json</code> — UI 验证报告</p>
+<h3 id="_3">回归<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code> 通过</li>
+<li><code>tsc --noEmit</code>、<code>npm run build:web</code> 通过</li>
+<li><code>node scripts/verify-nginx.mjs --skip-build</code>（需重新构建 <code>/tmp/nebula-nginx-verify</code>）：PASS 24 / FAIL 0</li>
+</ul>
+<h2 id="8">8. 已知限制<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>主机指标通过 SSH 单次往返采集（0.25s CPU 采样），高负载主机上 <code>collect-now</code> 约 0.3–0.8s；后台采集为每主机并发 goroutine，未做全局并发上限。</li>
+<li><code>latest</code> 随每次采样整体落盘（含 series 环），高频/大间隔场景写放大可接受但未做节流；未落盘 <code>topCpu/topMem</code>（<code>latest</code> 仅快照）。</li>
+<li><code>series</code> 落盘为完整 720 点环（遵循“可选落盘最近 200 点”的上限语义，规格允许 720 点内存环）。</li>
+<li>恢复通知仅在规则开启 <code>notifyResolved</code> 时发送；重启后已触发的 firing 状态从 history 恢复。</li>
+<li>fail2ban 测试仅做只读与参数校验（本机 fail2ban 运行中的 sshd jail 未做任何写操作，以免影响 SSH 防护）；<code>ban/unban</code> 命令路径由 Go 单测（fake runner + 命令断言）与安全校验覆盖，未在真实系统 jail 上执行。</li>
+<li>浏览器站内通知的系统 <code>Notification</code> 权限需用户点击顶栏「开启系统通知」授权；未授权时仅显示面板内 Toast。</li>
+<li>测试模式（<code>NEBULA_MONITOR_TEST=1</code>）允许 <code>intervalSec=1</code>；正式环境最小 15 秒。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

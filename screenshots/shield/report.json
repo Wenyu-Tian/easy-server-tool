@@ -1,0 +1,231 @@
+{
+  "generatedAt": "2026-12-21T17:31:30.786Z",
+  "finishedAt": "2026-12-21T17:31:30.786Z",
+  "baseUrl": "http://127.0.0.1:3431",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "fakeMode": true,
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0,
+    "screenshots": 26,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "Hub 存在安全卫士卡片 hub-card-plugin-panel:server-shield:server-shield",
+      "status": "passed",
+      "detail": "卡片文案：插件 安全卫士 防火墙 · SSH · 安全评分 · 网站/PHP 安全 · 入侵防御 · 系统加固 · 扫描感知"
+    },
+    {
+      "name": "点击卡片进入安全卫士面板：shield-root 可见，10 个页签 testid 齐全",
+      "status": "passed",
+      "detail": "data-view=plugin-panel:server-shield:server-shield；页签 10/10"
+    },
+    {
+      "name": "服务器安全总览：评分 shield-score 与 10 个评分项 shield-check-<id>",
+      "status": "passed",
+      "detail": "score=10 checks=10 passed=0"
+    },
+    {
+      "name": "点击 btn-shield-config-open 打开安全配置弹窗 shield-config-dialog",
+      "status": "passed",
+      "detail": "弹窗内容：安全配置 集中完成安全评分中的未通过项，保存后自动刷新评分。 SSH 端口修改 重要 推荐：使用高位非 22 端口 修改 SSH 默认端口，避免恶意扫描；保存后"
+    },
+    {
+      "name": "SSH 管理·基础设置：ssh-sub-basic 与控件（密码登录/端口/root 登录/保存）",
+      "status": "passed",
+      "detail": "端口输入框值=22"
+    },
+    {
+      "name": "点击 btn-ssh-save 打开 ssh-diff-dialog（改动端口 2222 触发 diff 预览）",
+      "status": "passed",
+      "detail": "diff 弹窗：SSH 配置变更预览 预览模式：未写入配置 --- a/sshd_config +++ b/99-nebula-shield.conf @@ -1,0 +1,13 @@ +# Managed by N"
+    },
+    {
+      "name": "SSH 系统账号：ssh-sub-accounts → ssh-accounts-table 列出 root/deploy/alice/bob",
+      "status": "passed",
+      "detail": "表格行含 root/deploy/alice/bob"
+    },
+    {
+      "name": "新建账号对话框 ssh-acct-dialog：填写 ui-test 并提交（或取消）",
+      "status": "passed",
+      "detail": "弹窗：新建 SSH 系统账号 创建 Linux 系统用户，可同时配置密码、Shell、sudo 权限与初始公钥。 用户名 以小写字母或下划线开头，可包含小写字母、数字、下划线和连字符 生成随机强密码（推荐）"
+    },
+    {
+      "name": "SSH 登录日志：ssh-sub-logs → ssh-logs-table 有数据，筛选失败后仍有行",
+      "status": "passed",
+      "detail": "日志行=15"
+    },
+    {
+      "name": "系统防火墙：规则表/状态卡；添加规则 → 防锁死 409 确认（withExpectedError）→ 应用",
+      "status": "passed",
+      "detail": "规则表可见（动作 方向 协议 端口 来源 备注 来源后端 操作 allow in tcp 22 any — ufw 删除 allow）"
+    },
+    {
+      "name": "防火墙添加规则表单存在；对 SSH 端口 deny 触发 409 → btn-fw-force 确认（withExpectedError）",
+      "status": "passed",
+      "detail": "添加规则表单可用；409 确认处理完成"
+    },
+    {
+      "name": "网站安全：web-sites-list 发现夹具站点，选中后 web-sub-waf 显示开关/预览",
+      "status": "passed",
+      "detail": "站点=example-test WAF 预览可见"
+    },
+    {
+      "name": "防篡改：web-sub-integrity → 建立基线 → 修改夹具文件 → 扫描报告变更",
+      "status": "passed",
+      "detail": "baseline → 修改 → scan → 变更表出现 modified"
+    },
+    {
+      "name": "Webshell 检测：web-sub-webshell → 扫描命中 shell.php",
+      "status": "passed",
+      "detail": "命中 shell.php"
+    },
+    {
+      "name": "安全检测：tab detect → btn-detect-run → detect-score 与 findings",
+      "status": "passed",
+      "detail": "findings 元素=27"
+    },
+    {
+      "name": "违规词检测：添加自定义词 + 扫描命中",
+      "status": "passed",
+      "detail": "自定义词「测试违规词」添加并扫描命中"
+    },
+    {
+      "name": "PHP 网站安全：php-status + php-findings + 修复预览（dryRun 或直接执行）",
+      "status": "passed",
+      "detail": "status=PHP 版本 8.1 受支持 PHP-FPM 状态 运行中 Pool 数量 1 危险配置项 6"
+    },
+    {
+      "name": "入侵防御：btn-intrusion-scan 巡检 → intrusion-events 可见",
+      "status": "passed",
+      "detail": "巡检完成；事件区文本长度=0"
+    },
+    {
+      "name": "系统加固：生成计划对话框 hardening-plan-dialog，勾选后应用 btn-hardening-confirm",
+      "status": "passed",
+      "detail": "计划弹窗：系统加固计划 以下为将写入的文件内容与将执行的命令预览（尚未执行）。确认后才会应用。 禁止 root 密码登录 ssh-root-login 风险提示：将写入 /etc/ssh/sshd_config"
+    },
+    {
+      "name": "系统加固：btn-hardening-apply → 二次确认 btn-hardening-confirm → hardening-result",
+      "status": "passed",
+      "detail": "应用结果：已应用 3 项 失败 0 项 passed ssh-root-login 已应用，当前检查状态：passed（PermitRootLogin prohibit-password） failed ssh"
+    },
+    {
+      "name": "扫描感知：btn-scan-detect-run → scan-detect-findings（198.51.100.77）→ 封禁按钮",
+      "status": "passed",
+      "detail": "198.51.100.77 扫描发现并已点击封禁"
+    },
+    {
+      "name": "告警：创建/确认一条告警（API ack）并在 UI 打开告警入口（如存在）",
+      "status": "passed",
+      "detail": "alerts=4 ack=alr_13dd263f49e3aef3"
+    },
+    {
+      "name": "页签保持：切到 ssh 页签后刷新进入 25 测试前的准备",
+      "status": "passed",
+      "detail": "当前页签=server"
+    },
+    {
+      "name": "响应式 1024×768：无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth=1024/1024"
+    },
+    {
+      "name": "响应式 768×1024：无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth=768/768"
+    },
+    {
+      "name": "响应式 390×844：无横向溢出（页签可横向滚动）",
+      "status": "passed",
+      "detail": "scrollWidth=390/390"
+    },
+    {
+      "name": "响应式 1440×900：无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth=1440/1440"
+    },
+    {
+      "name": "刷新页面：仍在安全卫士面板，当前页签（localStorage）保持",
+      "status": "passed",
+      "detail": "shield-root 保持；ssh 页签恢复=true；localStorage=shield:tab"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条（忽略噪声 5 条）"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无非预期失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-hub-card.png",
+    "02-server-overview.png",
+    "03-server-config-dialog.png",
+    "04-ssh-basic.png",
+    "05-ssh-diff-dialog.png",
+    "06-ssh-accounts.png",
+    "07-ssh-acct-dialog.png",
+    "08-ssh-logs.png",
+    "09-firewall.png",
+    "09b-firewall-lockout-confirm.png",
+    "10-web-waf.png",
+    "11-web-integrity.png",
+    "12-web-webshell.png",
+    "13-detect.png",
+    "14-words.png",
+    "15-php.png",
+    "16-intrusion.png",
+    "17-hardening-plan-dialog.png",
+    "18-hardening-applied.png",
+    "19-scan-detect.png",
+    "20-alerts.png",
+    "21-responsive-1024.png",
+    "22-responsive-768.png",
+    "23-responsive-390.png",
+    "24-responsive-1440.png",
+    "25-after-reload.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "ignoredNoise": [
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:3431/api/plugins/wenyu-bots/api/sidebar",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:3431/api/plugins/wenyu-bots/api/events",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:3431/api/plugins/wenyu-bots/api/sidebar",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:3431/api/plugins/wenyu-bots/api/events",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:3431/api/plugins/wenyu-bots/api/sidebar",
+      "failure": "net::ERR_ABORTED"
+    }
+  ]
+}

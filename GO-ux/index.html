@@ -1,0 +1,1569 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-ux/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GO-ux — 体验增强：SFTP 在线编辑/预览/chmod/压缩解压、SSH config 导入导出、主机备份、终端广播 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-ux-sftp-chmodssh-config" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GO-ux — 体验增强：SFTP 在线编辑/预览/chmod/压缩解压、SSH config 导入导出、主机备份、终端广播
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能总览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-codemirror-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 所用代码编辑器：CodeMirror 6
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-apigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API（Go）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 后端 API（Go）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-sftp-internalapifiles_opsgo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 SFTP 文件操作 — internal/api/files_ops.go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-ssh-config-internalapihosts_iogo-internalstorehosts_importgo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 SSH config 解析 / 批量导入 / 导出备份 — internal/api/hosts_io.go（+ internal/store/hosts_import.go）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ui-data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. UI 入口与 data-testid 清单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. UI 入口与 data-testid 清单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-filemanagertsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 文件管理（FileManager.tsx）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 导入 SSH 配置 / 导出 / 导入备份
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 终端广播输入
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 共享文件改动点（合并参考）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 构建与静态检查
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-scriptsverify-uxmjsnode-scriptsverify-uxmjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 后端验证 scripts/verify-ux.mjs（node scripts/verify-ux.mjs）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-playwright-ui-scriptsverify-ux-uimjsnode-scriptsverify-ux-uimjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Playwright UI 验证 scripts/verify-ux-ui.mjs（node scripts/verify-ux-ui.mjs）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74-docsscreenshotsux-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 截图清单（docs/screenshots/ux/，均已人工 Read 核对）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 已知限制 / 说明
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-ux-sftp-chmodssh-config">GO-ux — 体验增强：SFTP 在线编辑/预览/chmod/压缩解压、SSH config 导入导出、主机备份、终端广播<a class="headerlink" href="#go-ux-sftp-chmodssh-config" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Worker W4 交付文档。分支 <code>ubuntu/w4-ux</code>（基线 <code>d5c2949</code>，含 nginx 面板与 tmux 右键菜单；本 worktree 不含 <code>internal/plugins/**</code> 的提交版本，构建验证时见「基线说明」）。
+所有改动均为<strong>新增文件优先</strong>，共享文件改动点集中在文末「共享文件改动点」一节。</p>
+</blockquote>
+<h2 id="1">1. 功能总览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>能力</th>
+<th>主要文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFTP 在线编辑与预览</td>
+<td>文本/代码/脚本/配置只读预览（CodeMirror 6 高亮 + 行号 + 换行/复制/下载）+ 图片内联预览 + 二进制定性信息卡片；在线编辑器（CodeMirror 6，多语言、查找替换、跳转行、注释、多光标、矩形选择、折叠、自动补全、JSON 语法诊断、Ctrl+S 保存、只读/超大文件保护、未保存关闭确认、全屏、缩进设置、状态栏）</td>
+<td><code>internal/api/files_ops.go</code>、<code>components/panels/files/FilePreviewDialog.tsx</code>、<code>FileEditorDialog.tsx</code>、<code>CodeEditorCore.tsx</code>、<code>fileEditorLanguage.ts</code>、<code>editorPrefs.ts</code></td>
+</tr>
+<tr>
+<td>chmod</td>
+<td>9 个 rwx 复选框 + 八进制输入 + 预设 644/755/600/700，实时显示 <code>-rwxr-xr-x</code> 与 <code>755</code></td>
+<td><code>internal/api/files_ops.go</code>、<code>components/panels/files/FileOpsDialogs.tsx</code></td>
+</tr>
+<tr>
+<td>压缩/解压</td>
+<td>多选压缩为 <code>.tar.gz</code>（或名称以 <code>.zip</code> 结尾时用 zip，自动检测远端 tar/gzip/zip/unzip 回退）；解压 <code>.zip/.tar.gz/.tgz/.tar/.tar.bz2/.tar.xz</code>，默认同目录去后缀子目录，路径穿越校验，1GB 上限提示</td>
+<td><code>internal/api/files_ops.go</code>、<code>FileOpsDialogs.tsx</code></td>
+</tr>
+<tr>
+<td>复制到</td>
+<td>文件/目录递归复制（保留权限，符号链接按链接复制）</td>
+<td><code>internal/api/files_ops.go</code>（<code>POST /api/files/copy</code>）</td>
+</tr>
+<tr>
+<td>SSH config 导入</td>
+<td><code>~/.ssh/config</code> 解析（Host 多别名、通配符跳过+默认值继承、HostName/User/Port/IdentityFile、ProxyJump/ProxyCommand 警告忽略）；粘贴/上传/读取服务端本机 <code>~/.ssh/config</code>；可编辑预览表格、统一私钥、选择性勾选；批量导入（同名 skip、失败项收集）</td>
+<td><code>internal/api/hosts_io.go</code>、<code>lib/sshconfig.ts</code>、<code>components/hosts/ImportHostsDialog.tsx</code></td>
+</tr>
+<tr>
+<td>主机导出/备份</td>
+<td>明文导出（不含任何密钥字段）与含密钥加密导出（scrypt(N=32768,r=8,p=1) + AES-256-GCM，口令派生）；备份导入（加密/明文、skip/overwrite、错误口令中文 400）；新 DATA_DIR 实例恢复后私钥可直接连接</td>
+<td><code>internal/api/hosts_io.go</code>、<code>internal/store/hosts_import.go</code>、<code>components/hosts/HostBackupDialogs.tsx</code></td>
+</tr>
+<tr>
+<td>终端广播输入</td>
+<td>已连接标签 ≥2 时可用；开启后活动标签的键盘输入、粘贴、快捷命令/右键发送的命令同时写入所有其他已连接标签；顶部提示条 + Esc/再次点击关闭</td>
+<td><code>components/terminal/terminalBroadcast.ts</code>、<code>TerminalPane.tsx</code>、<code>TerminalWorkspace.tsx</code>、<code>ConsoleShell.tsx</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-codemirror-6">2. 所用代码编辑器：CodeMirror 6<a class="headerlink" href="#2-codemirror-6" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>为什么是 CodeMirror 6</strong>：体积小、原生 ESM、Vite 8 零配置、无需 worker；编辑器内核 <code>CodeEditorCore.tsx</code> 通过 <code>React.lazy(() =&gt; import("./CodeEditorCore"))</code> 按需加载（构建产物 <code>CodeEditorCore-*.js</code> ≈ 54 KB / gzip 18 KB），不会进入主包。各语言包在 <code>fileEditorLanguage.ts</code> 内通过动态 <code>import()</code> 按需加载。</li>
+<li><strong>新增 npm 依赖</strong>（<code>package.json</code> / <code>package-lock.json</code>）：<code>codemirror</code>、<code>@codemirror/state</code>、<code>@codemirror/view</code>、<code>@codemirror/language</code>、<code>@codemirror/commands</code>、<code>@codemirror/search</code>、<code>@codemirror/autocomplete</code>、<code>@codemirror/lint</code>、<code>@codemirror/theme-one-dark</code>、<code>@codemirror/lang-javascript</code>、<code>@codemirror/lang-python</code>、<code>@codemirror/lang-json</code>、<code>@codemirror/lang-yaml</code>、<code>@codemirror/lang-markdown</code>、<code>@codemirror/lang-html</code>、<code>@codemirror/lang-css</code>、<code>@codemirror/lang-sass</code>、<code>@codemirror/lang-sql</code>、<code>@codemirror/lang-xml</code>、<code>@codemirror/lang-cpp</code>、<code>@codemirror/lang-java</code>、<code>@codemirror/lang-go</code>、<code>@codemirror/lang-php</code>、<code>@codemirror/legacy-modes</code>。</li>
+<li>说明：<code>@codemirror/lang-shell</code> 在 npm 上不存在（404），Shell 使用 <code>@codemirror/legacy-modes/mode/shell</code>；Ruby/Lua/Rust/Properties(ini/conf/cfg/env/dockerfile/nginx/toml/powershell/perl) 同样通过 legacy-modes 提供。</li>
+<li><strong>语言自动识别</strong>（扩展名 + 完整文件名 + 内容嗅探）：
+  <code>sh/bash/zsh/ksh/fish</code>、<code>py</code>、<code>js/mjs/cjs</code>、<code>ts/mts/cts</code>、<code>jsx</code>、<code>tsx</code>、<code>json/jsonc</code>、<code>yaml/yml</code>、<code>md/markdown</code>、<code>html/htm/vue/svelte</code>、<code>css/scss/sass/less</code>、<code>sql</code>、<code>xml/svg</code>、<code>go</code>、<code>c/c++/h/hpp</code>、<code>java/kt/scala/groovy</code>、<code>php</code>、<code>rb</code>、<code>lua</code>、<code>rs</code>、<code>pst1/psm1</code>、<code>pl/pm</code>、<code>toml</code>、<code>ini/cfg/properties</code>、<code>env</code>、<code>.env</code>/<code>.env.*</code>、<code>.gitconfig</code>/<code>.npmrc</code>/<code>.profile</code>/<code>.bashrc</code>/<code>.zshrc</code>/<code>.pydistutils.cfg</code>/<code>.editorconfig</code> 等隐藏配置文件、<code>dockerfile</code>/<code>Containerfile</code>、<code>Makefile</code>、<code>*.conf</code>（内容含 <code>server/location/upstream/http/events/listen/server_name/proxy_pass</code> 等关键字或位于 nginx 目录时用 nginx 模式，否则 properties）、无扩展名文件按 <code>#!</code> shebang 嗅探；未知纯文本 <code>plaintext</code>。</li>
+<li><strong>编辑能力</strong>：</li>
+<li>行号、当前行高亮、括号匹配、自动闭合括号（可关）、自动缩进（可关）、Tab/Shift+Tab 缩进（宽度 2/4/8 与 空格/Tab 可配，持久化到 localStorage <code>nebula:editor-prefs:v1</code>）、代码折叠与折叠 gutter、多光标（Alt/Mod 点击、Ctrl+D 选下一个匹配）、矩形选择（Alt+拖拽）、撤销/重做、查找替换面板（Ctrl+F / Ctrl+H，区分大小写/正则/全词/替换/全部替换/全选匹配）、跳转到行（Ctrl+G / Alt+G）、注释切换（Ctrl+/，工具栏亦有按钮）、选区匹配高亮、高亮尾随空白、关键字补全（各语言常用关键字；JSON 等由语言包内置）、JSON 语法诊断（lint gutter + 波浪下划线错误提示）、深色 oneDark + NEBULA 主题微调。</li>
+<li>文件功能：Ctrl+S/Cmd+S 保存（编辑器内与全局兜底）、保存按钮 loading、未保存关闭确认（继续编辑 / 放弃修改并关闭 / 保存并关闭）、重新加载确认、只读模式（二进制 → 占位 + 提示条 + 保存禁用；&gt;2MB → 截断只读提示条）、全屏切换、复制全部、换行开关、状态栏（行列/选区字符数/语言/编码·换行符/大小·行数/已保存·已修改·只读）、保存失败错误横幅（中文原因，保留编辑器内容）。</li>
+<li>兼容 testid：编辑区容器保留 <code>file-editor-textarea</code>（<code>data-testid</code> 挂在 CodeMirror 宿主 div 上，另附 <code>data-language</code> / <code>data-readonly</code>）。</li>
+</ul>
+<h2 id="3-apigo">3. 后端 API（Go）<a class="headerlink" href="#3-apigo" title="Permanent link">&para;</a></h2>
+<p>路由注册在 <code>internal/api/server.go</code> 的 <code>routes()</code>（+14 行）。</p>
+<h3 id="31-sftp-internalapifiles_opsgo">3.1 SFTP 文件操作 — <code>internal/api/files_ops.go</code><a class="headerlink" href="#31-sftp-internalapifiles_opsgo" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>方法 &amp; 路径</th>
+<th>请求</th>
+<th>响应</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/files/read</code></td>
+<td>query: <code>hostId</code>, <code>path</code>, <code>maxBytes</code>（默认 262144，硬上限 4MiB）</td>
+<td><code>{path,name,size,content,truncated,binary,mode,permissions}</code></td>
+<td>含 NUL 或非 UTF-8 → <code>binary:true</code>、<code>content:""</code>；超过 maxBytes 截断并 <code>truncated:true</code>（裁掉不完整 UTF-8 尾字节）；不存在 404；目录 400</td>
+</tr>
+<tr>
+<td><code>POST /api/files/write</code></td>
+<td><code>{hostId, path, content, encoding?:"utf-8"}</code></td>
+<td><code>{ok, path, size, mode, permissions}</code></td>
+<td>上限 2MiB（413 中文）；写同目录 <code>.nebula-tmp_*.part</code> 临时文件 → chmod 原权限 → <code>PosixRename</code>（回退 <code>Rename</code>；已有目标且服务器不支持覆盖时退化为先删后改名；写入前解析符号链接目标）→ 再次 chmod 兜底；保留原权限（原文件权限为 0 时用 644）；审计 <code>file-upload</code> 消息「保存文件 …」（meta.action=save）</td>
+</tr>
+<tr>
+<td><code>POST /api/files/chmod</code></td>
+<td><code>{hostId, path, mode}</code></td>
+<td><code>{ok, path, mode, modeNumeric, permissions}</code></td>
+<td>mode 接受 3/4 位八进制字符串（<code>755</code>/<code>0644</code>/<code>0o700</code>）或数字：3–4 位且仅含 0–7 的数字按八进制数字序列解释（<code>755</code>→0o755），其它数字按原始权限位（<code>493</code>→0o755）；范围 0–07777；非法 400、不存在 404；审计类型 <code>file-chmod</code>（同时已在 <code>lib/audit-shared.ts</code> 注册中文标签「权限」，旧 UI 对未知类型也有通用展示）</td>
+</tr>
+<tr>
+<td><code>POST /api/files/compress</code></td>
+<td><code>{hostId, paths:[], name?}</code></td>
+<td><code>{ok, path, name, size, format}</code></td>
+<td>路径必须非空、非 <code>/</code>、同一父目录；名称经 <code>ValidateName</code>；默认 <code>&lt;单名&gt;.tar.gz</code> 或 <code>&lt;父目录名&gt;.tar.gz</code>；<code>.tar.gz/.tgz</code> → <code>tar -czf &lt;out&gt; -C &lt;parent&gt; -- &lt;basenames...&gt;</code>（检测 tar+gzip）；<code>.zip</code> → <code>cd &lt;parent&gt; &amp;&amp; zip -r -q &lt;out&gt; ./&lt;basenames...&gt;</code>（检测 zip）；已存在 409；缺失 404；审计 <code>file-compress</code></td>
+</tr>
+<tr>
+<td><code>POST /api/files/extract</code></td>
+<td><code>{hostId, path, dest?}</code></td>
+<td><code>{ok, dest, format, path}</code></td>
+<td>支持 <code>.zip</code>(unzip -Z1/-o -q -d) / <code>.tar.gz|.tgz</code>(tar -tzf/-xzf) / <code>.tar</code>(-tf/-xf) / <code>.tar.bz2|.tbz2|.tbz</code>(-tjf/-xjf) / <code>.tar.xz|.txz</code>(-tJf/-xJf)；默认 dest 为同目录去后缀子目录；目标不存在用 <code>mkdir -p</code> 创建；<strong>先列出条目并拒绝绝对路径、盘符、<code>..</code> 穿越</strong>；压缩包 &gt;1GB → 413 中文提示；缺失 404；目录 400；审计 <code>file-extract</code></td>
+</tr>
+<tr>
+<td><code>POST /api/files/copy</code></td>
+<td><code>{hostId, paths:[], destDir}</code></td>
+<td><code>{ok, copied, failed:[{path,error}]}</code></td>
+<td>递归复制目录/文件/符号链接到已存在的 destDir（同名覆盖、保留权限，不复制到自身/子目录）；审计 <code>file-upload</code>（meta.action=copy）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-ssh-config-internalapihosts_iogo-internalstorehosts_importgo">3.2 SSH config 解析 / 批量导入 / 导出备份 — <code>internal/api/hosts_io.go</code>（+ <code>internal/store/hosts_import.go</code>）<a class="headerlink" href="#32-ssh-config-internalapihosts_iogo-internalstorehosts_importgo" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>方法 &amp; 路径</th>
+<th>请求</th>
+<th>响应</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/hosts/parse-ssh-config</code></td>
+<td><code>{text}</code></td>
+<td><code>{hosts:[{name,alias,host,port,username,identityFile,proxyJump,proxyCommand,warnings}], warnings:[]}</code></td>
+<td>与前端 <code>lib/sshconfig.ts</code>（<code>parseSSHConfig</code>）规则一致；<code>Host a b</code> 展开为多条；含 <code>* ? !</code> 的通配符块跳过并给文件级警告、其 User/Port 作为默认值继承（按首次出现优先）；ProxyJump/ProxyCommand 逐主机警告并忽略；默认 port 22 / user root / host=alias</td>
+</tr>
+<tr>
+<td><code>GET /api/hosts/ssh-config-local</code></td>
+<td>—</td>
+<td><code>{path, exists, content, keys:[{path, content}]}</code></td>
+<td>读取控制台服务所在机器的 <code>~/.ssh/config</code>；对于 IdentityFile 指向 <code>~/.ssh</code> 内的私钥文件（含 <code>PRIVATE KEY</code>，≤64KB）一并返回内容用于自动填充（不写日志/审计）</td>
+</tr>
+<tr>
+<td><code>POST /api/hosts/import</code></td>
+<td><code>{hosts:[{name,host,port,username,authType,password?,privateKey?,passphrase?,group?,color?,notes?}], skipExisting?:true, defaultAuthType?}</code></td>
+<td><code>{ok: imported&gt;0, imported, skipped, failed:[{name,error}], hosts:[HostPublic]}</code></td>
+<td>默认 group「导入」；允许暂缺凭据的主机（<code>hasKey/hasPassword</code> 如实为 false）；<strong>冲突键为大小写不敏感的主机名</strong>（同批次内也按名称去重；SSH 多别名指向同一 HostName:Port 不会被误判重复）；<code>skipExisting=false</code> 时同名仍会新增；失败项收集不中断；审计 <code>host</code>「批量导入 N 台主机」</td>
+</tr>
+<tr>
+<td><code>GET /api/hosts/export?format=json</code></td>
+<td><code>includeSecrets=1</code> → 400（需 POST）</td>
+<td><code>{version:1, exportedAt, encrypted:false, hosts:[HostPublic]}</code></td>
+<td>仅公开字段（<code>hasKey</code> 等布尔标记），不含 password/privateKey/passphrase 字段与任何密钥明文；审计 <code>host</code>「导出主机配置」</td>
+</tr>
+<tr>
+<td><code>POST /api/hosts/export</code></td>
+<td><code>{includeSecrets?:bool, hostIds?:[], passphrase?}</code></td>
+<td>不含密钥：同 GET；含密钥：<code>{version:1, exportedAt, encrypted:true, kdf:"scrypt", salt, nonce, ciphertext, count}</code></td>
+<td>含密钥必须提供非空口令（400）；读取解密后的主机记录序列化为 JSON，用 scrypt(N=32768,r=8,p=1, keylen=32,salt16) + AES-256-GCM(random 12B nonce) 加密整体 payload，Base64 输出；信封不含明文主机信息；审计 <code>host</code></td>
+</tr>
+<tr>
+<td><code>POST /api/hosts/import-backup</code></td>
+<td><code>{data: &lt;导出 JSON 对象或字符串&gt;, passphrase?, mode?:"skip"|"overwrite"}</code>（兼容 <code>skipExisting</code>）</td>
+<td><code>{ok, imported, updated, skipped, failed:[], hosts, mode}</code></td>
+<td><code>encrypted:true</code> 时用口令解密（缺口令 / 错误口令 / 篡改 → 400 中文「口令错误或备份数据已损坏，无法解密」等）；明文备份创建的主机无凭据（hasKey/hasPassword=false）；overwrite 同名主机覆盖字段，备份中无密钥时保留原同类型凭据；保留 group/color/notes/port/username/authType/密钥/passphrase；审计 <code>host</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>导出备份文件不含 <code>HostPublic.id</code>、<code>lastStatus</code> 等运行态字段；去重按名称（不区分大小写）。</p>
+</blockquote>
+<h2 id="4">4. 前端文件清单<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>新增：
+- <code>lib/sshconfig.ts</code> — 浏览器端 SSH config 解析器（<code>parseSSHConfig</code> / <code>splitSSHFields</code> / <code>hasSSHWildcard</code> / <code>expandHome</code>）
+- <code>components/panels/files/fileEditorLanguage.ts</code> — 语言识别（<code>detectLanguage</code>）与惰性语言扩展加载（<code>loadLanguageExtension</code>）
+- <code>components/panels/files/editorPrefs.ts</code> — 编辑器偏好（tab 宽度/空格/Tab/换行/行号/自动缩进/自动闭合）localStorage 持久化
+- <code>components/panels/files/CodeEditorCore.tsx</code> — CodeMirror 6 内核（默认导出，React.lazy 加载）
+- <code>components/panels/files/FilePreviewDialog.tsx</code> — 预览对话框（文本只读 CodeMirror / 图片 <code>&lt;img&gt;</code> inline / 二进制信息卡片）
+- <code>components/panels/files/FileEditorDialog.tsx</code> — 在线编辑器对话框（默认导出 + 具名导出）
+- <code>components/panels/files/FileOpsDialogs.tsx</code> — <code>ChmodDialog</code> / <code>CompressDialog</code> / <code>ExtractDialog</code> / <code>CopyMoveDialog</code> 及工具函数（<code>formatModeSymbolic</code> / <code>parseModeInput</code> / <code>modeToOctal</code> / <code>defaultExtractDest</code> 等）
+- <code>components/hosts/ImportHostsDialog.tsx</code> — 导入 SSH 配置对话框
+- <code>components/hosts/HostBackupDialogs.tsx</code> — <code>HostExportDialog</code> / <code>HostImportBackupDialog</code>
+- <code>components/terminal/terminalBroadcast.ts</code> — 广播输入 dispatcher（<code>setBroadcastDispatcher</code> / <code>emitTerminalInput</code>）
+- <code>internal/api/files_ops.go</code>、<code>internal/api/hosts_io.go</code>、<code>internal/api/ux_test.go</code>、<code>internal/store/hosts_import.go</code></p>
+<p>修改（共享文件，详见 §6）：<code>internal/api/server.go</code>、<code>lib/audit-shared.ts</code>、<code>components/panels/files/FileManager.tsx</code>、<code>components/layout/Sidebar.tsx</code>、<code>components/layout/ConsoleShell.tsx</code>、<code>components/terminal/TerminalPane.tsx</code>、<code>components/terminal/TerminalWorkspace.tsx</code>、<code>package.json</code>、<code>package-lock.json</code>。</p>
+<h2 id="5-ui-data-testid">5. UI 入口与 data-testid 清单<a class="headerlink" href="#5-ui-data-testid" title="Permanent link">&para;</a></h2>
+<h3 id="51-filemanagertsx">5.1 文件管理（<code>FileManager.tsx</code>）<a class="headerlink" href="#51-filemanagertsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li>行内悬浮按钮（保留原有 download/rename/copy/delete 的 testid 与行为不变）：</li>
+<li><code>file-row-preview</code>（预览，仅文件）、<code>file-row-edit</code>（在线编辑，仅文件）、<code>file-row-more</code>（更多操作 → 打开同一右键菜单：权限/解压/压缩/复制到…）；移动端（&lt;640px）隐藏下载/重命名按钮，改由「更多」/右键菜单触达</li>
+<li>行右键菜单 <code>file-row-ctx-menu</code>（复用 <code>components/common/ContextMenu</code>）：<code>file-action-preview</code>、<code>file-action-edit</code>、<code>file-action-chmod</code>、<code>file-action-extract</code>（仅压缩包）、<code>file-action-compress</code>、<code>file-action-copy</code>、<code>file-action-delete</code>；双击文件 = 预览</li>
+<li>批量选择栏：<code>file-batch-preview</code> / <code>file-batch-edit</code> / <code>file-batch-chmod</code> / <code>file-batch-extract</code>（单选时）、<code>btn-file-compress</code>（压缩为 .tar.gz）、<code>file-batch-copy</code>（复制到…）、<code>file-batch-delete</code></li>
+<li>预览对话框：<code>file-preview-dialog</code>、<code>file-preview-body</code>、<code>file-preview-loading</code>、<code>file-preview-error</code>、<code>file-preview-text</code>（只读 CodeMirror，含 <code>data-language</code>）、<code>file-preview-image</code>（<code>&lt;img&gt;</code>，src 含 <code>inline=1</code>）、<code>file-preview-binary</code>、<code>file-preview-truncated</code>、<code>file-preview-notice</code>、<code>btn-file-preview-wrap</code>、<code>btn-file-preview-copy</code>、<code>btn-file-preview-reload</code>、<code>btn-file-preview-download</code>、<code>btn-file-preview-edit</code>、<code>btn-file-preview-close</code>、<code>btn-file-preview-binary-download</code></li>
+<li>编辑器对话框：<code>file-editor-dialog</code>（<code>data-fullscreen</code>/<code>data-readonly</code>/<code>data-dirty</code>）、<code>file-editor-toolbar</code>、<code>file-editor-body</code>、<code>file-editor-textarea</code>（CodeMirror 宿主，<code>data-language</code>/<code>data-readonly</code>）、<code>file-editor-loading</code>、<code>file-editor-load-error</code>、<code>file-editor-binary</code>、<code>file-editor-readonly-banner</code>、<code>file-editor-readonly-badge</code>、<code>file-editor-unsaved-badge</code>、<code>file-editor-error</code>、<code>file-editor-saved-flash</code>、<code>file-editor-status</code>、<code>file-editor-position</code>、<code>file-editor-language</code>、<code>file-editor-encoding</code>、<code>file-editor-size</code>、<code>file-editor-dirty</code>、<code>btn-file-editor-save</code>、<code>btn-file-editor-search</code>、<code>btn-file-editor-replace</code>、<code>btn-file-editor-goto</code>、<code>btn-file-editor-undo</code>、<code>btn-file-editor-redo</code>、<code>btn-file-editor-comment</code>、<code>btn-file-editor-wrap</code>、<code>btn-file-editor-copy</code>、<code>btn-file-editor-reload</code>、<code>btn-file-editor-indent</code>、<code>btn-editor-tabsize-2/4/8</code>、<code>btn-editor-insert-spaces</code>、<code>btn-editor-insert-tabs</code>、<code>btn-editor-toggle-linenumbers</code>、<code>btn-editor-toggle-autoclose</code>、<code>btn-editor-toggle-autoindent</code>、<code>btn-file-editor-fullscreen</code>、<code>btn-file-editor-close</code>、<code>file-editor-close-confirm</code>、<code>file-editor-reload-confirm</code>、<code>file-editor-keep-editing</code>、<code>file-editor-discard</code>、<code>btn-file-editor-save-close</code></li>
+<li>chmod 对话框：<code>file-chmod-dialog</code>、<code>file-chmod-preview</code>、<code>file-chmod-symbolic</code>、<code>file-chmod-octal</code>、<code>file-chmod-bit-0..8</code>、<code>input-file-chmod-mode</code>、<code>file-chmod-preset-644/755/600/700</code>、<code>file-chmod-error</code>、<code>btn-file-chmod-confirm</code></li>
+<li>压缩对话框：<code>file-compress-dialog</code>、<code>input-file-compress-name</code>、<code>file-compress-error</code>、<code>btn-file-compress-confirm</code></li>
+<li>解压对话框：<code>file-extract-dialog</code>、<code>input-file-extract-dest</code>、<code>file-extract-error</code>、<code>btn-file-extract-confirm</code></li>
+<li>复制对话框：<code>file-copy-dialog</code>、<code>input-file-copy-dest</code>、<code>btn-file-copy-confirm</code></li>
+</ul>
+<h3 id="52-ssh">5.2 导入 SSH 配置 / 导出 / 导入备份<a class="headerlink" href="#52-ssh" title="Permanent link">&para;</a></h3>
+<ul>
+<li>侧栏：<code>btn-import-hosts</code>（标题旁图标按钮）、<code>btn-export-hosts</code>、<code>btn-import-backup</code>（侧栏底部）；三个入口在移动端抽屉侧栏同样存在</li>
+<li>导入 SSH 配置：<code>import-hosts-dialog</code>、<code>import-sshconfig-text</code>、<code>import-sshconfig-file</code>、<code>btn-import-local-config</code>、<code>btn-import-parse</code>、<code>import-parse-error</code>、<code>import-config-warnings</code>、<code>input-import-group</code>、<code>check-import-skip-existing</code>、<code>import-shared-key</code>、<code>import-shared-passphrase</code>、<code>btn-import-apply-shared-key</code>、<code>import-preview-row-&lt;i&gt;</code>（<code>data-selected</code>/<code>data-alias</code>）、<code>import-preview-check-&lt;i&gt;</code>、<code>import-name-&lt;i&gt;</code>、<code>import-host-&lt;i&gt;</code>、<code>import-port-&lt;i&gt;</code>、<code>import-username-&lt;i&gt;</code>、<code>import-authtype-&lt;i&gt;</code>、<code>import-password-&lt;i&gt;</code>、<code>import-privatekey-&lt;i&gt;</code>、<code>btn-import-confirm</code>、<code>import-result-summary</code></li>
+<li>导出主机：<code>export-hosts-dialog</code>、<code>switch-export-secrets</code>、<code>input-export-passphrase</code>、<code>input-export-passphrase-confirm</code>、<code>btn-export-download</code>、<code>export-hosts-error</code>、<code>export-hosts-done</code></li>
+<li>导入主机备份：<code>import-backup-dialog</code>、<code>input-import-backup-file</code>、<code>btn-import-backup-choose</code>、<code>input-import-backup-passphrase</code>、<code>import-backup-mode-skip</code>、<code>import-backup-mode-overwrite</code>、<code>btn-import-backup-confirm</code>、<code>import-backup-file-error</code>、<code>import-backup-error</code>、<code>import-backup-summary</code></li>
+</ul>
+<h3 id="53">5.3 终端广播输入<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>btn-term-broadcast</code>（标签栏右侧，<code>data-active</code>，仅当已连接标签 ≥2 时可用）、<code>term-broadcast-banner</code>、<code>btn-term-broadcast-off</code></li>
+<li>实现：<code>TerminalWorkspace</code> 注册 dispatcher；<code>TerminalPane</code> 通过 <code>sendInput</code>/<code>sendCommand</code> 包装器发送输入，开启广播时调用 <code>emitTerminalInput(tabId, data)</code> 写入其他 <code>state==="connected"</code> 标签的 <code>SessionClient.sendInput</code>，排除发起者自身，避免回环与重复。关闭方式：再次点击按钮、顶部提示条按钮、或焦点不在 xterm/输入框时按 Esc；当已连接标签少于 2 个时自动关闭。</li>
+</ul>
+<h2 id="6">6. 共享文件改动点（合并参考）<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+<th>行数级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/api/server.go</code></td>
+<td><code>routes()</code> 内新增 14 条路由：<code>/api/hosts/import</code>、<code>/api/hosts/parse-ssh-config</code>、<code>/api/hosts/ssh-config-local</code>、<code>GET/POST /api/hosts/export</code>、<code>/api/hosts/import-backup</code>、<code>/api/files/read</code>、<code>/api/files/write</code>、<code>/api/files/chmod</code>、<code>/api/files/compress</code>、<code>/api/files/extract</code>、<code>/api/files/copy</code></td>
+<td>+14</td>
+</tr>
+<tr>
+<td><code>lib/audit-shared.ts</code></td>
+<td><code>AUDIT_TYPES</code> 增加 <code>file-chmod</code> / <code>file-compress</code> / <code>file-extract</code>；<code>AUDIT_TYPE_LABELS</code> 与 <code>AUDIT_TYPE_STYLES</code> 增加中文标签与配色（审计面板类型筛选会自动多出 3 项）</td>
+<td>+7</td>
+</tr>
+<tr>
+<td><code>components/panels/files/FileManager.tsx</code></td>
+<td>行按钮（预览/编辑/更多）、右键菜单、批量栏按钮、4 个新对话框宿主；表格列在 &lt;640px 响应式收窄（名称+操作）；其余既有 testid/行为不变（<code>file-row-download/rename/copy/delete</code>、<code>file-batch-delete</code> 等保留）</td>
+<td>~+300</td>
+</tr>
+<tr>
+<td><code>components/layout/Sidebar.tsx</code></td>
+<td>props <code>onImportHosts?</code>/<code>onExportHosts?</code>/<code>onImportBackup?</code>；标题旁导入按钮、底部导出/导入备份按钮（可选 prop，未传时不渲染）</td>
+<td>~+65</td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td>状态 <code>terminalBroadcast</code> 与三个对话框开关；渲染 <code>ImportHostsDialog</code>/<code>HostExportDialog</code>/<code>HostImportBackupDialog</code>；向 <code>Sidebar</code>（桌面+移动）传 3 个回调；向 <code>TerminalWorkspace</code> 传 <code>broadcast</code>/<code>onBroadcastChange</code></td>
+<td>~+90</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalPane.tsx</code></td>
+<td>prop <code>broadcast?</code>；<code>sendInput</code>/<code>sendCommand</code> 包装器（onData、Ctrl+Shift+V 粘贴、handlePaste、快捷命令、右键/tmux 发送命令全部走包装器）</td>
+<td>~+45</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalWorkspace.tsx</code></td>
+<td>props <code>broadcast?</code>/<code>onBroadcastChange?</code>；注册 dispatcher；广播按钮 + 提示条 + Esc 关闭；向 <code>TerminalPane</code> 传 <code>broadcast</code></td>
+<td>~+110</td>
+</tr>
+<tr>
+<td><code>package.json</code> / <code>package-lock.json</code></td>
+<td>新增 CodeMirror 6 相关依赖（见 §2）</td>
+<td>依赖</td>
+</tr>
+<tr>
+<td><code>cmd/nebula/webui_dist/**</code></td>
+<td>由 <code>npm run build:web</code> 生成（<code>.gitignore</code> 忽略，未提交）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7">7. 验证<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 构建与静态检查<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS（见基线说明）</td>
+</tr>
+<tr>
+<td><code>go vet ./internal/...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>本任务相关包全部 PASS（<code>api</code>、<code>store</code>、<code>crypto</code>、<code>installer</code>、<code>nginx</code>；含新增 <code>internal/api/ux_test.go</code>：SSH config 解析、chmod 模式解析、归档路径穿越、UTF-8 截断、备份加解密、导入/导出 HTTP 测试）。唯一失败为 <code>internal/plugins</code> 的 <code>TestSamplesAndURLInstall</code>（示例插件资源未随基线提交），属基线/插件 worker 范围，与 W4 无关</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS（<code>CodeEditorCore-*.js</code> 54.44 kB / gzip 17.89 kB，按需加载）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>基线说明</strong>：基线提交 <code>d5c2949</code> 的 <code>internal/nginx/*</code> 引用了尚未提交到该提交的 <code>internal/plugins/builtin</code> 包（主 worktree 中该包为未跟踪文件）。为使 <code>go build ./...</code> / 测试可执行，本次在 worktree 本地从主 worktree 复制了 <code>internal/plugins/</code>（含 <code>builtin/builtin.go</code> 及插件管理器源码）用于编译验证；<strong><code>internal/plugins/</code> 不属于本任务的提交内容，未纳入 W4 提交</strong>（协调者主工作树中已有该包）。</p>
+<h3 id="72-scriptsverify-uxmjsnode-scriptsverify-uxmjs">7.2 后端验证 <code>scripts/verify-ux.mjs</code>（<code>node scripts/verify-ux.mjs</code>）<a class="headerlink" href="#72-scriptsverify-uxmjsnode-scriptsverify-uxmjs" title="Permanent link">&para;</a></h3>
+<p>启动临时 DATA_DIR 实例（3173 主实例 + 3175/3176 两个恢复用全新实例；本地 127.0.0.1 SSH ubuntu + ~/.ssh/id_ed25519）：</p>
+<pre><code>==== UX backend verify: 22 passed, 0 failed ====
+</code></pre>
+<p>覆盖：文本 write/read 一致、maxBytes 截断（UTF-8 前缀完整）、不存在 404、二进制 <code>\x00</code> → <code>binary:true</code>、chmod 755 后覆盖写仍 755 且无临时文件残留、&gt;2MB → 413、上级目录不存在 404、文本/PNG inline 下载 200、chmod 755/600/750/493(→755)/非法 400/不存在 404、tar.gz 与 zip 压缩解压内容一致 + 默认名 + 根目录/空/非法名/重名/不存在/非压缩包/路径穿越 zip 拒绝、<code>/api/files/copy</code> 目录与文件复制、SSH config 解析（通配符跳过 + 默认值继承 + 多别名 + ProxyJump 警告 + ProxyCommand 警告）、批量导入（2 有效 + 1 同名 skip + 1 校验失败；导入后连接测试成功；重复导入 skip）、<code>ssh-config-local</code> 状态、明文导出无密钥字段与私钥明文、加密导出信封（scrypt/AES-GCM）、同实例明文导入全 skip、错误/缺失口令 400 中文、全新实例加密备份恢复 + 私钥连接测试成功、全新实例明文备份导入 hasKey/hasPassword 均为 false + overwrite 更新、审计类型与消息（保存文件/批量导入/导出主机配置/file-chmod/file-compress/file-extract）、清理临时文件与进程。</p>
+<h3 id="73-playwright-ui-scriptsverify-ux-uimjsnode-scriptsverify-ux-uimjs">7.3 Playwright UI 验证 <code>scripts/verify-ux-ui.mjs</code>（<code>node scripts/verify-ux-ui.mjs</code>）<a class="headerlink" href="#73-playwright-ui-scriptsverify-ux-uimjsnode-scriptsverify-ux-uimjs" title="Permanent link">&para;</a></h3>
+<pre><code>==== UX UI verify: 16 passed, 0 failed ====
+console error 0 / pageerror 0 / 失败请求 0
+</code></pre>
+<p>覆盖：文本预览（CodeMirror 只读、行号、48 个高亮 token、换行切换、复制 toast）、预览→编辑跳转、编辑器（Shell 高亮、状态栏、Ctrl+F 查找 3 处匹配 + 替换面板）、修改后 Ctrl+S 保存（toast、脏标记清除、权限保留、远端内容校验）、未保存关闭确认 &amp; 重新加载确认、JSON 语法诊断 lint 标记（撤销后清除）、行右键菜单入口（预览/编辑/权限/压缩/复制到/删除）、图片 inline 预览（120×72）+ 二进制信息卡片 + 二进制编辑只读、chmod 对话框（预设/复选框联动/确认后列表权限 <code>-rwxr-xr-x</code>）、多选压缩 .tar.gz → 解压确认 → 内容一致、导入 SSH 配置 4 台（通配符/ProxyJump 警告、私钥填写、列表出现、连接测试成功）、导出加密备份下载并校验信封、导入备份（错误口令中文报错 → 正确口令恢复 1 台并连接测试成功）、广播输入（2 个已连接标签，输入 <code>echo broadcast-ok</code>，两标签缓冲区均出现 2 次输出）、窄屏 390×844 预览/编辑/chmod 对话框无溢出。</p>
+<h3 id="74-docsscreenshotsux-read">7.4 截图清单（<code>docs/screenshots/ux/</code>，均已人工 Read 核对）<a class="headerlink" href="#74-docsscreenshotsux-read" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-file-preview-text.png</code></td>
+<td>文本/脚本只读预览（Shell 高亮 + 行号 + 只读/自动换行状态栏）</td>
+</tr>
+<tr>
+<td><code>02-file-editor.png</code></td>
+<td>CodeMirror 6 编辑器：Shell 高亮、查找替换面板高亮匹配、保存成功 toast、状态栏（行列/选区/Shell/UTF-8·LF/大小·行数/已保存）</td>
+</tr>
+<tr>
+<td><code>03-file-preview-image.png</code></td>
+<td>图片 inline 预览（120×72、文件信息与权限）</td>
+</tr>
+<tr>
+<td><code>04-file-chmod.png</code></td>
+<td>权限对话框（<code>-rwxr-xr-x</code>、<code>755</code>、9 个 rwx 复选框、预设）</td>
+</tr>
+<tr>
+<td><code>05-file-compress-extract.png</code></td>
+<td>解压确认对话框（默认目标目录）</td>
+</tr>
+<tr>
+<td><code>05a-file-compress-dialog.png</code></td>
+<td>压缩对话框（多选 → <code>.tar.gz</code>）</td>
+</tr>
+<tr>
+<td><code>05b-file-compress-result.png</code></td>
+<td>压缩并解压后的目录列表（<code>bundle.tar.gz</code> 与 <code>bundle/</code>）</td>
+</tr>
+<tr>
+<td><code>06-import-sshconfig.png</code></td>
+<td>导入 SSH 配置对话框（文本域、通配符警告、统一私钥、解析预览）</td>
+</tr>
+<tr>
+<td><code>07-import-result.png</code></td>
+<td>导入结果摘要（成功导入 4 台 / 跳过 0 / 失败 0）+ 预览行</td>
+</tr>
+<tr>
+<td><code>08-export-hosts.png</code></td>
+<td>导出主机对话框（含密钥开关 + 口令确认）</td>
+</tr>
+<tr>
+<td><code>09-import-backup.png</code></td>
+<td>导入备份对话框（加密信封识别、口令、冲突处理、摘要：新增 1/更新 0/跳过 1/失败 0）</td>
+</tr>
+<tr>
+<td><code>10-broadcast.png</code></td>
+<td>广播输入开启：顶部提示条 + 活动标签执行 <code>echo broadcast-ok</code></td>
+</tr>
+<tr>
+<td><code>11-mobile-files.png</code></td>
+<td>窄屏 390×844 编辑器对话框（工具栏换行、保存按钮可见、无溢出）</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>UI 验证结构化报告</td>
+</tr>
+</tbody>
+</table>
+<h3 id="75">7.5 回归<a class="headerlink" href="#75" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/verify-files.mjs</code>（独立实例 :3198，<code>BASE_URL</code>）</td>
+<td>PASS 33 / FAIL 0</td>
+</tr>
+<tr>
+<td><code>scripts/ui-verify.mjs --skip-build --only=d</code>（文件管理阶段）</td>
+<td>通过 13 / 失败 0；Console errors 0，Page errors 0，失败请求 0</td>
+</tr>
+<tr>
+<td><code>scripts/verify-core.mjs</code></td>
+<td>28 PASS / 0 FAIL / 0 SKIP，结果 PASS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8">8. 已知限制 / 说明<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>压缩/解压在远端通过 SSH <code>Exec</code> 调用 <code>tar</code> / <code>gzip</code> / <code>zip</code> / <code>unzip</code> 实现；远端缺少对应命令时返回 400 中文提示（不自动回退格式，由用户改用 <code>.tar.gz</code> 或 <code>.zip</code>）。</li>
+<li>ProxyJump / ProxyCommand 暂不支持导入，解析时逐主机警告并忽略。</li>
+<li>备份去重与 <code>skipExisting</code> 以不区分大小写的主机名为准（保证 SSH config 多别名指向同一地址时可同时导入）。</li>
+<li><code>GET /api/hosts/export?includeSecrets=1</code> 被拒绝（400），含密钥导出只能通过 <code>POST /api/hosts/export</code> 并携带口令，避免密钥经 GET/日志泄露。</li>
+<li>预览上限：文本 256KB（超出截断提示），图片 10MB；编辑上限 2MB（超出只读提示）；解压压缩包上限 1GB。</li>
+<li>广播输入不转发终端 resize，各标签保持自身尺寸；广播仅在 <code>state === "connected"</code> 的标签间生效。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

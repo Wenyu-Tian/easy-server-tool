@@ -1,0 +1,1682 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nginx/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>内置插件 nginx — Nginx 一键安装 + 可视化运维面板 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nginx-nginx" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              内置插件 nginx — Nginx 一键安装 + 可视化运维面板
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-internalnginxbuiltingo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 插件清单与贡献（internal/nginx/builtin.go）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api-apipluginsnginxapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API（相对路径 = /api/plugins/nginx/api + 路径）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 后端 API（相对路径 = /api/plugins/nginx/api + 路径）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 站点扫描规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 保存/启停/删除的通用流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 服务操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 日志路径解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 安全措施
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-componentspanelsnginxnginxpaneltsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 前端面板（components/panels/nginx/NginxPanel.tsx）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 前端面板（components/panels/nginx/NginxPanel.tsx）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 data-testid 清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 单元测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-node-scriptsverify-nginxmjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 后端真实端到端 node scripts/verify-nginx.mjs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 其它回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-ui-node-scriptsverify-nginx-uimjs1212-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 UI 验收 node scripts/verify-nginx-ui.mjs（12/12 PASS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nginx-nginx">内置插件 <code>nginx</code> — Nginx 一键安装 + 可视化运维面板<a class="headerlink" href="#nginx-nginx" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>通过插件系统（方案 C+A，由 Worker PK 提供框架）注册的<strong>内置 native 插件</strong> <code>nginx</code>：
+- 软件中心工具贡献：<code>nginx</code>（apt 安装，合并进 <code>/api/install/tools</code>）
+- native 导航面板：<code>NginxPanel</code>（导航 <code>nav-plugin-nginx</code> / 视图 <code>view-plugin-nginx</code>）
+- native HTTP API：<code>/api/plugins/nginx/api/*</code>（由宿主插件分发去掉前缀后交给 <code>internal/nginx</code> 的 handler）</p>
+</blockquote>
+<p>所有远程操作都通过 SSH（<code>internal/sshpkg.Dial</code>）在目标主机执行；宿主用户非 root 时命令前加 <code>sudo -n</code>，无免密 sudo 时返回清晰中文错误「需要免密 sudo 权限（sudo -n）」。</p>
+<hr />
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/nginx/parser.go</code></td>
+<td>nginx 配置词法/语法解析：<code>server{...}</code>（listen / server_name / ssl_certificate / root / proxy_pass / return）、<code>upstream name { server ...; }</code>、<code>access_log</code> / <code>error_log</code></td>
+</tr>
+<tr>
+<td><code>internal/nginx/validate.go</code></td>
+<td>站点名称/作用域校验、单引号转义 <code>ShellQuote</code>、路径规范化、站点摘要生成</td>
+</tr>
+<tr>
+<td><code>internal/nginx/scripts.go</code></td>
+<td>全部远程 shell 脚本生成（状态、站点扫描、保存/启停/删除、主配置读取/保存、日志、服务操作）；内容只经 base64 经 stdin 写入，命令参数一律单引号转义</td>
+</tr>
+<tr>
+<td><code>internal/nginx/operations.go</code></td>
+<td>业务操作：<code>GetStatus</code>、<code>ServiceAction</code>、<code>ListSites</code>、<code>GetSiteDetail</code>、<code>SaveSite</code>、<code>ToggleSite</code>、<code>DeleteSite</code>、<code>GetConfig</code>、<code>SaveConfig</code>、<code>GetLogs</code>、<code>GetUpstreams</code>、<code>SiteTemplates</code>；<code>Runner</code> 抽象便于单测注入</td>
+</tr>
+<tr>
+<td><code>internal/nginx/handler.go</code></td>
+<td>HTTP handler（<code>net/http.ServeMux</code>，Go 1.22 方法+路径模式）；从 <code>builtin.GetDeps()</code> 读取 <code>HostCreds</code> / <code>Audit</code>；错误统一 <code>{error:"中文"}</code>，校验失败附 <code>details</code></td>
+</tr>
+<tr>
+<td><code>internal/nginx/builtin.go</code></td>
+<td><code>init()</code> 中 <code>builtin.Register(...)</code>（manifest + <code>contributes.panels/tools</code>）与 <code>builtin.RegisterNative("nginx", ...)</code></td>
+</tr>
+<tr>
+<td><code>internal/nginx/nginx_test.go</code></td>
+<td>单测：配置解析、名称校验、注入防护、脚本生成、保存/回滚/冲突/sudo/日志/上游/配置/审计等（fake <code>Runner</code> + <code>httptest</code>）</td>
+</tr>
+<tr>
+<td><code>internal/api/nginx_builtin.go</code></td>
+<td>唯一一行 blank import <code>_ "github.com/nebula-console/nebula/internal/nginx"</code>，确保插件包被链接</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/NginxPanel.tsx</code></td>
+<td>面板主组件：导出 <code>NginxPanel</code>（命名 + default）；主机搜索 ComboBox、状态条、服务操作、二级 Tabs</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/StatusBar.tsx</code></td>
+<td>已安装状态条（状态徽章/版本/PID/配置检测/端口 chips/操作按钮组）与未安装空状态卡 + NDJSON 一键安装日志框</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/SitesTab.tsx</code></td>
+<td>站点标签页：搜索、新建、卡片（scope/启用 Switch/SSL 徽标/listen/域名/目标摘要/操作）、查看配置对话框、删除确认对话框</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/SiteDialog.tsx</code></td>
+<td>新建/编辑站点大编辑器对话框：名称、作用域、5 个模板预设、等宽代码编辑区、启用 Switch、<code>nginx -t</code> 错误面板（不关闭对话框可重试）</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/ConfigLogsUpstreams.tsx</code></td>
+<td>主配置标签页（textarea + 测试并保存 + 重新加载 + 备份记录）、日志标签页（access/error、行数、自动刷新、自动滚动、复制）、上游标签页（upstream 卡片）</td>
+</tr>
+<tr>
+<td><code>components/panels/nginx/types.ts</code></td>
+<td>API 类型、<code>nginxApi</code> fetch 封装（保留 <code>details</code>/<code>output</code>）、时间格式化</td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginx.mjs</code></td>
+<td>后端真实端到端验证（真实 SSH + 真实 nginx + 安装接口）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginx-ui.mjs</code></td>
+<td>Playwright 真实浏览器 UI 验收 + 截图</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/nginx/*.png</code></td>
+<td>UI 验收截图（<code>01-nginx-dashboard.png</code> … <code>13b-mobile-site-dialog.png</code>） + <code>report.json</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>未修改</strong>：<code>internal/api/server.go</code>、<code>internal/plugins/**</code>、<code>components/plugins/**</code>、<code>components/layout/ConsoleShell.tsx</code>、<code>components/panels/software/**</code>、<code>internal/installer/**</code> 等其它 worker 文件。</p>
+<hr />
+<h2 id="2-internalnginxbuiltingo">2. 插件清单与贡献（<code>internal/nginx/builtin.go</code>）<a class="headerlink" href="#2-internalnginxbuiltingo" title="Permanent link">&para;</a></h2>
+<pre><code class="language-go">builtin.Register(builtin.Definition{
+    ID: &quot;nginx&quot;, Name: &quot;Nginx&quot;, Version: &quot;1.0.0&quot;, Category: &quot;ops&quot;,
+    Icon: &quot;Globe&quot;, Color: &quot;#34d399&quot;,
+    Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;, &quot;notifications&quot;},
+    Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+    Contributes: builtin.Contributes{
+        Panels: []builtin.Panel{{ID: &quot;nginx&quot;, Title: &quot;Nginx&quot;, Icon: &quot;Globe&quot;, Type: &quot;native&quot;, Entry: &quot;NginxPanel&quot;, Order: 60}},
+        Tools:  []builtin.Tool{{ID: &quot;nginx&quot;, Name: &quot;Nginx&quot;, Method: &quot;apt&quot;, Pkg: &quot;nginx&quot;, Bin: &quot;nginx&quot;, VersionCmd: &quot;nginx -v&quot;, NeedsSudo: true, ...}},
+    },
+})
+builtin.RegisterNative(&quot;nginx&quot;, http.HandlerFunc(... NewHandler(builtin.GetDeps()) ...))
+</code></pre>
+<ul>
+<li>宿主 <code>api.New</code> 调用 <code>builtin.SetDeps</code> 注入 <code>HostCreds</code>（返回已解密的 <code>*models.HostRecord</code>，以 <code>any</code> 传出）与 <code>Audit</code>；handler 在处理每个请求时读取 <code>builtin.GetDeps()</code>，无初始化竞态。</li>
+<li><code>nginx -v</code> 输出到 stderr；installer 的检查/验证命令使用 <code>2&gt;&amp;1</code>，可正确获取 <code>nginx version: nginx/1.18.0 (Ubuntu)</code>。</li>
+</ul>
+<hr />
+<h2 id="3-api-apipluginsnginxapi">3. 后端 API（相对路径 = <code>/api/plugins/nginx/api</code> + 路径）<a class="headerlink" href="#3-api-apipluginsnginxapi" title="Permanent link">&para;</a></h2>
+<p>所有响应均带 <code>Cache-Control: no-store</code>。错误统一为 <code>{"error": "中文"}</code>；校验失败为 <code>400</code> 且含 <code>details</code>（nginx -t 原文）或 <code>output</code>（systemctl 输出）。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>请求</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/status?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, installed, version?, running, activeState?, pid?, configTest?:{ok,output}, ports?, siteCount?, error?}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/service</code></td>
+<td><code>{hostId, action:"start"\|"stop"\|"restart"\|"reload"\|"test"\|"enable"\|"disable"}</code></td>
+<td><code>{ok, action, output, status}</code>；失败 <code>400 {error:"&lt;动作&gt; 失败", output}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sites?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, sites: SiteInfo[]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sites/detail?hostId=&amp;name=&amp;scope=</code></td>
+<td>—</td>
+<td><code>{site: SiteInfo, content}</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/sites/save</code></td>
+<td><code>{hostId, name, scope:"sites-available"\|"conf.d", content, create?, overwrite?, enabled?, reload?}</code></td>
+<td><code>{ok:true, site, tested:true, reloaded, backup?}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/sites/toggle</code></td>
+<td><code>{hostId, name, enabled, scope?, reload?}</code></td>
+<td><code>{ok:true, site, tested, reloaded}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/sites/delete</code></td>
+<td><code>{hostId, name, scope, reload?}</code></td>
+<td><code>{ok:true, deleted, backup?, reloaded}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/config?hostId=</code></td>
+<td>—</td>
+<td><code>{path:"/etc/nginx/nginx.conf", content, backups?: string[]}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/config/save</code></td>
+<td><code>{hostId, content, reload?}</code></td>
+<td><code>{ok:true, tested:true, reloaded, backup?}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/logs?hostId=&amp;type=access\|error&amp;lines=200</code></td>
+<td>lines 上限 1000</td>
+<td><code>{type, path, lines: string[], available, error?}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/upstreams?hostId=</code></td>
+<td>—</td>
+<td><code>{upstreams: [{name, servers:[{addr, weight?, backup?, down?}], site?}]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/templates</code></td>
+<td>—</td>
+<td><code>{templates: [{id, label, hint, content}]}</code>（静态模板，供前端预设）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>—</td>
+<td>插件 API 索引 <code>{plugin:"nginx", name, version, endpoints}</code></td>
+</tr>
+<tr>
+<td>其它</td>
+<td>未知路径</td>
+<td>—</td>
+<td><code>404 {error:"接口不存在：..."}</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>SiteInfo</code>：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;sites-available:nebula-e2e&quot;,
+  &quot;name&quot;: &quot;nebula-e2e&quot;,
+  &quot;scope&quot;: &quot;sites-available&quot;,
+  &quot;enabled&quot;: true,
+  &quot;path&quot;: &quot;/etc/nginx/sites-available/nebula-e2e&quot;,
+  &quot;availablePath&quot;: &quot;/etc/nginx/sites-available/nebula-e2e&quot;,
+  &quot;hasSsl&quot;: false,
+  &quot;serverNames&quot;: [&quot;nebula-e2e.local&quot;],
+  &quot;listens&quot;: [&quot;127.0.0.1:18088&quot;],
+  &quot;targets&quot;: { &quot;root&quot;: [], &quot;proxyPass&quot;: [], &quot;redirect&quot;: [&quot;200 nebulanginxok&quot;] },
+  &quot;size&quot;: 144,
+  &quot;mtime&quot;: 1766280000,
+  &quot;summary&quot;: &quot;监听 127.0.0.1:18088 · nebula-e2e.local · 返回/重定向 → 200 nebulanginxok&quot;
+}
+</code></pre>
+<h3 id="31">3.1 站点扫描规则<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>/etc/nginx/sites-available/*</code>：都在列表中；<code>/etc/nginx/sites-enabled/&lt;name&gt;</code> 为符号链接或文件则 <code>enabled=true</code>。</li>
+<li><code>/etc/nginx/conf.d/*.conf</code>：<code>enabled=true</code>；<code>/etc/nginx/conf.d/*.conf.disabled</code>：同一站点 <code>enabled=false</code>（<code>name</code> 去掉 <code>.conf</code> / <code>.conf.disabled</code> 后缀，<code>id = "conf.d:&lt;name&gt;"</code>）。</li>
+<li>多 <code>server { ... }</code> 块全部汇总（listen / server_name / root / proxy_pass / return / ssl）。</li>
+<li>单个 SSH 脚本 <code>find</code> + <code>base64</code> 打包读取；每文件 ≤ 256KB（超限标记 <code>truncated:true</code> 不解析内容），最多 200 个文件 / 总 4MB。</li>
+</ul>
+<h3 id="32">3.2 保存/启停/删除的通用流程<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<ol>
+<li>后端校验 <code>hostId</code>（缺失 400 / 凭据不存在 404 / SSH 失败 502）。</li>
+<li>校验 <code>name</code>：<code>^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$</code>，且不得含 <code>/ \ ; ' " \</code> $<code>、空白或</code>..<code>；</code>conf.d<code>自动规范化为</code><name>.conf<code>（接受</code>x<code>/</code>x.conf<code>/</code>x.conf.disabled`）。</li>
+<li>内容经 <strong>stdin base64</strong> 写入 <code>/tmp/nebula-nginx-&lt;nano&gt;.tmp</code>（<code>umask 077</code>，0600），不经过命令行参数。</li>
+<li>远端脚本：<code>mkdir -p</code> 配置目录与 <code>/etc/nginx/.nebula-backups</code> → 备份原文件到 <code>/etc/nginx/.nebula-backups/&lt;UTC时间戳&gt;-&lt;name&gt;</code> → <code>install -m 644</code> 写入 → （按需）更新 <code>sites-enabled</code> 软链接或 conf.d 改名 → <code>sudo -n nginx -t</code>。</li>
+<li><code>nginx -t</code> 失败：脚本内<strong>自动回滚</strong>（恢复备份文件 / 删除新文件 / 恢复原软链接或 <code>.conf</code>↔<code>.conf.disabled</code> 状态），返回 <code>400 {"error":"配置校验失败，已回滚","details":"&lt;nginx -t 输出&gt;"}</code>。</li>
+<li>成功：默认 <code>systemctl reload nginx</code>（仅当服务为 active/reloading；<code>reload:false</code> 可跳过）→ <code>/etc/nginx/.nebula-backups/&lt;UTC&gt;-&lt;name&gt;</code>。</li>
+<li><code>create:true</code> 且已存在 → <code>409</code>（<code>overwrite:true</code> 跳过检查）。</li>
+</ol>
+<h3 id="33">3.3 服务操作<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>start/stop/restart/reload/enable/disable</code> → <code>sudo -n systemctl &lt;action&gt; nginx</code>；<code>test</code> → <code>sudo -n nginx -t</code>。</li>
+<li>返回 <code>{ok, action, output, status}</code>（<code>status</code> 为操作后重新采集的状态）。</li>
+<li>失败 <code>400 {error:"&lt;动作&gt; 失败", output:"&lt;systemctl 输出&gt;"}</code>。</li>
+</ul>
+<h3 id="34">3.4 日志路径解析<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<p>读取 <code>nginx.conf</code> 尽量解析 <code>access_log</code> / <code>error_log</code> 的首个绝对路径（若包含在 server 块内也会扫描）；解析不到默认 <code>/var/log/nginx/access.log</code>、<code>/var/log/nginx/error.log</code>。文件不存在 → <code>available:false</code> 并给出 <code>error</code>。</p>
+<hr />
+<h2 id="4">4. 安全措施<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>威胁</th>
+<th>措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shell 注入（站点名/路径）</td>
+<td><code>ValidateSiteName</code> 白名单正则 + 禁止字符/<code>..</code>；<code>ShellQuote</code> 单引号转义；脚本生成使用常量路径与校验后的值</td>
+</tr>
+<tr>
+<td>Shell 注入（配置内容）</td>
+<td>内容仅通过 SSH stdin 的 base64 解码写入临时文件（<code>umask 077</code>），绝不拼接到命令行；<code>base64</code> 字符串仅含 <code>[A-Za-z0-9+/=]</code></td>
+</tr>
+<tr>
+<td>配置写坏导致 nginx 不可用</td>
+<td>任何写操作先备份到 <code>/etc/nginx/.nebula-backups/&lt;UTC&gt;-&lt;name&gt;</code>；写入后立即 <code>nginx -t</code>；失败自动回滚并返回 400 + 原文</td>
+</tr>
+<tr>
+<td>越权/路径穿越</td>
+<td>作用域仅 <code>sites-available</code> / <code>conf.d</code>；站点名经正则与 <code>..</code> 检查；<code>sites/detail</code> 先校验再查列表，不直接拼路径</td>
+</tr>
+<tr>
+<td>权限不足</td>
+<td>非 root 使用 <code>sudo -n</code>；<code>sudo -n true</code> 失败直接返回 400「需要免密 sudo 权限（sudo -n）」</td>
+</tr>
+<tr>
+<td>超大输入</td>
+<td>配置文件内容上限 256KB；列表最多 200 文件 / 4MB；日志行数上限 1000；请求体上限 4MB</td>
+</tr>
+<tr>
+<td>响应缓存泄露</td>
+<td>所有响应 <code>Cache-Control: no-store</code> + <code>X-Content-Type-Options: nosniff</code></td>
+</tr>
+<tr>
+<td>凭据泄露</td>
+<td>凭据仅由宿主 <code>builtin.GetDeps().HostCreds</code> 提供，handler 不落盘、不写日志、不返回给前端</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>service 成功/失败、site save/toggle/delete、config save 均调用 <code>deps.Audit("plugin", "Nginx: ...", hostId, hostName, meta)</code>；审计 panic 被 recover 不影响主流程</td>
+</tr>
+<tr>
+<td>资源清理</td>
+<td>临时文件在写入/失败路径都会 <code>rm -f</code>；SSH 连接 defer Close</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-componentspanelsnginxnginxpaneltsx">5. 前端面板（<code>components/panels/nginx/NginxPanel.tsx</code>）<a class="headerlink" href="#5-componentspanelsnginxnginxpaneltsx" title="Permanent link">&para;</a></h2>
+<ul>
+<li>导出 <code>NginxPanel</code>（命名导出 + default）；props <code>{ hosts?: HostPublic[]; hostId?: string; onNotify?: (msg, type?) =&gt; void }</code>。未传 <code>hosts</code> 时自取 <code>/api/hosts</code>；默认选中第一台主机；支持 hostId 受控同步。</li>
+<li>布局：深色玻璃拟态 <code>glass-panel</code>，根容器 <code>data-testid="nginx-root"</code>，<code>h-full min-h-0 flex flex-col</code>，header 固定、主体 <code>overflow-y-auto</code> 内部滚动，窄屏自适应。</li>
+<li>视觉：青色主色 + nginx 绿 <code>#34d399</code> 点缀；lucide 图标（Globe/Play/Square/RotateCw/RefreshCw/FileText/Plus/Trash2/Pencil/ShieldCheck/Terminal/Server/Lock/Activity/Layers）；全部图标按钮带 <code>title</code> / <code>aria-label</code>；toast 使用 <code>sonner</code>（或父级 <code>onNotify</code>）。</li>
+<li>未安装时：空状态卡（<code>nginx-not-installed</code>）标题「目标主机尚未安装 Nginx」+ <code>btn-nginx-install</code> 一键安装（调用 <code>POST /api/install/run {hostId, toolId:"nginx"}</code>，复用 <code>components/panels/software/install-stream.ts</code> 的 <code>runInstallStream</code>，实时 NDJSON 日志框；完成后自动刷新状态）。</li>
+<li>已安装时：状态条（状态徽章/版本/PID 站点数/配置检测可展开/监听端口 chips/启动·停止·重启·重载·测试配置·开机自启按钮组，失败时在可折叠面板显示 <code>output</code>）。</li>
+<li>二级 Tabs（<code>nginx-tab-sites|config|logs|upstreams</code>）：</li>
+<li>站点：搜索、新建、卡片（scope 徽标、启用 Switch、SSL 金色徽标、listen/域名 chips、代理/根目录/重定向摘要、更新时间、查看/编辑/删除）；新建/编辑对话框（5 个模板：静态站点/反向代理/HTTPS 站点/重定向 301/负载均衡 upstream；等宽 JetBrains Mono 深色编辑区 <code>min-h-[320px]</code>、<code>max-h-[88vh]</code>、底部固定按钮；校验失败红色错误面板含 <code>details</code> 且不关闭对话框）；删除确认对话框。</li>
+<li>主配置：<code>/etc/nginx/nginx.conf</code> 编辑器 + 测试并保存 + 重新加载 + 备份记录；校验失败展示原文并允许重试。</li>
+<li>日志：Access/Error 切换、行数 100/200/500、刷新、每 3s 自动刷新 Switch、自动滚动、复制、深色等宽查看器、不可用/空状态提示。</li>
+<li>上游：upstream 卡片（名称、来源站点、server 列表含 weight/backup/down 徽标）、空状态。</li>
+</ul>
+<h3 id="51-data-testid">5.1 <code>data-testid</code> 清单<a class="headerlink" href="#51-data-testid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>data-testid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>根容器</td>
+<td><code>nginx-root</code>, <code>nginx-host-select</code>, <code>nginx-host-select-wrap</code>, <code>nginx-host-options</code>, <code>nginx-host-option-&lt;hostId&gt;</code>, <code>btn-nginx-refresh</code>, <code>nginx-last-refreshed</code></td>
+</tr>
+<tr>
+<td>状态/空态</td>
+<td><code>nginx-loading</code>, <code>nginx-status-error</code>, <code>nginx-no-hosts</code>, <code>nginx-not-installed</code>, <code>btn-nginx-install</code>, <code>nginx-install-log-panel</code>, <code>nginx-install-phase</code>, <code>nginx-install-error</code></td>
+</tr>
+<tr>
+<td>状态条</td>
+<td><code>nginx-status-bar</code>, <code>nginx-state-badge</code>（<code>data-state=running\|stopped\|failed</code>）, <code>nginx-version</code>, <code>nginx-pid</code>, <code>nginx-config-test-badge</code>（<code>data-ok</code>）, <code>nginx-config-test-output</code>, <code>nginx-ports</code>, <code>nginx-service-error</code>, <code>nginx-service-output</code></td>
+</tr>
+<tr>
+<td>服务按钮</td>
+<td><code>btn-nginx-start</code>, <code>btn-nginx-stop</code>, <code>btn-nginx-restart</code>, <code>btn-nginx-reload</code>, <code>btn-nginx-test</code>, <code>btn-nginx-enable</code></td>
+</tr>
+<tr>
+<td>Tabs</td>
+<td><code>nginx-tabs</code>, <code>nginx-tab-sites</code>, <code>nginx-tab-config</code>, <code>nginx-tab-logs</code>, <code>nginx-tab-upstreams</code></td>
+</tr>
+<tr>
+<td>站点页</td>
+<td><code>nginx-sites-tab</code>, <code>nginx-site-search</code>, <code>btn-nginx-sites-refresh</code>, <code>btn-nginx-new-site</code>, <code>btn-nginx-new-site-mobile</code>, <code>nginx-sites-empty</code>, <code>nginx-site-list</code>, <code>site-card-&lt;name&gt;</code>（<code>data-enabled</code>, <code>data-scope</code>）, <code>site-toggle-&lt;name&gt;</code>, <code>site-ssl-&lt;name&gt;</code>, <code>site-disabled-badge-&lt;name&gt;</code>, <code>site-view-&lt;name&gt;</code>, <code>site-edit-&lt;name&gt;</code>, <code>site-delete-&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>站点对话框</td>
+<td><code>nginx-site-dialog</code>, <code>nginx-site-name</code>, <code>nginx-site-scope-sites-available</code>, <code>nginx-site-scope-conf.d</code>, <code>nginx-site-templates</code>, <code>btn-nginx-template-&lt;static\|proxy\|https\|redirect\|upstream&gt;</code>, <code>nginx-site-content</code>, <code>nginx-site-content-size</code>, <code>nginx-site-path-hint</code>, <code>nginx-site-enabled</code>, <code>nginx-site-error</code>, <code>nginx-site-error-details</code>, <code>btn-nginx-site-save</code>, <code>btn-nginx-site-cancel</code></td>
+</tr>
+<tr>
+<td>查看/删除对话框</td>
+<td><code>nginx-site-view-dialog</code>, <code>nginx-site-delete-dialog</code>, <code>btn-nginx-site-delete-confirm</code></td>
+</tr>
+<tr>
+<td>主配置页</td>
+<td><code>nginx-config-tab</code>, <code>nginx-config-path</code>, <code>nginx-config-editor</code>, <code>btn-nginx-config-save</code>, <code>btn-nginx-config-reload</code>, <code>nginx-config-error</code>, <code>nginx-config-error-details</code>, <code>nginx-config-backups</code></td>
+</tr>
+<tr>
+<td>日志页</td>
+<td><code>nginx-logs-tab</code>, <code>nginx-log-type-access</code>, <code>nginx-log-type-error</code>, <code>nginx-log-lines</code>, <code>nginx-log-autorefresh</code>, <code>nginx-log-autoscroll</code>, <code>btn-nginx-log-refresh</code>, <code>btn-nginx-log-copy</code>, <code>nginx-log-path</code>, <code>nginx-log-viewer</code>, <code>nginx-log-unavailable</code>, <code>nginx-log-empty</code></td>
+</tr>
+<tr>
+<td>上游页</td>
+<td><code>nginx-upstreams-tab</code>, <code>btn-nginx-upstreams-refresh</code>, <code>nginx-upstreams-empty</code>, <code>nginx-upstream-list</code>, <code>upstream-card-&lt;name&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 验证结果<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 单元测试<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<pre><code>go test ./internal/nginx/       # ok（解析 / 校验 / 注入 / 脚本 / 回滚 / 冲突 / sudo / 日志 / 上游 / 审计）
+go test ./internal/...          # 全量通过
+go vet ./...                    # 通过
+</code></pre>
+<h3 id="62-node-scriptsverify-nginxmjs">6.2 后端真实端到端 <code>node scripts/verify-nginx.mjs</code><a class="headerlink" href="#62-node-scriptsverify-nginxmjs" title="Permanent link">&para;</a></h3>
+<p>临时 DATA_DIR + 端口 3185；通过 <code>/api/hosts</code> 创建 127.0.0.1 测试主机（ubuntu + <code>~/.ssh/id_ed25519</code>）；真实 <code>nginx -t</code> / <code>systemctl</code> / <code>curl http://127.0.0.1:18088/</code>。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/plugins</code> 含内置插件 nginx（builtin=true, native, enabled）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/api/plugins/contributions</code> 含 nginx 工具（apt/nginx/needsSudo）与 native 面板（NginxPanel）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/api/install/tools</code> 含插件贡献的 nginx 工具（<code>id=nginx bin=nginx method=apt category=ops</code>）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/api/install/run {toolId:"nginx"}</code> 真实安装（NDJSON ok=true，<code>nginx version: nginx/1.18.0 (Ubuntu)</code>，85 条事件，约 15.6s）</td>
+<td>PASS（测试前本机 nginx 已 purge，验证后保留已安装的 nginx）</td>
+</tr>
+<tr>
+<td><code>/status</code>：installed / version / running / activeState / pid / configTest.ok / ports / siteCount</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/service</code> stop → running=false；start → running=true；reload；test（输出含 successful）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/sites/save</code> 创建 <code>nebula-e2e</code>（sites-available, enabled=true）→ ok/tested/reloaded；curl 18088 返回 <code>nebulanginxok</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/sites</code> 解析 listens/serverNames/targets；<code>/sites/detail</code> 内容一致</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>非法配置（<code>listen 99999;</code>）→ 400 error「配置校验失败，已回滚」+ details；原站点仍生效；备份存在于 <code>/etc/nginx/.nebula-backups</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>同名 <code>create:true</code> → 409</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>toggle disable → curl 连接失败（轮询等待 reload 生效）；enable → 恢复 200</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/config</code> 读取；合法+注释保存 → ok；非法保存 → 400 回滚；nginx 仍运行且配置一致</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/logs?type=error&amp;lines=50</code> 返回 ≥1 行；access 可读</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>/upstreams</code> 返回数组；含 upstream 的临时 conf.d 站点解析出 weight/backup/down 并验证 conf.d 禁用/启用/删除</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>错误场景：缺 hostId 400、不存在 hostId 404、非法站点名（<code>../evil</code>,<code>a/b</code>,<code>a;b</code>,<code>$(id)</code>）400、非法日志类型 400、不存在站点 404</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>审计 <code>/api/audit</code> 含 Nginx 操作（type=plugin：启动/停止/重载/保存站点/启用/停用/删除/保存主配置等 ≥ 5 条）</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<p>清理：删除测试站点与临时主机、重载 nginx、清理临时目录与进程；<strong>保留已安装的 nginx</strong>（<code>/usr/sbin/nginx</code>，nginx/1.18.0 Ubuntu，systemd active）。测试后 <code>/etc/nginx/sites-available</code> 仅剩 <code>default</code>，<code>sites-enabled/default</code> 指向它，<code>conf.d</code> 为空，<code>nginx -t</code> 通过。</p>
+<h3 id="63">6.3 其它回归<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code>：通过。</li>
+<li><code>npx tsc --noEmit</code>、<code>npm run build:web</code>：通过。</li>
+<li><code>node scripts/verify-settings-ui.mjs --skip-build</code>：18/18 PASS（导航未坏）。</li>
+<li><code>node scripts/verify-core.mjs</code>：26 PASS / 2 FAIL，两项失败均为「数据目录仅含 nebula.db*」，原因是插件框架在 DATA_DIR 下创建了 <code>plugins/</code> 目录（属于 PK 插件系统，不是 nginx 插件文件；需 PK 调整核心脚本或把 <code>plugins/</code> 纳入允许列表）。</li>
+</ul>
+<h3 id="63-ui-node-scriptsverify-nginx-uimjs1212-pass">6.3 UI 验收 <code>node scripts/verify-nginx-ui.mjs</code>（12/12 PASS）<a class="headerlink" href="#63-ui-node-scriptsverify-nginx-uimjs1212-pass" title="Permanent link">&para;</a></h3>
+<p>临时 DATA_DIR + 端口 3321，Playwright Chromium 1440×900 + 390×844；console error 0 / pageerror 0 / 未预期失败请求 0。
+覆盖：导航 <code>nav-plugin-nginx</code> 进入面板（状态 running、版本、宿主 root 1108×764）、新建站点（反向代理模板 → 保存 → 卡片出现）、编辑非法配置 → 红色 nginx -t 错误面板（不关闭对话框，详情含 <code>invalid port in "99999"</code>）→ 改回合法保存、启用开关关闭/开启（未启用徽标）、删除确认框 → 删除、主配置读取+保存+恢复、日志 access/error 查看器、上游标签页（3 后端 weight=2 / backup / down）、测试配置与重载 toast、未安装空状态（页面上下文拦截 <code>/status</code> 返回 installed:false 的 mock 展示）、窄屏 390×844 面板（366×716，docOverflow=0）与站点对话框（358×743）。结果见 <code>docs/screenshots/nginx/report.json</code>；截图清单：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-nginx-dashboard.png</code></td>
+<td>进入导航「Nginx」后的面板总览（状态条 + 站点列表）</td>
+</tr>
+<tr>
+<td><code>02-site-dialog.png</code></td>
+<td>新建站点对话框（反向代理模板填充）</td>
+</tr>
+<tr>
+<td><code>03-site-created.png</code></td>
+<td>保存后站点卡片出现（启用）</td>
+</tr>
+<tr>
+<td><code>04-site-validation-error.png</code></td>
+<td>编辑非法配置 → 红色 nginx -t 错误面板（对话框不关闭）</td>
+</tr>
+<tr>
+<td><code>05-site-toggled.png</code></td>
+<td>站点启用开关关闭 → 未启用徽标</td>
+</tr>
+<tr>
+<td><code>06-site-delete-confirm.png</code></td>
+<td>删除确认对话框</td>
+</tr>
+<tr>
+<td><code>07-after-delete.png</code></td>
+<td>删除后列表</td>
+</tr>
+<tr>
+<td><code>08-config-tab.png</code></td>
+<td>主配置标签页（读取 / 保存成功）</td>
+</tr>
+<tr>
+<td><code>09-logs-tab.png</code></td>
+<td>日志标签页（error / access 日志）</td>
+</tr>
+<tr>
+<td><code>10-upstreams-tab.png</code></td>
+<td>上游标签页（upstream 卡片含 weight/backup/down）</td>
+</tr>
+<tr>
+<td><code>11-service-test.png</code></td>
+<td>测试配置 / 重载成功 toast</td>
+</tr>
+<tr>
+<td><code>12-not-installed-empty-state.png</code></td>
+<td>未安装空状态（页面上下文 mock <code>/status</code> installed:false 展示）</td>
+</tr>
+<tr>
+<td><code>13-mobile-nginx.png</code></td>
+<td>窄屏 390×844 面板</td>
+</tr>
+<tr>
+<td><code>13b-mobile-site-dialog.png</code></td>
+<td>窄屏 390×844 新建站点对话框</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 已知限制<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>systemctl reload</code> 为异步生效：停用站点后旧 worker 退出可能有短暂延迟（测试脚本轮询等待最多 4 秒）。</li>
+<li>日志路径仅解析 <code>nginx.conf</code> / 站点文件中第一个绝对路径的 <code>access_log</code> / <code>error_log</code>；include 的其它片段中的日志路径不会单独探测。</li>
+<li>记录 <code>size</code>/<code>mtime</code> 来自 <code>stat</code>；超大文件（&gt; 256KB）只显示元信息不解析 server 块。</li>
+<li>模板预设为示例配置（占位域名/端口），保存前需用户替换为真实值；HTTPS 模板引用的证书路径需已存在否则 <code>nginx -t</code> 会失败并提示。</li>
+<li><code>nginx -v</code> 写到 stderr；依赖 installer 的 <code>2&gt;&amp;1</code> 捕获（已确认 <code>BuildCheckCommand</code>/<code>BuildVerifyCommand</code> 使用 <code>2&gt;&amp;1</code>）。</li>
+<li>站点启用/停用仅支持 <code>sites-available</code>（symlink）与 <code>conf.d</code>（<code>.conf</code> ↔ <code>.conf.disabled</code> 改名）；其它目录（如 <code>modules-enabled</code>）不处理。</li>
+<li>未安装时的一键安装依赖宿主软件中心的 <code>/api/install/run</code> 对插件工具的支持（PK/V 合并已完成，实测通过）。</li>
+<li>宿主根目录 <code>scripts/verify-core.mjs</code> 中「DATA_DIR 仅含 nebula.db*」两条断言因插件系统创建的 <code>plugins/</code> 目录失败（非 nginx 插件问题，需 PK 侧处理）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

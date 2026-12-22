@@ -1,0 +1,1321 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-terminal/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Go 终端 WebSocket 网关（交互终端 + 心跳保活 + 会话录制） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-websocket" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Go 终端 WebSocket 网关（交互终端 + 心跳保活 + 会话录制）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-websocket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. WebSocket 访问
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. JSON 协议
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. JSON 协议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        服务端 → 客户端
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        客户端 → 服务端
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 心跳保活（四层）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 会话生命周期与持久化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Hub 与管理接口
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 审计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        运行方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        验证结果（2026-12-20）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 遗留问题 / 说明
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-websocket">Go 终端 WebSocket 网关（交互终端 + 心跳保活 + 会话录制）<a class="headerlink" href="#go-websocket" title="Permanent link">&para;</a></h1>
+<p>本文件描述 NEBULA Console Go 后端的交互终端网关实现，对应路由 <code>GET /ws/terminal</code>。
+行为与旧 Node 实现（<code>server/terminal.mjs</code>）保持协议兼容，前端 <code>components/terminal/sessionClient.ts</code> 无需任何修改。</p>
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/api/terminal.go</code></td>
+<td><code>terminalHub</code>：活动会话表（<code>map[string]*activeTerm</code>），<code>activeList()</code> / <code>closeSession(id, reason)</code> / <code>closeAll()</code></td>
+</tr>
+<tr>
+<td><code>internal/api/ws_terminal.go</code></td>
+<td>WebSocket 升级、SSH 拨号 + PTY Shell、JSON 协议、心跳保活（SSH keepalive / Shell NUL 心跳 / WS Ping-Pong / 空闲超时）、会话录制与持久化、审计</td>
+</tr>
+<tr>
+<td><code>scripts/verify-terminal.mjs</code></td>
+<td>端到端验证脚本（自动构建并启动临时 Go 服务，覆盖全部需求点）</td>
+</tr>
+<tr>
+<td><code>docs/GO-terminal.md</code></td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>已删除 <code>internal/api/stub_terminal.go</code>（原桩由上述文件完整替代）。
+<code>internal/api/server.go</code> 中已注册的 <code>/ws/terminal</code> 路由、<code>newTerminalHub</code> / <code>handleTerminalWS</code> / <code>activeList</code> / <code>closeSession</code> / <code>closeAll</code> 签名保持不变，未修改 <code>server.go</code>、<code>sshpkg</code>、<code>store</code>、<code>config</code>、<code>models</code>。</p>
+</blockquote>
+<h2 id="2-websocket">2. WebSocket 访问<a class="headerlink" href="#2-websocket" title="Permanent link">&para;</a></h2>
+<pre><code>GET /ws/terminal?hostId=&lt;id&gt;&amp;cols=120&amp;rows=32
+</code></pre>
+<ul>
+<li><code>hostId</code> 必填，需匹配 <code>^[a-zA-Z0-9_-]{1,64}$</code>；缺失或非法 → 发送 <code>error</code> 帧后以关闭码 <strong>4400</strong> 关闭。</li>
+<li>主机不存在 → 发送 <code>error</code> 帧（<code>主机不存在</code>）后以关闭码 <strong>4404</strong> 关闭。</li>
+<li><code>cols</code> 取值 2–500（默认 120），<code>rows</code> 取值 1–200（默认 32），越界回退默认值。</li>
+<li>服务端始终根据 <code>hostId</code> 从 SQLite 解密凭据，绝不下发密钥。</li>
+<li><code>Upgrader.CheckOrigin</code> 恒返回 <code>true</code>；读取上限 1 MiB/帧。</li>
+<li>SSH 拨号使用 <code>s.dialHost(hostId, 15s)</code>，随后 <code>conn.Shell(cols, rows, "xterm-256color")</code> 打开 PTY。</li>
+</ul>
+<h2 id="3-json">3. JSON 协议<a class="headerlink" href="#3-json" title="Permanent link">&para;</a></h2>
+<h3 id="_1">服务端 → 客户端<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>帧</th>
+<th>字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ready</code></td>
+<td><code>{type, sessionId, startedAt, host: HostPublic, heartbeat: {sshKeepaliveMs, sshKeepaliveCountMax, shellIntervalMs, wsPingMs}}</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>{type, status: "connecting" \| "connected" \| "error" \| "closed", message?}</code></td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>{type, data}</code>（远端 PTY 输出文本；若出现非法 UTF-8 字节替换为 <code>\uFFFD</code>）</td>
+</tr>
+<tr>
+<td><code>heartbeat</code></td>
+<td><code>{type, ts, count, intervalMs}</code>（Shell 层心跳计数，从 1 递增）</td>
+</tr>
+<tr>
+<td><code>exit</code></td>
+<td><code>{type, reason?, code?, signal?}</code></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>{type, message}</code></td>
+</tr>
+<tr>
+<td><code>pong</code></td>
+<td><code>{type, ts, serverTs}</code>（<code>ts</code> 原样回显客户端 <code>ping.ts</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>连接成功顺序：<code>status(connecting, "正在连接 …")</code> → <code>ready</code> → <code>status(connected)</code>。
+所有写操作通过互斥锁串行化（gorilla/websocket 不允许并发写）。</p>
+<h3 id="_2">客户端 → 服务端<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>帧</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{type:"input", data}</code></td>
+<td>写入 PTY stdin；<code>bytesIn += len(data)</code>；重置 Shell 心跳空闲计时</td>
+</tr>
+<tr>
+<td><code>{type:"resize", cols, rows}</code></td>
+<td><code>cols</code> 2–500、<code>rows</code> 1–200 时调用 <code>session.WindowChange(rows, cols)</code></td>
+</tr>
+<tr>
+<td><code>{type:"ping", ts}</code></td>
+<td>回复 <code>{type:"pong", ts, serverTs}</code></td>
+</tr>
+<tr>
+<td><code>{type:"disconnect"}</code></td>
+<td>主动断开：发送 <code>exit</code> 帧并以 1000 关闭</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4">4. 心跳保活（四层）<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>参数（环境变量）</th>
+<th>默认值</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH 传输层</td>
+<td><code>SSH_KEEPALIVE_INTERVAL_MS</code> / <code>SSH_KEEPALIVE_COUNT_MAX</code></td>
+<td>15000 / 5</td>
+<td>由 <code>dialHost</code> → <code>sshpkg.Dial</code> 启用 <code>keepalive@openssh.com</code>；连续 N 次无响应后 <code>Conn.Close()</code>。网关同时监听 <code>conn.Client.Wait()</code>，连接断开（keepalive 关闭 / 远端重置 / Shell <code>Read</code> EOF）时发送 <code>error</code> 帧（中文提示 <code>心跳超时：与远端主机的连接已失去响应</code>，或 <code>DescribeError</code> 翻译）+ <code>status(error)</code> + <code>exit</code>，以关闭码 1011 结束，会话 <code>status=error</code>。</td>
+</tr>
+<tr>
+<td>Shell 层心跳</td>
+<td><code>SHELL_HEARTBEAT_INTERVAL_MS</code></td>
+<td>60000（0 关闭）</td>
+<td>若一个周期内<strong>没有用户输入</strong>，向 PTY stdin 写入单个 NUL 字节 <code>\x00</code>（bash/readline/TUI 忽略，不产生可见输出、不进入录制、不回显），计数 +1 并发送 <code>heartbeat</code> 帧。用户输入会重置空闲计时。</td>
+</tr>
+<tr>
+<td>WebSocket Ping</td>
+<td><code>WS_PING_INTERVAL_MS</code> / <code>WS_PONG_TIMEOUT_MS</code></td>
+<td>30000 / 90000（0 关闭 ping）</td>
+<td>服务端定时发送 WS Ping 控制帧，并设置 <code>SetReadDeadline(now + WS_PONG_TIMEOUT_MS)</code>；<code>SetPongHandler</code> 与任何客户端消息续期。超时（读 deadline 到期或周期检查发现超过 <code>WS_PONG_TIMEOUT_MS</code> 无活动）→ 发送 <code>error(心跳超时…)</code> + <code>status(error)</code> + <code>exit</code>，关闭连接，会话 <code>status=error</code>。</td>
+</tr>
+<tr>
+<td>空闲超时</td>
+<td><code>SESSION_IDLE_TIMEOUT_MS</code></td>
+<td>1800000（30 分钟）</td>
+<td>仅当既无客户端消息/pong 也无远端输出超过该时长时，以 <code>exit</code> + 关闭码 1000 结束，<code>closeReason="空闲超时，会话已自动断开"</code>。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：启用 WS Ping（默认）时，浏览器/客户端会自动回 Pong，因此 WS 空闲计时会被持续续期；<code>SESSION_IDLE_TIMEOUT_MS</code> 只有在 <code>WS_PING_INTERVAL_MS=0</code> 或客户端不再有任何活动时才会触发（与旧 Node 行为一致）。
+Shell 心跳的 <code>\x00</code> 在远端处于 canonical 模式时可能只进入行缓冲，直到回车才会被行规程处理——与旧 Node 实现一致。</p>
+</blockquote>
+<h2 id="5">5. 会话生命周期与持久化<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>sessionId = store.NewID("sess")</code> → <code>sess_&lt;16hex&gt;</code>。</li>
+<li>时序：<code>UpsertSession(status=connecting)</code> → 拨号 → <code>Shell</code> → <code>UpsertSession(status=connected)</code>，并发送 <code>ready</code>。</li>
+<li>字节统计：<code>input</code> 计入 <code>bytesIn</code>，PTY 输出计入 <code>bytesOut</code>。</li>
+<li>持久化：每 2 秒、每累计 64 KiB 流量、以及退出时调用 <code>store.UpsertSession</code>；录制缓冲（<code>SESSION_RECORDING</code>，默认 true；上限 <code>SESSION_RECORD_LIMIT</code> 字符，默认 200000，超出置 <code>truncated</code>）同样每 2 秒落库一次，退出时调用 <code>SaveSessionOutput</code>（无输出时先清理日志）。</li>
+<li>字段：<code>id, hostId, hostName, host, port, username, title("&lt;username&gt;@&lt;hostName&gt;"), startedAt, endedAt, status, bytesIn, bytesOut, closeReason, clientIp, hasLog, logTruncated</code>。</li>
+<li>结束状态：正常退出 / 主动断开 / 管理员终止 / 空闲超时 / 客户端断开 → <code>closed</code>；拨号失败、认证失败、Shell 启动失败、心跳超时、连接中断 → <code>error</code>。</li>
+<li>远端 Shell 退出时，<code>exit</code> 帧携带退出码 <code>code</code> 与信号 <code>signal</code>（若有）。</li>
+<li>并发安全：每个连接由多个 goroutine 组成（WS 读循环、SSH 输出泵、SSH 传输监听、ticker）；共享状态由 <code>activeTerm.mu</code> 保护，WS 写由 <code>wsMu</code> 保护，PTY stdin 写由 <code>stdinMu</code> 保护；<code>shutdown</code> 通过 <code>sync.Once</code> 保证只执行一次。退出时先关闭远端 Shell/SSH（让输出泵排空剩余字节，最多等待 2 秒），再发送 <code>exit</code> / 关闭 WS，最后写入最终会话记录与录制。</li>
+</ul>
+<h2 id="6-hub">6. Hub 与管理接口<a class="headerlink" href="#6-hub" title="Permanent link">&para;</a></h2>
+<p><code>terminalHub</code>（<code>internal/api/terminal.go</code>）：</p>
+<ul>
+<li><code>activeList() []any</code>：返回活动会话视图 <code>{id, hostId, hostName, host, port, username, title, startedAt, status, bytesIn, bytesOut, clientIp, connectedAt}</code>，供 <code>GET /api/sessions</code> 的 <code>active</code> 字段和 <code>GET /api/dashboard/overview</code> 使用。</li>
+<li><code>closeSession(id, reason) bool</code>：供 <code>DELETE /api/sessions/{id}</code> 管理员终止活动会话（发送 <code>exit</code>，原因 <code>管理员终止会话</code>）。</li>
+<li><code>closeAll()</code>：服务关闭时终止所有活动会话。</li>
+</ul>
+<h2 id="7">7. 审计<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>connect</code>：<code>已连接 &lt;name&gt;（user@host:port）</code>，<code>meta.sessionId</code></li>
+<li><code>session</code>：<code>终端会话已建立：&lt;name&gt;（user@host:port）</code>，<code>meta.{sessionId, cols, rows}</code></li>
+<li><code>disconnect</code>：<code>终端会话已断开：&lt;name&gt;（user@host:port）— &lt;reason&gt;</code>，<code>meta.{sessionId, durationSec, bytesIn, bytesOut, reason}</code></li>
+<li><code>error</code>：<code>终端连接失败：&lt;name&gt; — &lt;原因&gt;</code> / <code>终端连接中断：&lt;name&gt; — &lt;原因&gt;</code>，<code>meta.sessionId</code></li>
+</ul>
+<h2 id="8">8. 验证<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<h3 id="_3">运行方式<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 自动构建 /tmp/nebula-t，启动临时服务 (PORT=3199, DATA_DIR=/tmp/nebula-t-data) 并跑完整个流程后清理
+node scripts/verify-terminal.mjs
+
+# 已有服务时
+node scripts/verify-terminal.mjs --no-start --base-url http://127.0.0.1:3199
+</code></pre>
+<p>脚本优先使用 <code>ws</code> 包（可观测 WS Ping 控制帧），若工作区未安装 <code>ws</code> 则自动回退到 Node 22+ 内置 <code>WebSocket</code>（此时跳过协议层 ping 帧计数，其余断言不变；Pong 超时/空闲超时用 <code>ws</code> 包另行验证）。</p>
+<p>测试环境：<code>SSH_KEEPALIVE_INTERVAL_MS=2000 SSH_KEEPALIVE_COUNT_MAX=3 SHELL_HEARTBEAT_INTERVAL_MS=1500 WS_PING_INTERVAL_MS=1000 WS_PONG_TIMEOUT_MS=15000 SESSION_IDLE_TIMEOUT_MS=300000</code>，主机 <code>ubuntu@127.0.0.1:22</code>（私钥 <code>~/.ssh/id_ed25519</code>）。</p>
+<h3 id="2026-12-20">验证结果（2026-12-20）<a class="headerlink" href="#2026-12-20" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code> 通过；<code>go vet ./internal/api/</code> 对 <code>terminal.go</code> / <code>ws_terminal.go</code> 无告警。</li>
+<li><code>node scripts/verify-terminal.mjs</code>：<strong>42/42 PASS</strong>，覆盖：</li>
+<li>创建主机、缺 <code>hostId</code> → 关闭码 4400、不存在主机 → error 帧 + 关闭码 4404；</li>
+<li>错误凭证 → <code>error</code> 帧中文提示 <code>认证失败：用户名、密码或私钥不正确</code> + <code>status=error</code> + 关闭码 1011 + 会话记录 <code>status=error</code> + 审计 error；</li>
+<li>正常会话：<code>status(connecting)</code> → <code>ready</code>（heartbeat 参数 <code>{sshKeepaliveMs:2000, sshKeepaliveCountMax:3, shellIntervalMs:1500, wsPingMs:1000}</code>）→ <code>status(connected)</code>；</li>
+<li><code>echo hello-$((40+2))</code> 输出 <code>hello-42</code>；</li>
+<li>空闲等待约 4.8s：收到 2 次 <code>heartbeat</code> 帧（<code>count=1,2</code>，<code>intervalMs=1500</code>），心跳窗口内新增 <code>data</code> 为空（无 NUL、无多余可见字符/乱码），连接保持打开；</li>
+<li>心跳后 <code>echo after-idle</code> 正常输出；</li>
+<li>JSON <code>ping ts=123</code> → <code>pong {"ts":123,"serverTs":...}</code>；</li>
+<li><code>resize 100x30</code> 后 <code>stty size</code> 输出 <code>30 100</code>；</li>
+<li><code>disconnect</code> → <code>exit</code> 帧（<code>用户主动断开</code>）+ WS 关闭码 1000；<code>/api/sessions</code> 含该会话（<code>status=closed</code>、<code>hasLog=true</code>、<code>bytesIn=47</code>、<code>bytesOut=1787</code>、<code>endedAt</code> 已写），活动列表为空；</li>
+<li><code>/api/sessions/{id}/log</code> 含 <code>hello</code>、<code>after-idle</code>、<code>30 100</code>，不含 NUL；</li>
+<li><code>/api/audit</code> 含 connect / disconnect（带 <code>durationSec</code>、<code>bytesIn</code>）/ error 事件；</li>
+<li>并发两个 WS 会话互不干扰，<code>DELETE /api/sessions/{id}</code> 可终止其中一个并收到 <code>exit</code>，另一个仍可用；dashboard <code>sessions.activeList</code> 为数组。</li>
+<li>使用 <code>ws</code> 包补充验证：</li>
+<li>协议层 Ping 控制帧正常发送（4.2s 内 7 次，间隔 500ms 配置），客户端自动回 Pong 时连接保持；</li>
+<li>禁用自动 Pong（<code>autoPong:false</code>）的客户端：约 2.5s 后收到 <code>error(心跳超时：与远端主机的连接已失去响应)</code> + <code>status(error)</code> + <code>exit</code>，关闭码 1011，会话 <code>status=error</code>；</li>
+<li><code>WS_PING_INTERVAL_MS=0, SESSION_IDLE_TIMEOUT_MS=2000</code>：约 2s 后收到 <code>exit(空闲超时，会话已自动断开)</code>，关闭码 1000，会话 <code>status=closed</code>；</li>
+<li>通过 TCP 黑洞代理模拟网络中断（<code>SSH_KEEPALIVE_INTERVAL_MS=500, COUNT_MAX=3</code>）：冻结链路后约 1.9s 检测到 SSH keepalive 无响应，收到 <code>error(心跳超时：与远端主机的连接已失去响应)</code> + <code>status(error)</code> + <code>exit</code>，关闭码 1011，会话 <code>status=error</code>，审计 error 事件。</li>
+<li>测试完成后已停止临时服务并删除 <code>/tmp/nebula-t-data</code> 等临时目录，未污染仓库 <code>data/</code>。</li>
+</ul>
+<h2 id="9">9. 遗留问题 / 说明<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>go.mod</code> 中 <code>github.com/gorilla/websocket</code> 仍标注为 <code>// indirect</code>（本次未修改共享的 <code>go.mod</code>；后续执行 <code>go mod tidy</code> 会自动转为直接依赖）。</li>
+<li>工作区 <code>node_modules</code> 未直接安装 <code>ws</code> 包，验证脚本已做回退处理；如需强制使用 <code>ws</code> 可执行 <code>npm install --no-save ws</code> 或设置 <code>NODE_PATH</code>。</li>
+<li>终端输出录制保留原始 ANSI 转义序列（与旧 Node 实现一致），<code>\x00</code> 心跳字节不会进入录制。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

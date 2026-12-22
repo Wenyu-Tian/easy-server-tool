@@ -1,0 +1,85 @@
+{
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "results": [
+    {
+      "name": "导航 nav-plugin-database-manager 打开数据库面板；连接设置对话框保存自定义 PostgreSQL 连接后显示数据库列表",
+      "status": "passed",
+      "detail": "本机 pg=running；custom 连接 127.0.0.1:18110 成功；列出 postgres（系统库，删除禁用）"
+    },
+    {
+      "name": "新建数据库对话框创建 nebula_ui_db → 卡片出现 → 截图 02-db-create",
+      "status": "passed",
+      "detail": "数据库 nebula_ui_db 创建成功并出现在列表（UTF8）"
+    },
+    {
+      "name": "进入库 → 表列表：通过 API 建 items 表、视图与 3 行数据（含中文/NULL）→ 表卡片显示类型/行数/大小 → 03-db-tables.png",
+      "status": "passed",
+      "detail": "表列表：items(TABLE, 3 行数据) + cheap_items(VIEW) + orders(含外键)；面包屑正常"
+    },
+    {
+      "name": "表结构视图：列/类型/可空/主键/索引/外键/DDL（orders 表含外键）→ 04-table-schema.png",
+      "status": "passed",
+      "detail": "orders 外键 item_id→items(id) CASCADE；items 结构含 4 列/类型/NOT NULL/主键/索引/DDL"
+    },
+    {
+      "name": "数据视图：分页（下一页/上一页/按钮禁用态）、按 price 降序、搜索 apple、NULL 灰色显示 → 05-table-data.png",
+      "status": "passed",
+      "detail": "网格 3 行含中文/NULL；price 升序 banana/降序 中文名称 9.99；搜索 apple → 1 行；临时 13 行每页 10 行翻页（第 1→2→1 页，按钮禁用态正确）"
+    },
+    {
+      "name": "SQL 控制台：选择数据库 → 只读执行 SELECT → 结果表格（列头/行/NULL/耗时）→ 06-sql-console-result.png",
+      "status": "passed",
+      "detail": "SELECT 返回 4 列 3 行（含中文/NULL），耗时 47 ms，历史记录已写入"
+    },
+    {
+      "name": "只读模式执行 INSERT → 被拒绝并显示红色错误面板与引擎详情 → 07-sql-readonly-error.png",
+      "status": "passed",
+      "detail": "只读拦截 INSERT：只读模式仅允许查询语句（SELECT / WITH / SHOW / EXPLAIN 等），当前语句以 INSERT 开头；如需执行写操作请关闭只读模式；表行数仍为 3"
+    },
+    {
+      "name": "关闭只读开关执行 INSERT → 弹出写操作确认框（含 SQL 预览）→ 确认 → 影响 1 行 → 08-sql-write-confirm.png",
+      "status": "passed",
+      "detail": "确认框展示 SQL 预览，确认后 INSERT 影响 1 行（message=影响 1 行 · INSERT 0 1），表行数 3→4"
+    },
+    {
+      "name": "用户 Tab：新建用户对话框 → 创建 nebula_ui_user（all, nebula_ui_db）→ 用户列表出现 → 09-users.png",
+      "status": "passed",
+      "detail": "用户列表含 postgres（管理员/系统，删除禁用）与新用户 nebula_ui_user（可登录/已设密码）"
+    },
+    {
+      "name": "备份 Tab：创建备份（gzip）→ 列表显示文件/库/大小/时间 → 打开恢复确认框（警告覆盖）→ 10-backups.png",
+      "status": "passed",
+      "detail": "备份完成：备份完成：nebula-db-nebula_ui_db-20261221-230334.sql.gz；列表显示 gzip/大小/时间；恢复确认框含覆盖警告"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出，Tabs 与卡片可用 → 11-mobile.png",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 卡片/对话框均未溢出"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-db-overview.png",
+    "02-db-create.png",
+    "03-db-tables.png",
+    "04-table-schema.png",
+    "05-table-data.png",
+    "06-sql-console-result.png",
+    "07-sql-readonly-error.png",
+    "08-sql-write-confirm.png",
+    "09-users.png",
+    "10-backups.png",
+    "10b-backups-restore-confirm.png",
+    "11-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T15:03:43.946Z"
+}

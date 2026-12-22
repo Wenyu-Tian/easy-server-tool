@@ -1,0 +1,1704 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-context-tmux/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GO — 右键菜单（主机 / 终端 / 标签）+ tmux 快捷操作 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-tmux" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GO — 右键菜单（主机 / 终端 / 标签）+ tmux 快捷操作
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 菜单结构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 菜单结构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#host-ctx-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        主机右键菜单（host-ctx-menu）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#term-ctx-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        终端右键菜单（term-ctx-menu）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tmux-tmux-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        工具栏 tmux 菜单（tmux-menu）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tab-ctx-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        标签右键菜单（tab-ctx-menu）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对话框 / 按钮 testid
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-tmux-apiinternalapitmuxgo-internalapiservergo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. tmux 后端 API（internal/api/tmux.go，注册于 internal/api/server.go）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. tmux 后端 API（internal/api/tmux.go，注册于 internal/api/server.go）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apitmuxsessionhostididrefresh1-get-apitmuxstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/tmux/session?hostId=&lt;id&gt;[&amp;refresh=1]（别名 GET /api/tmux/status）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitmuxsessions-hostid-name-main-command-htop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/tmux/sessions { "hostId": "...", "name": "main", "command"?: "htop" }
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitmuxkill-hostid-name-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/tmux/kill { "hostId": "...", "name": "main" }
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#libtmuxts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前端 lib/tmux.ts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安全
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        构建 / 单测
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-3187-tmpnebula-tmux-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后端 API 冒烟（临时服务端口 3187 + /tmp/nebula-tmux-data）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#playwright-ui-node-scriptsverify-context-tmux-uimjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Playwright UI 验证 node scripts/verify-context-tmux-ui.mjs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-tmux">GO — 右键菜单（主机 / 终端 / 标签）+ tmux 快捷操作<a class="headerlink" href="#go-tmux" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>依赖：Go 单二进制 + Vite SPA + SQLite（沿用既有架构）；tmux API 通过 SSH 非交互执行，不依赖额外二进制。
+新增/修改文件见文末；自动化验收：<code>scripts/verify-context-tmux-ui.mjs</code>。</p>
+</blockquote>
+<h2 id="1">1. 功能概览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>通用自定义右键菜单</strong>（<code>components/common/ContextMenu.tsx</code>）：玻璃拟态深色、圆角 12px、150ms 淡入缩放、视口边界自动翻转/钳制、Esc/点击外部/滚轮/失焦/resize 关闭、完整键盘导航（↑↓ Home End Enter Space → ← Esc / Tab）、<code>role="menu"</code>/<code>role="menuitem"</code>/aria、Portal 到 body（z-index 130）、子菜单（hover/点击/→ 展开，←/Esc 逐级关闭并把焦点还给父项）、选中后归还焦点到触发前元素、右键目标元素临时高亮。</li>
+<li>编程式 API：<code>openContextMenu({ x, y, items, testId, ariaLabel, target })</code> → <code>{ update(items), close(), isOpen() }</code>；<code>&lt;ContextMenuHost /&gt;</code> 在 <code>ConsoleShell</code> 挂载一次。</li>
+<li>菜单项类型：普通项（icon/label/hint/kbd/danger/disabled/checked/loading/keepOpen/onSelect）、分组标题（<code>type:"label"</code>）、分隔线（<code>type:"separator"</code>）、子菜单（<code>submenu</code> + <code>submenuTestId</code>）。</li>
+<li>菜单项异步刷新：初始用占位项（如「正在检测 tmux…」），请求返回后 <code>handle.update(items)</code> 原地更新；菜单已关闭时 update 自动忽略。</li>
+<li>
+<p>样式关键帧通过组件内注入 <code>&lt;style id="nebula-context-menu-style"&gt;</code>，不修改 <code>src/styles/globals.css</code>。</p>
+</li>
+<li>
+<p><strong>主机右键菜单</strong>（<code>components/context/HostContextMenu.tsx</code>）：侧栏主机项 <code>host-item-&lt;id&gt;</code>（含移动端抽屉）与 <code>HostCard</code>（<code>host-card-&lt;id&gt;</code>，通过 <code>onContextMenu</code> prop）共用 <code>useHostContextMenu</code>。</p>
+</li>
+<li>连接：打开终端（新标签）、打开终端（复用现有活动会话）、复制 SSH 命令（<code>ssh -p &lt;port&gt; user@host</code>，toast 提示可追加 <code>-i ~/.ssh/id_ed25519</code>）、复制地址 <code>user@host</code>、测试连接（loading 态，等待 <code>POST /api/hosts/{id}/test</code> 完成）。</li>
+<li>工具：打开 SFTP 文件管理、打开软件中心（并选中该主机）、打开批量执行（切换视图并选中主机 + toast 提示勾选）、查看会话记录（切换视图并通过 <code>initialHostId</code> 预筛选该主机）。</li>
+<li>tmux（动态）：见 §3。</li>
+<li>
+<p>管理：编辑主机、删除主机（danger，复用现有 <code>ConfirmDialog</code>）。</p>
+</li>
+<li>
+<p><strong>终端右键菜单</strong>（<code>components/context/TerminalContextMenu.tsx</code>，由 <code>TerminalPane</code> 的 xterm 容器与头部栏 <code>onContextMenu</code> 触发，接管 xterm 内部隐藏 textarea 的右键；搜索框输入控件保留原生菜单）：</p>
+</li>
+<li>剪贴板：复制选中（无选区禁用并显示「无选区」，有选区显示 <code>已选 N 字符</code>，<strong>不再右键自动复制</strong>）、粘贴（复用 <code>handlePaste</code>）、复制全部输出（遍历 <code>term.buffer.active</code>，过滤空行，显示行数提示）。</li>
+<li>终端：搜索 <code>Ctrl+Shift+F</code>、清屏 <code>Ctrl+Shift+K</code>、重新连接（仅 disconnected/error 可用）、断开连接（connected/connecting 可用）、滚动到底部。</li>
+<li>外观：终端外观设置…、切换主题子菜单（Nebula / Matrix / Dracula / One Dark / Solarized Dark / Tokyo Night / Gruvbox Dark / Light，当前项打勾，直接调用 <code>updateTerminalAppearance</code>）。</li>
+<li>快捷命令（异步加载 <code>/api/snippets</code> 前 5 条；无数据或加载失败时隐藏该分组）：点击发送到当前终端（遵循 <code>appendEnter</code>）。</li>
+<li>标签：新标签页（主机子菜单）、复制当前标签、关闭标签、关闭其他标签、关闭已断开标签。</li>
+<li>tmux（动态，紧凑模式：会话列表 + 新建 + 「快捷操作」子菜单）。</li>
+<li>
+<p>原有快捷键 <code>Ctrl+Shift+C/V/F/K</code> 保持不变。</p>
+</li>
+<li>
+<p><strong>标签右键菜单</strong>（<code>terminal-tab-&lt;sid&gt;</code>，折叠态 <code>tabbar-collapsed-switcher</code> 右键等价当前标签）：激活标签、复制会话（新标签）、断开连接、重新连接、复制 SSH 命令、打开文件管理、tmux 分组、关闭标签（danger）、关闭其他标签、关闭已断开标签。</p>
+</li>
+<li>
+<p><strong>tmux 快捷操作与工具栏入口</strong>：</p>
+</li>
+<li>终端头部栏新增按钮 <code>btn-term-tmux</code>（full / compact 模式均可见；检测到 tmux 时绿色高亮并显示版本 tooltip），点击打开专用菜单 <code>tmux-menu</code>（列出会话、新建、attach、分屏、窗口、detach 等快捷操作）。</li>
+<li>头部栏折叠态（hidden）在悬浮工具栏 <code>btn-collapsed-more</code> 下拉中提供 <code>btn-term-tmux-collapsed</code>「tmux 快捷操作」。</li>
+<li>检测缓存：页面会话内按主机缓存（<code>lib/tmux.ts</code>，15s 快照用于工具栏高亮）；右键/点开时带 <code>refresh=1</code> 实时刷新。终端未连接时不自动探测（避免离线主机产生无谓请求）。</li>
+<li>通用快捷操作（发送到当前/目标终端，命令仅来自固定模板 + 校验后的会话名）：水平分屏 <code>tmux split-window -h</code>、垂直分屏 <code>tmux split-window -v</code>、新窗口 <code>tmux new-window</code>、上一/下一窗口、窗口列表、会话列表、重命名窗口（发送 <code>tmux rename-window</code> 不回车等待输入）、脱离 <code>tmux detach-client</code>（Ctrl-B d）。</li>
+<li>会话条目子菜单：在当前终端附加 <code>tmux attach -t '&lt;name&gt;'</code>、新窗口 <code>tmux new-window -t '&lt;name&gt;'</code>、水平/垂直分屏、分离、重命名会话…、结束会话 (kill)（确认框 + <code>POST /api/tmux/kill</code>）。</li>
+<li>未检测到 tmux：灰色提示项 <code>ctx-tmux-install-hint</code>「未检测到 tmux · 去软件中心安装」，点击跳转软件中心并选中该主机。</li>
+<li>新建会话对话框 <code>tmux-new-dialog</code>：会话名（默认 <code>main</code>，已存在则 <code>s1</code>/<code>s2</code>…）、可选初始命令；校验失败中文提示 <code>tmux-new-error</code>。已连接终端 → 向终端发送 <code>tmux new-session -A -s '&lt;name&gt;' ['&lt;cmd&gt;']</code>；无已连接终端（如侧栏右键）→ <code>POST /api/tmux/sessions</code> 后台创建 detached 会话并 toast 提示 <code>tmux attach -t &lt;name&gt;</code>。</li>
+<li>重命名对话框 <code>tmux-rename-dialog</code>：向终端发送 <code>tmux rename-session -t '&lt;old&gt;' '&lt;new&gt;'</code>；无已连接终端时在对话框内提示错误。</li>
+<li>结束会话确认：<code>ConfirmDialog</code> 内嵌 <code>tmux-kill-dialog</code>，确认后调用 <code>POST /api/tmux/kill</code> 并 toast。</li>
+</ul>
+<h2 id="2">2. 菜单结构<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="host-ctx-menu">主机右键菜单（<code>host-ctx-menu</code>）<a class="headerlink" href="#host-ctx-menu" title="Permanent link">&para;</a></h3>
+<pre><code>连接
+  打开终端（新标签）        ctx-host-open-terminal
+  打开终端（复用当前会话）   ctx-host-open-terminal-reuse
+  复制 SSH 命令             ctx-host-copy-ssh
+  复制地址                  ctx-host-copy-address
+  测试连接（loading）        ctx-host-test
+工具
+  打开 SFTP 文件管理        ctx-host-files
+  打开软件中心              ctx-host-software
+  打开批量执行              ctx-host-batch
+  查看会话记录              ctx-host-audit
+tmux · 3.2a / 正在检测… / 未安装 / 检测失败   ctx-tmux-section
+  [加载中] 正在检测 tmux…   ctx-tmux-loading
+  [检测失败] ctx-tmux-error + 重试检测 ctx-tmux-retry
+  [未安装] 未检测到 tmux · 去软件中心安装   ctx-tmux-install-hint
+  [已安装] 会话 &lt;name&gt; (N 窗口 · 已连接/已分离)  ctx-tmux-session-&lt;name&gt;
+             ├─ 在当前终端附加 (attach)        ctx-tmux-attach-&lt;name&gt;
+             ├─ 新窗口                        ctx-tmux-session-new-window-&lt;name&gt;
+             ├─ 水平分屏 / 垂直分屏            ctx-tmux-session-split-h/v-&lt;name&gt;
+             ├─ 分离 (detach)                 ctx-tmux-session-detach-&lt;name&gt;
+             ├─ 重命名会话…                   ctx-tmux-rename-&lt;name&gt;
+             └─ 结束会话 (kill)               ctx-tmux-kill-&lt;name&gt;
+           暂无运行中的 tmux 会话            ctx-tmux-empty
+           新建 tmux 会话…                   ctx-tmux-new-session
+           快捷操作 ▸                        ctx-tmux-quickops
+管理
+  编辑主机                  ctx-host-edit
+  删除主机                  ctx-host-delete（danger）
+</code></pre>
+<h3 id="term-ctx-menu">终端右键菜单（<code>term-ctx-menu</code>）<a class="headerlink" href="#term-ctx-menu" title="Permanent link">&para;</a></h3>
+<pre><code>剪贴板
+  复制选中 [已选 N 字符]    ctx-term-copy
+  粘贴                     ctx-term-paste
+  复制全部输出 [N 行]        ctx-term-copy-buffer
+终端
+  搜索 Ctrl+Shift+F        ctx-term-search
+  清屏 Ctrl+Shift+K        ctx-term-clear
+  重新连接                  ctx-term-reconnect（仅断开/失败可用）
+  断开连接                  ctx-term-disconnect
+  滚动到底部                ctx-term-scroll-bottom
+外观
+  终端外观设置…             ctx-term-appearance
+  切换主题 ▸               ctx-term-theme-menu → ctx-term-theme-&lt;id&gt;（checked）
+快捷命令（异步，可能隐藏）
+  查看系统信息              ctx-snippet-&lt;id&gt;
+标签
+  新标签页 ▸ ctx-term-new-tab → ctx-term-newtab-&lt;hostId&gt;
+  复制当前标签              ctx-term-duplicate
+  关闭标签                  ctx-term-close
+  关闭其他标签              ctx-term-close-others
+  关闭已断开标签            ctx-term-close-disconnected
+tmux（compact）
+  ctx-tmux-section / 会话 / 新建 / 快捷操作 ▸ ctx-tmux-quickops
+</code></pre>
+<h3 id="tmux-tmux-menu">工具栏 tmux 菜单（<code>tmux-menu</code>）<a class="headerlink" href="#tmux-tmux-menu" title="Permanent link">&para;</a></h3>
+<pre><code>tmux 快捷操作 · &lt;host&gt;        tmux-menu-title
+tmux · 3.2a                   ctx-tmux-section
+  会话 &lt;name&gt; ▸               ctx-tmux-session-&lt;name&gt; / 子菜单 ctx-tmux-session-menu-&lt;name&gt;
+  新建 tmux 会话…             ctx-tmux-new-session
+快捷操作                      ctx-tmux-quickops-label
+  水平分屏                    ctx-tmux-split-h
+  垂直分屏                    ctx-tmux-split-v
+  新窗口                      ctx-tmux-new-window
+  上一窗口                    ctx-tmux-prev-window
+  下一窗口                    ctx-tmux-next-window
+  窗口列表                    ctx-tmux-list-windows
+  会话列表                    ctx-tmux-list-sessions
+  重命名窗口…                 ctx-tmux-rename-window
+  脱离 tmux (detach)          ctx-tmux-detach
+</code></pre>
+<h3 id="tab-ctx-menu">标签右键菜单（<code>tab-ctx-menu</code>）<a class="headerlink" href="#tab-ctx-menu" title="Permanent link">&para;</a></h3>
+<pre><code>&lt;host&gt; · 已连接               ctx-tab-header
+激活标签                      ctx-tab-activate（当前标签禁用）
+复制会话（新标签）            ctx-tab-duplicate
+断开连接                      ctx-tab-disconnect
+重新连接                      ctx-tab-reconnect
+复制 SSH 命令                 ctx-tab-copy-ssh
+打开文件管理                  ctx-tab-files
+tmux（compact）               ctx-tmux-section ...
+关闭标签（danger）            ctx-tab-close
+关闭其他标签                  ctx-tab-close-others
+关闭已断开标签                ctx-tab-close-disconnected
+</code></pre>
+<h3 id="testid">对话框 / 按钮 testid<a class="headerlink" href="#testid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>btn-term-tmux</code></td>
+<td>终端头部栏 tmux 按钮（<code>data-tmux-installed="true"/"false"</code>）</td>
+</tr>
+<tr>
+<td><code>btn-term-tmux-collapsed</code></td>
+<td>头部栏折叠态「更多操作」下拉中的 tmux 入口</td>
+</tr>
+<tr>
+<td><code>tmux-menu</code></td>
+<td>工具栏 tmux 专用菜单根</td>
+</tr>
+<tr>
+<td><code>tmux-new-dialog</code> / <code>input-tmux-name</code> / <code>input-tmux-command</code> / <code>btn-tmux-create</code> / <code>btn-tmux-cancel</code> / <code>tmux-new-error</code></td>
+<td>新建 tmux 会话对话框</td>
+</tr>
+<tr>
+<td><code>tmux-rename-dialog</code> / <code>input-tmux-rename</code> / <code>btn-tmux-rename</code> / <code>btn-tmux-rename-cancel</code> / <code>tmux-rename-error</code></td>
+<td>重命名会话对话框</td>
+</tr>
+<tr>
+<td><code>tmux-kill-dialog</code></td>
+<td>结束会话确认框描述（外层 <code>confirm-dialog</code>，确认按钮 <code>btn-confirm</code>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-tmux-apiinternalapitmuxgo-internalapiservergo">3. tmux 后端 API（<code>internal/api/tmux.go</code>，注册于 <code>internal/api/server.go</code>）<a class="headerlink" href="#3-tmux-apiinternalapitmuxgo-internalapiservergo" title="Permanent link">&para;</a></h2>
+<p>所有接口返回 JSON；错误统一 <code>{ "error": "中文信息" }</code>；SSH 连接失败返回 502 中文错误。</p>
+<h3 id="get-apitmuxsessionhostididrefresh1-get-apitmuxstatus"><code>GET /api/tmux/session?hostId=&lt;id&gt;[&amp;refresh=1]</code>（别名 <code>GET /api/tmux/status</code>）<a class="headerlink" href="#get-apitmuxsessionhostididrefresh1-get-apitmuxstatus" title="Permanent link">&para;</a></h3>
+<p>一次 SSH 往返执行：</p>
+<pre><code class="language-sh">export PATH=&quot;$HOME/.local/bin:$HOME/bin:/usr/local/bin:/usr/bin:/bin:$PATH&quot;;
+if command -v tmux &gt;/dev/null 2&gt;&amp;1; then
+  echo NEBULA_TMUX_INSTALLED;
+  tmux -V 2&gt;/dev/null || true;
+  tmux list-sessions -F '#{session_name}\t#{session_windows}\t#{session_created}\t#{session_attached}\t#{session_activity}' 2&gt;/dev/null || true;
+else echo NEBULA_TMUX_MISSING; fi
+</code></pre>
+<p>响应：</p>
+<pre><code class="language-json">{
+  &quot;hostId&quot;: &quot;host_xxx&quot;,
+  &quot;installed&quot;: true,
+  &quot;version&quot;: &quot;tmux 3.2a&quot;,
+  &quot;sessions&quot;: [
+    { &quot;name&quot;: &quot;main&quot;, &quot;windows&quot;: 2, &quot;attached&quot;: 1, &quot;created&quot;: 1700000000, &quot;activity&quot;: 1700000100 }
+  ]
+}
+</code></pre>
+<ul>
+<li>未安装：<code>{ "hostId": "...", "installed": false, "sessions": [] }</code>。</li>
+<li>已安装但无运行中的 server（<code>list-sessions</code> 报错）：<code>installed: true, sessions: []</code>。</li>
+<li>解析健壮：仅接受 5 列且 windows 为整数的行；垃圾行忽略；版本取安装标记后的首行非会话输出；<code>sessions</code> 永远为数组。</li>
+<li>3s 短缓存（键为 <code>DataDir|hostId</code>，返回副本）；<code>refresh=1</code> 绕过缓存；创建/结束会话后主动失效。</li>
+<li>错误：缺 <code>hostId</code> → 400；主机不存在 → 404；SSH/执行失败 → 502。</li>
+</ul>
+<h3 id="post-apitmuxsessions-hostid-name-main-command-htop"><code>POST /api/tmux/sessions</code> <code>{ "hostId": "...", "name": "main", "command"?: "htop" }</code><a class="headerlink" href="#post-apitmuxsessions-hostid-name-main-command-htop" title="Permanent link">&para;</a></h3>
+<ul>
+<li>校验：<code>name</code> 必须匹配 <code>^[A-Za-z0-9_-]{1,32}$</code>（否则 400）；<code>command</code> 可选，≤512 字符且禁止控制字符/换行（否则 400）。所有参数经 <code>installer.Quote</code> 单引号转义。</li>
+<li>远端执行 <code>tmux new-session -d -s '&lt;name&gt;' ['&lt;command&gt;'] 2&gt;&amp;1</code>。</li>
+<li>成功 200：<code>{ "ok": true, "name": "main", "sessions": [...] }</code>，并写审计 <code>type=session</code>「创建 tmux 会话「main」」（meta 含 <code>tmux:true, name, command?</code>）。</li>
+<li>已存在 → 409 <code>{ "error": "tmux 会话「main」已存在" }</code>。</li>
+<li>远端未安装 tmux → 400 <code>{ "error": "远端主机未安装 tmux，请先在软件中心安装" }</code>。</li>
+<li>主机不存在 → 404；SSH 失败 → 502。</li>
+</ul>
+<h3 id="post-apitmuxkill-hostid-name-main"><code>POST /api/tmux/kill</code> <code>{ "hostId": "...", "name": "main" }</code><a class="headerlink" href="#post-apitmuxkill-hostid-name-main" title="Permanent link">&para;</a></h3>
+<ul>
+<li>名称校验同上；执行 <code>tmux kill-session -t '&lt;name&gt;' 2&gt;&amp;1</code>。</li>
+<li>成功 200 <code>{ "ok": true, "name": "main" }</code>，审计 <code>type=session</code>「结束 tmux 会话「main」」。</li>
+<li>会话不存在/无 server → 404；未安装 → 400；主机不存在 → 404；SSH 失败 → 502。</li>
+</ul>
+<h3 id="libtmuxts">前端 <code>lib/tmux.ts</code><a class="headerlink" href="#libtmuxts" title="Permanent link">&para;</a></h3>
+<ul>
+<li>类型 <code>TmuxSessionInfo</code> / <code>TmuxStatus</code> / <code>TmuxCreateResult</code> / <code>TmuxKillResult</code>。</li>
+<li><code>isValidTmuxSessionName</code>（与后端同正则）、<code>validateTmuxCommand</code>、<code>shellQuote</code>。</li>
+<li><code>TMUX_COMMANDS</code> 固定模板（仅接受通过白名单校验的会话名，输出前单引号转义）：<code>attach</code>, <code>newSessionAttach</code>, <code>newSession</code>, <code>newSessionDetached</code>, <code>splitH</code>, <code>splitV</code>, <code>newWindow</code>, <code>newWindowFor</code>, <code>nextWindow</code>, <code>previousWindow</code>, <code>listSessions</code>, <code>listWindows</code>, <code>detach</code>, <code>renameWindow</code>, <code>renameWindowTo</code>, <code>renameSession</code>, <code>selectWindow</code>, <code>killSession</code>。</li>
+<li><code>fetchTmuxStatus</code> / <code>createTmuxSession</code> / <code>killTmuxSession</code>（fetch 封装，错误信息为中文）。</li>
+<li>页面会话内缓存：<code>getCachedTmuxStatus</code> / <code>peekCachedTmuxStatus</code> / <code>setCachedTmuxStatus</code> / <code>invalidateTmuxStatus</code> / <code>subscribeTmuxStatus</code>。</li>
+</ul>
+<h3 id="_1">安全<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>会话名白名单正则 + 长度 1–32（前后端双重校验）；初始命令限制长度并拒绝控制字符；所有插入 shell 的参数使用单引号转义（<code>'\''</code>）。</li>
+<li>发送到终端的 tmux 命令只来自 <code>TMUX_COMMANDS</code> 固定模板 + 校验后的会话名/命令。</li>
+<li>未提供通用远程执行接口。</li>
+</ul>
+<h2 id="4">4. 验证结果<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>环境：Ubuntu，本机 <code>tmux 3.2a</code>，SSH 测试主机 <code>ubuntu@127.0.0.1:22</code>（<code>~/.ssh/id_ed25519</code>）。</p>
+<h3 id="_2">构建 / 单测<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>✅ 通过</td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>✅ 通过</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>✅ 全部通过（含新增 <code>internal/api/tmux_test.go</code>：会话名校验、命令校验、Quote 转义、tmux 输出解析（未安装/已安装无 server/多会话/垃圾行）、检测命令模板、HTTP 参数校验 400/404、缓存克隆与失效）</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>✅ 通过</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>✅ 通过</td>
+</tr>
+</tbody>
+</table>
+<h3 id="api-3187-tmpnebula-tmux-data">后端 API 冒烟（临时服务端口 3187 + <code>/tmp/nebula-tmux-data</code>）<a class="headerlink" href="#api-3187-tmpnebula-tmux-data" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/tmux/session?hostId=&lt;id&gt;&amp;refresh=1</code></td>
+<td><code>{"installed":true,"version":"tmux 3.2a","sessions":[]}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/tmux/sessions {name:"nebula-test1", command:"sleep 600"}</code></td>
+<td>200 <code>{"ok":true,"name":"nebula-test1","sessions":[{"name":"nebula-test1","windows":1,"attached":0,...}]}</code></td>
+</tr>
+<tr>
+<td>再查 <code>GET /api/tmux/session</code></td>
+<td>sessions 中出现 <code>nebula-test1</code></td>
+</tr>
+<tr>
+<td>重复创建 <code>nebula-test1</code></td>
+<td>409 <code>tmux 会话「nebula-test1」已存在</code></td>
+</tr>
+<tr>
+<td>非法名称 <code>bad name;rm</code></td>
+<td>400 <code>会话名称无效：仅允许字母、数字、下划线和连字符，长度 1–32</code></td>
+</tr>
+<tr>
+<td>不存在 host <code>nope</code></td>
+<td>404 <code>主机不存在，请刷新主机列表后重试</code></td>
+</tr>
+<tr>
+<td><code>POST /api/tmux/kill {name:"nebula-test1"}</code></td>
+<td>200 <code>{"ok":true,"name":"nebula-test1"}</code>；再查 sessions 为空；<code>tmux list-sessions</code> 显示无 server</td>
+</tr>
+<tr>
+<td>审计</td>
+<td><code>session</code>「创建 tmux 会话「nebula-test1」」/「结束 tmux 会话「nebula-test1」」</td>
+</tr>
+</tbody>
+</table>
+<h3 id="playwright-ui-node-scriptsverify-context-tmux-uimjs">Playwright UI 验证 <code>node scripts/verify-context-tmux-ui.mjs</code><a class="headerlink" href="#playwright-ui-node-scriptsverify-context-tmux-uimjs" title="Permanent link">&para;</a></h3>
+<p><strong>PASS 28 / FAIL 0</strong>，截图 11 张；console error 0 / pageerror 0 / 失败请求 0；结束后清理测试 tmux 会话与临时数据。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>场景</th>
+<th>结果</th>
+<th>截图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>侧栏主机项右键 → 主机菜单（连接/工具/管理/tmux，阻止原生菜单，首项聚焦，视口内）</td>
+<td>✓ 菜单 205×508</td>
+<td><code>docs/screenshots/context-tmux/01-host-context-menu.png</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>tmux 异步检测完成：<code>tmux · 3.2a</code> + 预创建会话 <code>nebula-host1</code>（1 窗口 · 已分离）+ 新建</td>
+<td>✓</td>
+<td><code>02-host-context-tmux.png</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>会话子菜单（attach/重命名/结束）hover 展开、视口内、Esc 逐级关闭并归还焦点</td>
+<td>✓ 焦点回到主机项内元素</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4</td>
+<td>主机菜单「复制 SSH 命令」→ 剪贴板 <code>ssh -p 22 ubuntu@127.0.0.1</code></td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>5</td>
+<td>主机菜单「打开终端（新标签）」→ 新建标签并连接就绪</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>终端区域右键 → 终端菜单（剪贴板/终端/外观/快捷命令/标签/tmux），显示 <code>已选 19 字符</code>，重连项禁用，菜单 284×824 在视口内</td>
+<td>✓</td>
+<td><code>03-terminal-context-menu.png</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>「复制选中」→ 剪贴板为选中文本</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8</td>
+<td>无选区右键：复制选中禁用显示「无选区」，不改写剪贴板（不再自动复制）</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>9</td>
+<td>「复制全部输出」：提取缓冲区文本、过滤空行</td>
+<td>✓ 25 行含测试输出</td>
+<td>—</td>
+</tr>
+<tr>
+<td>10</td>
+<td>快捷主题子菜单 matrix → nebula，子菜单不越界</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>11</td>
+<td>键盘导航：ArrowDown / End / Esc 关闭</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>12</td>
+<td>终端右键「新建 tmux 会话…」对话框：非法名称拦截，合法名称 <code>nebula-ui-1</code></td>
+<td>✓</td>
+<td><code>04-tmux-new-session-dialog.png</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>创建：向终端发送 <code>tmux new-session -A -s 'nebula-ui-1'</code>，tmux 会话创建且 attached=1</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>14</td>
+<td>工具栏 <code>btn-term-tmux</code> 高亮（<code>data-tmux-installed=true</code>）→ <code>tmux-menu</code> 列出会话/新建/分屏/窗口/detach；会话子菜单展开</td>
+<td>✓ 241×516</td>
+<td><code>05-tmux-menu-with-sessions.png</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>水平分屏 <code>ctx-tmux-split-h</code> → <code>tmux split-window -h</code>，pane 数 1→2</td>
+<td>✓</td>
+<td><code>06-tmux-split.png</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>新窗口 <code>ctx-tmux-new-window</code> + 下一窗口 <code>ctx-tmux-next-window</code>，窗口数 1→2 且活动窗口切换</td>
+<td>✓</td>
+<td><code>07-tmux-window.png</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>detach <code>ctx-tmux-detach</code> → 会话保留 attached=0，终端回到 shell 可执行命令</td>
+<td>✓</td>
+<td><code>08-tmux-detached.png</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td>终端右键「新标签页」子菜单 → 新建第二个标签</td>
+<td>✓ 标签数 2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>19</td>
+<td>标签右键菜单（激活/复制/断开/重连/复制 SSH/文件管理/tmux/关闭），tmux 会话可见</td>
+<td>✓ 231×478</td>
+<td><code>09-tab-context-menu.png</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>标签菜单：复制 SSH 命令；关闭其他标签</td>
+<td>✓ 标签 2→1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>21</td>
+<td>mock <code>GET /api/tmux/session</code> 返回 <code>installed:false</code> → 显示「未检测到 tmux · 去软件中心安装」引导项</td>
+<td>✓</td>
+<td><code>10-tmux-not-installed.png</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td>点击引导项 → 跳转软件中心并选中该主机</td>
+<td>✓ <code>data-view=software</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>23</td>
+<td>主机菜单：会话子菜单「结束会话」→ 确认框 → <code>POST /api/tmux/kill</code> → 会话消失</td>
+<td>✓</td>
+<td>—</td>
+</tr>
+<tr>
+<td>24</td>
+<td>窄屏 390×844 移动端抽屉主机项右键（右下角触发）→ 菜单翻转/钳制在视口内</td>
+<td>✓ 223×569 @ (69,32)</td>
+<td><code>11-mobile-context-menu.png</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：<code>10-tmux-not-installed.png</code> 通过页面内 mock <code>fetch</code>（仅 <code>/api/tmux/session</code> 返回 <code>installed:false</code>）展示未安装引导 UI；本机已安装 tmux，真实"未安装"分支由单测 <code>TestParseTmuxStatusOutputMissing</code> / <code>TestTmuxHandlersValidation</code> 与 mock UI 共同覆盖（测试后恢复原生 fetch，无失败请求）。</p>
+</blockquote>
+<h3 id="_3">回归<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node scripts/verify-collapse-ui.mjs</code></td>
+<td>✅ PASS 17 / FAIL 0（折叠/紧凑/隐藏头部栏、状态栏折叠、专注模式、侧栏窄条全部保留）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs</code></td>
+<td>✅ PASS 18 / FAIL 0</td>
+</tr>
+<tr>
+<td><code>node scripts/ui-verify.mjs --only=c</code>（终端阶段）</td>
+<td>✅ 通过 15 / 失败 0（含搜索、断开/重连、多标签、快捷命令、命令面板）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5. 已知限制<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<ul>
+<li>未安装 tmux 的“真实远端”场景未在 UI 中自然构造（本机已装 tmux），采用 mock fetch 截图 + 后端单测覆盖；引导项跳转软件中心并选中主机，不直接触发一键安装流（复用软件中心安装入口）。</li>
+<li>「打开批量执行」仅跳转视图并提示勾选该主机（未改动 <code>BatchPanel</code> 的选中态接口）；「查看会话记录」通过新增的 <code>AuditLog.initialHostId</code> prop 实现预筛选。</li>
+<li>「重命名 tmux 会话」通过当前已连接终端发送 <code>tmux rename-session</code> 实现（无已连接终端时在对话框内提示需先连接终端；后台重命名未提供独立 API）。</li>
+<li>折叠态标签栏（<code>tabbar-collapsed-switcher</code>）右键等价于当前活动标签的标签菜单；折叠态下拉中的非活动标签项不支持右键（展开标签栏后可右键任意标签）。</li>
+<li>移动端长按不触发右键菜单（未实现长按手势，非必须项）。</li>
+<li>右键目标元素高亮采用注入样式类 <code>.nebula-ctx-target</code>（不修改 <code>globals.css</code>）。</li>
+<li>与并发 worker 的协作：右侧菜单仅做最小接入，保留 C3 的头部栏 full/compact/hidden、状态栏折叠、专注模式与 <code>Sidebar</code> 折叠逻辑；未触碰软件中心面板、插件面板等其它 worker 区域。</li>
+</ul>
+<h2 id="6">6. 文件清单<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>新增：
+- <code>components/common/ContextMenu.tsx</code>
+- <code>components/context/HostContextMenu.tsx</code>
+- <code>components/context/TerminalContextMenu.tsx</code>
+- <code>components/context/TmuxQuickActions.tsx</code>
+- <code>components/context/helpers.ts</code>
+- <code>lib/tmux.ts</code>
+- <code>internal/api/tmux.go</code>
+- <code>internal/api/tmux_test.go</code>
+- <code>scripts/verify-context-tmux-ui.mjs</code>
+- <code>docs/GO-context-tmux.md</code>
+- <code>docs/screenshots/context-tmux/*.png</code> + <code>report.json</code></p>
+<p>修改：
+- <code>components/layout/Sidebar.tsx</code>（<code>onHostContextMenu</code> prop + 主机项 <code>onContextMenu</code>）
+- <code>components/hosts/HostCard.tsx</code>（<code>onContextMenu</code> prop + 卡片 <code>onContextMenu</code>）
+- <code>components/terminal/TerminalWorkspace.tsx</code>（<code>menuActions</code> prop、<code>TerminalMenuProvider</code>、标签右键菜单）
+- <code>components/terminal/TerminalPane.tsx</code>（终端/头部栏右键菜单、<code>btn-term-tmux</code>、折叠态 tmux 入口、移除旧原生右键复制逻辑）
+- <code>components/layout/ConsoleShell.tsx</code>（<code>ContextMenuHost</code> / <code>TmuxDialogHost</code>、主机与终端菜单动作、批量关闭标签、<code>sendToConnectedTerminal</code> / <code>runForHost</code> / <code>sendCommandWhenReady</code>、<code>auditHostId</code>）
+- <code>components/panels/audit/AuditLog.tsx</code>（新增 <code>initialHostId</code> prop，用于主机右键「查看会话记录」预筛选）
+- <code>internal/api/server.go</code>（注册 4 条 tmux 路由）</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2329 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/PLUGIN-SDK/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Console 插件 SDK - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-console-sdk" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Console 插件 SDK
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 插件包结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-pluginjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. plugin.json 清单字段
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. plugin.json 清单字段">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        权限声明白名单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 贡献点（方案 C）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 贡献点（方案 C）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-panels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 panels — 面板
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-tools-installerinstallertool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 tools — 软件中心工具（字段对齐 installer.InstallerTool）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-snippets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 snippets — 只读快捷命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-themes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 themes — 终端配色主题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-terminalmenu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 terminalMenu — 终端右键菜单命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-iframe-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端 iframe 面板（方案 A）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 前端 iframe 面板（方案 A）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 资源访问
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-iframe-sandbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 宿主 &lt;iframe&gt; 与 sandbox
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-postmessage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 postMessage 桥接协议
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-sidecar-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sidecar 后端（方案 A）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Sidecar 后端（方案 A）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 清单配置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 宿主注入的环境变量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 生命周期
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 反向代理
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 安装、更新与卸载
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 安装、更新与卸载">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        持久化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 管理 API 一览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 前端集成点
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 示例插件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-native-wenyu-botsbots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 内置 native 插件范例：wenyu-bots（Bots）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 内置 native 插件范例：wenyu-bots（Bots）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-builtin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 宿主 builtin 扩展接口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-internalwenyubotsbuiltingo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 注册范例（internal/wenyubots/builtin.go）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 Lifecycle 语义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104-registerpublicapi-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 RegisterPublicAPI 与 worker 回调
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#105-fullbleed-consoleshell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.5 FullBleed 面板与 ConsoleShell 渲染
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#106" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.6 新权限标签
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#107-native-handler-sse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.7 native handler 中的 SSE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#108" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.8 路由与前缀约定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#109" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.9 测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 内置插件注册（Go 侧）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 限制与注意事项
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-console-sdk">NEBULA Console 插件 SDK<a class="headerlink" href="#nebula-console-sdk" title="Permanent link">&para;</a></h1>
+<p>NEBULA Console 的插件系统采用 <strong>方案 C（清单式数据贡献点）+ 方案 A（沙箱化前端 / Sidecar 后端可执行插件）</strong> 的混合模型：</p>
+<ul>
+<li><strong>数据型插件（C）</strong>：只需一个 <code>plugin.json</code>，通过 <code>contributes</code> 声明主题、快捷命令、软件中心工具、终端右键菜单等贡献点，不含任何可执行代码。</li>
+<li><strong>可执行插件（A）</strong>：在 <code>plugin.json</code> 之外附带静态前端页面（运行在宿主沙箱 iframe 中）和/或 Sidecar 后端进程（由宿主托管启动、健康检查、日志收集与自动重启）。</li>
+<li><strong>内置插件（builtin）</strong>：随二进制编译的原生 Go 后端 + 原生 React 面板（例如 <code>nginx</code>），通过 <code>internal/plugins/builtin</code> 的 <code>Register</code> / <code>RegisterNative</code> 注册，参与同样的贡献点合并与导航。</li>
+</ul>
+<blockquote>
+<p>安全模型：插件以<strong>当前运行 NEBULA 的用户权限</strong>在本机运行，<strong>不是操作系统级沙箱</strong>。宿主提供清单校验、zip 解压安全校验、iframe <code>sandbox</code>、随机访问令牌、路径穿越防护等纵深防御，但请只安装来源可信的插件。</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 插件包结构<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>插件是一个 zip 文件（≤ 20MB，解压后 ≤ 100MB），结构如下：</p>
+<pre><code>my-plugin.zip
+├── plugin.json          # 必需：清单（位于 zip 根目录或单一顶层目录内，且唯一）
+├── ui/                  # 可选：iframe 面板静态资源（入口必须是 .html）
+│   └── index.html
+└── server.js            # 可选：Sidecar 后端入口（node / python3 / sh / 相对可执行文件）
+</code></pre>
+<p>解压安全规则（安装时强制校验，违规返回 400 中文错误）：</p>
+<ul>
+<li>拒绝绝对路径（<code>/etc/...</code>、<code>C:\...</code>）、任何 <code>..</code> 路径段、反斜杠、NUL 字符；</li>
+<li>拒绝符号链接与非常规文件；</li>
+<li>拒绝 zip 炸弹（总解压体积 ≤ 100MB，条目数 ≤ 5000，<code>plugin.json</code> ≤ 1MB）；</li>
+<li>必须找到<strong>唯一</strong>的 <code>plugin.json</code>（根目录，或单一顶层目录如 <code>my-plugin/plugin.json</code>；顶层目录外的 <code>__MACOSX/</code> 等会被忽略）；</li>
+<li>清单中声明的 <code>frontend.entry</code>、每个 iframe 面板的 <code>entry</code> 以及相对路径形式的 sidecar 启动命令必须在包内存在；</li>
+<li>安装采用「临时目录解压 → 原子 rename」写入 <code>&lt;DATA_DIR&gt;/plugins/&lt;id&gt;/</code>。</li>
+</ul>
+<hr />
+<h2 id="2-pluginjson">2. <code>plugin.json</code> 清单字段<a class="headerlink" href="#2-pluginjson" title="Permanent link">&para;</a></h2>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;hello-panel&quot;,
+  &quot;name&quot;: &quot;Hello 面板&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;一句话描述&quot;,
+  &quot;author&quot;: &quot;Your Name&quot;,
+  &quot;homepage&quot;: &quot;https://example.com&quot;,
+  &quot;icon&quot;: &quot;Sparkles&quot;,
+  &quot;color&quot;: &quot;#22d3ee&quot;,
+  &quot;category&quot;: &quot;utility&quot;,
+  &quot;permissions&quot;: [&quot;notifications&quot;, &quot;clipboard:write&quot;, &quot;terminal:write&quot;],
+  &quot;contributes&quot;: { &quot;panels&quot;: [], &quot;tools&quot;: [], &quot;snippets&quot;: [], &quot;themes&quot;: [], &quot;terminalMenu&quot;: [] },
+  &quot;backend&quot;: { &quot;mode&quot;: &quot;none&quot;, &quot;command&quot;: [], &quot;args&quot;: [], &quot;env&quot;: {}, &quot;healthPath&quot;: &quot;/health&quot;, &quot;startTimeoutMs&quot;: 8000 },
+  &quot;frontend&quot;: { &quot;entry&quot;: &quot;ui/index.html&quot; }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>是</td>
+<td>插件唯一标识，正则 <code>^[a-z0-9][a-z0-9-]{1,40}$</code>；与内置插件冲突或已安装时返回 409</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>是</td>
+<td>显示名称（≤ 80 字符）</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>是</td>
+<td><code>主.次.修订</code>（semver-ish，如 <code>1.0.0</code>、<code>1.1.0-beta.1</code>）</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>否</td>
+<td>描述（≤ 2000 字符）</td>
+</tr>
+<tr>
+<td><code>author</code> / <code>homepage</code></td>
+<td>否</td>
+<td><code>homepage</code> 必须是 <code>http(s)://</code></td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>否</td>
+<td>lucide-react 图标名（如 <code>Sparkles</code>、<code>Activity</code>、<code>Palette</code>），未知名称回退为 <code>Puzzle</code></td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>否</td>
+<td>主题色（<code>#rgb</code> / <code>#rrggbb</code> / <code>rgb()</code> / <code>rgba()</code>），默认 <code>#22d3ee</code></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>否</td>
+<td>分类标签：<code>utility</code> / <code>theme</code> / <code>ops</code> / <code>dev</code> / <code>ai</code> / <code>runtime</code> / <code>package-manager</code>，默认 <code>utility</code></td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>否</td>
+<td>声明式权限数组（仅用于 UI 展示，宿主不会据此做运行时拦截），取值见下表</td>
+</tr>
+<tr>
+<td><code>contributes</code></td>
+<td>否</td>
+<td>数据贡献点，见第 3 节</td>
+</tr>
+<tr>
+<td><code>frontend</code></td>
+<td>否</td>
+<td><code>{ "entry": "ui/index.html" }</code>，iframe 面板默认入口</td>
+</tr>
+<tr>
+<td><code>backend</code></td>
+<td>否</td>
+<td>见第 5 节；缺省 <code>{ "mode": "none" }</code></td>
+</tr>
+</tbody>
+</table>
+<p>清单使用严格 JSON 解析（<strong>拒绝未知字段</strong>），避免拼写错误被静默忽略。</p>
+<h3 id="_1">权限声明白名单<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>权限</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hosts:read</code></td>
+<td>读取主机列表（名称/地址/分组）</td>
+</tr>
+<tr>
+<td><code>snippets:read</code></td>
+<td>读取快捷命令</td>
+</tr>
+<tr>
+<td><code>terminal:write</code></td>
+<td>向活动终端发送命令</td>
+</tr>
+<tr>
+<td><code>clipboard:write</code></td>
+<td>写入剪贴板</td>
+</tr>
+<tr>
+<td><code>notifications</code></td>
+<td>显示宿主 Toast 通知</td>
+</tr>
+<tr>
+<td><code>api:proxy</code></td>
+<td>通过宿主代理访问插件 Sidecar 后端</td>
+</tr>
+<tr>
+<td><code>storage:read</code></td>
+<td>读取网盘连接概览</td>
+</tr>
+<tr>
+<td><code>settings:read</code></td>
+<td>读取界面设置</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td>由 Sidecar 发起外部网络请求</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>权限为声明式，供用户在插件管理中审阅；真正的隔离边界由 iframe sandbox、Sidecar token 与路径校验提供。</p>
+</blockquote>
+<hr />
+<h2 id="3-c">3. 贡献点（方案 C）<a class="headerlink" href="#3-c" title="Permanent link">&para;</a></h2>
+<p>所有贡献点都只在插件<strong>启用</strong>时生效；禁用/卸载后立即从 API、软件中心、快捷命令与导航中消失。</p>
+<h3 id="31-panels">3.1 <code>panels</code> — 面板<a class="headerlink" href="#31-panels" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{ &quot;id&quot;: &quot;hello&quot;, &quot;title&quot;: &quot;Hello&quot;, &quot;icon&quot;: &quot;Sparkles&quot;, &quot;type&quot;: &quot;iframe&quot;, &quot;entry&quot;: &quot;ui/index.html&quot;, &quot;order&quot;: 40 }
+</code></pre>
+<ul>
+<li><code>id</code>：<code>^[a-z0-9][a-z0-9-]{0,40}$</code>，同一插件内唯一；导航选择器为 <code>nav-plugin-&lt;panelId&gt;</code>，视图为 <code>view-plugin-&lt;panelId&gt;</code>。</li>
+<li><code>type</code>：第三方插件仅允许 <code>"iframe"</code>；<code>"native"</code> 仅内置插件可用（<code>entry</code> 为前端组件映射键，如 <code>NginxPanel</code>）。</li>
+<li><code>entry</code>：iframe 面板的入口必须是插件目录内的相对 <code>.html</code> 路径（不能以 <code>/</code> 开头、不能含 <code>..</code>）。</li>
+<li><code>order</code>：导航排序（升序，默认 50）。</li>
+</ul>
+<h3 id="32-tools-installerinstallertool">3.2 <code>tools</code> — 软件中心工具（字段对齐 <code>installer.InstallerTool</code>）<a class="headerlink" href="#32-tools-installerinstallertool" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;tree&quot;, &quot;name&quot;: &quot;tree&quot;, &quot;tagline&quot;: &quot;以树状图列出目录内容&quot;,
+  &quot;description&quot;: &quot;……&quot;, &quot;category&quot;: &quot;utility&quot;, &quot;icon&quot;: &quot;FolderTree&quot;, &quot;color&quot;: &quot;#4ade80&quot;,
+  &quot;bin&quot;: &quot;tree&quot;, &quot;versionCmd&quot;: &quot;tree --version&quot;,
+  &quot;method&quot;: &quot;apt&quot;, &quot;pkg&quot;: &quot;tree&quot;, &quot;needsSudo&quot;: true, &quot;eta&quot;: &quot;约 15–45 秒&quot;, &quot;note&quot;: &quot;由插件提供&quot;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>^[a-z0-9][a-z0-9-]{1,40}$</code>；与软件中心内置工具或其它已安装插件的工具 id 冲突时<strong>拒绝安装该插件</strong>（409）</td>
+</tr>
+<tr>
+<td><code>name</code> / <code>tagline</code> / <code>description</code> / <code>icon</code> / <code>color</code> / <code>featured</code> / <code>eta</code> / <code>note</code></td>
+<td>展示字段</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td><code>ai</code> / <code>runtime</code> / <code>package-manager</code> / <code>dev</code> / <code>ops</code> / <code>utility</code>（默认 <code>utility</code>）</td>
+</tr>
+<tr>
+<td><code>bin</code> / <code>versionCmd</code></td>
+<td>安装后验证的可执行文件名与版本命令；仅允许安全字符（<code>A-Za-z0-9._+-</code>，<code>versionCmd</code> 允许空格与 <code>=_/:@-</code>，<strong>禁止任何 shell 元字符</strong>）</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>安装方式：<code>npm</code>（<code>pkg</code> 为 npm 包名，可带 <code>@版本</code>，<code>needsNode</code> 自动为 true）、<code>nvm</code>（<code>pkg</code> 为 Node 版本规格，如 <code>lts/*</code>、<code>22</code>）、<code>apt</code>（<code>pkg</code> 为 apt 包名）</td>
+</tr>
+<tr>
+<td><code>pkg</code></td>
+<td>包名 / 版本规格，按 method 做严格正则校验</td>
+</tr>
+<tr>
+<td><code>needsSudo</code> / <code>needsNode</code></td>
+<td>是否需要免密 sudo / Node.js</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>合并规则：<code>GET /api/install/tools</code> 返回内置工具 + 已启用插件的工具，每项带 <code>pluginId</code>（omitempty）；<code>categories[].count</code> 同步计入插件工具。</li>
+<li><code>GET /api/install/check</code> 与 <code>POST /api/install/run</code> 对插件工具生效：<code>installer.GetTool(id)</code> 合并查询，<code>BuildInstallPlan</code> 复用同一套 npm / nvm / apt 逻辑与版本选择参数。</li>
+<li>安装/卸载/禁用插件后无需重启服务。</li>
+</ul>
+<h3 id="33-snippets">3.3 <code>snippets</code> — 只读快捷命令<a class="headerlink" href="#33-snippets" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;查看端口监听&quot;, &quot;command&quot;: &quot;ss -tulnp | head -n 30&quot;, &quot;description&quot;: &quot;…&quot;, &quot;category&quot;: &quot;网络&quot;, &quot;tags&quot;: [&quot;network&quot;] }
+</code></pre>
+<ul>
+<li><code>GET /api/snippets</code> 在普通快捷命令之后追加插件贡献项，每项带：</li>
+<li><code>id: "plugin:&lt;pluginId&gt;:&lt;index&gt;"</code></li>
+<li><code>fromPlugin: "&lt;pluginId&gt;"</code>、<code>pluginName</code>、<code>readOnly: true</code></li>
+<li><code>GET /api/snippets/plugin:&lt;pluginId&gt;:&lt;index&gt;</code> 可读取；<code>PUT/PATCH/DELETE</code> 返回 400 中文错误（「插件贡献的快捷命令为只读…」）。</li>
+<li>前端「快捷命令」面板将其显示为带「插件 · 名称」徽标的只读卡片，可发送到终端 / 复制，但不提供编辑与删除。</li>
+</ul>
+<h3 id="34-themes">3.4 <code>themes</code> — 终端配色主题<a class="headerlink" href="#34-themes" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;neon-ocean&quot;, &quot;label&quot;: &quot;Neon Ocean&quot;, &quot;light&quot;: false,
+  &quot;palette&quot;: {
+    &quot;background&quot;: &quot;#05121f&quot;, &quot;foreground&quot;: &quot;#d6f1ff&quot;, &quot;cursor&quot;: &quot;#38bdf8&quot;, &quot;cursorAccent&quot;: &quot;#05121f&quot;,
+    &quot;selectionBackground&quot;: &quot;rgba(56, 189, 248, 0.30)&quot;,
+    &quot;black&quot;: &quot;#0b1d30&quot;, &quot;red&quot;: &quot;#ff5d8f&quot;, &quot;green&quot;: &quot;#2ee6a6&quot;, &quot;yellow&quot;: &quot;#ffd166&quot;,
+    &quot;blue&quot;: &quot;#38bdf8&quot;, &quot;magenta&quot;: &quot;#c084fc&quot;, &quot;cyan&quot;: &quot;#22d3ee&quot;, &quot;white&quot;: &quot;#cfe9f7&quot;,
+    &quot;brightBlack&quot;: &quot;#3c5a73&quot;, &quot;brightRed&quot;: &quot;#ff7aa2&quot;, &quot;brightGreen&quot;: &quot;#5ff0bd&quot;, &quot;brightYellow&quot;: &quot;#ffe08a&quot;,
+    &quot;brightBlue&quot;: &quot;#7dd3fc&quot;, &quot;brightMagenta&quot;: &quot;#d8b4fe&quot;, &quot;brightCyan&quot;: &quot;#67e8f9&quot;, &quot;brightWhite&quot;: &quot;#f0faff&quot;
+  }
+}
+</code></pre>
+<ul>
+<li>必需颜色键：<code>background</code>、<code>foreground</code>、<code>cursor</code>、<code>cursorAccent</code>、<code>selectionBackground</code>、<code>black</code>、<code>red</code>、<code>green</code>、<code>yellow</code>、<code>blue</code>、<code>magenta</code>、<code>cyan</code>、<code>white</code>、<code>brightBlack</code>、<code>brightRed</code>、<code>brightGreen</code>、<code>brightYellow</code>、<code>brightBlue</code>、<code>brightMagenta</code>、<code>brightCyan</code>、<code>brightWhite</code>。</li>
+<li>可选键：<code>selectionForeground</code>、<code>selectionInactiveBackground</code>、<code>scrollbarSliderBackground</code>、<code>scrollbarSliderHoverBackground</code>、<code>scrollbarSliderActiveBackground</code>；其它键会被拒绝。</li>
+<li>颜色值仅允许十六进制（<code>#rgb</code> / <code>#rrggbb</code>）或 <code>rgb()</code> / <code>rgba()</code>，禁止 CSS 注入。</li>
+<li>运行时：<code>GET /api/plugins/contributions</code> 的 <code>themes</code> 会被前端 <code>TerminalAppearance</code> 动态合并到内置 <code>TERMINAL_THEME_PRESETS</code> 之后，出现在「终端外观设置」面板与终端右键主题子菜单中；当前选中的插件主题被禁用/卸载时自动回退到默认 <code>nebula</code> 主题。插件主题 id 与内置主题冲突时忽略插件主题。</li>
+</ul>
+<h3 id="35-terminalmenu">3.5 <code>terminalMenu</code> — 终端右键菜单命令<a class="headerlink" href="#35-terminalmenu" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{ &quot;id&quot;: &quot;neon-ocean-uptime&quot;, &quot;label&quot;: &quot;查看系统负载&quot;, &quot;command&quot;: &quot;uptime &amp;&amp; free -h&quot;, &quot;description&quot;: &quot;…&quot; }
+</code></pre>
+<p>通过 <code>GET /api/plugins/contributions</code> 的 <code>terminalMenu</code> 数组（每项带 <code>pluginId</code>、<code>pluginName</code>）暴露给前端，终端右键菜单可据此追加「插件命令」分组。</p>
+<hr />
+<h2 id="4-iframe-a">4. 前端 iframe 面板（方案 A）<a class="headerlink" href="#4-iframe-a" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 资源访问<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /api/plugins/{id}/assets/{path...}</code>（仅 GET/HEAD，其它方法 405）：只对<strong>已启用</strong>插件开放，从 <code>&lt;DATA_DIR&gt;/plugins/&lt;id&gt;/</code> 安全读取。</li>
+<li>空路径映射为 <code>frontend.entry</code>（或第一个 iframe 面板入口）；目录映射到 <code>index.html</code>。</li>
+<li>路径校验：拒绝 <code>..</code>、<code>%2e</code> 编码、反斜杠、绝对路径；<code>EvalSymlinks</code> 后必须仍在插件目录内；错误分别返回 400（非法路径）/ 404（不存在）/ 409（插件未启用）。</li>
+<li><code>Content-Type</code> 按扩展名映射（<code>.html</code>、<code>.js</code>、<code>.css</code>、<code>.json</code>、<code>.svg</code>、<code>.png</code>、<code>.woff2</code>、<code>.wasm</code> 等），<code>Cache-Control: no-cache</code>、<code>X-Content-Type-Options: nosniff</code>。</li>
+</ul>
+<h3 id="42-iframe-sandbox">4.2 宿主 <code>&lt;iframe&gt;</code> 与 sandbox<a class="headerlink" href="#42-iframe-sandbox" title="Permanent link">&para;</a></h3>
+<pre><code class="language-html">&lt;iframe
+  src=&quot;/api/plugins/hello-panel/assets/ui/index.html&quot;
+  sandbox=&quot;allow-scripts allow-same-origin allow-forms allow-popups allow-downloads&quot;
+&gt;&lt;/iframe&gt;
+</code></pre>
+<ul>
+<li>面板组件为 <code>components/plugins/PluginFrame.tsx</code>；导航视图通过 <code>components/plugins/PluginPanelHost.tsx</code> 渲染。</li>
+<li>面板页面与宿主同源（受 <code>allow-same-origin</code> 影响），因此可直接 <code>fetch('/api/plugins/&lt;id&gt;/api/...')</code> 调用自己的 Sidecar，或读取 <code>/api/hosts</code> 等宿主 API（请按 <code>permissions</code> 声明克制使用）。</li>
+<li><code>allow-scripts</code> + <code>allow-same-origin</code> 的组合理论上允许 iframe 内脚本访问宿主 DOM；宿主通过<strong>仅向 iframe 传递 <code>{pluginId, theme, settings}</code>、不暴露特权句柄</strong>以及 CSP/仅本地部署模型降低风险。不要把不可信插件安装到多用户共享的控制台。</li>
+</ul>
+<h3 id="43-postmessage">4.3 postMessage 桥接协议<a class="headerlink" href="#43-postmessage" title="Permanent link">&para;</a></h3>
+<p>宿主在 iframe <code>onload</code> 后发送初始化消息（<code>targetOrigin: "*"</code>；iframe 可通过 <code>event.origin</code> 判断来源）：</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th><code>type</code></th>
+<th>载荷</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宿主 → iframe</td>
+<td><code>nebula:init</code></td>
+<td><code>{ pluginId, theme: "dark" \| "light", settings: {}, hostWindow: false }</code></td>
+<td>iframe 加载完成后的初始化握手</td>
+</tr>
+<tr>
+<td>宿主 → iframe</td>
+<td><code>nebula:theme</code></td>
+<td><code>{ theme }</code></td>
+<td>宿主主题变化</td>
+</tr>
+<tr>
+<td>iframe → 宿主</td>
+<td><code>nebula:resize</code></td>
+<td><code>{ height }</code></td>
+<td>请求宿主调整 iframe 高度（120–20000 px 夹取）；不发送时 iframe 撑满视图</td>
+</tr>
+<tr>
+<td>iframe → 宿主</td>
+<td><code>nebula:notify</code></td>
+<td><code>{ message, notifyType?: "info" \| "success" \| "error" }</code>（兼容 <code>type</code>）</td>
+<td>显示宿主 Toast</td>
+</tr>
+<tr>
+<td>iframe → 宿主</td>
+<td><code>nebula:copy</code></td>
+<td><code>{ text }</code></td>
+<td>写入剪贴板（失败时回退 <code>execCommand</code>）</td>
+</tr>
+<tr>
+<td>iframe → 宿主</td>
+<td><code>nebula:navigate</code></td>
+<td><code>{ view }</code></td>
+<td>切换宿主视图（<code>software</code>、<code>snippets</code>、<code>plugins</code> 等）</td>
+</tr>
+<tr>
+<td>iframe → 宿主</td>
+<td><code>nebula:ready</code></td>
+<td><code>{ pluginId? }</code></td>
+<td>插件主动握手：宿主会重新发送 <code>nebula:init</code></td>
+</tr>
+</tbody>
+</table>
+<p>宿主只接受 <code>event.source === iframe.contentWindow</code> 的消息。示例实现见 <code>examples/plugins/hello-panel/ui/index.html</code> 与 <code>examples/plugins/sysinfo-sidecar/ui/index.html</code>。</p>
+<hr />
+<h2 id="5-sidecar-a">5. Sidecar 后端（方案 A）<a class="headerlink" href="#5-sidecar-a" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 清单配置<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">&quot;backend&quot;: {
+  &quot;mode&quot;: &quot;sidecar&quot;,
+  &quot;command&quot;: [&quot;node&quot;, &quot;server.js&quot;],
+  &quot;args&quot;: [],
+  &quot;env&quot;: { &quot;MY_VAR&quot;: &quot;${NEBULA_PLUGIN_DIR}/data&quot; },
+  &quot;healthPath&quot;: &quot;/health&quot;,
+  &quot;startTimeoutMs&quot;: 8000
+}
+</code></pre>
+<ul>
+<li><code>command[0]</code> 只能是白名单可执行名 <code>node</code> / <code>python3</code> / <code>python</code> / <code>sh</code> / <code>bash</code> / <code>deno</code> / <code>bun</code>，或插件目录内的相对路径（如 <code>./bin/run.sh</code>、<code>bin/run.py</code>，安装时校验文件存在于包内）。<strong>拒绝绝对路径</strong>（如 <code>/bin/sh</code>）。</li>
+<li><code>args</code> 追加在 <code>command[1:]</code> 之后；<code>env</code> 的键不能以 <code>NEBULA_</code> 开头（保留给宿主），值支持 <code>${NEBULA_PLUGIN_DIR}</code> 等占位符展开。</li>
+<li><code>healthPath</code> 默认 <code>/health</code>，必须以 <code>/</code> 开头且仅含 <code>[A-Za-z0-9_./-]</code>；<code>startTimeoutMs</code> 默认 8000（范围 200–60000）。</li>
+</ul>
+<h3 id="52">5.2 宿主注入的环境变量<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEBULA_PLUGIN_PORT</code></td>
+<td>宿主挑选的空闲 <code>127.0.0.1</code> 端口（sidecar 必须监听 <code>127.0.0.1</code>）</td>
+</tr>
+<tr>
+<td><code>NEBULA_PLUGIN_ID</code></td>
+<td>插件 id</td>
+</tr>
+<tr>
+<td><code>NEBULA_PLUGIN_DIR</code></td>
+<td>插件安装目录（同时是进程 cwd）</td>
+</tr>
+<tr>
+<td><code>NEBULA_PLUGIN_TOKEN</code></td>
+<td>每次启动随机生成的访问令牌（48 位十六进制）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DATA_DIR</code></td>
+<td>宿主数据目录</td>
+</tr>
+<tr>
+<td><code>NEBULA_API_BASE</code></td>
+<td>宿主 API 基址（如 <code>http://127.0.0.1:3000</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53">5.3 生命周期<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>启动</strong>：插件启用（或服务启动时对已启用插件异步）时，宿主分配空闲端口与随机 token，以插件目录为 cwd 启动进程（独立进程组，<code>Setpgid</code>），然后轮询 <code>GET http://127.0.0.1:&lt;port&gt;&lt;healthPath&gt;</code>（带 <code>X-Nebula-Plugin-Token</code>），每 ~80ms 一次，直到返回 2xx、进程退出或超时。</li>
+<li><strong>状态</strong>：<code>running | starting | stopped | error</code>，并在 <code>GET /api/plugins</code> 中返回 <code>port</code> 与 <code>lastError</code>（中文）。</li>
+<li><strong>日志</strong>：stdout/stderr 逐行收集到内存环形缓冲（每插件最近 200 行），通过 <code>GET /api/plugins/{id}/logs?lines=200</code> 读取（<code>{ lines: [{ts, stream, line}], running }</code>）。启动失败时 <code>lastError</code> 附带日志尾部。</li>
+<li><strong>崩溃自动重启</strong>：进程在运行期间非预期退出时，按 0.5s → 1s → 2s 指数退避自动重启，最多 3 次；超过后标记 <code>error</code> 并记录 <code>lastError</code>。成功启动会重置重启计数。</li>
+<li><strong>停止</strong>：禁用、卸载、重启或宿主 <code>Shutdown()</code> 时，向进程组发送 <code>SIGTERM</code>，1.2s 未退出则 <code>SIGKILL</code>。</li>
+<li><strong>健康检查</strong>：<code>GET /api/plugins/{id}/health</code> 实时探测 <code>healthPath</code>（带 token），返回 <code>{ ok, pluginId, status, port, statusCode?, error? }</code>。</li>
+</ol>
+<h3 id="54">5.4 反向代理<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>ANY /api/plugins/{id}/api/{path...}</code> 与 <code>/api/plugins/{id}/api</code> 由宿主代理到 <code>http://127.0.0.1:&lt;port&gt;/api/{path...}</code>：</li>
+<li>宿主路径 <code>/api/plugins/sysinfo-sidecar/api/info</code> → sidecar <code>GET /api/info</code>；</li>
+<li><code>/api/plugins/sysinfo-sidecar/api/echo?msg=x</code> → sidecar <code>/api/echo?msg=x</code>（查询串保留）；</li>
+<li><code>/api/plugins/sysinfo-sidecar/api</code> → sidecar <code>/api</code>。</li>
+<li>仅当插件已启用且 sidecar 处于 <code>running</code> 时代理；未启用返回 <code>409</code> 中文错误，已启用但未运行返回 <code>503</code> 中文错误（含 <code>lastError</code>），不存在返回 <code>404</code>。</li>
+<li>注入请求头：<code>X-Nebula-Plugin-Token</code>（宿主总是覆盖为当前 token；调用方自带的同名头会被移除）、<code>X-Nebula-Plugin-Id: &lt;id&gt;</code>、<code>X-Nebula-User-Id: local</code>。</li>
+<li>超时：响应头超时 30 秒；<code>FlushInterval: -1</code>，流式响应（SSE）不会被缓冲截断。</li>
+<li>Sidecar 必须校验 <code>X-Nebula-Plugin-Token</code>（常量时间比较更佳），对直连请求返回 401。示例见 <code>examples/plugins/sysinfo-sidecar/server.js</code>。</li>
+</ul>
+<hr />
+<h2 id="6">6. 安装、更新与卸载<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上传 zip</td>
+<td><code>POST /api/plugins/install</code>，<code>multipart/form-data</code> 字段 <code>file</code>；可选 <code>enable=0/1</code>（或 <code>?enable=0</code>）</td>
+</tr>
+<tr>
+<td>Base64</td>
+<td><code>POST /api/plugins/install</code>，<code>{ "zipBase64": "...", "enable": true }</code></td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>POST /api/plugins/install</code>，<code>{ "url": "https://...", "enable": true }</code>（http/https，≤ 20MB，超时 20 秒，最多 5 次重定向）</td>
+</tr>
+<tr>
+<td>示例插件</td>
+<td><code>POST /api/plugins/install</code>，<code>{ "sample": "hello-panel", "enable": true }</code>；<code>GET /api/plugins/samples</code> 列出 <code>examples/plugins/</code> 下的示例</td>
+</tr>
+<tr>
+<td>升级</td>
+<td><code>POST /api/plugins/{id}/upgrade</code>，请求体同上（zip 内 id 必须等于目标 id；返回 200 与最新视图）</td>
+</tr>
+<tr>
+<td>卸载</td>
+<td><code>DELETE /api/plugins/{id}</code>（内置插件返回 400「内置插件不可卸载」；停止 sidecar 并删除目录与状态）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>成功安装返回 <code>201 { plugin: PluginView }</code>（升级返回 200）。若插件立即启用且 sidecar 启动失败，安装本身仍成功（201），响应附带 <code>warning</code>，<code>plugin.status = "error"</code> 与 <code>lastError</code>。</li>
+<li>重复安装同 id 返回 <code>409</code>；与内置插件 id 冲突返回 <code>409</code>；工具 id 冲突返回 <code>409</code>。</li>
+<li>安装默认启用；<code>enable=false</code> 时仅落盘不启动。</li>
+<li>所有安装/升级/启用/禁用/重启/卸载操作都会写入审计事件（<code>type: "plugin"</code>）。</li>
+</ul>
+<h3 id="_2">持久化<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>插件启用状态、来源、时间戳与清单哈希存放在 SQLite 的 <code>kv</code> 表键 <code>plugins.state.json</code> 中（不新增表结构）。插件文件位于 <code>&lt;DATA_DIR&gt;/plugins/&lt;id&gt;/</code>。内置插件首次发现时默认启用；状态中不再存在的插件条目会被自动清理。</p>
+<hr />
+<h2 id="7-api">7. 管理 API 一览<a class="headerlink" href="#7-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins</code></td>
+<td><code>{ plugins: PluginView[] }</code>（内置优先，其次按名称）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/contributions</code></td>
+<td>已启用插件的 <code>{ tools, themes, snippets, panels, terminalMenu }</code>（每项带 <code>pluginId</code>）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/samples</code></td>
+<td>示例插件列表 <code>{ samples: SamplePlugin[] }</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/install</code></td>
+<td>安装（zip 上传 / zipBase64 / url / sample），返回 201</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/upgrade</code></td>
+<td>升级已安装插件，返回 200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}</code></td>
+<td><code>{ plugin }</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/enable</code></td>
+<td>启用（启动 sidecar），返回最新 <code>plugin</code>（失败时附 <code>warning</code>）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/disable</code></td>
+<td>禁用（停止 sidecar）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/restart</code></td>
+<td>重启 sidecar（未启用返回 400）</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/plugins/{id}</code></td>
+<td>卸载 → <code>{ ok: true, id }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}/logs?lines=200</code></td>
+<td><code>{ lines, running }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}/health</code></td>
+<td>健康探测结果</td>
+</tr>
+<tr>
+<td>GET/HEAD</td>
+<td><code>/api/plugins/{id}/assets/{path...}</code></td>
+<td>插件静态资源（仅已启用）</td>
+</tr>
+<tr>
+<td>ANY</td>
+<td><code>/api/plugins/{id}/api/{path...}</code></td>
+<td>Sidecar 代理（或内置插件 native handler）</td>
+</tr>
+</tbody>
+</table>
+<p><code>PluginView</code> 字段：<code>id, name, version, description, author?, homepage?, icon, color, category, builtin, removable, enabled, status, port?, lastError?, permissions[], contributes{panels[], tools[{id,name}], snippets, themes, terminalMenu}, installDir?, source?, installedAt?, updatedAt?, hasBackend, hasFrontend, backendMode</code>。</p>
+<p>失败响应统一为 <code>{ "error": "中文错误信息" }</code>，HTTP 状态码：400 校验失败、404 不存在、409 冲突/未启用、503 未运行。</p>
+<hr />
+<h2 id="8">8. 前端集成点<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>插件管理界面</strong>：<code>components/panels/plugins/PluginsPanel.tsx</code>（主导航「插件」，<code>nav-plugins</code>）——卡片网格、统计条、启停开关、重启、健康检查、日志对话框、卸载确认、安装对话框（示例 / 上传 ZIP / URL 三个标签页）。</li>
+<li><strong>动态面板导航</strong>：<code>ConsoleShell</code> 读取 <code>GET /api/plugins/contributions</code>，将已启用插件的 <code>panels</code> 追加到主导航（<code>nav-plugin-&lt;panelId&gt;</code>；视图容器 <code>view-plugin-&lt;panelId&gt;</code> 渲染 <code>&lt;PluginPanelHost /&gt;</code>，内置 nginx 面板为 <code>nav-plugin-nginx</code> / <code>view-plugin-nginx</code>）。插件启用/禁用/安装/卸载后派发窗口事件 <code>nebula:plugins-changed</code>，<code>PluginsPanel</code>、<code>ConsoleShell</code> 与 <code>TerminalAppearance</code> 监听并刷新。</li>
+<li><strong>主题</strong>：<code>TerminalAppearance</code> 的 <code>usePluginThemePresets()</code> / <code>getAllThemePresets()</code> / <code>setPluginTerminalThemes()</code>；<code>TerminalSettingsPanel</code> 与终端右键主题菜单展示插件主题。</li>
+<li><strong>快捷命令</strong>：<code>Snippets</code> 面板识别 <code>fromPlugin</code> / <code>readOnly</code>，显示只读徽标并隐藏编辑/删除。</li>
+<li><strong>软件中心</strong>：<code>/api/install/tools</code> 返回插件工具（带 <code>pluginId</code>），检查与安装流程无需改动。</li>
+<li><strong>终端右键菜单</strong>：<code>GET /api/plugins/contributions</code> 的 <code>terminalMenu</code> 供终端右键菜单追加插件命令项（可选集成）。</li>
+</ul>
+<hr />
+<h2 id="9">9. 示例插件<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p>仓库 <code>examples/plugins/</code> 提供三个示例，并已打包为 <code>examples/plugins/dist/*.zip</code>：</p>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>类型</th>
+<th>演示内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme-neon</code></td>
+<td>数据包（C）</td>
+<td>1 个终端主题 <code>neon-ocean</code>、2 条只读快捷命令、1 条终端菜单命令</td>
+</tr>
+<tr>
+<td><code>hello-panel</code></td>
+<td>iframe 面板（A）</td>
+<td>独立 HTML/CSS/JS 面板 + postMessage 桥（notify / resize / copy / navigate）+ 1 个软件中心工具 <code>tree</code>（apt）</td>
+</tr>
+<tr>
+<td><code>sysinfo-sidecar</code></td>
+<td>Sidecar + iframe（A）</td>
+<td>零依赖 Node.js Sidecar（token 校验、<code>/health</code>、<code>/api/ping</code>、<code>/api/info</code>、<code>/api/crash</code>）+ 面板展示 + 日志/重启/崩溃恢复演示</td>
+</tr>
+</tbody>
+</table>
+<p>重新打包（纯 Node.js，结果可复现）：</p>
+<pre><code class="language-bash">node scripts/build-sample-plugins.mjs          # 生成 examples/plugins/dist/*.zip
+node scripts/build-sample-plugins.mjs --check  # 校验 dist zip 与源目录一致
+</code></pre>
+<p>自行开发插件的最小流程：</p>
+<pre><code class="language-bash">mkdir -p my-plugin/ui
+cat &gt; my-plugin/plugin.json &lt;&lt;'JSON'
+{
+  &quot;id&quot;: &quot;my-plugin&quot;, &quot;name&quot;: &quot;My Plugin&quot;, &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;frontend&quot;: { &quot;entry&quot;: &quot;ui/index.html&quot; },
+  &quot;contributes&quot;: { &quot;panels&quot;: [{ &quot;id&quot;: &quot;my&quot;, &quot;title&quot;: &quot;My&quot;, &quot;icon&quot;: &quot;Puzzle&quot;, &quot;type&quot;: &quot;iframe&quot;, &quot;entry&quot;: &quot;ui/index.html&quot;, &quot;order&quot;: 50 }] }
+}
+JSON
+echo '&lt;!doctype html&gt;&lt;h1&gt;Hello from my-plugin&lt;/h1&gt;' &gt; my-plugin/ui/index.html
+(cd my-plugin &amp;&amp; zip -qr ../my-plugin.zip .)
+# 上传 my-plugin.zip，或在插件管理 → 安装插件 → 上传 ZIP 中选择
+</code></pre>
+<hr />
+<h2 id="10-native-wenyu-botsbots">10. 内置 native 插件范例：wenyu-bots（Bots）<a class="headerlink" href="#10-native-wenyu-botsbots" title="Permanent link">&para;</a></h2>
+<p><code>wenyu-bots</code>（包 <code>internal/wenyubots</code>，面板「Bots」，仿 Orca 的 Bots / 主聊天 / 项目工作区 / 任务编排面板）是首个<strong>完整使用宿主扩展能力的 native 插件</strong>：它通过 <code>Deps.DB</code> 直接读写主库 <code>wy_*</code> 表，通过 <code>Lifecycle</code> 管理后台引擎，通过 <code>RegisterPublicAPI</code> 开放 worker 回调前缀，并通过 <code>Panel.FullBleed</code> 占满主区。下文以它为范例说明内置 native 插件的宿主扩展接口；功能与 API 见 <a href="../GO-wenyu/"><code>GO-wenyu.md</code></a>，安全见 <a href="../SECURITY/"><code>SECURITY.md</code></a>。</p>
+<blockquote>
+<p>说明：宿主扩展 API 的签名以 <a href="../designs/orca-bots/WENYU-CONTRACT/"><code>WENYU-CONTRACT.md</code></a> §1 为准（由 W01 在 <code>internal/plugins/builtin/builtin.go</code>、<code>internal/plugins/manifest.go</code>、<code>internal/plugins/manager.go</code>、<code>internal/api/{builtin_db,auth_middleware,server,obs,stub_misc}.go</code>、<code>internal/store</code> 中实现）。现有内置插件（如 <code>nginx</code>）无需改动，新字段零值安全。</p>
+</blockquote>
+<h3 id="101-builtin">10.1 宿主 <code>builtin</code> 扩展接口<a class="headerlink" href="#101-builtin" title="Permanent link">&para;</a></h3>
+<pre><code class="language-go">// internal/plugins/builtin/builtin.go（扩展后）
+type Panel struct {
+    ID          string `json:&quot;id&quot;`
+    Title       string `json:&quot;title&quot;`
+    Description string `json:&quot;description,omitempty&quot;`
+    Category    string `json:&quot;category,omitempty&quot;`
+    Icon        string `json:&quot;icon,omitempty&quot;`
+    Type        string `json:&quot;type&quot;`  // &quot;iframe&quot; | &quot;native&quot;
+    Entry       string `json:&quot;entry&quot;`
+    Order       int    `json:&quot;order,omitempty&quot;`
+    FullBleed   bool   `json:&quot;fullBleed,omitempty&quot;` // 仅内置 native 面板允许
+}
+
+// DBHandle 由 internal/api 的 builtinDB 实现（每次调用取当前 *store.Store，备份恢复后自动指向新库）
+type DBHandle interface {
+    ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+    QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+    BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error)
+    Generation() uint64 // 数据库文件被恢复替换后递增
+}
+
+type Deps struct {
+    HostCreds func(id string) (any, error) // 已解密 *models.HostRecord
+    Audit     func(typ, message, hostID, hostName string, meta map[string]any)
+    DataDir   string
+    Version   string
+    DB        DBHandle                  // 新增：主库句柄（单连接，短事务）
+    BaseURL   string                    // 新增：http://127.0.0.1:&lt;port&gt;（worker 回调基址）
+    Runtime   any                       // 新增：可选，由插件断言
+    Events    func(kind string, payload any) // 新增：可选，宿主事件回调
+}
+
+type Lifecycle struct {
+    Start   func(ctx context.Context, d Deps) error
+    Stop    func(ctx context.Context) error
+    Refresh func(ctx context.Context) error
+    Health  func() map[string]any
+}
+func RegisterLifecycle(id string, lc Lifecycle)
+func LifecycleStart(ctx context.Context, id string) error // 未注册返回 nil
+func LifecycleStop(ctx context.Context, id string) error
+func LifecycleStopAll(ctx context.Context)
+func LifecycleRefresh(ctx context.Context)
+func LifecycleHealth(id string) map[string]any
+
+func RegisterPublicAPI(pluginID, prefix string, guard func(*http.Request) bool)
+func PublicAPIAllowed(r *http.Request) (pluginID string, ok bool) // 路径匹配 prefix 且 guard(r) 为真
+</code></pre>
+<ul>
+<li><strong><code>Deps.DB</code> / <code>Generation()</code></strong>：<code>internal/api/builtin_db.go</code> 的 <code>builtinDB</code> 实现 <code>DBHandle</code>，每次调用 <code>s.DB.DB</code>（恢复后自动换到新库）；<code>store.Store.Generation()</code> 在 <code>RestoreBackup</code> 成功后递增。插件不应缓存 <code>*sql.DB</code> 指针，而应每次用 <code>a.db</code> 并在 <code>schemaGen != a.db.Generation()</code> 时重跑幂等 schema（<code>ensureSchema</code>）。</li>
+<li><strong><code>Deps.BaseURL</code></strong>：由 <code>initPlugins</code> 注入 <code>fmt.Sprintf("http://127.0.0.1:%d", cfg.Port)</code>；插件用它拼 worker 回调前缀 <code>BaseURL + "/api/plugins/wenyu-bots/api"</code>（注入子进程的 <code>WENYU_API</code>）。</li>
+<li><strong><code>Deps.Runtime</code> / <code>Deps.Events</code></strong>：可选扩展点（如跨插件事件、宿主运行期对象）；使用前必须类型断言并容错（<code>nil</code> 安全）。</li>
+<li><strong>注入时机</strong>：<code>builtin.SetDeps</code> 由 <code>api.New</code> 调用；<code>RegisterNative</code> 的工厂 <code>func(Deps) http.Handler</code> 在 deps 就绪后（或注册时立即）调用。因此依赖 <code>Deps</code> 的插件应在工厂里创建实例并保存到包级变量，Lifecycle 回调再使用该实例，不要在 <code>init()</code> 里调用 <code>GetDeps()</code>。</li>
+</ul>
+<h3 id="102-internalwenyubotsbuiltingo">10.2 注册范例（<code>internal/wenyubots/builtin.go</code>）<a class="headerlink" href="#102-internalwenyubotsbuiltingo" title="Permanent link">&para;</a></h3>
+<pre><code class="language-go">package wenyubots
+
+const PluginID = &quot;wenyu-bots&quot;
+const WorkerTokenHeader = &quot;X-Wenyu-Worker-Token&quot;
+const WorkerTokenPrefix = &quot;wy_&quot;
+
+var (
+    instanceMu sync.Mutex
+    instance   *App
+)
+
+func init() {
+    builtin.Register(builtin.Definition{
+        ID: &quot;wenyu-bots&quot;, Name: &quot;Bots&quot;, Version: &quot;1.0.0&quot;,
+        Description: &quot;仿 Orca 的 Bots / 主聊天 / 项目与工作区面板：多 bot 会话、任务编排、Needs you 待办与运行状态。&quot;,
+        Author: &quot;Nebula Console&quot;, Icon: &quot;Bot&quot;, Color: &quot;#22d3ee&quot;, Category: &quot;ai&quot;,
+        Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;, &quot;notifications&quot;, &quot;ssh:exec&quot;, &quot;bots:admin&quot;},
+        Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+        Contributes: builtin.Contributes{
+            Panels: []builtin.Panel{{
+                ID: &quot;wenyu-bots&quot;, Title: &quot;Bots&quot;, Icon: &quot;Bot&quot;, Type: &quot;native&quot;, Entry: &quot;WenyuBotsPanel&quot;,
+                Order: 72, Category: &quot;extension&quot;, Description: &quot;多 bot 会话 · 项目工作区 · 任务编排 · Needs you&quot;,
+                FullBleed: true,
+            }},
+        },
+    })
+    builtin.RegisterNative(PluginID, func(deps builtin.Deps) http.Handler {
+        a := NewApp(deps)
+        instanceMu.Lock()
+        instance = a
+        instanceMu.Unlock()
+        return a
+    })
+    builtin.RegisterLifecycle(PluginID, builtin.Lifecycle{
+        Start:   func(ctx context.Context, d builtin.Deps) error { return currentApp().Start(ctx) },
+        Stop:    func(ctx context.Context) error { return currentApp().Stop(ctx) },
+        Refresh: func(ctx context.Context) error { return currentApp().Refresh(ctx) },
+        Health:  func() map[string]any { return currentApp().Health() },
+    })
+    builtin.RegisterPublicAPI(PluginID, &quot;/api/plugins/wenyu-bots/api/worker/&quot;, func(r *http.Request) bool {
+        return r.Header.Get(WorkerTokenHeader) != &quot;&quot;
+    })
+}
+</code></pre>
+<p>宿主以 <code>internal/api/wenyubots_builtin.go</code> 一行空白 import 链接该包：</p>
+<pre><code class="language-go">package api
+
+import _ &quot;github.com/nebula-console/nebula/internal/wenyubots&quot;
+</code></pre>
+<h3 id="103-lifecycle">10.3 Lifecycle 语义<a class="headerlink" href="#103-lifecycle" title="Permanent link">&para;</a></h3>
+<p>插件管理器（<code>internal/plugins/manager.go</code>）对<strong>内置且无 sidecar</strong> 的条目调用生命周期钩子（锁外执行）：</p>
+<table>
+<thead>
+<tr>
+<th>钩子</th>
+<th>触发时机</th>
+<th><code>wenyu-bots</code> 实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Start(ctx, deps)</code></td>
+<td><code>StartAllAsync</code> 对已启用内置插件、<code>Enable</code>、<code>Restart</code>（先 Stop 再 Start）；宿主 <code>rootCtx</code> 可取消</td>
+<td><code>ensureSchema</code> → 构造 <code>bus</code>/<code>policy</code>/<code>secrets</code> → <code>engine.Start(ctx)</code>（调度循环 + <code>Recover()</code> 孤儿清理）→ <code>startBackground(ctx)</code>（needs 过期 ticker + outbox pump）</td>
+</tr>
+<tr>
+<td><code>Stop(ctx)</code></td>
+<td><code>Disable</code>、<code>Restart</code>、<code>StopAll</code>（<code>Shutdown()</code> 先调 <code>LifecycleStopAll</code>，3s 超时）、宿主取消 <code>rootCtx</code></td>
+<td><code>engine.Stop</code> + <code>bus.Close</code>（结束所有 SSE 连接）+ <code>cancel</code>；幂等</td>
+</tr>
+<tr>
+<td><code>Refresh(ctx)</code></td>
+<td>备份恢复后 <code>resetCachesAfterRestore()</code> 调用 <code>LifecycleRefresh</code></td>
+<td>比较 <code>db.Generation()</code> 重跑幂等 schema、<code>engine.Recover()</code>、<code>bus.Publish</code> snapshot 让前端全量刷新</td>
+</tr>
+<tr>
+<td><code>Health()</code></td>
+<td><code>GET /api/plugins/{id}/health</code>（或 <code>GET /api/plugins</code> 的 <code>Health</code> 合并）</td>
+<td>返回 <code>{ok, schemaVersion, sseClients, ...}</code>；宿主合并进返回 map，<code>ok</code> 取 <code>lc["ok"]</code></td>
+</tr>
+</tbody>
+</table>
+<p>约定：</p>
+<ul>
+<li>所有钩子必须<strong>幂等</strong>且对未初始化实例安全（返回中文错误或 <code>503</code>，不 panic）；<code>Health()</code> 在未启动/已停止时返回 <code>{ok:false, ...}</code>。</li>
+<li>未注册 <code>Lifecycle</code> 的插件在 <code>LifecycleStart/Stop/Refresh</code> 时返回 <code>nil</code>（兼容现有 9 个内置插件）。</li>
+<li>禁用插件后其 native API 经宿主代理返回 <code>409</code>；启用后 <code>Start</code> 重新拉起引擎，数据仍在 <code>nebula.db</code>。</li>
+<li>关闭宿主时 <code>Shutdown()</code> 在 <code>httpSrv.Shutdown</code> 之前调用 <code>LifecycleStopAll(ctx 3s)</code>，保证 SSE/worker 进程组不会拖满关停超时。</li>
+</ul>
+<h3 id="104-registerpublicapi-worker">10.4 RegisterPublicAPI 与 worker 回调<a class="headerlink" href="#104-registerpublicapi-worker" title="Permanent link">&para;</a></h3>
+<p>worker（<code>claude</code>/<code>codex</code>/<code>shell</code> 子进程）无法携带浏览器 Cookie/CSRF 头，因此本插件在 <code>authWrap</code> 中开一个精确前缀的免登录通道，但<strong>令牌校验始终在 handler 内完成</strong>：</p>
+<pre><code class="language-go">// builtin.go：前缀精确到 /worker/，且仅当请求带 worker 令牌头时才命中 guard
+builtin.RegisterPublicAPI(PluginID, &quot;/api/plugins/wenyu-bots/api/worker/&quot;, func(r *http.Request) bool {
+    return r.Header.Get(WorkerTokenHeader) != &quot;&quot;
+})
+
+// internal/api/auth_middleware.go authWrap（步骤 4 之前）
+if _, ok := builtin.PublicAPIAllowed(r); ok {
+    next.ServeHTTP(w, r) // handler 自验 worker 令牌
+    return
+}
+</code></pre>
+<pre><code class="language-go">// internal/wenyubots/worker_auth.go（handler 内强制校验）
+func (a *App) authWorker(r *http.Request) (dispatchID string, token string, ok bool) {
+    tok := r.Header.Get(WorkerTokenHeader)
+    if !strings.HasPrefix(tok, WorkerTokenPrefix) {
+        return &quot;&quot;, &quot;&quot;, false
+    }
+    sum := sha256.Sum256([]byte(tok))
+    // 查 wy_dispatches.token_hash，subtle.ConstantTimeCompare 比较；
+    // 要求 status IN ('starting','running') 且 token_expires_at 未过期
+    ...
+}
+</code></pre>
+<ul>
+<li>路径在插件 handler 中看到的仍是去前缀后的 <code>/worker/heartbeat</code>、<code>/worker/report</code> 等；不匹配前缀的请求继续走 <code>authWrap</code> 正常鉴权，<code>PublicAPIAllowed</code> 返回 false 时未登录访问返回 401。</li>
+<li><strong><code>NEBULA_AUTH_DISABLED=1</code> 时 guard 仍不影响语义</strong>：handler 的令牌校验不依赖 <code>s.auth</code>，测试环境同样不能无令牌调用 <code>/worker/*</code>。</li>
+<li>公开前缀只有 <code>/worker/</code>；<code>/runs</code>、<code>/needs</code>、<code>/secrets</code>、<code>/approvals</code>、<code>/security</code> 等其他端点始终要求 Cookie/Bearer，worker 令牌不能用于它们。</li>
+</ul>
+<h3 id="105-fullbleed-consoleshell">10.5 FullBleed 面板与 ConsoleShell 渲染<a class="headerlink" href="#105-fullbleed-consoleshell" title="Permanent link">&para;</a></h3>
+<p><code>Panel.FullBleed</code> 仅允许<strong>内置且 <code>type: "native"</code></strong> 的面板使用；第三方 manifest 或 iframe 面板声明 <code>fullBleed: true</code> 在 <code>ValidateManifest</code> 返回 <code>400</code>（<code>PanelSpec</code> 新增 <code>FullBleed bool json:"fullBleed,omitempty"</code>）。</p>
+<ul>
+<li>前端 <code>PluginPanelSpec</code> 增加 <code>fullBleed?: boolean</code>；<code>ConsoleShell</code> 计算 <code>const fullBleed = Boolean(activePluginPanel?.fullBleed)</code>。</li>
+<li>当 <code>fullBleed</code> 且桌面 <code>lg+</code> 时（<code>view === "plugin-panel:wenyu-bots:wenyu-bots"</code>）：</li>
+<li>宿主原有 300px 主机侧栏隐藏，改为 <strong>48px rail</strong> 形态（复用 <code>sidebarRail</code> 分支），rail 上新增按钮 <code>btn-host-sidebar-open</code>（<code>PanelLeftOpen</code> 图标）；</li>
+<li>点击该按钮打开宿主主机侧栏<strong>抽屉</strong>（<code>hostRailOpen</code>，宽 300px 可关闭，内部渲染 <code>&lt;Sidebar /&gt;</code>）；</li>
+<li>主区容器 <code>p-0</code>，面板组件占满 <code>h-full min-h-0</code>（Bots 自己的 <code>bots-rail</code> 默认 320px + 右侧详情区）。</li>
+<li>移动端保持不变：<code>&lt;=1024px</code> 由面板自身处理左栏抽屉，<code>&lt;=640px</code> 主区全屏 + <code>bots-mobile-back</code>。</li>
+<li><code>onNavigate</code>、<code>onOpenHost</code> 经 <code>PluginPanelHost</code> 透传给 native 面板（<code>WenyuBotsPanel</code> 可跳转到宿主文件/终端视图或打开主机终端）；顶栏铃铛在 <code>pluginPanels</code> 含 <code>wenyu-bots</code> 时用 <code>useWenyuState()</code> 显示 <code>needsYou</code> 计数红点并跳转 Bots 视图。</li>
+<li>面板元数据：<code>Category: "extension"</code>、<code>Order: 72</code>、<code>Icon: "Bot"</code>、<code>Color: "#22d3ee"</code>；Hub 卡片 key <code>hub-card-plugin-panel:wenyu-bots:wenyu-bots</code>，<code>PLUGIN_PANEL_DEFAULTS["wenyu-bots"]</code>、<code>PLUGIN_ICONS.Bot</code>、<code>CommandPalette</code> 图标表需同步补 <code>Bot</code>。</li>
+</ul>
+<h3 id="106">10.6 新权限标签<a class="headerlink" href="#106" title="Permanent link">&para;</a></h3>
+<p><code>internal/plugins/manifest.go</code> 的 <code>PermissionLabels</code>（白名单）与 <code>components/plugins/types.ts</code> 的 <code>PERMISSION_LABELS</code> 同步新增：</p>
+<table>
+<thead>
+<tr>
+<th>权限</th>
+<th>后端标签</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssh:exec</code></td>
+<td>远程 SSH 执行命令</td>
+<td>通过宿主在已保存主机执行命令（强于 <code>hosts:read</code>）</td>
+</tr>
+<tr>
+<td><code>hosts:write</code></td>
+<td>修改主机记录</td>
+<td>预留</td>
+</tr>
+<tr>
+<td><code>bots:read</code></td>
+<td>读取 Bots 数据</td>
+<td>读 bot/chat/run/task/needs/logs（脱敏后）</td>
+</tr>
+<tr>
+<td><code>bots:write</code></td>
+<td>创建/修改 Bots 数据</td>
+<td>建/改 bot、项目、工作区等</td>
+</tr>
+<tr>
+<td><code>bots:run</code></td>
+<td>触发 Bot 运行</td>
+<td>发起/取消/重试 run</td>
+</tr>
+<tr>
+<td><code>bots:approve</code></td>
+<td>审批 Bot 权限请求</td>
+<td>回答 Needs、管理审批规则</td>
+</tr>
+<tr>
+<td><code>bots:secrets</code></td>
+<td>管理 Bot 凭据</td>
+<td>只写/列掩码，永不读明文</td>
+</tr>
+<tr>
+<td><code>bots:admin</code></td>
+<td>Bots 插件完整管理权限</td>
+<td>以上 <code>bots:*</code> 的完整管理标签</td>
+</tr>
+</tbody>
+</table>
+<p><code>wenyu-bots</code> 声明 <code>["hosts:read","api:proxy","notifications","ssh:exec","bots:admin"]</code>。注意：v1 权限仍为<strong>声明式</strong>（用于 UI 展示与安装审阅），宿主不做运行时拦截；实际访问控制由登录态、策略引擎、worker 令牌与内置插件身份保证。外部插件声明 <code>bots:*</code> 不获得内置插件能力。</p>
+<h3 id="107-native-handler-sse">10.7 native handler 中的 SSE<a class="headerlink" href="#107-native-handler-sse" title="Permanent link">&para;</a></h3>
+<p>Bots 面板的实时推送走 SSE（<code>GET /api/plugins/wenyu-bots/api/events</code>），不用 WebSocket（避免 <code>CheckOrigin</code> 问题并复用 Cookie GET 免 CSRF）。宿主 <code>apiJSONWriter</code> 实现了 <code>Flush()</code> 与 <code>Unwrap()</code>，native handler 应通过 <code>http.ResponseController</code> 获取 Flusher（兼容包装 writer）：</p>
+<pre><code class="language-go">func (a *App) handleEvents(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set(&quot;Content-Type&quot;, &quot;text/event-stream; charset=utf-8&quot;)
+    w.Header().Set(&quot;Cache-Control&quot;, &quot;no-cache&quot;)
+    w.Header().Set(&quot;Connection&quot;, &quot;keep-alive&quot;)
+    w.Header().Set(&quot;X-Accel-Buffering&quot;, &quot;no&quot;)
+
+    rc := http.NewResponseController(w)
+    if _, err := io.WriteString(w, &quot;retry: 3000\n\n&quot;); err != nil {
+        return
+    }
+    if err := rc.Flush(); err != nil {
+        writeErr(w, 500, &quot;当前连接不支持流式响应&quot;)
+        return
+    }
+    ch, cancel := a.bus.Subscribe()
+    defer cancel()
+    for {
+        select {
+        case ev, ok := &lt;-ch:
+            if !ok { return } // 慢客户端被总线踢出，浏览器会自动重连并带 Last-Event-ID
+            fmt.Fprintf(w, &quot;id: %d\nevent: %s\ndata: %s\n\n&quot;, ev.Seq, ev.Kind, mustJSON(ev))
+            if rc.Flush() != nil { return }
+        case &lt;-r.Context().Done():
+            return
+        }
+    }
+}
+</code></pre>
+<ul>
+<li><code>bus.Publish</code> 非阻塞：订阅者 chan 容量 64，满则标记 lag 并关闭该订阅；重连后按 <code>Last-Event-ID</code> 从 <code>wy_events</code> 回放（最多 512 条），若 seq 跳号先发 <code>event: resync</code> + <code>data: {"seq":&lt;latest&gt;}</code> 让前端补拉快照。</li>
+<li>每 15s 写 <code>: ping\n\n</code> 注释保活；每个连接 <code>defer cancel()</code> 并递减 <code>sseClients</code>（<code>Health()</code> 可观测）。</li>
+<li>浏览器端检测到 45s 无帧或 <code>onerror</code> 时降级为 5s <code>GET /sidebar</code>（<code>If-None-Match</code> → 304）轮询。</li>
+</ul>
+<h3 id="108">10.8 路由与前缀约定<a class="headerlink" href="#108" title="Permanent link">&para;</a></h3>
+<ul>
+<li>宿主路径：<code>ANY /api/plugins/wenyu-bots/api/{path...}</code> 经 <code>handlePluginAPIProxy</code>：若插件为内置或 <code>mode == "native"</code>，取 <code>builtin.NativeHandler(id)</code>，剥去 <code>/api/plugins/wenyu-bots/api</code> 前缀后交给 handler（<code>.../api</code> → <code>/</code>），并注入 <code>X-Nebula-Plugin-Id</code>、<code>X-Nebula-User-Id</code>；查询串、方法、请求体原样透传。</li>
+<li>handler 内部使用 <code>http.NewServeMux()</code> 注册<strong>相对路径</strong>（Go 1.22 方法+路径模式）：</li>
+</ul>
+<pre><code class="language-go">func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    mux := http.NewServeMux()
+    a.registerCore(mux)     // /sidebar /events /bots... /chats... /messages... /projects /workspaces /search /settings /doctor
+    a.registerEngine(mux)   // /runs /tasks /dispatches
+    a.registerNeeds(mux)    // /needs /items /notify /worker/*
+    a.registerSecurity(mux) // /secrets /approvals /policy /security/policy /webhooks
+    mux.ServeHTTP(w, r)
+}
+</code></pre>
+<p>未命中返回 <code>404 {"error":"接口不存在"}</code>；<code>GET /</code> 返回 <code>{plugin:"wenyu-bots",version:"1.0.0",endpoints:[...]}</code>。所有错误为 <code>{"error":"中文"}</code>, 请求体用 <code>decodeJSON</code> 限制 1MB（worker <code>report</code> ≤256KB、入站 webhook ≤64KB），响应带 <code>Cache-Control: no-store</code>。
+- 前缀不匹配 <code>wenyu-bots</code> 的插件请求不会进入本 handler。</p>
+<h3 id="109">10.9 测试<a class="headerlink" href="#109" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 单元测试（无需真实 CLI / SSH / 外网；-race）
+go test -race ./internal/wenyubots/... ./internal/agentrt/...
+go test -race ./internal/plugins/... ./internal/api/... ./internal/store/...
+
+# 端到端验证脚本（自动发现，独立端口 + 临时 DATA_DIR + NEBULA_AUTH_DISABLED=1）
+node scripts/verify-wenyu.mjs              # 3091 注册/CRUD/SSE/编排/Needs/通知/webhook/审计/鉴权
+node scripts/verify-wenyu-data.mjs         # 3092 wy_* schema / 备份恢复 / FTS / ETag / 洁净数据目录
+node scripts/verify-wenyu-runtime.mjs      # 3093 internal/agentrt 超时/取消/env 白名单/脱敏/doctor
+node scripts/verify-wenyu-security.mjs     # 3094 秘密/策略/审批/worker 令牌/webhook HMAC/CSRF
+node scripts/verify-wenyu-ui.mjs           # 3430 Playwright 真实浏览器 + 4 档响应式 + 截图
+node scripts/verify-all.mjs --only=wenyu,wenyu-data,wenyu-runtime,wenyu-security
+</code></pre>
+<p>测试要点与可复用模式：</p>
+<ul>
+<li><strong>无宿主依赖的 handler 单测</strong>：用 <code>httptest.NewRecorder()</code> + <code>App.ServeHTTP</code>；注入一个内存/临时 SQLite 的假 <code>builtin.DBHandle</code>（<code>Generation()</code> 可手控递增以测试 <code>Refresh</code>），不需要启动完整宿主。</li>
+<li><strong>公开前缀守卫单测</strong>：在 <code>internal/plugins</code> / <code>internal/api</code> 测试 <code>RegisterPublicAPI</code> + <code>PublicAPIAllowed</code>：带 <code>X-Wenyu-Worker-Token</code> 命中 guard 放行，无头 → 401；未知前缀不匹配。</li>
+<li><strong>FullBleed 校验单测</strong>：<code>ValidateManifest</code> 对内置 native + <code>fullBleed:true</code> 通过；第三方 manifest / iframe 面板 + <code>fullBleed:true</code> → 400 中文错误。</li>
+<li><strong>SSE</strong>：用 <code>httptest.NewServer</code>（真实 Flusher）验证首帧 <code>retry: 3000</code>、事件 <code>id:</code> 顺序、<code>Last-Event-ID</code> 回放与 <code>: ping</code>；用 <code>ResponseController</code> 避免直接类型断言 <code>http.Flusher</code> 在包装 writer 下失败。</li>
+<li><strong>UI</strong>：沿用 <code>scripts/verify-plugins-ui.mjs</code> 的 <code>findChromium</code> / <code>attachPageListeners</code>（console error / pageerror / failedRequests），截图输出到 <code>docs/screenshots/wenyu/</code>；测试用 <code>shell</code> agent 与假 worker，不依赖 <code>claude</code>/<code>codex</code>。</li>
+</ul>
+<hr />
+<h2 id="11-go">11. 内置插件注册（Go 侧）<a class="headerlink" href="#11-go" title="Permanent link">&para;</a></h2>
+<p>内置插件编译进二进制，通过 <code>internal/plugins/builtin</code> 注册（在插件包自己的 <code>init()</code> 中调用，并由 <code>internal/api</code> 以空白 import 链接）：</p>
+<pre><code class="language-go">package nginx
+
+import &quot;github.com/nebula-console/nebula/internal/plugins/builtin&quot;
+
+func init() {
+    builtin.Register(builtin.Definition{
+        ID: &quot;nginx&quot;, Name: &quot;Nginx&quot;, Version: &quot;1.0.0&quot;,
+        Description: &quot;…&quot;, Icon: &quot;Globe&quot;, Color: &quot;#34d399&quot;, Category: &quot;ops&quot;,
+        Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;, &quot;notifications&quot;},
+        Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+        Contributes: builtin.Contributes{
+            Panels: []builtin.Panel{{ID: &quot;nginx&quot;, Title: &quot;Nginx&quot;, Icon: &quot;Globe&quot;, Type: &quot;native&quot;, Entry: &quot;NginxPanel&quot;, Order: 60}},
+            Tools: []builtin.Tool{{
+                ID: &quot;nginx&quot;, Name: &quot;Nginx&quot;, Tagline: &quot;高性能 Web 服务器与反向代理&quot;, Description: &quot;…&quot;,
+                Category: &quot;ops&quot;, Icon: &quot;Globe&quot;, Color: &quot;#34d399&quot;, Bin: &quot;nginx&quot;, VersionCmd: &quot;nginx -v&quot;,
+                Method: &quot;apt&quot;, Pkg: &quot;nginx&quot;, NeedsSudo: true, Eta: &quot;约 30–90 秒&quot;,
+            }},
+        },
+    })
+    // handler 可以是 http.Handler、func(http.ResponseWriter, *http.Request) 或工厂 func(builtin.Deps) http.Handler
+    builtin.RegisterNative(&quot;nginx&quot;, NewHandler)
+}
+</code></pre>
+<p>API：</p>
+<ul>
+<li><code>builtin.Register(Definition)</code> — 注册内置插件清单；<code>Backend</code> 缺省为 <code>native</code>；<code>Definition</code> 的 JSON 结构与 <code>plugin.json</code> 一致。</li>
+<li><code>builtin.RegisterNative(id, handler)</code> — 注册 native handler；请求 <code>ANY /api/plugins/&lt;id&gt;/api/...</code> 会去掉 <code>/api/plugins/&lt;id&gt;</code> 前缀（即 <code>.../api/status?a=1</code> → <code>/status?a=1</code>，<code>.../api</code> → <code>/api</code>）后交给 handler，查询串、方法、请求头与请求体原样透传。</li>
+<li><code>builtin.SetDeps(builtin.Deps{HostCreds, Audit, DataDir, Version})</code> / <code>builtin.GetDeps()</code> — 宿主 <code>api.New</code> 注入主机凭据（<code>HostCreds(id)</code> 返回解密后的 <code>*models.HostRecord</code>，以 <code>any</code> 传出）与审计函数等；native handler 在处理请求时读取。</li>
+<li><code>builtin.All()</code> / <code>builtin.Get(id)</code> / <code>builtin.NativeHandler(id)</code> / <code>builtin.NativeIDs()</code>。</li>
+</ul>
+<p>内置插件默认启用、可禁用/启用、<strong>不可卸载</strong>（<code>DELETE</code> 返回 400）；禁用后其 native API 返回 <code>409</code>，工具、面板与快捷命令贡献从各接口消失。前端 native 面板在 <code>components/plugins/nativePanels.tsx</code> 中按 <code>entry</code> 映射（如 <code>NginxPanel</code> → <code>@/components/panels/nginx/NginxPanel</code>）。</p>
+<hr />
+<h2 id="12">12. 限制与注意事项<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<ul>
+<li>插件与宿主同用户运行；Sidecar 可执行任意命令（受 <code>command[0]</code> 白名单/相对路径约束，但脚本内容不受限）。</li>
+<li>插件工具仅支持 <code>npm</code> / <code>nvm</code> / <code>apt</code> 三种安装方式，且 <code>bin</code>、<code>versionCmd</code>、<code>pkg</code> 受严格字符集限制；不支持自定义安装脚本（避免在远端主机执行任意命令）。</li>
+<li>第三方插件不支持 <code>native</code> 面板/后端；不支持 sidecar 监听非 <code>127.0.0.1</code> 以外的用途（宿主只代理本机端口）。</li>
+<li>主题调色板不包含滚动条颜色时使用默认半透明值。</li>
+<li>每个 sidecar 的日志仅在内存中保留最近 200 行，重启宿主后清空。</li>
+<li>插件目录不随 <code>nebula.db</code> 备份；升级/卸载会直接替换/删除 <code>&lt;DATA_DIR&gt;/plugins/&lt;id&gt;/</code>。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

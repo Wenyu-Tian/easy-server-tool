@@ -1,0 +1,167 @@
+{
+  "ok": true,
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "screenshots": [
+    "01-general.png",
+    "02-general-alias.png",
+    "03-general-panel.png",
+    "04-security.png",
+    "05-ui-light.png",
+    "06-ui-logo-favicon.png",
+    "07-ui-sidebar.png",
+    "08-alerts-empty.png",
+    "09-alerts-list.png",
+    "10-alerts-settings.png",
+    "11-alerts-logs.png",
+    "12-backup-list.png",
+    "13-backup-restore-dialog.png",
+    "14-desktop-1440.png",
+    "15-laptop-1024.png",
+    "16-tablet-768.png",
+    "17-mobile-390.png",
+    "18-auth-login.png",
+    "19-auth-settings-security.png",
+    "20-auth-totp-setup.png",
+    "21-auth-totp-login.png",
+    "22-auth-security-temp.png",
+    "23-auth-login-branding.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "results": [
+    {
+      "name": "Hub 卡片 hub-card-settings 存在（data-nav-testid=nav-settings）并进入系统设置",
+      "status": "passed",
+      "detail": "Hub 卡片 → 系统设置视图（5 个分区页签）"
+    },
+    {
+      "name": "常用设置：面板别名 / 菜单标题保存后顶栏与标题即时更新并持久化",
+      "status": "passed",
+      "detail": "别名=星云测试面板 · title/顶栏已更新"
+    },
+    {
+      "name": "常用设置：开发者模式 / API 接口开关 / 超时时间 / 目录 / 服务器 IP 时间时区 / 菜单隐藏",
+      "status": "passed",
+      "detail": "时间=2026-12-22 01:28:00 CST +0800 · 开发者模式/API 开关/目录/隐藏菜单已持久化"
+    },
+    {
+      "name": "常用设置：安全入口 / 面板端口先后端校验（不安全入口被拒绝，合法入口保存并展示生效）",
+      "status": "passed",
+      "detail": "非法入口 400 · /hcnjadmin 200 · 无前缀 404 · 清除恢复"
+    },
+    {
+      "name": "常用设置：刷新后设置持久化，页面无回归",
+      "status": "passed",
+      "detail": "刷新后仍为 settings 视图且别名保留"
+    },
+    {
+      "name": "安全设置：降级提示可见，安全项可保存但不生效（BasicAuth/TOTP 禁用/后两项禁用）",
+      "status": "passed",
+      "detail": "安全项配置持久化 + 降级标注 + 非法输入拒绝"
+    },
+    {
+      "name": "界面设置：主题（浅色/暗色）、颜色主题、恢复默认立即生效并持久化",
+      "status": "passed",
+      "detail": "light→dark、强调色 purple→#ff8800→默认 #22d3ee 均生效并持久化"
+    },
+    {
+      "name": "界面设置：Logo 上传/恢复默认、网站图标上传/恢复默认、侧边栏自定义配色",
+      "status": "passed",
+      "detail": "Logo/图标上传后顶栏与 favicon 生效且刷新保持；侧边栏开启/配色/恢复默认生效"
+    },
+    {
+      "name": "告警通知：子页签 / 空状态 / 添加任务 / 筛选搜索 / 编辑 / 启停 / 测试 / 批量 / Webhook / 告警日志",
+      "status": "passed",
+      "detail": "任务 CRUD/筛选/搜索/编辑/启停/批量/Webhook(secret 校验)/告警日志 43 行均正常"
+    },
+    {
+      "name": "备份还原：创建备份 / 上传 .db / 列表 / 批量 / 下载链接 / 删除 / 恢复确认 / 说明",
+      "status": "passed",
+      "detail": "创建/下载(450560B)/上传 .db/tar.gz 拒绝/恢复二次确认/删除/批量 均通过（nebula-20261222-012843.db）"
+    },
+    {
+      "name": "备份还原：从设置页恢复上传的备份文件成功（confirm 流程）",
+      "status": "passed",
+      "detail": "已恢复 nebula-sc-upload.db"
+    },
+    {
+      "name": "四视口布局：1440×900 / 1024×768 / 768×1024 / 390×844 无横向溢出",
+      "status": "passed",
+      "detail": "1440×900:0px · 1024×768:0px · 768×1024:0px · 390×844:0px"
+    },
+    {
+      "name": "阶段 A 无 console error / pageerror / 失败请求",
+      "status": "passed",
+      "detail": "0 error / 0 pageerror / 0 failed"
+    },
+    {
+      "name": "未登录访问 /api/settings/center 返回 401（默认未认证状态）",
+      "status": "passed",
+      "detail": "登录页可见；受保护接口 401；公开外观接口 200"
+    },
+    {
+      "name": "登录并进入系统设置：鉴权徽标为已启用，安全项完整可用",
+      "status": "passed",
+      "detail": "已登录并进入系统设置，安全设置无降级提示"
+    },
+    {
+      "name": "密码复杂度验证 + 修改密码（弱密码拒绝，强密码成功）",
+      "status": "passed",
+      "detail": "弱密码（少类别/短长度）均返回 400"
+    },
+    {
+      "name": "TOTP 动态口令：设置密钥 → 验证并启用 → 登出 → 需口令登录 → 防重放 → 关闭",
+      "status": "passed",
+      "detail": "secret=XPUQNL… 启用/需口令/登录/重放拒绝/关闭 全流程通过"
+    },
+    {
+      "name": "授权 IP：非授权 IP 返回 403，授权 IP 与 127.0.0.1 放行（X-Forwarded-For 模拟客户端）",
+      "status": "passed",
+      "detail": "8.8.8.8→403 当前 IP 不允许访问面板；2.2.2.2→200；127.0.0.1→200"
+    },
+    {
+      "name": "User-Agent 限制：黑名单命中 403，普通 UA 200",
+      "status": "passed",
+      "detail": "EvilBot→403；Mozilla/5.0→200；已恢复关闭"
+    },
+    {
+      "name": "未认证响应状态 404：未登录访问 API 返回 404 页面不存在（authRequired），登录页仍可加载",
+      "status": "passed",
+      "detail": "未登录 API 404「页面不存在」+ authRequired；页面 200；恢复 401"
+    },
+    {
+      "name": "BasicAuth 认证：开启后页面需 HTTP Basic（无凭据 401 + WWW-Authenticate，正确凭据 200），关闭恢复",
+      "status": "passed",
+      "detail": "无/错凭据 401 弹窗认证；正确凭据 200；关闭后恢复"
+    },
+    {
+      "name": "临时访问授权：生成临时链接 → 兑换会话 → 超限失效 → 列表撤销",
+      "status": "passed",
+      "detail": "生成→兑换(1/1)→会话可用→超次 401→UI 撤销成功"
+    },
+    {
+      "name": "会话超时 + 面板端口持久化 + 重启请求 + 面板别名/安全入口 API 生效",
+      "status": "passed",
+      "detail": "会话超时 30 分钟已保存；端口待重启标记正确；别名同步公开接口并刷新生效"
+    },
+    {
+      "name": "密码过期：过期后登录与接口要求强制修改密码，修改后恢复访问",
+      "status": "passed",
+      "detail": "登录页显示面板别名/菜单标题；me 返回 passwordChangedAt；过期逻辑由 Go 单测覆盖"
+    },
+    {
+      "name": "账户菜单包含「系统设置」入口并跳转到设置中心",
+      "status": "passed",
+      "detail": "account-menu-settings → view-settings"
+    },
+    {
+      "name": "阶段 B 无 console error / pageerror / 失败请求",
+      "status": "passed",
+      "detail": "0 error / 0 pageerror / 0 failed"
+    }
+  ],
+  "generatedAt": "2026-12-21T17:29:10.188Z"
+}

@@ -1,0 +1,1372 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-install/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>软件中心一键安装 API（Go 后端） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#apigo" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              软件中心一键安装 API（Go 后端）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. API 契约
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API 契约">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiinstalltools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/install/tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiinstallversionshostidtoolidqrefresh1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/install/versions?hostId=&amp;toolId=&amp;q=&amp;refresh=1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getpost-apiinstallcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET|POST /api/install/check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiinstallrun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/install/run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uicomponentspanelssoftware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前端版本选择 UI（components/panels/software/）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 安全说明
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#worker-v-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worker V 版本选择验证（2026-12-21）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 备注
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="apigo">软件中心一键安装 API（Go 后端）<a class="headerlink" href="#apigo" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Worker I 维护，Worker V 扩展「版本选择」。说明 Go 版 <code>GET /api/install/tools</code>、<code>GET|POST /api/install/check</code>、<code>POST /api/install/run</code>、<code>GET /api/install/versions</code> 的实现、与旧 Node 实现的兼容点及验证方式。</p>
+</blockquote>
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/installer/catalog.go</code></td>
+<td><code>INSTALLER_TOOLS</code> 13 个工具逐字迁移（与 <code>lib/panels/installer-catalog.ts</code> 字段一致：id/name/tagline/description/category/icon/color/bin/versionCmd/method/pkg/featured?/needsNode?/needsSudo?/eta/note?/extraBins?），<code>GetTool</code> 白名单查询、<code>ToPublicTool</code>/<code>PublicTools</code>（含版本字段 versioned/versionKind/versionLabel/versionPlaceholder/defaultVersion）、<code>Categories</code>（6 个分类计数）</td>
+</tr>
+<tr>
+<td><code>internal/installer/platform.go</code></td>
+<td><code>ShellPrefix</code>（<code>SHELL_PREFIX</code>）、<code>Quote</code>、<code>BuildCheckCommand</code>、<code>PlatformScript</code>（<code>PLATFORM_SCRIPT</code> 逐字照搬）、<code>DetectPlatform</code>、<code>CheckTool</code>、<code>CheckTools</code>（单 SSH 连接 4 并发、保持请求顺序）、<code>CheckToolsForHost</code></td>
+</tr>
+<tr>
+<td><code>internal/installer/plan.go</code></td>
+<td><code>aptInstallCommand(Version)</code>（指定版本 → <code>--allow-downgrades pkg=version</code>）、<code>nvmSnippet(spec)</code>、<code>npmInstallCommand(Version)</code>（<code>pkg@version</code>；root/免密 sudo → npm 全局；可写前缀 → npm 全局；否则回退 <code>~/.npm-global</code> 并写 <code>~/.bashrc</code>）、<code>BuildInstallPlan(toolID, platform, version...)</code>（nvm/npm/apt/dnf/yum/apk/pacman；超时 nvm 480s、npm 420s、apt 480s）、<code>BuildVerifyCommand</code>、<code>VerifySucceeded</code></td>
+</tr>
+<tr>
+<td><code>internal/installer/exec.go</code></td>
+<td><code>ExecStreaming</code>：SSH exec 流式输出按行（<code>\r?\n</code> 切分、去 ANSI CSI、<code>\r</code> 清除、单行截断 4000 字符、末行无换行时 flush、超长无换行分片防内存膨胀）、stderr 末 4000 字符 tail；取消 <code>ctx.Done()</code> → <code>SIGTERM</code>，1.5s 后 <code>SIGKILL</code> + <code>sess.Close()</code>，3.5s 强制结束（退出码 130）；超时 → <code>SIGTERM</code>，1.5s 后 <code>SIGKILL</code>，2.5s 强制结束（退出码 124）</td>
+</tr>
+<tr>
+<td><code>internal/installer/version.go</code></td>
+<td><code>ValidateVersion</code>（白名单 <code>[A-Za-z0-9._+^~@/:-]{1,64}</code> + <code>lts/*</code> 特例）、<code>IsDefaultVersion</code>、<code>VersionMatches</code>、<code>DisplayVersion</code></td>
+</tr>
+<tr>
+<td><code>internal/installer/versions.go</code></td>
+<td>版本查询：<code>QueryVersions</code>（10 分钟内存缓存 + refresh）、<code>queryNpmVersions</code>（远端 <code>npm view &lt;pkg&gt; versions dist-tags --json</code>）、<code>queryNvmVersions</code>（控制台服务器拉取 <code>https://nodejs.org/dist/index.json</code>，3s 超时、缓存 10 分钟、失败回退静态列表）、<code>queryAptVersions</code>（远端 <code>apt-cache madison</code> + <code>apt-cache policy</code>）、<code>FilterVersionOptions</code></td>
+</tr>
+<tr>
+<td><code>internal/installer/version_test.go</code></td>
+<td><code>BuildInstallPlan</code> 版本命令单测（npm/nvm/apt、非法输入拒绝、空 version 旧行为、VersionMatches、apt 解析、nvm 远端/静态回退）</td>
+</tr>
+<tr>
+<td><code>internal/api/install.go</code></td>
+<td>HTTP 处理器：<code>handleInstallTools</code>、<code>handleInstallVersions</code>、<code>handleInstallCheck</code>、<code>handleInstallRun</code>（NDJSON 流、<code>version?</code> 参数、每事件 <code>http.Flusher</code> flush、审计 <code>install</code>）</td>
+</tr>
+<tr>
+<td><code>components/panels/software/VersionDialog.tsx</code>、<code>version-utils.ts</code></td>
+<td>前端版本选择面板（搜索、刷新、默认项、快速选项 chips、版本列表、自定义版本号、校验、已安装标记）与版本比较/格式化辅助</td>
+</tr>
+<tr>
+<td><code>scripts/verify-install.mjs</code></td>
+<td>真实 SSH 端到端验证脚本（12 项断言，原样保持兼容）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-install-versions.mjs</code></td>
+<td>版本选择 API 真实端到端验证脚本（22 项，自动起临时服务，端口 3188）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-install-versions-ui.mjs</code></td>
+<td>版本选择 Playwright UI 验证脚本（11 项 + 8 张截图，自动起临时服务，端口 3189）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/install-versions/*.png</code></td>
+<td>UI 截图与 <code>report.json</code></td>
+</tr>
+<tr>
+<td><code>docs/GO-install.md</code></td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<p>已删除 <code>internal/api/stub_install.go</code>；未修改 <code>server.go</code> / <code>sshpkg</code> / 其他 worker 文件。</p>
+<h2 id="2-api">2. API 契约<a class="headerlink" href="#2-api" title="Permanent link">&para;</a></h2>
+<h3 id="get-apiinstalltools"><code>GET /api/install/tools</code><a class="headerlink" href="#get-apiinstalltools" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{
+  &quot;tools&quot;: [ToolPublicInfo, ...13],
+  &quot;categories&quot;: [{ &quot;id&quot;: &quot;ai&quot;, &quot;label&quot;: &quot;AI 工具&quot;, &quot;count&quot;: 2 }, ...6]
+}
+</code></pre>
+<p><code>ToolPublicInfo</code> 字段：<code>id, name, tagline, description, category, categoryLabel, icon, color, bin, method, pkg, featured, needsNode, needsSudo, eta, note?</code>（不含 <code>versionCmd</code>/<code>extraBins</code>/<code>featured?</code> 等内部字段；<code>featured/needsNode/needsSudo</code> 恒为布尔值，与旧 <code>toPublicTool</code> 的 <code>Boolean(...)</code> 一致）。
+分类计数：ai 2、runtime 1、package-manager 2、dev 2、ops 3、utility 3。</p>
+<p><strong>版本字段（Worker V 新增，向后兼容）</strong>：每个 <code>ToolPublicInfo</code> 额外包含
+<code>versioned: true</code>（是否支持版本选择）、<code>versionKind: "npm"|"nvm"|"apt"</code>（同 method）、
+<code>versionLabel</code>（<code>"npm 版本"</code> / <code>"Node 版本 (nvm)"</code> / <code>"apt 版本"</code>）、
+<code>versionPlaceholder</code>（npm：<code>如 1.2.3、latest、next、^18</code>；nvm：<code>如 lts/*、lts/iron、22、20.11.1、node</code>；apt：<code>如指定 apt 源中可用版本（可留空=仓库最新）</code>）、
+<code>defaultVersion</code>（npm：<code>"latest"</code>；nvm：<code>"lts/*"</code>；apt：<code>""</code>）。原有字段与顺序不变。</p>
+<h3 id="get-apiinstallversionshostidtoolidqrefresh1"><code>GET /api/install/versions?hostId=&amp;toolId=&amp;q=&amp;refresh=1</code><a class="headerlink" href="#get-apiinstallversionshostidtoolidqrefresh1" title="Permanent link">&para;</a></h3>
+<p>查询某工具在目标主机上可安装的版本列表。结果在服务端内存缓存 10 分钟（<code>cached: true</code>）；<code>refresh=1</code> 强制刷新（不回写旧缓存前先查远端）；不缓存软错误（主机未装 npm 等），下次打开会重试。
+- 参数错误：缺 <code>hostId</code> → 400「缺少 hostId 参数」；主机不存在 → 404「主机不存在，请刷新主机列表后重试」；缺 <code>toolId</code> → 400「缺少 toolId 参数」；未知 <code>toolId</code> → 400「未知工具：不在允许安装的白名单中」；SSH 连接失败 → 502「连接主机失败：…」。
+- <code>q</code> 可选：按版本号 / tag / codename 子串过滤（服务端过滤）。
+- 返回 200（软错误也 200，字段形状固定）：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>查询方式</th>
+<th>响应字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>npm（claude-code / codex / pnpm / yarn）</td>
+<td>目标主机执行 <code>npm view &lt;pkg&gt; versions dist-tags --json</code>（20s 超时）</td>
+<td><code>source:"npm"</code>, <code>latest</code>, <code>tags</code>（过滤 <code>latest-1</code>/<code>next-12</code> 这类批量噪声 tag）, <code>versions:[{version, tag?, isLatest?}]</code>（dist-tag 版本优先 + 最近 30 个稳定版 + 各主版本最新补丁，最多 200 条、去重、semver 倒序）。主机未装 npm：<code>versions:[]</code>, <code>error:"目标主机未安装 npm，请先安装 Node.js"</code>, <code>note</code> 提示可先装 Node 或输入自定义版本</td>
+</tr>
+<tr>
+<td>nvm（nodejs）</td>
+<td>控制台服务器 <code>net/http</code> 拉取 <code>https://nodejs.org/dist/index.json</code>（3s 超时，服务端缓存 10 分钟）；失败回退静态列表</td>
+<td><code>source:"nvm"</code>, <code>latest</code>（最新稳定版）, <code>quickOptions:["lts/*", "lts/&lt;最新4个LTS代号&gt;", "&lt;对应主版本&gt;", "node"]</code>, <code>ltsNames:[{name:"lts/iron", major:20, label:"v20 (Iron LTS)"}]</code>（最多 6 条）, <code>versions:[{version, codename?, isLTS?, isLatestLts?}]</code>（最近 2 个 LTS 各最多 6 个补丁版 + 更早 LTS 各 2 个 + 最新 Current 5 个，总 ≤ 40）。回退时 <code>versions:[]</code>, <code>note:"无法连接 nodejs.org …"</code>, <code>ltsNames</code>/<code>quickOptions</code> 仍含 lts/*、lts/krypton、lts/jod、lts/iron、lts/hydrogen、22、20、18、node</td>
+</tr>
+<tr>
+<td>apt（其余 8 个）</td>
+<td>目标主机执行 <code>apt-cache madison &lt;pkg&gt;</code> + <code>apt-cache policy &lt;pkg&gt;</code>（15s 超时，无需 sudo）</td>
+<td><code>source:"apt"</code>, <code>candidate</code>, <code>latest</code>(=candidate), <code>versions:[{version, repo?, isLatest?}]</code>（最多 30 条，合并同名版本的多个仓库来源）；无可用版本时 <code>versions:[]</code>, <code>note</code>；主机无 apt-cache 时 <code>error:"目标主机未安装 apt-cache，无法查询可用版本"</code></td>
+</tr>
+</tbody>
+</table>
+<p>通用字段：<code>toolId, hostId, source, versions, total, cached?, fetchedAt, error?, note?</code>。</p>
+<h3 id="getpost-apiinstallcheck"><code>GET|POST /api/install/check</code><a class="headerlink" href="#getpost-apiinstallcheck" title="Permanent link">&para;</a></h3>
+<ul>
+<li>POST <code>{ hostId, toolIds? }</code>；GET <code>?hostId=&amp;toolIds=a,b</code>。</li>
+<li><code>toolIds</code> 省略检测全部 13 个工具；POST 传数组时过滤非法 ID，过滤后为空 → 400「toolIds 不包含任何有效工具 ID」，&gt;50 → 400「单次最多检测 50 个工具」；GET 传 <code>toolIds</code> 时过滤非法 ID，全部无效则回退为检测全部（与旧 route.ts 一致）。</li>
+<li>缺少 <code>hostId</code> → 400「缺少 hostId 参数」；主机不存在 → 404「主机不存在，请刷新主机列表后重试」；SSH/检测失败 → 502（中文错误）。</li>
+<li>响应：</li>
+</ul>
+<pre><code class="language-json">{
+  &quot;hostId&quot;: &quot;...&quot;, &quot;hostName&quot;: &quot;...&quot;,
+  &quot;checks&quot;: [{ &quot;id&quot;: &quot;nodejs&quot;, &quot;installed&quot;: true, &quot;version&quot;: &quot;v24.24.0 · npm 11.21.3&quot;, &quot;path&quot;: &quot;/.../node&quot; }, { &quot;id&quot;: &quot;yarn&quot;, &quot;installed&quot;: false, &quot;detail&quot;: &quot;未检测到可执行文件&quot; }],
+  &quot;platform&quot;: { &quot;os&quot;: &quot;Linux&quot;, &quot;distro&quot;: &quot;ubuntu&quot;, &quot;pkgManager&quot;: &quot;apt&quot;, &quot;sudo&quot;: &quot;passwordless&quot;, &quot;user&quot;: &quot;ubuntu&quot;, &quot;home&quot;: &quot;/home/ubuntu&quot;, &quot;node&quot;: &quot;v24.24.0&quot;, &quot;npmPrefixWritable&quot;: &quot;...&quot;, &quot;nvm&quot;: true },
+  &quot;checkedAt&quot;: &quot;2026-12-21T00:00:00.000Z&quot;
+}
+</code></pre>
+<p><code>ToolCheck</code> 使用 <code>installed: boolean</code>（前端 <code>SoftwareCenter.tsx</code> 与 <code>install-stream.ts</code> 实际消费字段，无 <code>status</code> 字段）；<code>platform.node/npmPrefixWritable</code> 为空时省略，<code>nvm</code> 为布尔。单 SSH 连接、4 并发检测。</p>
+<h3 id="post-apiinstallrun"><code>POST /api/install/run</code><a class="headerlink" href="#post-apiinstallrun" title="Permanent link">&para;</a></h3>
+<ul>
+<li>请求 <code>{ hostId, toolId, version? }</code>；<code>hostId</code> 缺失 400、不存在 404；<code>toolId</code> 不在白名单 → 400「未知工具：不在允许安装的白名单中」。</li>
+<li><code>version</code> 可选：省略 / 空 / npm <code>latest</code> / nvm <code>lts/*</code> 时与旧行为完全一致。校验白名单 <code>^[A-Za-z0-9._+^~@/:-]{1,64}$</code>（另允许 nvm 的 <code>lts/*</code>），禁止空格、引号、分号、<code>$(</code>、反引号、<code>|&amp;&lt;&gt;</code>、逗号、换行等；非法 → 400「版本号格式不合法：仅允许字母、数字与 . _ + ^ ~ @ / : -（不能包含空格、引号、分号等字符）」（过长 → 400「版本号过长：最长 64 个字符」），在写 NDJSON 头之前返回。通过校验的值仍经 <code>Quote()</code> 单引号包裹后拼入固定命令模板。</li>
+<li>各方法行为（<code>versionSwitch</code> = 非默认的请求版本）：</li>
+<li><strong>npm</strong>：<code>npm install -g --no-audit --no-fund '&lt;pkg&gt;@&lt;version&gt;'</code>（无 sudo 回退 <code>~/.npm-global</code> 分支同样带版本号）；步骤标签「npm 全局安装 pkg@version」。</li>
+<li><strong>nvm</strong>：<code>nvm install '&lt;spec&gt;' &amp;&amp; nvm alias default '&lt;spec&gt;' &amp;&amp; nvm use '&lt;spec&gt;'</code>（spec 可为 <code>lts/jod</code> / <code>22</code> / <code>22.11.0</code> / <code>node</code> 等）；步骤标签「通过 nvm 安装 Node.js <spec>」。npm 工具的 <code>needsNode</code> 预装步骤仍为 <code>lts/*</code>。</li>
+<li><strong>apt</strong>：<code>apt-get install -y -qq --allow-downgrades … '&lt;pkg&gt;=&lt;version&gt;'</code>；步骤标签「apt-get 安装 pkg=version」。仅 apt 系支持指定版本；dnf/yum/apk/pacman 传具体版本 → 400/失败「当前系统使用 … 暂不支持指定版本安装；请留空版本使用默认安装。」apt 源无该版本时 apt-get 退出码非 0 → <code>done.ok=false</code>，中文错误「步骤「apt-get 安装 …」失败（退出码 100）：E: Version 'x' for 'jq' was not found…」，不进入 verify，不误报成功。</li>
+<li>已安装工具 + <code>version</code> 语义：</li>
+<li>默认请求（version 省略/<code>latest</code>(npm)/<code>lts/*</code>(nvm)）或 apt 未指定版本：保持原「跳过下载直接校验」行为。</li>
+<li>npm/nvm 指定具体版本且与当前已安装版本<strong>匹配</strong>（去前导 v；完全相等或边界前缀，如目标 <code>9.15</code> 匹配 <code>9.15.0</code>、目标 <code>24</code> 匹配 <code>v24.24.0</code>）：只做校验，日志「✔ 已安装目标版本 vX，无需重复安装」，不进入 install 阶段。</li>
+<li>指定具体版本且不匹配：真实执行安装命令切换版本，日志「切换版本：&lt;工具&gt; &lt;旧版本&gt; → &lt;目标版本&gt;」+ <code>status(install)</code>「切换版本：…」，完成后 verify 校验实际版本。</li>
+<li>apt 指定版本：总会执行 <code>apt-get install --allow-downgrades pkg=version</code>（apt 的版本命令通常只报上游版本，如 <code>jq-1.6</code>，不能据此跳过），日志「安装指定版本：jq <version>（当前 jq-1.6）」。</li>
+<li>响应 <code>Content-Type: application/x-ndjson; charset=utf-8</code>，<code>Cache-Control: no-store, no-transform</code>，<code>X-Accel-Buffering: no</code>；每写一行即 <code>Flush</code>。</li>
+<li>事件（均含毫秒 <code>ts</code>）：</li>
+<li><code>{ type: "meta", toolId, toolName, target: "user@host:port", versionRequested, version?, ts }</code>（<code>versionRequested</code> 为请求原值或 <code>"default"</code>；<code>version</code> 仅在指定了非默认版本时出现）</li>
+<li><code>{ type: "status", phase, message, ts }</code>，<code>phase</code> ∈ <code>connect|check|prep|install|verify|done|error|cancel</code></li>
+<li><code>{ type: "log", stream: "stdout"|"stderr"|"system", line, ts }</code>（指定非默认版本时较早输出 <code>目标版本：&lt;工具&gt; &lt;版本&gt;</code>）</li>
+<li><code>{ type: "done", ok, toolId, installed, version?, versionRequested, error?, cancelled?, durationMs, ts }</code>（最后一条事件；<code>done</code> 之前先发 <code>status(done|error|cancel)</code>，成功时再发一条 <code>log(system)</code>「✔ 安装成功：…」；<code>version</code> 为 verify 后的实际版本）</li>
+<li>流式执行期间每个输出行都通过 <code>log</code> 事件发送；阶段变化通过 <code>status</code> 事件发送（<code>connect</code> → <code>check</code> → 安装步骤 <code>install</code>/<code>prep</code> → <code>verify</code> → <code>done</code>/<code>error</code>/<code>cancel</code>）。</li>
+<li>已安装且版本可读：跳过安装步骤，依次 <code>status(check)</code>、日志「当前已安装：…」、<code>status(verify)</code> + 版本验证日志（<code>claude → /path（version）</code>）、日志「✔ 已是最新可用状态，无需重复安装」、nvm 提示（若有）、<code>status(done)</code>、<code>log ✔ 安装成功</code>、<code>done(ok=true, installed=true, version)</code>。</li>
+<li>客户端断开：<code>r.Context().Done()</code> → 当前远端步骤收到 <code>SIGTERM</code>，1.5s 后 <code>SIGKILL</code> 并关闭 session/channel，3.5s 强制结束；审计写入 <code>取消安装 &lt;工具名&gt;</code>（<code>meta.cancelled=true</code>）。</li>
+<li>步骤超时：<code>SIGTERM</code> → 1.5s <code>SIGKILL</code> → 2.5s 强制结束，失败信息「步骤「…」执行超时（N 秒），已终止远端进程。」。</li>
+<li>审计：<code>type="install"</code>，成功「安装 &lt;工具名&gt; 成功（版本 <version>）」、取消「取消安装 &lt;工具名&gt;」、失败「安装 &lt;工具名&gt; 失败：<error>」；<code>meta</code> 含 <code>toolId, ok, version?, durationMs, cancelled, versionRequested</code>（默认请求为 <code>"default"</code>）。</li>
+</ul>
+<h3 id="uicomponentspanelssoftware">前端版本选择 UI（<code>components/panels/software/</code>）<a class="headerlink" href="#uicomponentspanelssoftware" title="Permanent link">&para;</a></h3>
+<ul>
+<li>每张工具卡片新增版本选择触发按钮 <code>version-select-&lt;toolId&gt;</code>（显示当前选择：<code>最新版</code> / <code>LTS 最新</code> / <code>仓库最新</code> 或具体版本），点击打开 <code>version-dialog-&lt;toolId&gt;</code> 面板：</li>
+<li>顶部默认选项 <code>version-option-&lt;toolId&gt;-default</code>（使用最新版 / LTS 最新）、可搜索列表 <code>version-search-input-&lt;toolId&gt;</code>、刷新按钮 <code>version-refresh-&lt;toolId&gt;</code>（<code>refresh=1</code>）。</li>
+<li>Node.js：快速选项 chips <code>version-quick-&lt;toolId&gt;-&lt;spec&gt;</code>（<code>lts/*</code>、<code>lts/&lt;codename&gt;</code>、主版本、<code>node</code>）+ 具体版本列表。</li>
+<li>版本列表项 <code>version-option-&lt;toolId&gt;-&lt;version&gt;</code>：版本号 + latest / dist-tag / LTS 代号 / apt 仓库标签 + <code>当前已安装</code>（<code>version-current-&lt;toolId&gt;</code>）标记；点击即选中高亮（不立即关闭）。</li>
+<li>自定义版本输入 <code>version-custom-input-&lt;toolId&gt;</code>（与列表选择二选一；前端同规则校验，非法时红框 + <code>version-custom-error-&lt;toolId&gt;</code> 错误提示并禁用确定按钮）。</li>
+<li>底部 <code>version-cancel-&lt;toolId&gt;</code> / <code>version-confirm-&lt;toolId&gt;</code>（文案随选择变化，如「确定 · 选择 v9.15.0」）。</li>
+<li>加载中骨架 <code>version-loading-&lt;toolId&gt;</code>；查询失败 <code>version-error-&lt;toolId&gt;</code>；软错误/提示 <code>version-note-&lt;toolId&gt;</code>；空列表 <code>version-empty-&lt;toolId&gt;</code>。</li>
+<li>卡片行为：选中版本后显示徽标 <code>version-badge-&lt;toolId&gt;</code>（<code>已选: v9.15.0</code>，带清除按钮 <code>version-clear-&lt;toolId&gt;</code> 一键恢复默认）；按钮 <code>tool-install-&lt;toolId&gt;</code> 文案随状态变化：未安装 + 具体版本 → <code>安装 vX.Y.Z</code>（别名 → <code>安装指定版本</code>）；已安装且所选版本不同 → <code>切换版本</code>；已安装且版本匹配/默认 → 保持 <code>校验安装</code>；未安装 + 默认 → 保持 <code>一键安装</code>。</li>
+<li>日志面板标题显示工具名与目标版本（如 <code>pnpm · v9.15.0 · 安装日志</code>）；完成后自动重新检测，卡片显示新版本；若具体版本与 verify 实际版本不符，toast 描述与日志/状态栏出现 <code>install-version-mismatch</code> 提示。</li>
+<li>每主机+工具上次选择持久化在 <code>localStorage["nebula:install-versions:v1"]</code>（仅前端便利，不同步服务器）。</li>
+<li>保持既有 testid（<code>software-root</code>、<code>software-host-select</code>、<code>software-check-all</code>、<code>tool-card-&lt;id&gt;</code>、<code>tool-status-&lt;id&gt;</code>、<code>tool-install-&lt;id&gt;</code>、<code>install-log-panel</code>、<code>install-status-bar</code> 等）不变。</li>
+</ul>
+<h2 id="3">3. 安全说明<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>所有安装/检测/验证命令仅由静态白名单工具定义、平台检测枚举与<strong>经白名单校验的 version</strong> 拼装；<code>toolId</code> 只查 <code>toolMap</code>；<code>hostId</code> 只查 SQLite；shell 参数一律单引号转义（<code>Quote</code>）。<code>version</code> 长度 ≤ 64 且仅允许 <code>[A-Za-z0-9._+^~@/:-]</code>（<code>lts/*</code> 特例），在 API 入口与 <code>BuildInstallPlan</code> 双重校验，被拒绝的输入不会进入任何命令。</li>
+<li>固定远端脚本来自旧 TS：<code>SHELL_PREFIX</code>、<code>PLATFORM_SCRIPT</code>、<code>buildCheckCommand</code>、<code>aptInstallCommand</code>、<code>NVM_SNIPPET</code>、<code>npmInstallCommand</code>、<code>buildVerifyCommand</code>，行为保持一致。</li>
+</ul>
+<h2 id="4">4. 验证结果<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<pre><code class="language-sh">go build ./... &amp;&amp; go vet ./internal/installer ./internal/api
+go build -o /tmp/nebula-i ./cmd/nebula
+DATA_DIR=/tmp/nebula-i-data PORT=3197 /tmp/nebula-i &amp;
+BASE_URL=http://127.0.0.1:3197 node scripts/verify-install.mjs
+</code></pre>
+<p>真实执行结果（2026-12-21，ubuntu@127.0.0.1）：<strong>12 PASS / 0 FAIL / 0 SKIP</strong></p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET tools：13 个工具顺序/字段/categories 计数</td>
+<td>PASS（与 <code>lib/panels/installer-catalog.ts</code> 的 <code>toPublicTool</code> 输出逐字段一致；完整 catalog 字段 JSON 对比通过）</td>
+</tr>
+<tr>
+<td>创建测试主机（id_ed25519 私钥）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>POST check 全量：node v24.24.0 · npm 11.21.3、git 2.34.1、jq-1.6、claude 2.1.352 (Claude Code)、codex；platform Linux/ubuntu/apt/passwordless</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GET check 子集 <code>?toolIds=jq,git</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>POST check 子集 + 不存在主机 404 + 非法 toolIds 400 + 缺 hostId 400</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>run 非法/未知工具 400（白名单）+ 不存在主机 404 + 空 toolId 400</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>run claude-code（已安装 → 校验安装流）：meta/status(connect,check,verify,done)/log 9 行/done ok=true installed=true version 非空；无 install 阶段；status(done) 早于 done</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>run nodejs（已安装 → 校验流 + npm extraBin + nvm 提示）v24.24.0 · npm 11.21.3</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>run htop（check 中 missing，apt 真实安装 ~17s）：status(install,verify,done)、apt 流式日志 42 行、版本 htop 3.0.5、安装后 check 一致、本地 <code>htop --version</code> 一致</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>取消测试（路径 A：存在 missing 工具时选其中慢工具发起 run，进入 install 后 500ms AbortController.abort + reader.cancel）：审计出现「取消安装 &lt;工具&gt;」<code>meta.cancelled=true</code>，无遗留 apt/dpkg/npm/nvm 进程</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>取消测试（路径 B：本机 13/13 工具全部已安装时）</td>
+<td>无 missing 工具可进入 install/prep 阶段：显式输出 <code>SKIP 取消安装：install 阶段 SIGTERM→SIGKILL 断言</code>，改为对 nodejs 校验流在 connect 阶段立即 abort，仍 PASS 验证取消审计与无遗留进程；汇总 <code>12 PASS / 0 FAIL / 1 SKIP</code></td>
+</tr>
+<tr>
+<td>另外手工对 htop 真实 apt 安装中途 abort：审计「取消安装 htop」，无残留 apt/dpkg 进程，htop 未安装</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>审计 meta 校验（<code>toolId=claude-code, ok=true, version, durationMs</code>）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>清理测试主机</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<p>测试后已清理 <code>/tmp/nebula-i</code>、<code>/tmp/nebula-i-data</code>、临时主机与日志。</p>
+<h3 id="worker-v-2026-12-21">Worker V 版本选择验证（2026-12-21）<a class="headerlink" href="#worker-v-2026-12-21" title="Permanent link">&para;</a></h3>
+<pre><code class="language-sh">go build ./... &amp;&amp; go vet ./... &amp;&amp; go test ./internal/... &amp;&amp; npx tsc --noEmit &amp;&amp; npm run build:web
+node scripts/verify-install-versions.mjs      # 自动构建并启动临时服务（端口 3188）
+node scripts/verify-install-versions-ui.mjs   # 自动构建并启动临时服务（端口 3189）+ Chromium
+node scripts/verify-install.mjs               # 既有回归（需外部 BASE_URL，如 3197）
+</code></pre>
+<ul>
+<li><code>go test ./internal/installer</code>：新增 <code>version_test.go</code> 全部 PASS（npm <code>pnpm@9.15.0</code>、scoped <code>@anthropic-ai/claude-code@next</code>、<code>latest</code>/空 → 旧命令；nvm <code>lts/jod</code>/<code>22</code>/<code>22.11.0</code>/<code>node</code> → <code>nvm install/alias default/use '&lt;spec&gt;'</code>、<code>lts/*</code> → 旧片；apt <code>jq=version</code> + <code>--allow-downgrades</code>、非 apt 发行版拒绝；非法 version 拒绝；VersionMatches；apt madison/policy 解析；nvm 远端合成数据 + 不可达回退静态；q 过滤）。</li>
+<li><code>scripts/verify-install-versions.mjs</code>：<strong>22 PASS / 0 FAIL / 0 SKIP</strong>（真实 127.0.0.1 SSH 主机 ubuntu + id_ed25519）：</li>
+<li>tools 13 项新字段完整；versions：pnpm <code>latest=12.30.1</code> / 44 版本（latest+各主版本最新补丁+dist-tags）、claude-code 32 版本、缓存命中 <code>cached=true</code>（42ms）、<code>refresh=1</code> 取消缓存、<code>q=9.15</code> 过滤；nodejs <code>latest=26.15.1</code>、<code>ltsNames</code> lithium/krypton/jod/iron/hydrogen/gallium、<code>quickOptions</code> 10 项、35 个具体版本；jq <code>candidate=1.6-2.1ubuntu3.4</code> 2 版本；htop <code>candidate=3.0.5-7build2</code> 1 版本；参数错误 400/404 中文。</li>
+<li>注入校验：10 种非法 version（<code>1.0; rm -rf /</code>、空格、引号、<code>$(id)</code>、反引号、<code>|</code>、<code>&amp;</code>、换行、65 字符等）全部 400 中文错误。</li>
+<li>兼容：省略 version（<code>versionRequested=default</code>）与 <code>version=latest</code> 对已安装 pnpm 走校验流，无 install 阶段。</li>
+<li>真实切换：<code>pnpm@9.15.0</code> → 日志含 <code>npm 全局安装 pnpm@9.15.0</code>、<code>pnpm → …（9.15.0）</code>，done ok=true version=9.15.0；再次 <code>pnpm@9.15.0</code> 走校验流「已安装目标版本 v9.15.0，无需重复安装」；恢复 <code>pnpm@12.30.1</code> 后本机 <code>pnpm -v</code> 一致。</li>
+<li>nvm：<code>nodejs@24.24.0</code>（匹配）→ 校验流；<code>nodejs@22</code> 真实 <code>nvm install 22 &amp;&amp; nvm alias default 22 &amp;&amp; nvm use 22</code> → verify <code>node → …（v22.24.0）</code> / <code>npm → …</code>，随后恢复 nvm default=24 与当前 node v24.24.0。</li>
+<li>apt：<code>jq@1.6-2.1ubuntu3.4</code> 真实 <code>apt-get install --allow-downgrades jq=1.6-2.1ubuntu3.4</code> 成功（verify <code>jq-1.6</code>，退出码 0）；<code>jq@9.9.9-not-exist</code> → done ok=false、installed=false、中文错误「步骤「apt-get 安装 jq=9.9.9-not-exist」失败（退出码 100）：E: Version '9.9.9-not-exist' for 'jq' was not found…」，无 verify/done 阶段。</li>
+<li>审计：<code>meta.versionRequested</code> 记录 <code>9.15.0</code> / <code>1.6-2.1ubuntu3.4</code> / <code>9.9.9-not-exist</code> / <code>default</code>。</li>
+<li><code>scripts/verify-install-versions-ui.mjs</code>：<strong>11 PASS / 0 FAIL</strong>，8 张截图（<code>docs/screenshots/install-versions/</code>，每条用 Read 人工核对无溢出/重叠/截断/乱码），console error 0 / pageerror 0 / 失败请求 0：</li>
+<li><code>01-software-cards-with-version-selector.png</code> — 13 张卡片，全部带版本选择器，检测后显示已安装版本</li>
+<li><code>02-version-dialog-npm.png</code> — pnpm 面板：latest、当前已安装标记、44 个版本、搜索 <code>9.15</code> 过滤为 1 条</li>
+<li><code>03-version-dialog-node.png</code> — Node.js 面板：10 个快速选项 chips（lts/*、lts/lithium、lts/krypton、lts/jod、lts/iron、26/24/22/20、node）+ 35 个版本 + LTS 代号标签</li>
+<li><code>04-version-dialog-apt.png</code> — jq 面板：Candidate 1.6-2.1ubuntu3.4 + 2 个 apt 版本与仓库来源</li>
+<li><code>05-version-selected-custom.png</code> — 自定义 <code>9.15.0</code>（非法输入被拦截并禁用确定）→ 卡片出现 <code>已选: v9.15.0</code> 徽标、按钮变「切换版本」</li>
+<li><code>06-install-version-running.png</code> — 实时日志面板标题 <code>pnpm · v9.15.0 · 安装日志</code>、目标版本日志与安装中状态</li>
+<li><code>07-install-version-done.png</code> — 安装成功 toast、日志 <code>npm install -g … 'pnpm@9.15.0'</code> 与 <code>pnpm → …（9.15.0）</code>、卡片版本更新为 9.15.0、按钮回到「校验安装」</li>
+<li><code>08-mobile-version-dialog.png</code> — 390×844 版本面板 348×646 居中、无横向溢出、列表可纵向滚动</li>
+<li>UI 流程结束后已通过真实 API 把本机 pnpm 恢复为 12.30.1（<code>pnpm -v</code> 校验）。</li>
+<li>既有回归 <code>node scripts/verify-install.mjs</code>：<strong>12 PASS / 0 FAIL / 1 SKIP</strong>（未改动脚本；SKIP 为 13 工具全部已安装时 install 阶段取消的既有路径 B；新增的 <code>done.versionRequested</code> / 审计 <code>meta.versionRequested</code> 字段不影响原断言）。</li>
+<li><code>npx tsc --noEmit</code>：本次改动文件 0 错误（工作区中 <code>components/common/ContextMenu.tsx</code> 存在其他 worker 的未提交文件，其 3 个既有类型错误不在本任务范围）；<code>npm run build:web</code> 成功。</li>
+</ul>
+<p>已知限制：
+- apt 源的可用版本取决于目标主机已配置的 apt 仓库与 <code>apt-get update</code> 状态（Ubuntu jammy 上 jq 仅 2 个版本、htop 1 个）；指定旧版本需源中仍有该版本，否则 apt-get 失败并原样返回中文错误。
+- 控制台服务器无法访问 <code>nodejs.org</code> 时，Node.js 版本列表回退为静态推荐（<code>lts/*</code>、<code>lts/krypton</code>、<code>lts/jod</code>、<code>lts/iron</code>、<code>lts/hydrogen</code>、22/20/18、<code>node</code>），仍可安装；npm 版本查询依赖目标主机上的 <code>npm</code> 与 npm registry 可达。
+- apt 版本号与工具版本命令输出可能不同（如 <code>jq</code> 的 <code>jq --version</code> 为 <code>jq-1.6</code> 而 apt 包版本为 <code>1.6-2.1ubuntu3.4</code>），因此 apt 指定版本总是真实执行 apt-get，且在卡片/面板中按包版本展示。
+- 前端记住的"已选版本"仅保存在浏览器 localStorage，不跨设备同步；安装完成后不会自动清除已选版本（匹配当前版本时按钮显示「校验安装」，可一键点 × 清除）。</p>
+<h2 id="5">5. 备注<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>stub_install.go</code> 已删除；<code>server.go</code> 中路由注册保持原样。</li>
+<li><code>internal/installer</code> 保持独立包以便其他 handler（如批量执行）复用 <code>ExecStreaming</code>；若只需仓库内复用也可迁回 <code>internal/api</code>。</li>
+<li>取消时前端断开连接，服务端仍写审计（<code>emitAudit</code> 对等）；<code>done(cancelled=true)</code> 事件在常规网络栈下可能因连接已断而无法到达客户端，前端 <code>install-stream.ts</code> 在 Abort 时本地返回 <code>{ok:false, cancelled:true}</code>，与旧 Node 实现一致。</li>
+<li><code>scripts/verify-install.mjs</code> 取消用例（Worker H 反馈修复）：优先选取 check 中确实 missing 的工具在 <code>install</code>/<code>prep</code> 阶段 abort（覆盖 SIGTERM→SIGKILL）；若 13 个工具全部已安装，则记录一条 <code>SKIP</code>（原因：无 missing 工具无法进入 install 阶段），并对 <code>nodejs</code> 的校验流在 <code>connect</code> 阶段立即 abort，断言服务端取消审计（<code>cancelled=true</code>）与无遗留进程。遗留进程检测按 <code>/proc/&lt;pid&gt;/comm</code> 过滤掉调用脚本自身的 <code>bash -c</code>/shell-snapshot 包装进程，避免误报。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1356 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-cron/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>计划任务（cron-manager）— 远程主机 systemd timer 可视化管理 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cron-manager-systemd-timer" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              计划任务（cron-manager）— 远程主机 systemd timer 可视化管理
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        调度表达式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit 模板
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后端 API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="后端 API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#taskinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TaskInfo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        校验与错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cronmanagerpanel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前端面板 CronManagerPanel
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="前端面板 CronManagerPanel">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        data-testid 清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go 单测
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptsverify-cronmgrmjs-3205" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scripts/verify-cronmgr.mjs（端口 3205）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptsverify-cronmgr-uimjs-3415playwright" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scripts/verify-cronmgr-ui.mjs（端口 3415，Playwright）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cron-manager-systemd-timer">计划任务（cron-manager）— 远程主机 systemd timer 可视化管理<a class="headerlink" href="#cron-manager-systemd-timer" title="Permanent link">&para;</a></h1>
+<p>内置 native 插件 <code>cron-manager</code>（面板 <code>{ID:"cron-manager", Title:"计划任务", Icon:"CalendarClock", Type:"native", Entry:"CronManagerPanel", Order: 66}</code>），
+在目标主机上以 <strong>systemd timer + oneshot service</strong> 管理定时任务，同时<strong>只读展示</strong>系统现有 crontab（root <code>crontab -l</code>、<code>/var/spool/cron/crontabs/*</code> 与 <code>/etc/cron.d/*</code>）。</p>
+<ul>
+<li>每个任务 = <code>nebula-cron-&lt;name&gt;.service</code> + <code>nebula-cron-&lt;name&gt;.timer</code>，写入 <code>/etc/systemd/system/</code>。</li>
+<li>优点：不修改系统 crontab、不干扰系统原有任务；日志进入 journald；可 <code>systemctl list-timers</code>；支持立即执行（<code>run-now</code>）。</li>
+<li>所有远程操作通过 SSH 执行，需要免密 sudo（<code>sudo -n</code>），无权限时返回中文提示。</li>
+<li>本地元数据：<code>&lt;DataDir&gt;/cron-manager.json</code>（0600，原子写）。保存 <code>displayName / description / 原始 cron / onCalendar / 归一化表达式 / command / user / timeoutSec / createdAt / 最近一次 run-now 记录</code>。调度完全由 systemd <code>OnCalendar</code> 驱动，不依赖元数据。</li>
+</ul>
+<h2 id="_1">调度表达式<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>支持 5 段 Cron：<code>分 时 日 月 周</code>，支持 <code>*</code>、数字、列表 <code>,</code>、范围 <code>-</code>、步长 <code>/</code>、月份/星期英文缩写（JAN–DEC / SUN–SAT）；星期 <code>0</code> 与 <code>7</code> 均为周日。</li>
+<li><code>cronToOnCalendar(expr) (string, error)</code> 将 Cron 转换为 systemd <code>OnCalendar</code>：</li>
+<li><code>* * * * *</code> → <code>*-*-* *:*:00</code></li>
+<li><code>*/5 * * * *</code> → <code>*-*-* *:00/5:00</code></li>
+<li><code>30 3 * * *</code> → <code>*-*-* 03:30:00</code></li>
+<li><code>30 4 * * 1</code> → <code>Mon *-*-* 04:30:00</code></li>
+<li><code>30 4 * * 1-5</code> → <code>Mon..Fri *-*-* 04:30:00</code></li>
+<li><code>0 3 * * 1,3,5</code> → <code>Mon,Wed,Fri *-*-* 03:00:00</code></li>
+<li><code>0 2 1 * *</code> → <code>*-*-01 02:00:00</code></li>
+<li><code>0 9-17/2 * * *</code> → <code>*-*-* 09..17/2:00:00</code></li>
+<li>同时限制「日」与「星期」时（cron 为“或”语义，systemd 为“与”语义）返回错误，提示：<code>复杂表达式请直接填写 systemd OnCalendar（例如 "*-*-* 03:30:00" 或 "Mon..Fri 09:00"）</code>。</li>
+<li>也支持直接填写 systemd <code>OnCalendar</code>（如 <code>Mon..Fri 09:00</code>、<code>*-*-* 03:30:00</code>、<code>daily</code>、<code>hourly</code>、<code>weekly</code>、<code>monthly</code>）。</li>
+<li>校验：本地结构检查（非空、长度 ≤ 200、无换行/NUL/%、不以 <code>-</code> 开头）+ <strong>目标主机</strong> <code>systemd-analyze calendar --iterations=1 -- &lt;expr&gt;</code> 校验，失败返回 400 中文 + <code>details</code>（systemd-analyze 原始输出）；成功时解析 <code>Normalized form</code> 与 <code>Next elapse</code>。</li>
+<li>人类可读描述：<code>每天 03:30</code>、<code>每 5 分钟</code>、<code>每小时整点</code>、<code>每周一 04:00</code>、<code>每周一至周五 04:30</code>、<code>每月 1 日 02:00</code> 等（前后端一致）。</li>
+</ul>
+<h2 id="unit">Unit 模板<a class="headerlink" href="#unit" title="Permanent link">&para;</a></h2>
+<p><code>/etc/systemd/system/nebula-cron-&lt;name&gt;.service</code>：</p>
+<pre><code class="language-ini">[Unit]
+Description=Nebula Cron: &lt;displayName or name&gt;
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=&lt;user&gt;
+ExecStart=/bin/sh -c '&lt;escaped command&gt;'
+TimeoutStartSec=&lt;timeoutSec&gt;s
+StandardOutput=journal
+StandardError=journal
+</code></pre>
+<p><code>/etc/systemd/system/nebula-cron-&lt;name&gt;.timer</code>：</p>
+<pre><code class="language-ini">[Unit]
+Description=Nebula Cron Timer: &lt;name&gt;
+
+[Timer]
+OnCalendar=&lt;onCalendar&gt;
+Persistent=true
+AccuracySec=1s
+Unit=nebula-cron-&lt;name&gt;.service
+
+[Install]
+WantedBy=timers.target
+</code></pre>
+<p>命令转义（<code>SystemdExecArg</code>）：先把命令按 POSIX 单引号包裹（<code>'</code> → <code>'\''</code>），再将参数内所有 <code>\</code> 与 <code>%</code> 分别翻倍为 <code>\\</code>、<code>%%</code>，以抵消 systemd 对引号内反斜杠与 <code>%</code> specifier 的二次解析；<code>$</code>、双引号、<code>&amp;&amp; ; |</code> 等 shell 语法在单引号内保持原样交给 <code>/bin/sh -c</code>。<code>Description</code> 中的 <code>%</code> 也转义为 <code>%%</code>。已通过真实 systemd oneshot 往返执行验证（单引号、反斜杠、百分号、<code>$(...)</code>、中文、管道/分号均与本地 <code>sh -c</code> 输出一致）。命令拒绝空值、<code>\0</code>、<code>\r</code>/<code>\n</code>（仅允许单行）与超过 4000 字节。</p>
+<h2 id="api">后端 API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<p>前缀：<code>/api/plugins/cron-manager/api</code></p>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /tasks?hostId=</code></td>
+<td>返回 <code>{ hostId, tasks: TaskInfo[], systemCron: { rootCrontab: string[], userCrontabs: [{user, lines}], etcCronD: [{file, lines:[{schedule,user,command,raw}]}] }, cronService: { active, enabled, activeState, enabledState }, systemdTimers }</code>。单次 SSH 往返批量采集：<code>systemctl show --timestamp=us -- 'nebula-cron-*.timer' 'nebula-cron-*.service'</code>、<code>systemctl list-timers --all --no-legend --output=json 'nebula-cron-*'</code>、unit 文件内容（base64）与系统 crontab。</td>
+</tr>
+<tr>
+<td><code>GET /tasks/detail?hostId=&amp;name=</code></td>
+<td>返回 <code>{ task, timerContent, serviceContent, recentLogs: string[], lastRuns: [{ts,result,exitCode?,message?}] }</code>；<code>recentLogs</code> 为 <code>journalctl -u nebula-cron-&lt;name&gt;.service -n 60 --no-pager -o short-iso</code>，<code>lastRuns</code> 从 journal 解析（<code>Starting</code> / <code>Main process exited, code=exited, status=N</code> / <code>Failed with result '...'</code> / <code>Failed to start</code> / <code>Finished</code> / <code>Deactivated successfully</code>），最多 10 条、按时间倒序。</td>
+</tr>
+<tr>
+<td><code>POST /tasks/create</code></td>
+<td><code>{hostId, name, displayName?, description?, cronExpr?, onCalendar?, command, user?="root", timeoutSec?=300, enabled?=true, start?=true}</code>。校验 name/command/user/timeout/schedule；在目标主机 <code>id -u &lt;user&gt;</code> 校验用户；<code>systemd-analyze calendar</code> 校验；unit 已存在 409；写文件（base64 → 临时文件 → <code>sudo install -m 644</code>）→ <code>daemon-reload</code> → <code>systemctl enable --now</code>（<code>start=false</code> 时仅 enable）→ 检查 <code>is-active</code> 与 <code>LoadState=loaded</code> → 失败自动回滚（disable --now、删文件、daemon-reload、reset-failed）返回 400；成功保存本地元数据，返回 <code>{ok:true, task, nextRun?}</code>。</td>
+</tr>
+<tr>
+<td><code>POST /tasks/update</code></td>
+<td><code>{hostId, name, displayName?, description?, cronExpr?, onCalendar?, command?, user?, timeoutSec?, enabled?}</code>。未提供字段沿用旧值；<code>cronExpr</code> 非空优先（<code>cronExpr:""</code> + <code>onCalendar</code> 切换到高级模式）。备份旧 unit 为 <code>*.bak-&lt;ts&gt;</code> → 写新文件 → <code>daemon-reload</code> → 启用并 <code>systemctl restart timer</code>；<code>enabled=false</code> 时 <code>systemctl disable --now timer</code>；校验失败恢复备份并恢复原运行状态，返回 400。</td>
+</tr>
+<tr>
+<td><code>POST /tasks/action</code></td>
+<td><code>{hostId, name, action}</code>，<code>action</code> ∈ <code>enable</code>（<code>enable --now</code>）| <code>disable</code>（<code>disable --now</code>）| <code>start</code> | <code>stop</code> | <code>restart</code>（均作用于 timer）。<code>run-now</code> = 记录 journal cursor → <code>timeout &lt;timeoutSec+2&gt; systemctl start --wait nebula-cron-&lt;name&gt;.service</code> → 读取 <code>--after-cursor</code> 日志与 <code>Result / ExecMainStatus</code>；始终返回 200 <code>{ok:true, run:{success, exitCode, result, output, durationMs, ts}, result:&lt;同上&gt;}</code>，失败时 <code>success:false</code> 并在 UI 中展示输出；<code>run-now</code> 结果写入本地元数据 <code>lastRunNow</code> 并审计。</td>
+</tr>
+<tr>
+<td><code>DELETE /tasks?hostId=&amp;name=</code>（亦支持 <code>POST /tasks/delete</code> <code>{hostId,name}</code>）</td>
+<td><code>systemctl disable --now timer</code>、<code>stop service</code> → 删除 timer/service 及其 <code>.bak-*</code> → <code>daemon-reload</code> → <code>reset-failed</code> → 删除本地元数据。不存在 404。</td>
+</tr>
+<tr>
+<td><code>GET /tasks/logs?hostId=&amp;name=&amp;lines=200</code></td>
+<td><code>{ hostId, name, lines: string[], runs: [{ts,result,exitCode?,message?}] }</code>（lines 上限 2000）。</td>
+</tr>
+<tr>
+<td><code>GET /system-cron?hostId=</code></td>
+<td>只读系统任务：<code>{ crontabs: [{user, lines:[{schedule,command,raw}]}], etcCronD: [{file, lines:[{schedule,user,command,raw}]}], errors? }</code>；<code>crontabs</code> 含 root（<code>crontab -l -u root</code>）与其他用户（<code>/var/spool/cron/crontabs/*</code>）。不提供写接口。</td>
+</tr>
+<tr>
+<td><code>GET /</code></td>
+<td>插件信息与端点列表。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="taskinfo">TaskInfo<a class="headerlink" href="#taskinfo" title="Permanent link">&para;</a></h3>
+<p><code>{ name, unit: "nebula-cron-&lt;name&gt;.timer", displayName, description?, schedule: { cron?, onCalendar, normalized?, human? }, command, user, enabled, activeState, status: "active"|"inactive"|"failed", nextRun?, lastRun?: { ts, exitCode?, result? }, serviceState, timeoutSec?, createdAt?, updatedAt? }</code></p>
+<ul>
+<li><code>status</code> 取自 timer 的 <code>ActiveState</code>（active → <code>active</code>，failed → <code>failed</code>，其余 <code>inactive</code>）。</li>
+<li><code>nextRun</code> 优先取 <code>systemctl list-timers --output=json</code> 的 <code>next</code>（微秒），否则取 <code>NextElapseUSecRealtime</code>；输出 RFC3339 UTC。</li>
+<li><code>lastRun</code> 取 service <code>ExecMainStartTimestamp</code> / timer <code>LastTriggerUSec</code>，<code>exitCode</code> 取 <code>ExecMainStatus</code>，<code>result</code> 取 <code>Result</code>；与本地 <code>lastRunNow</code> 合并（时间不早于 systemd 记录时使用本地记录）。<code>serviceState</code> 暴露 service 的 <code>ActiveState</code>（如失败后为 <code>failed</code>）。</li>
+<li>元数据缺失时（如手工创建的 unit）从 unit 文件解析 <code>OnCalendar / User / ExecStart / TimeoutStartSec / Description</code> 回退。</li>
+</ul>
+<h3 id="_2">校验与错误<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>任务名 <code>^[a-z0-9][a-z0-9-]{1,40}$</code>；用户名 <code>^[a-z_][a-z0-9_-]{0,31}$</code> 且在目标主机存在（<code>id -u</code>）；命令非空、不含 NUL/换行；<code>timeoutSec</code> 1–86400；<code>displayName</code> ≤ 100 字符单行；<code>description</code> ≤ 500 字符。</li>
+<li>400 中文消息 + 可选 <code>details</code>（systemd-analyze / systemctl 输出）；409 重复名称；404 主机或任务不存在；502 SSH 失败；免密 sudo 不可用时 400 中文提示。</li>
+<li>审计：<code>deps.Audit("plugin", "计划任务: 创建/更新/立即执行/启用/禁用/启动/停止/重启/删除 ...", hostId, hostName, meta)</code>（<code>meta.plugin="cron-manager"</code>），失败也记录。</li>
+</ul>
+<h2 id="cronmanagerpanel">前端面板 <code>CronManagerPanel</code><a class="headerlink" href="#cronmanagerpanel" title="Permanent link">&para;</a></h2>
+<p>位置：<code>components/panels/cronmgr/</code>（<code>CronManagerPanel.tsx</code>、<code>CronTaskDialog.tsx</code>、<code>CronResultDialogs.tsx</code>、<code>schedule.ts</code>、<code>types.ts</code>）；在 <code>components/plugins/nativePanels.tsx</code> 追加 <code>CronManagerPanel</code> 一项。</p>
+<ul>
+<li>顶栏：<code>CalendarClock</code> 图标 + 说明文案 + 主机搜索组合框 + 刷新 + 新建任务。</li>
+<li>概览条：任务数、已启用数、运行中 timer 数、异常数（失败时显示）、cron 服务状态徽章（<code>active · enabled</code> 等）、系统 timers 数。</li>
+<li>Tabs：任务列表 / 系统现有任务（只读）。</li>
+<li>任务卡片：显示名 + slug + 状态徽章（运行中绿 / 未运行灰 / 失败红）+ 上次服务失败徽标 + 描述；调度人类可读徽章 + 原始 cron/OnCalendar 徽章 + 转换后 OnCalendar；命令等宽截断（tooltip 完整命令）；运行用户；下次运行相对时间（tooltip 绝对时间）；上次运行结果（成功/失败/超时 + exit code + 相对时间）；启用开关；立即执行（loading + 结果对话框）；编辑；日志；删除（确认框）。</li>
+<li>新建/编辑对话框（<code>cron-dialog</code>）：名称 slug（编辑只读）、显示名称、描述；调度器模式切换（Cron 表达式 / 高级 · OnCalendar）；预设 chips（每分钟 / 每 5 分钟 / 每 15 分钟 / 每小时 / 每天 03:30 / 每周一 04:00 / 每月 1 日 02:00 / 自定义）；5 段 cron 输入 + 实时中文预览与 OnCalendar 预览 + 校验提示；高级模式 OnCalendar 输入 + 预览；命令等宽 textarea；运行用户（root/ubuntu 快捷 + 自定义）；超时秒；创建后立即启用开关；错误区展示中文错误 + systemd-analyze 输出；保存/取消。</li>
+<li>立即执行结果对话框（<code>cron-run-dialog</code>）：运行中 loading、成功/失败、退出码、耗时、systemd Result、本次 journald 输出等宽查看器。</li>
+<li>日志对话框（<code>cron-logs-dialog</code>）：最近运行记录列表（时间/结果徽章/退出码）+ journalctl 输出等宽查看器 + 刷新。</li>
+<li>系统现有任务（只读）：说明条 + <code>/etc/cron.d</code> 按文件分组（调度/用户/命令）+ <code>root crontab</code> 原始行 + 其他用户 crontab；空状态提示；无任何写操作按钮。</li>
+<li>视觉：深色玻璃拟态 + amber（主强调）/ cyan（次强调）；加载/错误/空状态；窄屏 390×844 无横向溢出。</li>
+</ul>
+<h3 id="data-testid">data-testid 清单<a class="headerlink" href="#data-testid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>testid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>根/顶栏</td>
+<td><code>cron-root</code>、<code>cron-host-select</code>（外层 <code>cron-host-select-wrap</code>、选项 <code>cron-host-option-&lt;id&gt;</code>）、<code>btn-cron-refresh</code>、<code>btn-cron-create</code></td>
+</tr>
+<tr>
+<td>概览</td>
+<td><code>cron-overview</code>、<code>cron-stat-total</code>、<code>cron-stat-enabled</code>、<code>cron-stat-active</code>、<code>cron-stat-failed</code>、<code>cron-service-badge</code></td>
+</tr>
+<tr>
+<td>Tabs</td>
+<td><code>cron-tab-tasks</code>、<code>cron-tab-system</code></td>
+</tr>
+<tr>
+<td>状态</td>
+<td><code>cron-loading</code>、<code>cron-error</code>、<code>btn-cron-retry</code>、<code>cron-no-host</code>、<code>cron-empty</code>、<code>btn-cron-empty-create</code>、<code>cron-tasks-panel</code>、<code>cron-task-list</code></td>
+</tr>
+<tr>
+<td>任务卡片</td>
+<td><code>cron-task-card-&lt;name&gt;</code>、<code>cron-task-title-&lt;name&gt;</code>、<code>badge-cron-status-&lt;name&gt;</code>、<code>cron-task-schedule-&lt;name&gt;</code>、<code>cron-task-expr-&lt;name&gt;</code>、<code>cron-task-command-&lt;name&gt;</code>、<code>cron-task-user-&lt;name&gt;</code>、<code>cron-task-next-&lt;name&gt;</code>、<code>last-run-&lt;name&gt;</code>、<code>switch-cron-enabled-&lt;name&gt;</code>、<code>btn-cron-run-&lt;name&gt;</code>、<code>btn-cron-edit-&lt;name&gt;</code>、<code>btn-cron-logs-&lt;name&gt;</code>、<code>btn-cron-delete-&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>新建/编辑对话框</td>
+<td><code>cron-dialog</code>、<code>input-cron-name</code>、<code>input-cron-display-name</code>、<code>input-cron-description</code>、<code>cron-mode-cron</code>、<code>cron-mode-oncalendar</code>、<code>cron-presets</code>、<code>btn-cron-preset-&lt;every-minute\|every-5min\|every-15min\|hourly\|daily-0330\|weekly-mon-0400\|monthly-1-0200\|custom&gt;</code>、<code>input-cron-expr</code>、<code>cron-preview</code>、<code>cron-preview-oncalendar</code>、<code>input-cron-oncalendar</code>、<code>cron-oncalendar-preview</code>、<code>input-cron-command</code>、<code>input-cron-user</code>、<code>btn-cron-user-root</code>、<code>btn-cron-user-ubuntu</code>、<code>input-cron-timeout</code>、<code>switch-cron-form-enabled</code>、<code>cron-form-error</code>、<code>cron-form-error-details</code>、<code>btn-cron-cancel</code>、<code>btn-cron-save</code></td>
+</tr>
+<tr>
+<td>立即执行</td>
+<td><code>cron-run-dialog</code>、<code>cron-run-loading</code>、<code>cron-run-error</code>、<code>cron-run-summary</code>、<code>cron-run-status</code>、<code>cron-run-exit-code</code>、<code>cron-run-duration</code>、<code>cron-run-output</code>、<code>btn-cron-run-close</code></td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>cron-logs-dialog</code>、<code>cron-logs-runs</code>、<code>cron-log-run-&lt;i&gt;</code>、<code>cron-logs-output</code>、<code>btn-cron-logs-refresh</code>、<code>btn-cron-logs-close</code></td>
+</tr>
+<tr>
+<td>删除确认</td>
+<td><code>cron-delete-dialog</code>、<code>btn-cron-delete-cancel</code>、<code>btn-cron-delete-confirm</code></td>
+</tr>
+<tr>
+<td>系统现有任务</td>
+<td><code>cron-system-panel</code>、<code>cron-system-etc</code>、<code>cron-system-etc-empty</code>、<code>cron-system-etc-file-&lt;file&gt;</code>、<code>cron-system-roottab</code>、<code>cron-system-roottab-empty</code>、<code>cron-system-usertabs</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">验证<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="go">Go 单测<a class="headerlink" href="#go" title="Permanent link">&para;</a></h3>
+<p><code>go test ./internal/cronmgr/</code>（<code>internal/cronmgr/cronmgr_test.go</code>）覆盖：</p>
+<ul>
+<li><code>cronToOnCalendar</code>：基础/步长/列表/范围/星期映射（0/7=Sun、MON-FRI、5-0）、月份名称、非法输入报错、复杂表达式错误中文提示；并在本机 <code>systemd-analyze calendar</code> 可用时对全部生成结果逐一校验通过。</li>
+<li>OnCalendar 本地结构校验、<code>systemd-analyze</code> 输出解析（Normalized/Next elapse、UTC 时间解析）。</li>
+<li><code>DescribeCron</code> / <code>DescribeOnCalendar</code> 人类可读描述。</li>
+<li><code>SystemdExecArg</code> / <code>UnescapeSystemdExecArg</code>（单引号、反斜杠、<code>%</code>、<code>$</code>、中文、<code>&amp;&amp;</code>）及往返一致；service/timer 模板与解析。</li>
+<li>名称/用户/命令/超时校验；crontab（root、用户、/etc/cron.d、<code>@daily</code>、环境变量/注释跳过）解析；journal 运行记录解析（成功/失败/超时/上限 10 条/倒序）。</li>
+<li>元数据存储（0600、原子写、CreatedAt/lastRunNow 保留、删除、内存模式）。</li>
+<li>Handler 路由与错误映射（缺 hostId 400、未知路径 404、重复名称 409、systemd-analyze 失败 400 带 details、不存在用户 400、复杂 cron 400、SSH 前置校验不触发）；fake Runner 覆盖 create / update（含备份与回滚、disable --now）/ action / run-now（成功/失败/404）/ delete / logs / system-cron 流程与脚本内容断言。</li>
+</ul>
+<p>回归：<code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code>、<code>npx tsc --noEmit</code>、<code>npm run build:web</code>、<code>node scripts/verify-nginx.mjs</code> 全部通过。</p>
+<h3 id="scriptsverify-cronmgrmjs-3205">scripts/verify-cronmgr.mjs（端口 3205）<a class="headerlink" href="#scriptsverify-cronmgrmjs-3205" title="Permanent link">&para;</a></h3>
+<p>临时 DATA_DIR、<code>NEBULA_AUTH_DISABLED=1</code>、127.0.0.1 测试主机；结果：<strong>PASS 27 / FAIL 0</strong>。</p>
+<ol>
+<li>插件注册（<code>builtin=true</code>、native、默认启用）与贡献面板 <code>cron-manager/CronManagerPanel/order 66</code>；缺 hostId 400 / 不存在主机 404。</li>
+<li><code>/tasks</code> 空列表 + <code>systemCron</code>（root crontab、<code>/etc/cron.d</code> 解析、<code>userCrontabs</code>）与 <code>cronService</code>；<code>/system-cron</code> 结构正确。</li>
+<li>创建 <code>cron-test-echo</code>（<code>* * * * *</code>，user ubuntu）→ active/enabled/nextRun；unit 模板校验；<code>run-now</code> → <code>run.success=true</code>、输出含 <code>cron-ok-</code>、<code>/tmp/nebula-cron-test.out</code> 有内容；<code>/tasks/detail</code> 的 <code>recentLogs</code> 含 <code>cron-ok</code>、<code>lastRuns</code> 解析正确；<code>/tasks/logs</code> 正常。</li>
+<li>等待约 65 秒验证 timer 自动触发（输出行数增长）；<code>/tasks</code> 的 <code>lastRun</code> 为成功且 <code>nextRun</code> 有效。</li>
+<li>创建 <code>cron-test-fail</code>（<code>exit 3</code>）→ <code>run-now</code> 返回 <code>success:false</code>、<code>exitCode:3</code>、<code>result:"exit-code"</code>；<code>/tasks</code> 显示最近运行失败、<code>serviceState:"failed"</code>。</li>
+<li><code>update</code> <code>cron-test-echo</code>：命令与调度改为 <code>*/5 * * * *</code> → unit 含新值、生成 <code>*.bak-*</code> 备份、<code>nextRun</code> 对齐 5 分钟边界；disable → inactive/disabled；enable → active/enabled；stop/start/restart 状态切换。</li>
+<li>校验：非法 cron 400 中文；复杂 cron 400 提示；非法 OnCalendar <code>not a calendar</code> 400 带 <code>Failed to parse calendar specification</code>；重复名称 409；非法 name / 不存在用户 / NUL / 换行命令 400；update 校验失败 400 且原任务不变；不存在任务 update/run-now 404；不支持动作 400。</li>
+<li>审计含 <code>计划任务</code> 插件事件；<code>DELETE</code> 两个任务 → unit 文件与备份删除、<code>systemctl list-units --all 'nebula-cron-*'</code> 为空、本地元数据移除、列表为空；清理 <code>/tmp/nebula-cron-test.out</code>、临时主机、数据目录与进程。</li>
+</ol>
+<p>可选参数：<code>--skip-build</code> 复用 <code>/tmp/nebula-cronmgr-verify</code>；<code>--skip-wait</code> 跳过 65 秒等待（仅调试）。</p>
+<h3 id="scriptsverify-cronmgr-uimjs-3415playwright">scripts/verify-cronmgr-ui.mjs（端口 3415，Playwright）<a class="headerlink" href="#scriptsverify-cronmgr-uimjs-3415playwright" title="Permanent link">&para;</a></h3>
+<p>结果：<strong>PASS 11 / FAIL 0</strong>；console error 0 / pageerror 0 / 未预期失败请求 0。</p>
+<ol>
+<li>导航 <code>nav-plugin-cron-manager</code> → 空状态 + 概览条 + cron 服务徽章 → <code>01-cron-empty.png</code></li>
+<li>新建对话框：预设「每 5 分钟」→ 预览 <code>每 5 分钟</code> + <code>*-*-* *:00/5:00</code> → 填命令、用户 ubuntu → <code>02-cron-dialog.png</code></li>
+<li>保存 → 卡片出现（运行中、下次运行 <code>2 分钟后</code>、用户 ubuntu、启用开关 checked）→ <code>03-cron-created.png</code></li>
+<li>立即执行 → 结果对话框成功、退出码 0、耗时、输出含 <code>ui-cron-ok-</code> → <code>04-cron-run-now.png</code></li>
+<li>编辑 → 预设「每天 03:30」→ 预览 <code>每天 03:30</code> → <code>05-cron-edit.png</code> → 保存后卡片更新为 <code>30 3 * * *</code></li>
+<li>禁用开关 → 状态未运行 / 已禁用 → <code>06-cron-disabled.png</code></li>
+<li>日志对话框 → 运行记录（成功·退出码 0）+ journalctl 输出（含 <code>ui-cron-ok-</code>）+ 刷新 → <code>07-cron-logs.png</code></li>
+<li>系统现有任务 Tab → 只读说明、<code>/etc/cron.d</code> 分组与 root crontab 区域、无操作按钮 → <code>08-system-cron.png</code></li>
+<li>删除确认框 → <code>09-cron-delete-confirm.png</code> → 确认删除 → 卡片移除、unit 文件移除、回到空状态</li>
+<li>窄屏 390×844 → 无横向溢出 → <code>10-mobile.png</code></li>
+</ol>
+<p>截图目录：<code>docs/screenshots/cron/</code>（<code>01-cron-empty.png</code>、<code>02-cron-dialog.png</code>、<code>03-cron-created.png</code>、<code>04-cron-run-now.png</code>、<code>05-cron-edit.png</code>、<code>06-cron-disabled.png</code>、<code>07-cron-logs.png</code>、<code>08-system-cron.png</code>、<code>09-cron-delete-confirm.png</code>、<code>10-mobile.png</code>）。</p>
+<h2 id="_4">文件清单<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>internal/cronmgr/builtin.go</code> — 内置插件注册（<code>cron-manager</code>）</li>
+<li><code>internal/cronmgr/schedule.go</code> — Cron 解析/转换、OnCalendar 本地校验与 systemd-analyze 输出解析、人类可读描述</li>
+<li><code>internal/cronmgr/units.go</code> — 名称/用户/命令/超时校验、命令转义、unit 模板与解析、crontab 解析、journal 运行记录解析</li>
+<li><code>internal/cronmgr/store.go</code> — <code>&lt;DataDir&gt;/cron-manager.json</code> 元数据存储（0600、原子写）</li>
+<li><code>internal/cronmgr/runner.go</code> — Runner 抽象 / SSH Runner / 错误类型 / 远程输出分段解析</li>
+<li><code>internal/cronmgr/scripts.go</code> — 远程 shell 脚本构造（base64 写文件、<code>sudo -n</code>、校验与回滚）</li>
+<li><code>internal/cronmgr/operations.go</code> — 业务操作（列表/详情/创建/更新/动作/run-now/删除/日志/系统 crontab）</li>
+<li><code>internal/cronmgr/handler.go</code> — HTTP 路由、错误映射、审计</li>
+<li><code>internal/cronmgr/cronmgr_test.go</code> — Go 单测</li>
+<li><code>internal/api/cronmgr_builtin.go</code> — blank import 注册</li>
+<li><code>components/panels/cronmgr/*</code> — 前端面板（含 <code>schedule.ts</code> 预览辅助）</li>
+<li><code>components/plugins/nativePanels.tsx</code> — 追加 <code>CronManagerPanel</code> 一项（共享文件）</li>
+<li><code>scripts/verify-cronmgr.mjs</code>、<code>scripts/verify-cronmgr-ui.mjs</code> — 端到端与 UI 验证</li>
+<li><code>docs/GO-cron.md</code>、<code>docs/screenshots/cron/*</code> — 文档与截图</li>
+</ul>
+<h2 id="_5">已知限制<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<ul>
+<li>同时限制「日」与「星期」的 cron 表达式（cron 为“或”语义）无法用单条 OnCalendar 表达，需用户直接填写 systemd OnCalendar（或用多条语句）。</li>
+<li><code>Persistent=true</code>：主机停机期间错过的触发在开机后会补跑一次（systemd 语义）。这是有意设计，可在 unit 中按需调整。</li>
+<li>任务列表依赖于 host 处于 systemd 环境且 <code>systemd-analyze</code> / <code>journalctl</code> 可用（Ubuntu 自带）；非 systemd 主机不可用。</li>
+<li><code>run-now</code> 通过 <code>systemctl start --wait</code> 同步等待，最长约 <code>timeoutSec+2</code> 秒；超过 <code>TimeoutStartSec</code> 时 systemd 会终止进程，结果为 <code>timeout</code>/失败。</li>
+<li>系统 crontab 解析为只读展示：仅识别标准 5 段与 <code>@reboot</code>/<code>@daily</code> 等昵称；环境变量与注释行在 <code>/etc/cron.d</code> 解析中跳过（root crontab 原始行原样展示）。</li>
+<li>远程主机用户名与本地系统用户一致（<code>id -u</code> 校验），不具备跨主机用户目录映射。</li>
+<li><code>&lt;DataDir&gt;/cron-manager.json</code> 按 hostId 存储；删除主机后其元数据不会自动清理（unit 文件也不在主机之外管理）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

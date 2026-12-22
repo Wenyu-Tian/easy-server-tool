@@ -1,0 +1,78 @@
+{
+  "passed": 11,
+  "failed": 0,
+  "total": 11,
+  "results": [
+    {
+      "name": "导航 nav-plugin-cron-manager 打开计划任务面板，空状态与概览条正常",
+      "status": "passed",
+      "detail": "root=1108x764 cron服务=active · enabled"
+    },
+    {
+      "name": "新建任务对话框：预设「每 5 分钟」→ 预览人类可读 → 填命令",
+      "status": "passed",
+      "detail": "表达式=*/5 * * * * 预览=每 5 分钟 *-*-* *:00/5:00 对话框=768x810"
+    },
+    {
+      "name": "保存 → 卡片出现（运行中、下次运行时间、调度徽章）",
+      "status": "passed",
+      "detail": "状态=运行中 下次=3 分钟后 用户=ubuntu"
+    },
+    {
+      "name": "立即执行 → 结果对话框显示成功、退出码 0、输出含 ui-cron-ok",
+      "status": "passed",
+      "detail": "成功 exitCode=0 耗时=29 ms 输出长度=345"
+    },
+    {
+      "name": "编辑任务：点击预设「每天 03:30」→ 预览正确 → 保存后卡片更新",
+      "status": "passed",
+      "detail": "cron=30 3 * * * 预览=每天 03:30"
+    },
+    {
+      "name": "禁用开关 → 状态变为未运行（inactive）",
+      "status": "passed",
+      "detail": "状态=未运行 开关=unchecked"
+    },
+    {
+      "name": "日志对话框：最近运行记录 + journalctl 输出等宽查看器 + 刷新",
+      "status": "passed",
+      "detail": "运行记录 2 条，journalctl 输出 691 字符"
+    },
+    {
+      "name": "系统现有任务 Tab：只读展示 root crontab 与 /etc/cron.d",
+      "status": "passed",
+      "detail": "系统任务只读展示（27 行文本）"
+    },
+    {
+      "name": "删除确认对话框 → 确认删除 → 卡片消失回到空状态",
+      "status": "passed",
+      "detail": "确认删除后卡片与 unit 文件均移除"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应无横向溢出",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-cron-empty.png",
+    "02-cron-dialog.png",
+    "03-cron-created.png",
+    "04-cron-run-now.png",
+    "05-cron-edit.png",
+    "06-cron-disabled.png",
+    "07-cron-logs.png",
+    "08-system-cron.png",
+    "09-cron-delete-confirm.png",
+    "10-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T15:03:01.368Z"
+}

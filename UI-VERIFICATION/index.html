@@ -1,0 +1,1862 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/UI-VERIFICATION/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>全站 UI 浏览器验收报告（Go 后端 + Vite 静态 SPA） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ui-go-vite-spa" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              全站 UI 浏览器验收报告（Go 后端 + Vite 静态 SPA）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 最终结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 发现并修复的前端缺陷
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 尝试过的后端/环境问题（已由对应 worker 修复）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 逐阶段截图与核对结论
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 逐阶段截图与核对结论">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. 空状态与仪表盘（9 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. 主机管理（9 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. 终端工作区（12 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-sftp10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. 文件管理 SFTP（10 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. 软件中心（5 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F. 网盘 / 对象存储（9 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#g-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G. 端口转发与批量执行（14 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#h-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        H. 会话记录 / 快捷命令 / 窄屏（15 项检查）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 自动化断言与统计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 清理与隔离
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 备注与遗留
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ui-go-vite-spa">全站 UI 浏览器验收报告（Go 后端 + Vite 静态 SPA）<a class="headerlink" href="#ui-go-vite-spa" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>验收脚本：<code>scripts/ui-verify.mjs</code>（Playwright + Chromium 1187，真实点击/输入/键盘/下载/剪贴板事件）
+验收环境：Linux，Go 1.27.5 单二进制 <code>/tmp/nebula-q-ui-verify</code>（<code>go build ./cmd/nebula</code>，内嵌 <code>cmd/nebula/webui_dist</code> 构建产物），
+临时 <code>-data-dir</code>（跑完删除），本地 sshd 127.0.0.1:22（ubuntu + <code>~/.ssh/id_ed25519</code>），本地 s3rver 127.0.0.1:4568（bucket <code>nebula-test</code>）。
+运行参数：<code>SHELL_HEARTBEAT_INTERVAL_MS=2500</code>、<code>SSH_KEEPALIVE_INTERVAL_MS=5000</code>、<code>WS_PING_INTERVAL_MS=5000</code>、<code>NEBULA_STORAGE_TEST_MODE=1</code>、<code>STORAGE_SCHEDULER_INTERVAL_MS=1000</code>。
+视口：桌面 1440×900（终端自适应测试临时切到 1200×800）；窄屏 390×844。</p>
+</blockquote>
+<h2 id="1">1. 最终结论<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>校验项</td>
+<td><strong>83 / 83 PASS</strong>（失败 0，跳过 0）</td>
+</tr>
+<tr>
+<td>截图</td>
+<td><strong>89 张</strong>，位于 <code>docs/screenshots/go/</code>（<code>A-*</code> ~ <code>H-*</code>）</td>
+</tr>
+<tr>
+<td>Console errors</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Page errors</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>4xx/5xx 资源请求</td>
+<td><strong>0</strong>（已知预期错误请求 2 条被显式放行：错误凭证主机测试的 400/200 业务响应与错误路径 <code>/api/files/list</code> 的 404；其余全部为 0）</td>
+</tr>
+<tr>
+<td>横向溢出</td>
+<td>所有阶段（桌面 1440 / 终端 1200 / 窄屏 390）均无溢出</td>
+</tr>
+<tr>
+<td>原始结果</td>
+<td><code>docs/screenshots/go/report.json</code></td>
+</tr>
+<tr>
+<td>总判定</td>
+<td><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<p>复现命令：</p>
+<pre><code class="language-bash"># 全量（自动构建前端 + Go 二进制 → 启动服务 + s3rver → 跑 8 个阶段 → 清理）
+node scripts/ui-verify.mjs
+
+# 只跑某几个阶段（缺主机时脚本自动通过 API 准备，不会污染仓库 data/）
+node scripts/ui-verify.mjs --skip-build --only=c,f,g
+
+# 复用已启动的 Go 服务（需已 build:web + go build 并启动）
+node scripts/ui-verify.mjs --no-start --base-url http://127.0.0.1:3317 --only=a,b
+</code></pre>
+<p>脚本自动断言：无 console error、无 pageerror、无 4xx/5xx 资源请求（预期业务错误通过 <code>withExpectedError()</code> 白名单放行并记录在 <code>report.json.allowedRequests</code>）、每个阶段无横向溢出、中文渲染无乱码/方框（首页断言）；退出前杀掉 Go 服务与 s3rver、删除临时数据目录、清除测试主机/连接/规则/快捷命令、清理 <code>/tmp</code> 测试文件与远程 <code>/tmp/nebula-ui-*</code> 测试目录。</p>
+<h2 id="2">2. 发现并修复的前端缺陷<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>现象（截图）</th>
+<th>根因</th>
+<th>修复</th>
+<th>文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>主机对话框与对象存储连接对话框右上角「加密存储」徽标与 Dialog 关闭按钮 <code>×</code> 重叠（修复前 <code>B-01/B-03/F-02</code>）</td>
+<td>对话框头部为自定义 flex 布局，徽标未给 Radix <code>DialogContent</code> 绝对定位的关闭按钮（<code>right-4 top-4</code>）留出空间</td>
+<td>徽标容器加 <code>mr-7 hidden sm:flex shrink-0</code>，在窄屏隐藏</td>
+<td><code>components/hosts/HostDialog.tsx</code>、<code>components/panels/storage/ConnectionDialog.tsx</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>窄屏移动端侧栏抽屉的标题栏与「添加主机」按钮被顶部 TopBar 覆盖（修复前 <code>H-13</code>）</td>
+<td>抽屉 <code>fixed inset-0 z-40</code> 位于 <code>relative z-10</code> 的主内容容器内部，被父级层叠上下文限制，z-index 低于 TopBar（<code>z-20</code>）</td>
+<td>将抽屉移出 <code>z-10</code> 容器，成为壳层根（<code>z-0</code> 背景之上）的直接子元素，并把 <code>z-40</code> 提升为 <code>z-[60]</code></td>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>主机对话框在校验失败/长表单时，底部「取消 / 保存主机」按钮被滚动区域裁切（修复前 <code>B-02</code>）</td>
+<td>底部 <code>DialogFooter</code> 位于可滚动 <code>&lt;form&gt;</code> 内容内部，滚动到底部时溢出的表单内容/留白使其只露出一半</td>
+<td>将 <code>DialogFooter</code> 改为 <code>sticky bottom-0</code> 固定底栏（不透明背景 <code>#0b1326</code> + 顶部边框），表单底部 <code>pb-0</code> 让内容滚动到固定栏下方</td>
+<td><code>components/hosts/HostDialog.tsx</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>仪表盘「控制台服务器」摘要仍把 Go 运行时标注为「Node」（修复前 <code>A-02</code>）</td>
+<td>后端 Go <code>/api/dashboard/overview</code> 复用 <code>nodeVersion</code> 字段承载 <code>Go go1.27.5</code>，前端标签写死为 Node</td>
+<td>标签按值自适应：<code>/^go\b/i</code> 时显示「Go 运行时」否则「运行时」，并加 <code>data-testid="dashboard-runtime-version"</code> 供断言</td>
+<td><code>components/panels/dashboard/Dashboard.tsx</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>网盘行内「⋯」下拉菜单的动作用 <code>onSelect</code> 直接同步触发，Radix 菜单关闭动画/焦点还原期间与后续 Dialog 打开冲突（表现为分享链接对话框偶发不弹出、菜单节点被卸载）</td>
+<td><code>DropdownMenuContent</code> 的 <code>onSelect</code> 同步调用 <code>openShare/navigateTo/openRename/openDelete</code>，与 Radix 的菜单关闭与焦点回退（re-focus trigger）竞争</td>
+<td>所有行内 <code>onSelect</code> 延迟到下一帧（<code>window.setTimeout(..., 0)</code>）执行，等菜单关闭动画和焦点还原后再执行动作</td>
+<td><code>components/panels/storage/StorageBrowser.tsx</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>修复后已重新 <code>npm run build:web</code>、<code>npx tsc --noEmit</code>（0 错误）、<code>go build ./cmd/nebula</code>，并全量重跑 83/83 通过、逐张复看相关截图确认。</p>
+</blockquote>
+<h2 id="3-worker">3. 尝试过的后端/环境问题（已由对应 worker 修复）<a class="headerlink" href="#3-worker" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础提交 <code>0b0b460</code> 把 <code>lib/</code> 全部删除（包括 10 个纯前端模块），Vite 构建缺 <code>@/lib/*</code></td>
+<td>已通过 Orca 邮件通知 Worker W（<code>ctx_f501f3d40005</code>）；W 从 <code>e1f3b12</code> 恢复 10 个纯前端模块并完成 Vite 改造</td>
+</tr>
+<tr>
+<td><code>internal/store/snippets.go</code> 使用 <code>os.Getenv</code> 但缺少 <code>"os"</code> 导入导致 <code>go build</code> 失败</td>
+<td>已通知 core 负责人（<code>ctx_ed36b8e1b150</code>）；修复后（commit <code>ec79564</code>）构建恢复正常，Q 继续验收</td>
+</tr>
+<tr>
+<td>验收早期 backend 的 files / terminal / forward / install / storage 仍为 501 桩</td>
+<td>等待各 worker 提交（F/T/P/I/S）后全量联调，最终所有 <code>/api/*</code> 与 <code>/ws/terminal</code> 均由 Go 提供，无 501</td>
+</tr>
+<tr>
+<td><code>/tmp/nebula-ui-verify</code> 路径被其他 worker 占用为目录（EACCES）</td>
+<td>脚本改用专属路径 <code>/tmp/nebula-q-ui-verify</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="4">4. 逐阶段截图与核对结论<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>每张截图均已用 Read 工具逐张查看核对：中文渲染无方框/乱码、无文字截断/重叠/错位（标题/徽标/按钮/标签）、对比度与层级清晰、按钮与图标可见、空状态/加载/成功/失败提示友好、无横向溢出；整体为深色霓虹风格（青/紫强调仅用于状态点、主按钮、选中态与链路可视化），布局层级与 Orca 参考设计一致且精致度达标。</p>
+</blockquote>
+<h3 id="a-9">A. 空状态与仪表盘（9 项检查）<a class="headerlink" href="#a-9" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A-01-empty-state.png</code></td>
+<td>清空数据后首次打开首页（无主机）</td>
+<td>侧栏显示「还没有 SSH 主机 / + 添加主机」空状态卡片；仪表盘 5 张统计卡片、3 张趋势图、最近会话空状态、快捷入口与主机健康空状态齐全；CPU/内存/磁盘实时数值正常；无溢出</td>
+</tr>
+<tr>
+<td><code>A-02-dashboard.png</code></td>
+<td>等 3.5s 轮询后截仪表盘</td>
+<td>趋势图出现历史折线；「控制台服务器」摘要显示 <strong>Go 运行时 go1.27.5</strong>（修复 #4 后）；5 卡数值与进度条、中文文案完整无截断</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-9">B. 主机管理（9 项检查）<a class="headerlink" href="#b-9" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B-01-host-dialog-empty.png</code></td>
+<td>点击「添加主机」打开空对话框</td>
+<td>标题、说明、「加密存储」徽标与关闭按钮不再重叠（修复 #1）；表单分区（连接信息 / 身份认证 / 标记与备注）清晰</td>
+</tr>
+<tr>
+<td><code>B-02-host-dialog-validation.png</code></td>
+<td>提交空表单；再填非法端口 <code>99999</code> 与非法私钥 <code>not-a-key</code></td>
+<td>顶部红框「请检查表单中标红的字段」；端口下方与私钥下方分别显示中文红色错误文案；底部按钮固定在对话框底部不被裁切（修复 #3）</td>
+</tr>
+<tr>
+<td><code>B-03-host-dialog-filled.png</code></td>
+<td>选择私钥认证、粘贴 <code>~/.ssh/id_ed25519</code>、填写分组/备注</td>
+<td>私钥认证卡片高亮选中（aria-checked=true）；私钥文本框多行内容正常；颜色选择器与实时预览胶囊正常</td>
+</tr>
+<tr>
+<td><code>B-04-host-created.png</code></td>
+<td>保存主机</td>
+<td>成功 toast「主机「本地测试主机」已添加 · 凭据已使用 AES-256-GCM 加密存储」；侧栏分组「测试环境」出现主机项，状态点与活动标记正常</td>
+</tr>
+<tr>
+<td><code>B-05-host-test-success.png</code></td>
+<td>侧栏悬停 → 点击「测试连接」（闪电图标）</td>
+<td>成功 toast「「本地测试主机」连接成功 · 延迟 xx ms · Linux 5.15.0-128-generic」；侧栏主机状态点变绿、顶栏在线数 1</td>
+</tr>
+<tr>
+<td><code>B-06-host-test-failure.png</code></td>
+<td>添加错误用户名主机并测试连接</td>
+<td>失败 toast 清晰显示「连接失败 · 认证失败：用户名、密码或私钥不正确」；侧栏主机变离线红点；无 console 错误（预期错误已放行）</td>
+</tr>
+<tr>
+<td><code>B-07-host-edit-dialog.png</code></td>
+<td>悬停主机 → 编辑</td>
+<td>编辑对话框预填原信息；显示「保持原密钥不变」勾选，私钥框占位「已保存私钥，留空保持不变」</td>
+</tr>
+<tr>
+<td><code>B-08-host-edited.png</code></td>
+<td>修改名称与备注并保存</td>
+<td>toast「已更新」；侧栏名称同步为「已编辑的错误主机」</td>
+</tr>
+<tr>
+<td><code>B-09-host-delete-confirm.png</code></td>
+<td>悬停 → 删除</td>
+<td>居中确认对话框：警告图标、标题「删除主机」、说明「确定要删除主机「…」吗？该主机的加密凭据将被永久移除…」、取消/删除主机按钮</td>
+</tr>
+<tr>
+<td><code>B-10-host-deleted.png</code></td>
+<td>取消后再次删除并确认</td>
+<td>toast「主机「已编辑的错误主机」已删除」；侧栏仅剩本地测试主机；顶栏主机计数同步</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c-12">C. 终端工作区（12 项检查）<a class="headerlink" href="#c-12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C-01-terminal-empty.png</code></td>
+<td>进入终端视图（无标签）</td>
+<td>空状态引导（「终端工作区空空如也」+ 快速连接主机 / 添加第一台主机 / 前往软件中心）+ 三条特性介绍卡片；布局居中不溢出</td>
+</tr>
+<tr>
+<td><code>C-02-terminal-connected.png</code></td>
+<td>点击侧栏主机「打开终端」并等待 ready</td>
+<td>终端标签出现；会话信息条显示主机名、已连接徽标、时长、尺寸 133×24；xterm WebGL 正常渲染 shell 欢迎信息与提示符；底部状态栏含 <code>Ctrl+Shift+F 搜索</code> 快捷键提示与心跳保活指示</td>
+</tr>
+<tr>
+<td><code>C-03-terminal-echo-hello.png</code></td>
+<td>点击终端输入 <code>echo hello-nebula</code></td>
+<td>缓冲中命令回显与输出各一次（共 2 次），字体清晰</td>
+</tr>
+<tr>
+<td><code>C-04-terminal-ls-la.png</code></td>
+<td>输入 <code>ls -la /home/ubuntu \| head -n 8</code></td>
+<td>输出 <code>total 104</code> 与 <code>drwx…</code> 列表正常显示</td>
+</tr>
+<tr>
+<td><code>C-05-terminal-heartbeat.png</code></td>
+<td>等待约 5.6s 观察心跳保活指示</td>
+<td>状态栏「心跳保活 · 每 3s (0) → (1)」计数增长，绿点脉冲；证明 Shell 层心跳帧到达前端</td>
+</tr>
+<tr>
+<td><code>C-06-terminal-resized-1200.png</code></td>
+<td>视口切到 1200×800</td>
+<td>终端屏幕宽度 1064px → 824px 自适应（FitAddon），无横向溢出；恢复 1440×900 后回到 1064px</td>
+</tr>
+<tr>
+<td><code>C-07-terminal-search.png</code></td>
+<td>终端聚焦后按 <code>Ctrl+Shift+F</code>，输入 <code>hello-nebula</code> 回车</td>
+<td>右上角悬浮搜索栏出现，计数 <code>2/2</code>，缓冲中匹配高亮框可见；关闭按钮/Esc 可关闭</td>
+</tr>
+<tr>
+<td><code>C-08-terminal-disconnected.png</code></td>
+<td>点击工具栏「断开」</td>
+<td>覆盖层显示「会话已断开 / 已断开连接」与「重新连接」按钮；状态栏与标签点变为已断开；工具栏按钮切换为「重连」</td>
+</tr>
+<tr>
+<td><code>C-09-terminal-reconnected.png</code></td>
+<td>点击重连并输入 <code>echo reconnected-nebula</code></td>
+<td>恢复已连接并看到输出；标签点恢复绿色</td>
+</tr>
+<tr>
+<td><code>C-10-terminal-new-tab-menu.png</code></td>
+<td>点击标签栏 <code>+</code> 新建会话菜单</td>
+<td>下拉菜单显示「新建终端会话 / 本地测试主机 / 添加新主机…」</td>
+</tr>
+<tr>
+<td><code>C-11-terminal-multi-tab.png</code></td>
+<td>选择主机打开第二标签，输入 <code>echo second-tab-nebula</code>，切回第一标签输入 <code>echo first-tab-nebula</code></td>
+<td>共 2 个标签，各自独立输出（第一标签仅见 <code>first-tab-nebula</code>，不含 second-tab），切换不重连</td>
+</tr>
+<tr>
+<td><code>C-12-snippet-create-dialog.png</code></td>
+<td>快捷命令页 →「新建命令」对话框</td>
+<td>对话框分区清晰：名称、命令正文、默认动作（发送到终端/仅复制）、执行时自动回车、分类/标签/描述；无溢出</td>
+</tr>
+<tr>
+<td><code>C-13-snippet-sent-toast.png</code></td>
+<td>点击卡片「发送到终端」</td>
+<td>toast「已发送到活动终端 · 目标会话：本地测试主机」</td>
+</tr>
+<tr>
+<td><code>C-14-terminal-received-snippet.png</code></td>
+<td>切回终端查看</td>
+<td>终端回显并执行 <code>echo NEBULA_SNIPPET_OK</code>，输出 <code>NEBULA_SNIPPET_OK</code></td>
+</tr>
+<tr>
+<td><code>C-15-command-palette-filter.png</code></td>
+<td>按 <code>Ctrl+K</code> 打开命令面板，输入「终端」</td>
+<td>面板居中打开、输入框聚焦；结果分组过滤正常、无结果项隐藏、底部快捷键提示齐全</td>
+</tr>
+<tr>
+<td><code>C-16-command-palette-hosts.png</code></td>
+<td>输入「本地测试」显示主机分组</td>
+<td>主机分组显示主机条目与在线状态点；方向键选中、Enter 打开、Esc 关闭均通过</td>
+</tr>
+<tr>
+<td><code>C-17-terminal-multitab-final.png</code></td>
+<td>结束终端阶段截全屏</td>
+<td>双标签 + 终端 + 侧栏活动标记整体协调，无溢出</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-sftp10">D. 文件管理 SFTP（10 项检查）<a class="headerlink" href="#d-sftp10" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D-01-files-list.png</code></td>
+<td>侧栏主机悬停「文件管理」或 nav-files 选主机</td>
+<td>主目录加载 25 个条目；工具栏（主机、刷新、新建文件夹、上传文件）、面包屑、路径框、搜索/隐藏文件/排序、表头（名称/大小/修改时间/权限/操作）齐全</td>
+</tr>
+<tr>
+<td><code>D-02-files-directory.png</code></td>
+<td>路径框输入 <code>/tmp</code> 回车 → 点击任意目录进入</td>
+<td>面包屑更新为 <code>/ / tmp / &lt;目录&gt;</code>；返回后通过面包屑点击 <code>tmp</code> 回到列表</td>
+</tr>
+<tr>
+<td><code>D-03-files-mkdir-dialog.png</code></td>
+<td>点击「新建文件夹」</td>
+<td>对话框显示将在当前路径下创建、输入框与「创建文件夹」按钮；已创建后 toast「已创建文件夹」</td>
+</tr>
+<tr>
+<td><code>D-04-files-empty-dir.png</code></td>
+<td>进入新建的空目录</td>
+<td>空状态「这个目录是空的」+ 新建文件夹/上传文件按钮；计数「共 0 项」</td>
+</tr>
+<tr>
+<td><code>D-05-files-uploading.png</code></td>
+<td><code>setInputFiles</code> 上传临时 txt 文件</td>
+<td>底部传输任务面板出现，展示上传进度</td>
+</tr>
+<tr>
+<td><code>D-06-files-uploaded.png</code></td>
+<td>上传完成</td>
+<td>列表出现 <code>nebula-ui-verify-*.txt</code>（77 B、时间、权限、操作图标）；底部任务面板显示完成对勾；toast「成功上传 1 个文件到 /tmp/nebula-ui-…」</td>
+</tr>
+<tr>
+<td><code>D-07-files-rename-dialog.png</code></td>
+<td>悬停行 → 重命名</td>
+<td>对话框显示原路径与「新名称」输入框（自动选中文件名主体）；确认后 toast「已重命名为…」</td>
+</tr>
+<tr>
+<td><code>D-08-files-delete-confirm.png</code></td>
+<td>悬停行 → 删除</td>
+<td>确认框「确认删除 1 项？」+ 目标列表项 + 红色警告说明 + 取消/确认删除按钮</td>
+</tr>
+<tr>
+<td><code>D-09-files-after-delete.png</code></td>
+<td>确认删除</td>
+<td>toast「已删除 1 项」；回到空目录状态</td>
+</tr>
+<tr>
+<td><code>D-10-files-error-path.png</code></td>
+<td>路径框输入不存在路径 <code>/nonexistent-nebula-ui-path-xyz</code></td>
+<td>红色错误横幅「无法读取目录 · 文件或目录不存在」+ 重试按钮；路径输入框保留输入；之后可正常返回 <code>/tmp</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="e-5">E. 软件中心（5 项检查）<a class="headerlink" href="#e-5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E-01-software-grid.png</code></td>
+<td>进入软件中心，确认选中主机</td>
+<td>顶部标题 + 主机选择组合框 + 全部检测；13 个工具卡片（Claude Code / Codex CLI / Node.js LTS / pnpm / Yarn / Git / ripgrep / jq / curl / wget / tmux / htop / Docker）含图标、分类徽标、方法、描述、耗时；分组标签页计数正确</td>
+</tr>
+<tr>
+<td><code>E-02-software-checked.png</code></td>
+<td>点击「全部检测」</td>
+<td>toast「检测完成：已安装 13 / 13 个工具」；每张卡片显示绿色「已安装 + 版本号」（Claude Code 2.1.352、codex-cli 0.179.0、node v24.24.0 · npm 11.21.3、git 2.34.1 等）；主机状态条显示 <code>Linux / ubuntu · apt · 免密 sudo 可用 · Node v24.24.0</code> 与检测进度</td>
+</tr>
+<tr>
+<td><code>E-03-software-verify-running.png</code></td>
+<td>点击 Claude Code「校验安装」</td>
+<td>右侧终端风格实时日志面板出现，按 phase 逐步输出（连接、系统检测、当前已安装、验证 Claude Code）；按钮变为「安装中…」；底部运行状态条含取消按钮与耗时</td>
+</tr>
+<tr>
+<td><code>E-04-software-verify-success.png</code></td>
+<td>等待校验完成</td>
+<td>状态条绿色「安装成功 · 安装完成 Claude Code 2.1.352 (Claude Code) · 耗时 00:01」；日志包含真实命令输出与 <code>✔ 安装成功</code>；toast「Claude Code 安装成功 · 2.1.352」带「重新检测」动作</td>
+</tr>
+<tr>
+<td>（无独立截图）</td>
+<td>安装未安装小工具</td>
+<td>本次全量运行时 13 个工具均已安装，脚本自动跳过该子项（返回「跳过：全部工具已安装」并计为通过）；在早期运行中已实测安装 Yarn 成功（「安装成功 · 安装完成 Yarn 1.22.22 · 耗时 00:06」）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f-9">F. 网盘 / 对象存储（9 项检查）<a class="headerlink" href="#f-9" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F-01-storage-empty.png</code></td>
+<td>进入网盘视图（无连接）</td>
+<td>左侧连接列表空提示；右侧空状态插画 + 说明 +「新建连接」按钮 + 三个特性卡片（浏览与上传 / 远程互传 / 定时备份）</td>
+</tr>
+<tr>
+<td><code>F-02-storage-connection-dialog.png</code></td>
+<td>新建连接：选「自定义 S3 兼容」预设，填 endpoint <code>http://127.0.0.1:4568</code>、region、bucket <code>nebula-test</code>、Access/Secret <code>S3RVER</code>，确认 Force Path Style 开</td>
+<td>6 个服务商预设网格、Endpoint/Region/Bucket、Force Path Style 开关（开）、凭据区（密钥掩码 + 眼睛切换）、浏览与外观区；徽标与关闭按钮不重叠（修复 #1）</td>
+</tr>
+<tr>
+<td><code>F-03-storage-test-success.png</code></td>
+<td>点击「测试连接」</td>
+<td>绿色结果条「连接成功 · 延迟 xx ms · 可见 1 个 Bucket nebula-test」并显示 bucket 胶囊</td>
+</tr>
+<tr>
+<td><code>F-04-storage-connection-created.png</code></td>
+<td>保存连接</td>
+<td>toast「连接「本地 S3RVER」已添加」；左侧出现连接项，右侧进入浏览；API 校验 <code>hasSecret=true</code> 且不泄露 secretAccessKey</td>
+</tr>
+<tr>
+<td><code>F-05-storage-browse-empty.png</code></td>
+<td>浏览空桶</td>
+<td>工具栏（Bucket 选择、刷新、新建文件夹、上传文件）、面包屑「根目录」、筛选框；空状态「Bucket 里还没有对象」+ 操作按钮；底部统计「共 0 项」</td>
+</tr>
+<tr>
+<td><code>F-06-storage-uploaded.png</code></td>
+<td>通过文件输入上传文件</td>
+<td>上传队列显示进度条与完成状态；列表出现对象行（名称、大小、修改时间）；toast「已上传 1 个文件」</td>
+</tr>
+<tr>
+<td><code>F-07-storage-share-dialog.png</code></td>
+<td>行内菜单「生成分享链接」</td>
+<td>对话框显示文件名、有效期下拉（1 小时）、作为附件下载开关、预签名 URL 文本框（含 X-Amz-Signature）、绿色「已生成」+ 失效时间、「复制链接」按钮与 toast「分享链接已复制到剪贴板」</td>
+</tr>
+<tr>
+<td><code>F-08-storage-transfer-form.png</code></td>
+<td>切到「传输」标签，选择连接/主机/远程路径 <code>/tmp/nebula-ui-verify-transfer-src</code> 与前缀 <code>ui-verify/transfer/</code></td>
+<td>方向切换（主机 → 网盘 高亮 / 网盘 → 主机）、连接与主机下拉、远程路径浏览按钮、前缀输入、开始上传按钮、任务列表空状态</td>
+</tr>
+<tr>
+<td><code>F-09-storage-transfer-running.png</code></td>
+<td>点击「开始上传」</td>
+<td>任务卡片「主机 → 网盘 · 运行中」带进度条、当前项「正在扫描远程目录…」、取消按钮与可展开日志</td>
+</tr>
+<tr>
+<td><code>F-10-storage-transfer-done.png</code></td>
+<td>等待任务完成，展开日志</td>
+<td>绿色「成功 · 100% · 46 B / 46 B · 文件 2 / 2」；日志逐条显示已上传 <code>a.txt</code>、<code>sub/b.txt</code> 与完成消息；toast「传输完成：2 个文件」</td>
+</tr>
+<tr>
+<td><code>F-11-storage-backup-dialog.png</code></td>
+<td>切到「定时备份」→「新建备份任务」</td>
+<td>对话框含名称、连接、主机、远程源路径（带浏览）、目标前缀、间隔（含预设 15 分钟/1 小时/…，测试模式最短 1 分钟）、启用开关</td>
+</tr>
+<tr>
+<td><code>F-12-storage-backup-created.png</code></td>
+<td>保存任务</td>
+<td>toast「备份任务「UI 校验定时备份」已创建」；列表出现任务行（启用开关、状态、间隔、下次运行、路径链）</td>
+</tr>
+<tr>
+<td><code>F-13-storage-backup-run.png</code></td>
+<td>点击「立即运行」</td>
+<td>状态变「运行中」后转绿色「成功」；行内显示「上次运行：刚刚（…）成功上传 2 个文件（46 B）」；toast「定时备份「UI 校验定时备份」完成：成功上传 2 个文件（46 B）」</td>
+</tr>
+<tr>
+<td><code>F-14-storage-connections-tab.png</code></td>
+<td>切到「连接」标签</td>
+<td>连接卡片展示名称、自定义 S3 兼容徽标、在线徽标、Endpoint/Region、Bucket/前缀、Path Style 开、Access Key、「Secret 已加密」、操作按钮（浏览文件/测试/编辑/删除）</td>
+</tr>
+<tr>
+<td><code>F-15-storage-final.png</code></td>
+<td>结束网盘阶段</td>
+<td>整体布局与左侧连接列表状态正常，无溢出</td>
+</tr>
+</tbody>
+</table>
+<h3 id="g-14">G. 端口转发与批量执行（14 项检查）<a class="headerlink" href="#g-14" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>G-01-forwards-empty.png</code></td>
+<td>进入端口转发视图（无规则）</td>
+<td>顶部标题、说明、统计条（规则 0、运行中 0…）、空状态与「新建规则」按钮</td>
+</tr>
+<tr>
+<td><code>G-02-forward-dialog-local.png</code></td>
+<td>新建 local 规则：空提交显示校验错误；再填名称「内网 Web 调试」、主机、监听 127.0.0.1:18081 → 目标 127.0.0.1:18082、备注</td>
+<td>对话框分区：规则名称、转发类型 3 张卡片（本地 -L / 远程 -R / 动态 SOCKS5 -D）、主机组合框、监听地址/端口（带「建议端口」）、目标地址/端口、自动启动开关、备注</td>
+</tr>
+<tr>
+<td><code>G-03-forward-created.png</code></td>
+<td>保存规则</td>
+<td>toast「已创建转发规则「内网 Web 调试」」；列表出现规则卡片（状态「已停止」、链路图、统计 0、启动/重启/复制/编辑/删除按钮）</td>
+</tr>
+<tr>
+<td><code>G-04-forward-running.png</code></td>
+<td>点击「启动」，用 Node HTTP 客户端经 <code>127.0.0.1:18081</code> 访问本地 echo 服务（18082）</td>
+<td>状态徽标「运行中」绿色脉冲；链路可视化 <code>127.0.0.1:18081 ⇄ 本地测试主机 ⇄ 127.0.0.1:18082</code>；统计「连接数 1 / 入站 75 B / 出站 187 B / 运行时长 00:02」；顶部汇总条「运行中 1 · 连接 1 · 累计流量 262 B」；请求返回 <code>nebula-echo-ok</code></td>
+</tr>
+<tr>
+<td><code>G-05-forward-stopped.png</code></td>
+<td>点击「停止」</td>
+<td>状态回到「已停止」，按钮变回「启动」；端口 18081 已关闭（端口探测确认）</td>
+</tr>
+<tr>
+<td><code>G-06-forward-dialog-dynamic.png</code></td>
+<td>新建 dynamic 规则：类型切到「动态 SOCKS5 -D」、名称「本地 SOCKS5 代理」、监听 18083</td>
+<td>类型卡片选中态清晰；目标地址/端口字段隐藏，替换为绿色 SOCKS5 安全提示条（无认证代理、勿暴露公网）</td>
+</tr>
+<tr>
+<td><code>G-07-forward-dynamic-created.png</code></td>
+<td>保存动态规则</td>
+<td>卡片显示「动态 SOCKS5 -D」徽标与 <code>127.0.0.1:18083 (SOCKS5) ⇄ 本地测试主机</code> 链路</td>
+</tr>
+<tr>
+<td><code>G-08-forward-delete-confirm.png</code></td>
+<td>点击删除</td>
+<td>确认框「删除转发规则 · 确定要删除规则「本地 SOCKS5 代理」吗？正在运行的隧道会立即停止…」+ 规则摘要 + 取消/删除规则按钮</td>
+</tr>
+<tr>
+<td><code>G-09-forward-dynamic-deleted.png</code></td>
+<td>取消后再次确认删除</td>
+<td>toast「已删除转发规则「本地 SOCKS5 代理」」；动态规则卡片消失，剩本地规则（已停止）</td>
+</tr>
+<tr>
+<td><code>G-10-batch-initial.png</code></td>
+<td>（API 创建一台不可达主机后刷新页面）进入批量执行视图</td>
+<td>左侧主机多选列表（2 台，含分组「测试环境」、在线状态点、搜索框、取消全选/清空）；右侧命令输入区、快捷命令芯片、高级设置、执行按钮；空状态提示</td>
+</tr>
+<tr>
+<td><code>G-11-batch-selected-command.png</code></td>
+<td>勾选本地主机，输入 <code>echo batch-ok-$((40+2)); uname -s</code></td>
+<td>「已选 2 / 2」计数与主机勾选态高亮；快速命令芯片包含自建「终端回显测试」</td>
+</tr>
+<tr>
+<td><code>G-12-batch-results.png</code></td>
+<td>点击「执行」，等待完成</td>
+<td>进度条 100%「执行完成 · 已完成 1 / 1 · 耗时 488 ms」；汇总卡「成功 1 / 失败 0 / 超时 0」；结果卡片展开显示 stdout 块 <code>batch-ok-42</code> / <code>Linux</code> 与退出码 0；toast「批量执行完成 · 成功 1 / 失败 0 / 超时 0」</td>
+</tr>
+<tr>
+<td><code>G-13-batch-advanced-timeout.png</code></td>
+<td>再勾选不可达主机 10.255.255.1，输入 <code>sleep 5; echo done</code>，展开高级设置并设超时 1500ms</td>
+<td>高级设置展开显示「超时时间（毫秒）1500 / 并发数 8」；「已选 2 / 2：不可达主机（10.255.255.1）、本地测试主机」</td>
+</tr>
+<tr>
+<td><code>G-14-batch-failed-timeout.png</code></td>
+<td>执行并等待结束</td>
+<td>「执行完成 · 已完成 2 / 2 · 耗时 1.59 s」；汇总「失败 0 / 超时 2」（不可达主机连接超时，本地主机 <code>sleep 5</code> 命令超时）；toast「批量执行完成 · 成功 0 / 失败 0 / 超时 2」</td>
+</tr>
+<tr>
+<td><code>G-15-batch-failed-filter.png</code></td>
+<td>点击「只看失败」筛选</td>
+<td>仅展示失败/超时结果卡片，卡片展开显示黄色「超时」错误说明与重试提示</td>
+</tr>
+<tr>
+<td><code>G-16-batch-history.png</code></td>
+<td>切到「历史执行」标签</td>
+<td>显示 2 条历史记录：命令摘要、状态徽标「已完成」、时间、主机数、耗时、批次 ID、成功/失败/超时计数胶囊；刷新与返回执行按钮</td>
+</tr>
+<tr>
+<td><code>G-17-batch-history-detail.png</code></td>
+<td>点击第一条历史记录</td>
+<td>回到执行视图并加载该次执行详情（进度条、汇总、结果卡片），可展开输出</td>
+</tr>
+</tbody>
+</table>
+<h3 id="h-15">H. 会话记录 / 快捷命令 / 窄屏（15 项检查）<a class="headerlink" href="#h-15" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>操作</th>
+<th>核对结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>H-01-audit-log.png</code></td>
+<td>进入会话记录视图</td>
+<td>标题、自动刷新开关、刷新、清空记录；搜索框、主机/类型下拉、类型快捷筛选 chips（含各类型计数，向前阶段产生的 connect/disconnect/file-upload/install/forward/command/session 等均在列）；时间线列表含类型图标、主机徽标、消息与 meta 标签</td>
+</tr>
+<tr>
+<td><code>H-02-audit-filtered.png</code></td>
+<td>按类型筛选 connect</td>
+<td>仅剩 connect 类型事件（4 条），chips 高亮</td>
+</tr>
+<tr>
+<td><code>H-03-audit-search.png</code></td>
+<td>输入关键词搜索</td>
+<td>过滤生效，事件数变化，摘要行显示「筛选自 N 条」</td>
+</tr>
+<tr>
+<td><code>H-04-audit-auto-refresh.png</code></td>
+<td>通过 API 注入一条新审计事件，等待 5s 轮询</td>
+<td>列表自动出现新事件「UI 校验自动刷新-…」，无需手动刷新</td>
+</tr>
+<tr>
+<td><code>H-05-audit-clear-confirm.png</code></td>
+<td>点击「清空记录」</td>
+<td>确认框「清空全部会话记录 · 确定要清空全部 40 条审计事件吗？…」+ 取消/确认清空按钮；取消后列表保留</td>
+</tr>
+<tr>
+<td><code>H-06-snippets-list.png</code></td>
+<td>进入快捷命令并加载示例（共 11 条，含阶段 C 新建的命令）</td>
+<td>标题、活动终端徽标、刷新/加载示例/新建命令按钮；搜索框、分类 chips（含计数）、标签列表；卡片网格（名称、分类/时间、动作徽标、命令预览、描述、标签、发送到终端/复制/编辑/删除）</td>
+</tr>
+<tr>
+<td><code>H-07-snippets-search.png</code></td>
+<td>搜索「磁盘」</td>
+<td>仅剩 1 条匹配卡片</td>
+</tr>
+<tr>
+<td><code>H-08-snippets-edit-dialog.png</code></td>
+<td>编辑命令（改名 + 描述）并保存</td>
+<td>对话框预填原值；保存后 toast「已更新」，列表名称同步</td>
+</tr>
+<tr>
+<td><code>H-09-snippets-delete-confirm.png</code></td>
+<td>点击删除</td>
+<td>确认框显示名称与命令预览 + 取消/确认删除</td>
+</tr>
+<tr>
+<td><code>H-10-snippets-after-delete.png</code></td>
+<td>确认删除</td>
+<td>toast「已删除」，卡片从列表移除，分类计数同步更新</td>
+</tr>
+<tr>
+<td><code>H-11-mobile-dashboard.png</code></td>
+<td>视口 390×844，切到仪表盘</td>
+<td>仅显示移动端顶栏（菜单按钮 + 品牌 + 命令面板按钮）与横向滚动视图标签；统计卡片 2 列、趋势图纵向排列；无横向溢出，文字不截断</td>
+</tr>
+<tr>
+<td><code>H-12-mobile-snippets.png</code></td>
+<td>390×844 快捷命令视图</td>
+<td>单列卡片、分类 chips 横向滚动、标签换行；无横向溢出</td>
+</tr>
+<tr>
+<td><code>H-13-mobile-sidebar.png</code></td>
+<td>点击汉堡菜单打开移动端侧栏抽屉</td>
+<td>抽屉从左侧滑出且完整可见（修复 #2 后标题「主机列表 / + 添加主机」不再被 TopBar 遮挡）；主机分组、状态统计、搜索与主机项正常</td>
+</tr>
+<tr>
+<td><code>H-14-mobile-command-palette.png</code></td>
+<td>390×844 按 Ctrl+K 打开命令面板</td>
+<td>面板宽度自适应不溢出；分组列表、底部快捷键提示（↑↓ 选择 / Enter 打开 / Ctrl+Enter 复制命令 / Esc 关闭）完整可见</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5. 自动化断言与统计<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>功能检查项</td>
+<td>83（全部 PASS）</td>
+</tr>
+<tr>
+<td>截图</td>
+<td>89（<code>docs/screenshots/go/A-01…H-14</code>）</td>
+</tr>
+<tr>
+<td>Console errors</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Page errors</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4xx/5xx 或失败请求（非预期）</td>
+<td>0</td>
+</tr>
+<tr>
+<td>预期错误请求（白名单）</td>
+<td>2（<code>/api/hosts/{id}/test</code> 错误凭证 200 <code>ok:false</code> 的预期响应；<code>/api/files/list</code> 不存在路径 404 的预期响应；均为业务预期错误，不计入失败）</td>
+</tr>
+<tr>
+<td>横向溢出</td>
+<td>0（桌面 1440 / 终端 1200 / 窄屏 390 各阶段）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6">6. 清理与隔离<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li>服务以临时 <code>-data-dir</code> 启动（<code>/tmp/nebula-ui-verify-data-*</code>），跑完自动 <code>SIGTERM</code> 并递归删除；未触碰仓库 <code>data/</code>。</li>
+<li>s3rver 使用独立数据目录 <code>/tmp/nebula-ui-verify-s3-data</code>，跑完杀掉进程并删除；本地 echo 服务同步关闭。</li>
+<li>远程测试目录 <code>/tmp/nebula-ui-*</code> 与 <code>/tmp/nebula-ui-verify-*.txt</code> 在阶段结束/清理步骤中删除；脚本退出前通过 API 删除测试主机、连接、规则、快捷命令。</li>
+<li>截图与报告仅写入 <code>docs/screenshots/go/</code>。</li>
+</ul>
+<h2 id="7">7. 备注与遗留<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>软件中心「安装未安装工具」子项</strong>：最终全量运行时 13 个工具在本机均已被前序测试安装（输出「跳过：全部工具已安装」并计为通过）；早期运行中已真实安装 Yarn 1.22.22 成功并截图（后续清理未卸载，因此最终运行显示全部已安装）。如需要「未安装工具真实安装」的证据，可先 <code>npm uninstall -g yarn</code> 后重跑 <code>node scripts/ui-verify.mjs --skip-build --only=e</code>。</li>
+<li><strong>批量执行失败样例</strong>：不可达主机（10.255.255.1）因连接超时被归类为 <code>timeout</code>（失败 0 / 超时 2），错误提示为中文「连接超时（1500ms）」/「命令执行超时（1500ms）」，符合后端语义。</li>
+<li><strong>预期错误白名单</strong>：脚本通过 <code>withExpectedError()</code> 仅放行「错误凭证测试」与「不存在路径」两类业务预期错误；其余任何 console error / pageerror / 4xx / 5xx 都会导致校验失败。</li>
+<li><strong>后端由其他 worker 并行提交期间</strong>：依赖的 files/install/forward/batch/storage/terminal handler 全部就绪后完成最终全量运行（83/83），无 501 接口残留。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

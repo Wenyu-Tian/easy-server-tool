@@ -1,0 +1,1504 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-apps/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>内置插件 apps-manager — 应用管理（Node / Java / Go / Python / PHP-FPM 应用托管） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#apps-manager-node-java-go-python-php-fpm" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              内置插件 apps-manager — 应用管理（Node / Java / Go / Python / PHP-FPM 应用托管）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-internalapphostbuiltingo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 插件清单与贡献（internal/apphost/builtin.go）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api-apipluginsapps-managerapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API（相对路径 = /api/plugins/apps-manager/api + 路径）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 后端 API（相对路径 = /api/plugins/apps-manager/api + 路径）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#appinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AppInfo 字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        运行时探测与 unit 生成
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-appmanagerpanel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端面板 AppManagerPanel
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 前端面板 AppManagerPanel">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        全部 data-testid 一览
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go 单测
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#node-scriptsverify-apphostmjs-3204-ssh-systemd-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        node scripts/verify-apphost.mjs（端口 3204，真实 SSH + systemd + curl）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#node-scriptsverify-apphost-uimjsplaywright-3414" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        node scripts/verify-apphost-ui.mjs（Playwright，端口 3414）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="apps-manager-node-java-go-python-php-fpm">内置插件 <code>apps-manager</code> — 应用管理（Node / Java / Go / Python / PHP-FPM 应用托管）<a class="headerlink" href="#apps-manager-node-java-go-python-php-fpm" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>通过插件系统（方案 C+A）注册的<strong>内置 native 插件</strong> <code>apps-manager</code>：
+- native 导航面板：<code>AppManagerPanel</code>（导航 <code>nav-plugin-apps-manager</code> / 视图 <code>view-plugin-apps-manager</code>，标题「应用管理」）
+- native HTTP API：<code>/api/plugins/apps-manager/api/*</code>（宿主插件分发去掉前缀后交给 <code>internal/apphost</code> 的 handler）
+- 本地元数据：<code>&lt;DataDir&gt;/apps-manager.json</code>（原子写、0600；应用 <code>id</code> / 名称 / runtime / 创建时间 / 最近操作 / 配置与 env）
+- 全部远程操作通过 SSH 在目标主机执行（<code>internal/sshpkg.DefaultPool().Get</code> + 独立 SSH session runner），需要提权时使用 <code>sudo -n</code>，无免密 sudo 时返回中文错误「需要免密 sudo 权限（sudo -n）」。</p>
+</blockquote>
+<p>统一的「应用」抽象：一个应用 = 一个 systemd 服务 <code>nebula-app-&lt;name&gt;.service</code>（前缀 <code>nebula-app-</code>），unit 位于 <code>/etc/systemd/system/nebula-app-&lt;name&gt;.service</code>，环境文件位于 <code>/etc/nebula-apps/&lt;name&gt;.env</code>（0600，root:root），默认工作目录 <code>/opt/nebula-apps/&lt;name&gt;</code>。对 Node 应用可选 <code>processManager: "pm2"</code>（需目标主机已安装 pm2，否则 400 中文提示）。应用状态实时从 <code>systemctl show</code> 查询（或 <code>pm2 jlist</code>），不落本地元数据。</p>
+<hr />
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/apphost/builtin.go</code></td>
+<td><code>init()</code> 注册插件 manifest（<code>ID:"apps-manager"</code>, <code>Icon:"Boxes"</code>, 面板 <code>{ID:"apps-manager", Title:"应用管理", Icon:"Boxes", Type:"native", Entry:"AppManagerPanel", Order:65}</code>）与 native handler 工厂 <code>func(deps builtin.Deps) http.Handler</code></td>
+</tr>
+<tr>
+<td><code>internal/apphost/types.go</code></td>
+<td>API 模型（<code>Runtimes</code> / <code>AppInfo</code> / <code>AppDetail</code> / <code>PortInfo</code> / <code>PM2Info</code> 等）、参数校验（名称 <code>^[a-z0-9][a-z0-9-]{1,30}$</code>、启动命令禁换行/NUL、env key 正则与值禁换行/NUL、cwd 绝对路径且禁 <code>..</code>/空白/shell 元字符、端口 1–65535、内存限制、runtime/user 枚举、files 相对路径）与 env 输入解析（对象 <code>{K:V}</code> 或数组 <code>[{key,value}]</code>）</td>
+</tr>
+<tr>
+<td><code>internal/apphost/unit.go</code></td>
+<td>systemd unit 生成（<code>BuildUnit</code>：<code>Environment="PATH=..."</code>、<code>EnvironmentFile=</code>、<code>ExecStart=/bin/sh -c 'exec ...'</code>、<code>Restart=always/3</code>、<code>MemoryMax=&lt;N&gt;M</code>）、systemd ExecStart 安全转义（单引号包裹 + <code>'</code>→<code>'\''</code>、<code>\</code>→<code>\\</code>、<code>%</code>→<code>%%</code>、<code>$</code>→<code>$$</code>，实测验证 systemd 249 语义）、EnvironmentFile 序列化/解析（双引号值，<code>\</code>/<code>"</code> 转义）、unit 内容解析（孤儿 unit 字段回填）、<code>BuildServicePath</code>（把探测到的 node/nvm、python、java、go bin 目录并入 PATH）</td>
+</tr>
+<tr>
+<td><code>internal/apphost/meta.go</code></td>
+<td><code>&lt;DataDir&gt;/apps-manager.json</code> 本地元数据存储（<code>MetaStore</code>，<code>sync.Mutex</code> + 临时文件 rename 原子写 + 0600，按 <code>hostId → name</code> 分层）</td>
+</tr>
+<tr>
+<td><code>internal/apphost/scripts.go</code></td>
+<td>远程 shell 脚本生成：运行时探测、应用列表（<code>list-unit-files 'nebula-app-*.service'</code> + <code>list-units</code> + <code>systemctl show</code> 批量属性 + 可选 <code>pm2 jlist</code>）、详情（unit/env base64、journal、<code>du -sh</code>）、创建（含启动健康检查与失败回滚）、pm2 创建、action、更新（备份 + 校验 + 自动回滚）、删除、日志、端口（<code>ss -ltnp</code> + <code>/proc/&lt;pid&gt;/cgroup</code>）</td>
+</tr>
+<tr>
+<td><code>internal/apphost/ops.go</code></td>
+<td>业务逻辑：<code>ProbeRuntimes</code> / <code>ListApps</code> / <code>GetAppDetail</code> / <code>CreateApp</code> / <code>UpdateApp</code> / <code>AppAction</code> / <code>DeleteApp</code> / <code>GetAppLogs</code> / <code>ListPorts</code>；<code>Runner</code> 接口 + <code>sshRunner</code>（独立 session，支持 stdin）；<code>OpError{Status, Msg, Details, Extra}</code>；<code>parseSystemdShow</code> / <code>parseSSLine</code> / <code>parsePortsOutput</code> / <code>parseCgroupMap</code> / <code>parsePM2List</code></td>
+</tr>
+<tr>
+<td><code>internal/apphost/handler.go</code></td>
+<td>HTTP handler（<code>net/http.ServeMux</code>，Go 1.22 方法+路径模式）；<code>GET /runtimes</code> <code>/apps</code> <code>/apps/detail</code> <code>/apps/logs</code> <code>/ports</code>，<code>POST /apps/create</code> <code>/apps/action</code> <code>/apps/update</code> <code>/apps/delete</code>，<code>DELETE /apps?hostId=&amp;name=</code>；统一 <code>{error:"中文"}</code>，校验失败附 <code>details</code> / <code>output</code> / <code>rolledBack</code> / <code>conflict</code></td>
+</tr>
+<tr>
+<td><code>internal/apphost/apphost_test.go</code></td>
+<td>Go 单测：参数校验、unit 生成与 ExecStart 转义（单引号/空格/<code>$</code>/<code>%</code>/<code>\</code>）、env 文件序列化/解析、systemd show 解析、<code>ss -ltnp</code> 解析、cgroup 映射、pm2 jlist 解析、元数据原子写 0600、fake runner 下的创建/启动失败回滚/更新/回滚/删除安全限制/审计等</td>
+</tr>
+<tr>
+<td><code>internal/api/apphost_builtin.go</code></td>
+<td>唯一一行 blank import <code>_ "github.com/nebula-console/nebula/internal/apphost"</code>，让插件包 <code>init()</code> 被链接（未修改 <code>internal/api/server.go</code>）</td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/types.ts</code></td>
+<td>前端类型、<code>apphostApi</code> fetch 封装（保留 <code>details</code>/<code>output</code>/<code>rolledBack</code>/<code>conflict</code>）、运行时配色/占位命令/版本格式化、<code>formatBytes</code>/<code>formatUptime</code>/<code>isSafeDeleteDir</code>/<code>statusTone</code></td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/AppManagerPanel.tsx</code></td>
+<td>面板主组件（命名 + default 导出 <code>AppManagerPanel</code>）：顶栏（Boxes 图标、标题「应用管理」、说明、主机搜索 ComboBox、刷新、新建）、运行时 chips 状态条、Tabs（应用 / 端口与进程）、应用卡片网格（卡片 <code>app-card-&lt;name&gt;</code>）、空状态 / 加载 / 错误态、启用开关、图标操作按钮（tooltip）</td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/AppDialog.tsx</code></td>
+<td>新建/编辑应用对话框（<code>app-dialog</code>）：运行时选择卡片（未安装置灰）、名称/显示名、工作目录（自动推导 + 自动创建目录 Switch）、启动命令 textarea（按运行时占位）、端口、运行用户、内存限制、自动重启 Switch、进程管理器（仅 Node，systemd/pm2）、环境变量编辑器（增删行 + 值显示/隐藏眼睛）、错误面板（可展开日志详情 + 已回滚提示）</td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/AppLogsDialog.tsx</code></td>
+<td>详情/日志对话框（<code>app-logs-dialog</code>）：状态徽标与指标、启动/停止/重启/刷新、自动滚动 Switch、行数选择（100/200/500）、复制日志、等宽深色日志查看器、systemd unit 文件内容折叠只读查看 + 目录占用</td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/AppDeleteDialog.tsx</code></td>
+<td>删除确认框（<code>app-delete-dialog</code>）：应用目录/服务单元摘要、「同时删除应用目录」复选框（仅 cwd 在 <code>/opt/nebula-apps/</code> 下可勾选，否则禁用并提示）、确认删除</td>
+</tr>
+<tr>
+<td><code>components/panels/apphost/PortsTab.tsx</code></td>
+<td>「端口与进程」Tab（<code>apps-ports-tab</code>）：监听端口表（地址、端口、进程、PID、关联应用/unit）、搜索、仅托管应用筛选、刷新、关联应用按钮打开日志对话框</td>
+</tr>
+<tr>
+<td><code>components/plugins/nativePanels.tsx</code></td>
+<td><strong>共享文件最小追加</strong>：在 <code>NATIVE_PANELS</code> 中追加 <code>AppManagerPanel: lazyNative(...)</code> 一项</td>
+</tr>
+<tr>
+<td><code>scripts/verify-apphost.mjs</code></td>
+<td>后端真实端到端验证（真实 SSH + 真实 systemd + curl），端口 3204</td>
+</tr>
+<tr>
+<td><code>scripts/verify-apphost-ui.mjs</code></td>
+<td>Playwright 真实浏览器 UI 验收 + 截图，端口 3414</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/apps/*.png</code> + <code>report.json</code></td>
+<td>UI 验收截图（11 张）与结果报告</td>
+</tr>
+<tr>
+<td><code>docs/GO-apps.md</code></td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<p><strong>未修改</strong>：<code>internal/nginx/**</code>、<code>internal/plugins/**</code>、<code>internal/api/server.go</code>、<code>components/layout/ConsoleShell.tsx</code>、<code>package.json</code> 等其它 worker 文件。</p>
+<hr />
+<h2 id="2-internalapphostbuiltingo">2. 插件清单与贡献（<code>internal/apphost/builtin.go</code>）<a class="headerlink" href="#2-internalapphostbuiltingo" title="Permanent link">&para;</a></h2>
+<pre><code class="language-go">builtin.Register(builtin.Definition{
+    ID: &quot;apps-manager&quot;, Name: &quot;应用管理&quot;, Version: &quot;1.0.0&quot;, Category: &quot;ops&quot;,
+    Icon: &quot;Boxes&quot;, Color: &quot;#38bdf8&quot;,
+    Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;, &quot;notifications&quot;},
+    Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+    Contributes: builtin.Contributes{
+        Panels: []builtin.Panel{{ID: &quot;apps-manager&quot;, Title: &quot;应用管理&quot;, Icon: &quot;Boxes&quot;, Type: &quot;native&quot;, Entry: &quot;AppManagerPanel&quot;, Order: 65}},
+    },
+})
+builtin.RegisterNative(&quot;apps-manager&quot;, func(deps builtin.Deps) http.Handler { return NewHandler(deps) })
+</code></pre>
+<ul>
+<li>面板注册即被宿主默认启用并加入主导航：<code>nav-plugin-apps-manager</code> / <code>view-plugin-apps-manager</code>；<code>ConsoleShell</code> 通过 <code>PluginPanelHost</code> 渲染 <code>NATIVE_PANELS.AppManagerPanel</code>。</li>
+<li><code>NewHandler(deps)</code> 从 <code>builtin.Deps</code> 获取 <code>HostCreds</code>（返回已解密的 <code>*models.HostRecord</code>）、<code>Audit</code> 与 <code>DataDir</code>；handler 工厂由 <code>builtin.SetDeps</code> 在 API 层启动时解析并缓存。</li>
+<li>元数据存储在 <code>&lt;DataDir&gt;/apps-manager.json</code>，handler 按需懒加载（单进程内复用同一 <code>MetaStore</code>）。</li>
+</ul>
+<hr />
+<h2 id="3-api-apipluginsapps-managerapi">3. 后端 API（相对路径 = <code>/api/plugins/apps-manager/api</code> + 路径）<a class="headerlink" href="#3-api-apipluginsapps-managerapi" title="Permanent link">&para;</a></h2>
+<p>所有响应带 <code>Cache-Control: no-store</code> 与 <code>X-Content-Type-Options: nosniff</code>。错误统一 <code>{"error":"中文"}</code>；校验/启动失败附 <code>details</code>（日志）与 <code>rolledBack:true</code>；端口冲突附 <code>conflict:true, port</code>；操作失败附 <code>output</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>请求</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/runtimes?hostId=</code></td>
+<td>—</td>
+<td><code>Runtimes</code>：<code>{hostId, sudo:"root"\|"passwordless"\|"none", systemd:{installed,version,state}, node:{installed,version,path,realPath,binDir}, npm, pm2, java, go, python3, pip, php:{installed,version,path,fpmInstalled,fpmPath,fpmService,fpmSock,fpmState}, pathDirs, user, checkedAt}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/apps?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, apps: AppInfo[]}</code>（按 <code>name</code> 排序；合并 systemd 单元 + pm2 应用 + 本地元数据）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/apps/detail?hostId=&amp;name=</code></td>
+<td>—</td>
+<td><code>AppInfo</code> 字段 + <code>unitContent, env, envFileContent, recentLogs: string[], diskUsage?, unitExists</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/apps/create</code></td>
+<td><code>{hostId, name, displayName?, runtime:"node"\|"java"\|"go"\|"python"\|"php-fpm"\|"custom", cwd?, createDir?:true, startCommand, scriptPath?, port?, env?: {K:V}\|[ {key,value} ], user?:"ubuntu"\|"root", args?: string[], memoryLimitMb?, autoRestart?:true, processManager?:"systemd"\|"pm2", files?: [{path, content}], start?:true, enable?:true}</code></td>
+<td><code>{ok:true, app: AppInfo, logs: string[]}</code>；失败 <code>400 {error:"应用启动失败", details, rolledBack:true}</code>（已回滚）；重复名称/unit 已存在 <code>409</code>；运行时未安装 / pm2 未安装 / 端口占用 / 参数非法 <code>400</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/apps/action</code></td>
+<td><code>{hostId, name, action:"start"\|"stop"\|"restart"\|"reload"\|"enable"\|"disable"}</code></td>
+<td><code>{ok:true, app: AppInfo, output}</code>；失败 <code>400 {error:"&lt;动作&gt;失败…", output}</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/apps/update</code></td>
+<td><code>{hostId, name, displayName?, startCommand?, scriptPath?, port?, env?, user?, memoryLimitMb?, cwd?, autoRestart?}</code></td>
+<td><code>{ok:true, app, logs, envBackup, unitBackup, rolledBack:false}</code>；失败 <code>400 {error:"应用更新失败，已回滚到旧版本", details, rolledBack:true, oldState}</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/apps/delete</code></td>
+<td><code>{hostId, name, deleteFiles?, forceFiles?}</code></td>
+<td><code>{ok:true, deleted, filesDeleted, unitRemoved}</code>；目录不在 <code>/opt/nebula-apps/</code> 且 <code>deleteFiles:true</code> 无 <code>forceFiles</code> → <code>400 拒绝删除应用目录</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/apps?hostId=&amp;name=&amp;deleteFiles=&amp;forceFiles=</code></td>
+<td>—</td>
+<td>同 <code>POST /apps/delete</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/apps/logs?hostId=&amp;name=&amp;lines=200</code></td>
+<td><code>lines</code> 默认 200，上限 1000（自动截断）</td>
+<td><code>{lines: string[], unit:"nebula-app-&lt;name&gt;.service"}</code>（<code>journalctl -u … -n N --no-pager -o short-iso</code>）；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ports?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, ports: [{addr, port, pid?, process?, unit?, app?, managed?}], checkedAt}</code>（<code>ss -ltnp</code> + <code>/proc/&lt;pid&gt;/cgroup</code> 映射）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>—</td>
+<td>插件 API 索引</td>
+</tr>
+<tr>
+<td>其它</td>
+<td>未知路径</td>
+<td>—</td>
+<td><code>404 {error:"接口不存在：…"}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="appinfo">AppInfo 字段<a class="headerlink" href="#appinfo" title="Permanent link">&para;</a></h3>
+<p><code>{ id: "app_&lt;8hex&gt;"（本地元数据 id；孤儿 unit 为 nebula-app-&lt;name&gt;.service）, name, displayName, runtime, cwd, startCommand, port?, env: {K:V}, user, status: "active"|"inactive"|"failed"|"activating"|"deactivating"|"reloading", subState?, enabled, memoryBytes?, cpuPercent?, mainPID?, uptimeSeconds?, uptime?, restarts, exitStatus?, startedAt? (ActiveEnterTimestamp), unitPath, unitName, processManager: "systemd"|"pm2", pm2?, memoryLimitMb?, autoRestart, createdAt?, updatedAt?, lastAction?, lastActionAt?, managed }</code>。</p>
+<ul>
+<li><code>enabled</code> 来自 <code>UnitFileState</code> 以 <code>enabled</code> 开头；<code>memoryBytes</code> 来自 <code>MemoryCurrent</code>（<code>[not set]</code> / uint64 哨兵值归零）；<code>uptime</code> = <code>/proc/uptime − ActiveEnterTimestampMonotonic/1e6</code>；<code>cpuPercent</code> = <code>CPUUsageNSec / (uptime × 1e9) × 100</code>（自启动以来平均 CPU%，非瞬时值）；<code>restarts</code> 来自 <code>NRestarts</code>。</li>
+<li><code>env</code> 在列表接口中来自本地元数据；<code>/apps/detail</code> 返回从远端 <code>/etc/nebula-apps/&lt;name&gt;.env</code> 解析的当前值（二者在通过本服务创建/更新时保持一致）。<strong>说明</strong>：env 值以 0600 权限保存在本地元数据并以明文返回本管理界面，便于编辑；该界面仅管理员可见，请勿在共享主机上存储敏感密钥。</li>
+<li>孤儿 unit（主机上已存在 <code>nebula-app-*.service</code> 但无本地元数据）也会出现在列表中（<code>id</code> 为 unit 名、<code>managed:false</code>、<code>runtime:"custom"</code>），可在详情中看到 unit 内容与日志，并可删除/操作；编辑时会从 unit 回填字段并纳入本地管理。</li>
+</ul>
+<h3 id="unit">运行时探测与 unit 生成<a class="headerlink" href="#unit" title="Permanent link">&para;</a></h3>
+<ul>
+<li>探测顺序：<code>command -v node/npm/pm2/java/go/python3/pip3/php/php-fpm</code>，Node/Java/Go/Python 额外回退搜索 nvm (<code>/home/*/.nvm/versions/node/*/bin</code>, <code>/root/.nvm/...</code>)、<code>/usr/local/go/bin/go</code>、<code>/usr/lib/jvm/*/bin/java</code> 等；同时检测 <code>systemctl</code> 及 <code>sudo -n true</code> 能力。PHP-FPM 检测 <code>php*-fpm.service</code> 单元与 <code>/run/php/php*-fpm.sock</code>。</li>
+<li>创建时按 runtime 校验已安装：node → <code>node.installed</code>；java → <code>java.installed</code>；go → <code>go.installed</code>；python → <code>python3.installed</code>；php-fpm → <code>php.fpmInstalled</code>；custom 不校验。未安装返回中文 400。</li>
+<li><strong>PATH</strong>：<code>Environment="PATH=&lt;node binDir&gt;:&lt;node realpath binDir&gt;:&lt;python binDir&gt;:&lt;java binDir&gt;:&lt;go binDir&gt;:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"</code>，确保非交互 systemd 环境能找到 nvm 中的 node/npm（同时也覆盖 <code>/usr/local/bin</code> 下的符号链接）。</li>
+<li><strong>ExecStart</strong>：<code>ExecStart=/bin/sh -c 'exec &lt;startCommand&gt;'</code>，使用 <code>SystemdExecWord</code> 转义：</li>
+<li>整个词单引号包裹；内部 <code>'</code> → <code>'\''</code>；<code>\</code> → <code>\\</code>；<code>%</code> → <code>%%</code>；<code>$</code> → <code>$$</code>（systemd 在单引号内仍会展开 <code>%</code> 说明符与 <code>$VAR</code>，已用真实 systemd 249 单元验证所有组合：单引号、空格、<code>$</code>、<code>%</code>、反斜杠、<code>#</code>、<code>;</code>、<code>&amp;&amp;</code> 均原样到达进程）。</li>
+<li><code>/bin/sh -c 'exec …'</code> 的 <code>exec</code> 让 <code>MainPID</code> 直接指向应用进程（PID/内存统计准确）。</li>
+<li><strong>EnvironmentFile</strong>：<code>/etc/nebula-apps/&lt;name&gt;.env</code>（0600 root:root），每行 <code>KEY="value"</code>，仅转义 <code>\</code>→<code>\\</code> 与 <code>"</code>→<code>\"</code>（systemd 在 EnvironmentFile 中不展开变量/说明符，实测 <code>$</code>、<code>%</code>、<code>;</code>、<code>#</code>、Tab 原样保留）；即使无 env 也会写空文件，保证 <code>EnvironmentFile=</code> 有效。</li>
+<li><strong>unit 模板</strong>：</li>
+</ul>
+<pre><code class="language-ini">[Unit]
+Description=Nebula App: &lt;displayName&gt;
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=&lt;ubuntu|root&gt;
+WorkingDirectory=&lt;cwd&gt;
+Environment=&quot;PATH=...&quot;
+EnvironmentFile=/etc/nebula-apps/&lt;name&gt;.env
+ExecStart=/bin/sh -c 'exec &lt;startCommand&gt;'
+Restart=always          # autoRestart:false 时为 Restart=no
+RestartSec=3
+MemoryMax=&lt;N&gt;M          # memoryLimitMb&gt;0 时
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<ul>
+<li><strong>启动健康检查</strong>：<code>daemon-reload</code> → <code>systemctl enable --now</code>（或按 <code>start</code>/<code>enable</code> 组合 <code>start</code> / <code>enable</code>）→ 等待 1.2s 后轮询 <code>ActiveState/SubState</code> 最多约 1.5s。由于 <code>Restart=always</code> 下崩溃进程会进入 <code>activating/auto-restart</code> 而非 <code>failed</code>，判定规则为：<code>ActiveState=active</code> 成功；<code>failed</code> / <code>inactive</code> / <code>SubState=auto-restart|start-limit-hit|dead</code> 视为启动失败。失败时抓取 <code>journalctl -u … -n 30 --no-pager -o cat</code>，执行回滚（<code>stop</code> → <code>disable</code> → 删 unit 与 env → <code>daemon-reload</code> → <code>reset-failed</code>），返回 <code>400 {error:"应用启动失败", details, rolledBack:true}</code>，不保存元数据（保留已创建目录与 files，便于排查或重试）。</li>
+<li><strong>更新</strong>：先校验新参数与端口冲突（端口变更时）；远端脚本备份旧 env/unit 到 <code>/etc/nebula-apps/&lt;name&gt;.env.bak-&lt;UTC时间戳&gt;</code> 与 <code>/etc/nebula-apps/&lt;name&gt;.unit.bak-&lt;UTC时间戳&gt;</code>，写入新 env/unit → <code>daemon-reload</code> → 检查 <code>LoadState=loaded</code> → 若此前为 active 则 <code>systemctl restart</code> 并执行同样的健康检查。失败时恢复 unit/env 备份 → <code>daemon-reload</code> → <code>reset-failed</code> → <code>start</code> 旧版本并等待，返回 <code>400 {error:"应用更新失败，已回滚到旧版本", details, rolledBack:true, oldState}</code>；本地元数据保持不变。更新为非 active 应用时只重写文件，不启动。</li>
+<li><strong>删除</strong>：远端脚本 <code>systemctl disable --now</code> → <code>stop</code> → 删 unit、env、pm2 wrapper、该应用的 <code>.bak-*</code> 备份 → <code>daemon-reload</code> → <code>reset-failed</code>；<code>deleteFiles:true</code> 时仅当 cwd 位于 <code>/opt/nebula-apps/</code> 子目录（且不含 <code>..</code>/空白/元字符）才 <code>rm -rf -- &lt;cwd&gt;</code>，否则除非显式 <code>forceFiles:true</code> 否则在远端调用前直接返回 400；最后删除本地元数据。</li>
+<li><strong>端口冲突</strong>：创建/更新（端口变更）前探测 <code>ss -ltnpH</code>，端口被监听 → <code>400 {error:"端口 &lt;P&gt; 已被占用：进程 …（PID …），监听地址 …，请更换端口或先停止占用该端口的服务", conflict:true, port:&lt;P&gt;}</code>，不写入任何文件。</li>
+<li><strong>端口与进程</strong>：<code>ss -ltnpH</code>（优先 <code>sudo -n</code>）解析 <code>addr/port/pid/process</code>，再用 <code>/proc/&lt;pid&gt;/cgroup</code> 批量映射 systemd 单元；单元以 <code>nebula-app-</code> 开头且名称合法时标记 <code>app</code> 与 <code>managed:true</code>。平台/容器环境无 <code>ss</code> 时返回空列表；<code>ss</code> 未带 <code>-p</code> 时 PID/进程为空。</li>
+<li><strong>pm2 模式（仅 Node，需目标主机已安装 pm2）</strong>：写入 env 文件（0600，属主为运行用户）与 wrapper <code>/etc/nebula-apps/&lt;name&gt;.sh</code>（<code>set -a; . envfile; set +a; exec &lt;startCommand&gt;</code>，0755），执行 <code>pm2 start &lt;wrapper&gt; --name nebula-app-&lt;name&gt; --cwd &lt;cwd&gt; --update-env</code> + <code>pm2 save</code>，等待 1.2s 用 <code>pm2 jlist</code> 检查 <code>status=online</code>（否则 <code>pm2 delete</code> + 清理并返回 400）。列表/详情/日志/操作经由 <code>pm2 jlist</code> / <code>pm2 start|stop|restart|delete</code> 与 <code>~/.pm2/logs/</code> 映射；<code>enable/disable</code> 不适用（返回 400，由 <code>pm2 save</code> / <code>pm2 startup</code> 管理）。<strong>注意</strong>：本机测试环境未安装 pm2，pm2 仅验证了「未安装」提示路径与单测中的 jlist 解析，未做真实 pm2 端到端验证。</li>
+<li><strong>本地元数据</strong>：<code>&lt;DataDir&gt;/apps-manager.json</code>：<code>{version:1, apps:{&lt;hostId&gt;:{&lt;name&gt;:{id, name, displayName, runtime, cwd, startCommand, port, env, user, memoryLimitMb, autoRestart, processManager, createdAt, updatedAt, lastAction, lastActionAt}}}}</code>；写入先写临时文件 <code>chmod 0600</code> 再 <code>rename</code> 原子替换。</li>
+<li><strong>审计</strong>：所有变更均写 <code>deps.Audit("plugin", "应用管理: &lt;动作&gt; &lt;name&gt; 成功/失败…", hostID, hostName, meta)</code>，<code>meta</code> 含 <code>plugin:"apps-manager"</code>、<code>name</code>、<code>action</code>/<code>runtime</code>/<code>port</code>/<code>rolledBack</code>/<code>error</code> 等；审计失败不影响主流程。</li>
+</ul>
+<hr />
+<h2 id="4-appmanagerpanel">4. 前端面板 <code>AppManagerPanel</code><a class="headerlink" href="#4-appmanagerpanel" title="Permanent link">&para;</a></h2>
+<ul>
+<li>顶栏：Boxes 图标 + 标题「应用管理」+ <code>native plugin</code> 徽标 + 运行统计（<code>apps-summary</code>，如 <code>1/2 运行中</code>）+ 说明「在远程主机上托管 Node / Java / Go / Python 应用（systemd），启停、日志、环境变量、端口一站管理」+ 主机选择器 <code>apps-host-select</code>（搜索组合框，自动选中首个主机）+ 刷新 <code>btn-apps-refresh</code> + 新建应用 <code>btn-app-create</code>。</li>
+<li>运行时状态条（<code>apps-runtime-chips</code>）：<code>chip-node</code> / <code>chip-java</code> / <code>chip-go</code> / <code>chip-python</code> / <code>chip-php-fpm</code> / <code>chip-pm2</code> / <code>chip-systemd</code> / <code>chip-sudo</code>（<code>data-installed="true|false"</code>；版本精简显示，sudo 显示 <code>root</code>/<code>免密</code>/<code>不可用</code>）。</li>
+<li>Tabs：<code>apps-tab-apps</code>（应用）/ <code>apps-tab-ports</code>（端口与进程，带监听端口计数）。</li>
+<li>应用卡片网格（<code>apps-grid</code>；<code>app-card-&lt;name&gt;</code>，<code>data-status</code> / <code>data-enabled</code> / <code>data-runtime</code> / <code>data-port</code>）：</li>
+<li>名称 + 显示名 + 运行时徽标（<code>app-runtime-&lt;name&gt;</code>：Node 绿 / Java 橙 / Go 青 / Python 蓝 / PHP-FPM 紫 / Custom 灰；pm2 额外粉色 <code>pm2</code> 徽标）+ 单元名；</li>
+<li>状态徽章 <code>app-status-&lt;name&gt;</code>（<code>data-status</code> / <code>data-substate</code>：运行中绿色脉冲 / 已停止灰 / 失败红 / 启动中黄 / 重启中黄）；</li>
+<li>指标：端口 <code>app-port-&lt;name&gt;</code>、PID <code>app-pid-&lt;name&gt;</code>、内存 <code>app-memory-&lt;name&gt;</code>（格式化 MB）、运行时长（<code>uptime</code>）、重启次数、运行用户；失败时显示异常退出提示条（含退出码）；</li>
+<li>开机自启开关 <code>switch-app-enabled-&lt;name&gt;</code>（<code>systemctl enable/disable</code>，不停止运行中的进程）；</li>
+<li>图标操作按钮组（均带 Tooltip）：启动 <code>btn-app-start-&lt;name&gt;</code> / 停止 <code>btn-app-stop-&lt;name&gt;</code>（二选一）、重启 <code>btn-app-restart-&lt;name&gt;</code>、日志 <code>btn-app-logs-&lt;name&gt;</code>、编辑 <code>btn-app-edit-&lt;name&gt;</code>、删除 <code>btn-app-delete-&lt;name&gt;</code>；操作中显示 spinner 并禁用。</li>
+<li>新建/编辑对话框 <code>app-dialog</code>（<code>DialogPanel</code>，最大高 85dvh，主体滚动）：</li>
+<li><code>input-app-name</code>（slug，创建后只读）、<code>input-app-display-name</code>；</li>
+<li>运行时卡片 <code>runtime-card-&lt;runtime&gt;</code>（<code>data-selected</code> / <code>data-available</code>；未安装运行时置灰禁用并显示「未安装」；编辑模式仅当前运行时可选）；</li>
+<li><code>input-app-cwd</code>（输入合法名称后自动推导为 <code>/opt/nebula-apps/&lt;name&gt;</code>，手动修改后不再覆盖）+ <code>switch-app-create-dir</code>（自动创建目录，创建模式默认开）；</li>
+<li><code>input-app-start-command</code>（等宽 textarea，占位示例按运行时：<code>node server.js</code> / <code>java -jar app.jar</code> / <code>./app</code> / <code>python3 app.py</code>）；</li>
+<li><code>input-app-port</code>、<code>select-app-user</code>（ubuntu/root）、<code>input-app-memory-limit</code>（MB，空=不限制）；</li>
+<li><code>switch-app-auto-restart</code>（Restart=always/3 vs no）、<code>select-app-process-manager</code>（仅 Node 显示，systemd/pm2；pm2 未安装时选项禁用并提示）；</li>
+<li>环境变量编辑器：行 <code>input-app-env-key-N</code> / <code>input-app-env-val-N</code>（默认 <code>type=password</code>，眼睛按钮 <code>btn-app-env-toggle-N</code> 切换显示）、添加 <code>btn-app-env-add</code>、删除 <code>btn-app-env-remove-N</code>；</li>
+<li>底部按钮 <code>btn-app-cancel</code> / <code>btn-app-save</code>（「创建并启动」/「保存修改」）；</li>
+<li>校验错误中文提示（<code>app-dialog-error</code>，<code>role=alert</code>）；服务端启动/更新失败展示日志详情 <code>app-dialog-error-details</code>（<code>details</code> 默认展开）与「已自动回滚，旧配置未受影响」提示 <code>app-dialog-rolled-back</code>，对话框保持打开可修正重试。</li>
+<li>编辑模式预填当前配置与 env 值（通过 <code>/apps/detail</code> 的 <code>env</code> 返回，值默认隐藏、可点眼睛显示；服务端 <code>/apps/update</code> 省略 <code>env</code> 时保留原 env）。</li>
+<li>详情/日志对话框 <code>app-logs-dialog</code>：</li>
+<li>顶部标题、unit 名、状态徽标 <code>app-logs-status</code>（<code>data-status</code>）、runtime/端口/PID/内存/运行时长指标；</li>
+<li>操作：<code>btn-logs-stop</code> / <code>btn-logs-start</code>（按状态切换）、<code>btn-logs-restart</code>、<code>btn-logs-refresh</code>；右侧 <code>switch-logs-autoscroll</code>（自动滚动到底部，默认开）、<code>select-logs-lines</code>（100/200/500 行）、<code>btn-logs-copy</code>（复制日志）；</li>
+<li>深色等宽日志查看器 <code>app-log-viewer</code>（<code>journalctl -o short-iso</code>；加载/错误 <code>app-logs-error</code> 态；操作错误条 <code>app-logs-action-error</code>）；</li>
+<li><code>btn-toggle-unit-content</code> 折叠查看只读 unit 文件内容 <code>app-unit-content</code> + 目录占用。</li>
+<li>删除确认框 <code>app-delete-dialog</code>：显示应用目录与应用名称、「同时删除应用目录」复选框 <code>checkbox-app-delete-files</code>（仅 cwd 以 <code>/opt/nebula-apps/</code> 开头时可勾选；否则禁用并在 <code>app-delete-files-hint</code> 说明原因）、<code>btn-app-delete-confirm</code> / <code>btn-app-delete-cancel</code>、错误显示 <code>app-delete-error</code>。</li>
+<li>「端口与进程」Tab <code>apps-ports-tab</code>：搜索 <code>input-ports-search</code>、仅托管应用筛选 <code>btn-ports-only-managed</code>、刷新 <code>btn-ports-refresh</code>、摘要 <code>ports-summary</code>、错误 <code>apps-ports-error</code>；表格列：地址 / 端口 / 进程 / PID / 关联应用与 systemd 单元；行 <code>port-row-&lt;port&gt;-&lt;addr&gt;</code>（<code>data-port</code> / <code>data-managed</code> / <code>data-app</code>），托管应用行高亮并显示应用按钮（点击打开该应用日志对话框）与 unit 名；普通进程显示对应 systemd 单元（如 <code>ssh.service</code>、<code>nginx.service</code>）。</li>
+<li>状态：主机加载/无主机 <code>apps-no-hosts</code>/未选主机/初始加载 <code>apps-loading</code>/错误 <code>apps-error</code>（带重试）/空状态 <code>apps-empty</code>（引导新建，按钮 <code>btn-app-create-empty</code> 及运行时示例）；窄屏下顶栏换行、卡片单列、表格横向滚动、对话框自适应。</li>
+<li>视觉：沿用深色玻璃拟态（<code>glass-panel</code> / <code>glass-subtle</code> / <code>glass-strong</code>），天空蓝 <code>sky/cyan</code> + 紫 <code>violet</code> 强调，运行时/状态配色语义化。</li>
+</ul>
+<h3 id="data-testid">全部 <code>data-testid</code> 一览<a class="headerlink" href="#data-testid" title="Permanent link">&para;</a></h3>
+<p><strong>面板 / 顶栏</strong>：<code>apps-root</code>、<code>apps-host-select-wrap</code>、<code>apps-host-select</code>、<code>apps-host-options</code>、<code>apps-host-option-&lt;hostId&gt;</code>、<code>btn-apps-refresh</code>、<code>btn-app-create</code>、<code>apps-summary</code>、<code>apps-last-refreshed</code>、<code>apps-no-hosts</code>、<code>apps-loading</code>、<code>apps-error</code>、<code>apps-empty</code>、<code>btn-app-create-empty</code>、<code>apps-grid</code>、<code>apps-tab-apps-panel</code>、<code>apps-tabs</code>、<code>apps-tab-apps</code>、<code>apps-tab-ports</code>。</p>
+<p><strong>运行时 chips</strong>：<code>apps-runtime-chips</code>、<code>chip-node</code>、<code>chip-java</code>、<code>chip-go</code>、<code>chip-python</code>、<code>chip-php-fpm</code>、<code>chip-pm2</code>、<code>chip-systemd</code>、<code>chip-sudo</code>。</p>
+<p><strong>应用卡片</strong>：<code>app-card-&lt;name&gt;</code>、<code>app-status-&lt;name&gt;</code>、<code>app-runtime-&lt;name&gt;</code>、<code>app-port-&lt;name&gt;</code>、<code>app-pid-&lt;name&gt;</code>、<code>app-memory-&lt;name&gt;</code>、<code>switch-app-enabled-&lt;name&gt;</code>、<code>btn-app-start-&lt;name&gt;</code>、<code>btn-app-stop-&lt;name&gt;</code>、<code>btn-app-restart-&lt;name&gt;</code>、<code>btn-app-logs-&lt;name&gt;</code>、<code>btn-app-edit-&lt;name&gt;</code>、<code>btn-app-delete-&lt;name&gt;</code>。</p>
+<p><strong>新建/编辑对话框</strong>：<code>app-dialog</code>、<code>app-dialog-load-error</code>、<code>input-app-name</code>、<code>input-app-display-name</code>、<code>runtime-card-node</code>、<code>runtime-card-java</code>、<code>runtime-card-go</code>、<code>runtime-card-python</code>、<code>runtime-card-php-fpm</code>、<code>runtime-card-custom</code>、<code>input-app-cwd</code>、<code>switch-app-create-dir</code>、<code>input-app-start-command</code>、<code>input-app-port</code>、<code>select-app-user</code>、<code>input-app-memory-limit</code>、<code>switch-app-auto-restart</code>、<code>select-app-process-manager</code>、<code>btn-app-env-add</code>、<code>app-env-row-&lt;N&gt;</code>、<code>input-app-env-key-&lt;N&gt;</code>、<code>input-app-env-val-&lt;N&gt;</code>、<code>btn-app-env-toggle-&lt;N&gt;</code>、<code>btn-app-env-remove-&lt;N&gt;</code>、<code>app-dialog-error</code>、<code>app-dialog-rolled-back</code>、<code>app-dialog-error-details</code>、<code>btn-app-cancel</code>、<code>btn-app-save</code>。</p>
+<p><strong>日志对话框</strong>：<code>app-logs-dialog</code>、<code>app-logs-status</code>、<code>btn-logs-stop</code>、<code>btn-logs-start</code>、<code>btn-logs-restart</code>、<code>btn-logs-refresh</code>、<code>switch-logs-autoscroll</code>、<code>select-logs-lines</code>、<code>btn-logs-copy</code>、<code>app-logs-action-error</code>、<code>app-log-viewer</code>、<code>app-logs-error</code>、<code>btn-toggle-unit-content</code>、<code>app-unit-content</code>。</p>
+<p><strong>删除确认框</strong>：<code>app-delete-dialog</code>、<code>checkbox-app-delete-files</code>、<code>app-delete-files-hint</code>、<code>app-delete-error</code>、<code>btn-app-delete-cancel</code>、<code>btn-app-delete-confirm</code>。</p>
+<p><strong>端口与进程 Tab</strong>：<code>apps-ports-tab</code>、<code>input-ports-search</code>、<code>btn-ports-only-managed</code>、<code>btn-ports-refresh</code>、<code>ports-summary</code>、<code>apps-ports-error</code>、<code>port-row-&lt;port&gt;-&lt;addr&gt;</code>。</p>
+<p><strong>宿主框架</strong>：<code>nav-plugin-apps-manager</code>、<code>view-plugin-apps-manager</code>。</p>
+<hr />
+<h2 id="5">5. 验证<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="go">Go 单测<a class="headerlink" href="#go" title="Permanent link">&para;</a></h3>
+<p><code>go test ./internal/apphost/</code> — 全部通过（校验、unit 生成与转义、env 序列化/解析、systemd show 解析、<code>ss -ltnp</code> 解析、cgroup 映射、pm2 jlist 解析、元数据原子写 0600、fake runner 创建/启动失败回滚/更新/更新失败回滚/删除安全限制/端口冲突/pm2 未安装/运行时未安装/HTTP handler 与审计等）。</p>
+<h3 id="node-scriptsverify-apphostmjs-3204-ssh-systemd-curl"><code>node scripts/verify-apphost.mjs</code>（端口 3204，真实 SSH + systemd + curl）<a class="headerlink" href="#node-scriptsverify-apphostmjs-3204-ssh-systemd-curl" title="Permanent link">&para;</a></h3>
+<p>最新结果：<strong>PASS 22 / FAIL 0</strong>。覆盖：</p>
+<ol>
+<li>插件注册（<code>builtin=true</code>、默认启用、<code>native</code>、面板 <code>apps-manager</code>/<code>AppManagerPanel</code>/「应用管理」）与基础 400/404；创建 127.0.0.1 测试主机。</li>
+<li><code>/runtimes</code> 检测到 node <code>v24.24.0</code>（nvm 路径）、Python <code>3.10.12</code>、Go <code>go1.27.5</code>、systemd 249、npm、<code>sudo=passwordless</code>、pm2 未安装。</li>
+<li>创建 Node 应用 <code>apphost-node</code>（<code>files</code> 写入 <code>server.js</code>、env <code>APP_MSG=hello</code>、端口 18097、MemoryMax=128M）→ <code>active</code>、<code>curl http://127.0.0.1:18097/</code> 返回 <code>apphost-node-ok:hello</code>；校验 unit 0644 / env 0600 / 目录属主 ubuntu / 元数据 0600 / PATH / ExecStart；<code>/apps</code>、<code>/apps/detail</code>（unitContent/env/recentLogs/diskUsage）、<code>/apps/logs</code>；<code>/ports</code> 映射 <code>18097 → nebula-app-apphost-node.service / apphost-node</code> 并含 22；<code>stop</code> → inactive 且 curl 失败、<code>start</code> → active 恢复、<code>restart</code> → active 且 PID 变化；<code>disable/enable</code> 开关不影响运行。</li>
+<li>创建 Python 应用 <code>apphost-py</code>（<code>files</code> 写入 <code>app.py</code>、数组形式 env、端口 18098）→ <code>curl</code> 返回 <code>apphost-py-ok</code>；<code>/apps</code> 按名称排序。</li>
+<li><code>update</code> 修改 env <code>APP_MSG=world</code> → 自动重启 → curl 返回 <code>apphost-node-ok:world</code>，生成 <code>.env.bak-*</code> / <code>.unit.bak-*</code> 备份；<code>update</code> 写入 <code>node nonexistent.js</code> → <code>400 应用更新失败，已回滚到旧版本</code> + <code>rolledBack:true</code> + details，旧 unit 恢复、旧版本仍 active 且 curl 返回 <code>world</code>、元数据未被修改；<code>update</code> MemoryMax/Restart 生效与恢复。</li>
+<li>端口冲突创建 → 400（<code>conflict:true</code>，未创建 unit）；重复名称 409；11 项参数校验 400（名称/命令换行或空/env/非法 cwd/端口越界/用户/运行时）；Java 未安装 400 中文；pm2 未安装 400 中文；不存在名称的 detail/logs/action/update/delete 均 404。</li>
+<li>启动失败回滚：创建 <code>node nonexistent-file.js</code> → <code>400 应用启动失败</code> + <code>rolledBack:true</code> + details，unit/env 被回滚删除、不在 <code>/apps</code> 中。</li>
+<li>删除目录安全：<code>/opt/nebula-apps</code> 之外的 cwd <code>deleteFiles:true</code> → 400 拒绝且目录保留；<code>forceFiles:true</code> 删除成功。</li>
+<li>审计：<code>/api/audit</code> 含 22 条 <code>type=plugin</code> 的「应用管理: …」记录（创建/启动/停止/重启/更新成功/更新失败/启动失败/删除等）。</li>
+<li><code>POST /apps/delete</code>（<code>deleteFiles:true</code>）删除两个应用 → unit 文件、env/备份、目录、元数据移除，<code>/apps</code> 为空，端口 curl 失败，<code>/ports</code> 仍含 22；<code>DELETE /apps?hostId=&amp;name=</code> 路由可用。</li>
+<li>清理确认：<code>systemctl list-units 'nebula-app-*'</code> 与 <code>list-unit-files</code> 均为空，<code>/opt/nebula-apps/apphost-*</code>、<code>/etc/nebula-apps/apphost-*</code> 无残留；测试主机、临时数据目录与进程已清理。</li>
+</ol>
+<h3 id="node-scriptsverify-apphost-uimjsplaywright-3414"><code>node scripts/verify-apphost-ui.mjs</code>（Playwright，端口 3414）<a class="headerlink" href="#node-scriptsverify-apphost-uimjsplaywright-3414" title="Permanent link">&para;</a></h3>
+<p>最新结果：<strong>PASS 9 / FAIL 0</strong>，console error 0 / pageerror 0 / 未预期失败请求 0。流程：<code>nav-plugin-apps-manager</code> → 运行时 chips/空状态 → 新建 Node 应用对话框（含 env 行增删/眼睛切换、引号与 <code>$</code> 的启动命令、端口 18099、内存 128MB）→ 创建成功（curl <code>ui-node-ok:hello</code>）→ 日志对话框（journal 输出、100 行、展开 unit 内容）→ 编辑 env <code>APP_MSG=world</code> 保存（curl <code>ui-node-ok:world</code>）→ 停止（curl 失败）/开机自启开关/启动恢复 → 端口与进程 Tab（18099 映射 ui-node）→ 窄屏 390×844 → 删除确认框（勾选删除目录）→ 删除后空状态与 unit/目录/env 清理。</p>
+<p>截图（<code>docs/screenshots/apps/</code>，逐张 Read 检查）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-apps-empty.png</code></td>
+<td>空状态：顶栏、运行时 chips、Tabs、引导新建</td>
+</tr>
+<tr>
+<td><code>02-app-created.png</code></td>
+<td>创建成功后的应用卡片（运行中、端口 18099、内存、PID、操作按钮、开机自启开关）</td>
+</tr>
+<tr>
+<td><code>03-app-logs.png</code></td>
+<td>日志对话框（journal 输出、行数选择、自动滚动、unit 文件内容展开）</td>
+</tr>
+<tr>
+<td><code>04-app-edit.png</code></td>
+<td>编辑保存后的卡片（显示名 v2、新 PID）</td>
+</tr>
+<tr>
+<td><code>04b-app-edit-dialog.png</code></td>
+<td>编辑对话框（预填配置、环境变量 APP_MSG=world 显示、端口/内存/进程管理器）</td>
+</tr>
+<tr>
+<td><code>05-app-stopped.png</code></td>
+<td>停止后的卡片（0/1 运行中、已停止徽标、指标清空、启动按钮）</td>
+</tr>
+<tr>
+<td><code>06-app-delete.png</code></td>
+<td>删除确认框（应用目录、同时删除应用目录已勾选）</td>
+</tr>
+<tr>
+<td><code>06b-app-deleted.png</code></td>
+<td>删除后回到空状态</td>
+</tr>
+<tr>
+<td><code>07-ports.png</code></td>
+<td>端口与进程 Tab（18099 → ui-node / nebula-app-ui-node.service 高亮行）</td>
+</tr>
+<tr>
+<td><code>08-mobile.png</code></td>
+<td>窄屏 390×844 面板与卡片</td>
+</tr>
+<tr>
+<td><code>08b-mobile-dialog.png</code></td>
+<td>窄屏新建应用对话框</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_1">回归<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code>、<code>npx tsc --noEmit</code>、<code>npm run build:web</code>、<code>node scripts/verify-nginx.mjs</code> — 见最终提交报告。</li>
+</ul>
+<hr />
+<h2 id="6">6. 已知限制<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>pm2 模式未做真实端到端验证</strong>：本机测试环境未安装 pm2，仅验证了「未安装」400 提示与单测中的 <code>pm2 jlist</code> 解析；pm2 启动使用 wrapper 脚本（<code>/etc/nebula-apps/&lt;name&gt;.sh</code>）+ <code>pm2 start --update-env</code> + <code>pm2 save</code>，实际 pm2 版本行为可能有差异。pm2 应用不支持 <code>enable/disable</code>（开机自启由 <code>pm2 save</code>/<code>pm2 startup</code> 管理），不支持在线编辑（需删除重建）。</li>
+<li><strong>PHP-FPM 未安装于测试主机</strong>：运行时可探测 <code>php*-fpm.service</code> 与 socket，<code>php-fpm</code> 运行时校验与 unit 生成逻辑与其它运行时一致，但本机未做真实验证；前端运行时选择卡片提供 6 项（Node / Java / Go / Python / PHP-FPM / 自定义），未安装项置灰。</li>
+<li><strong>Java 未安装于测试主机</strong>：探测逻辑（<code>command -v java</code> 及 <code>/usr/lib/jvm/*/bin/java</code> 回退）与「未安装 400 中文」已测，真实 Java 启动未测。</li>
+<li><strong>CPU% 为平均值</strong>：<code>cpuPercent</code> = 自本次启动累计 CPU 时间 / 运行时长，并非瞬时采样；前端卡片未显示 CPU（仅在 API 中提供）。</li>
+<li><strong>启动健康检查</strong>：Type=simple 应用以 1.2s + 轮询约 1.5s 判定 active；若进程启动后超过约 2.7s 才崩溃会被判为成功（之后由 Restart=always 重启）。<code>stop</code> 后状态立即反映；健康检查失败判定基于 <code>ActiveState=active</code>，极慢初始化的应用（极少见，因 <code>/bin/sh</code> 立即 exec）可能被误判失败并回滚。</li>
+<li><strong>经典 <code>reload</code> 动作</strong>：<code>/apps/action</code> 的 <code>reload</code> 直接执行 <code>systemctl reload</code>，生成的 unit 未定义 <code>ExecReload</code>，因此会返回 400 并提示使用重启；API 保留了该动作以兼容自定义/孤儿 unit。</li>
+<li><strong>编辑模式可看到 env 明文</strong>：管理界面（本服务管理员）编辑应用时预填并展示 env 值（默认隐藏可点眼睛显示）；env 以 0600 保存在 <code>&lt;DataDir&gt;/apps-manager.json</code>，并在 <code>/apps</code> 列表返回。请勿在共享主机上存放敏感密钥。</li>
+<li><strong>孤儿 unit 与元数据</strong>：主机上已存在但非本服务创建的 <code>nebula-app-*.service</code> 会以 <code>managed:false</code> 展示，详情可读 unit/env/日志，操作/删除可用；对孤儿 unit 更新时会据 unit 内容回填字段后纳入本地管理。删除孤儿 unit 时若 cwd 无法确定且 <code>deleteFiles:true</code> 会拒绝。</li>
+<li><strong>端口冲突基于 <code>ss -ltn</code> 快照</strong>：存在并发竞争窗口（检查与启动之间端口可能被占用），此时应用启动失败并自动回滚。</li>
+<li><strong>cgroup 映射</strong>：仅解析 <code>/proc/&lt;pid&gt;/cgroup</code> 首行中的 <code>*.service</code> 单元名；容器/用户会话内进程（无 <code>.service</code> 后缀）显示为无 unit。</li>
+<li><strong>Go 运行时检测</strong>：<code>runtime:"go"</code> 创建时校验主机已安装 <code>go</code>（按需求「runtime 对应运行时需已安装」），尽管运行编译后的二进制并不强制需要 Go 工具链；<code>custom</code> 可用于不依赖工具链的二进制。</li>
+<li><strong>启动失败的目录保留</strong>：回滚会删除 unit/env 并停止/禁用服务，但已创建的 cwd 目录及 <code>files</code> 写入的文件会保留（不自动 <code>rm -rf</code>，避免误删用户数据）；验证脚本与 UI 清理会移除测试目录。</li>
+<li><strong>元数据按 hostId 隔离</strong>：同一主机重新添加为新 hostId 时，旧元数据不会自动迁移；孤儿 unit 仍会显示，可重新编辑纳管。</li>
+<li><strong><code>env</code> 限制</strong>：单文件最多 128 个变量、值最长 8192 字节、总计 64KB；<code>files</code> 最多 32 个、单个 1MB、总计 2MB。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

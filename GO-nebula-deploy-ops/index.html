@@ -1,0 +1,1419 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nebula-deploy-ops/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Deploy v1 运维与扩展能力（packages: ops） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-deploy-v1-packages-ops" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Deploy v1 运维与扩展能力（packages: ops）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-nd_-ops_schemago-ndschemastmtsschemaversion-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 新增数据表（nd_*，由 ops_schema.go 幂等追加到 ndSchemaStmts，schemaVersion 保持 1）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 配额与磁盘监控 API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 项目与批量 API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-webhook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Webhook 事件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 统一维护任务调度器
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 环境变量（本包新增）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-cherry-pick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 对主线共用文件的最小改动（cherry-pick 注意）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-deploy-v1-packages-ops">NEBULA Deploy v1 运维与扩展能力（packages: ops）<a class="headerlink" href="#nebula-deploy-v1-packages-ops" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>本文记录 CONTRACT §14 v1「应用配额与磁盘监控、批量应用/项目、Webhook 事件」与统一维护任务调度的后端实现（API / 表 / 事件 / 环境变量）。
+代码集中在 <code>internal/nebulaedeploy/ops_*.go</code>，对主线共用文件仅做最小挂接；验证脚本 <code>scripts/verify-deploy-ops.mjs</code>（默认端口 3225）。</p>
+</blockquote>
+<h2 id="1-nd_-ops_schemago-ndschemastmtsschemaversion-1">1. 新增数据表（<code>nd_*</code>，由 <code>ops_schema.go</code> 幂等追加到 <code>ndSchemaStmts</code>，schemaVersion 保持 1）<a class="headerlink" href="#1-nd_-ops_schemago-ndschemastmtsschemaversion-1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nd_projects(id,user,name,description,created_at,updated_at,deleted_at)</code></td>
+<td>项目分组（<code>prj_...</code>，<code>UNIQUE(user,name)</code>）；旧应用按 <code>project_id</code> 自动物化为默认项目（项目名=应用名）</td>
+</tr>
+<tr>
+<td><code>nd_events(id,type,app_id,payload_json,created_at)</code></td>
+<td>事件日志（所有经 <code>App.event</code> 发出的事件，脱敏后落库）</td>
+</tr>
+<tr>
+<td><code>nd_webhooks(id,user,name,url,events_json,secret_enc,secret_hint,timeout_ms,max_attempts,retry_base_ms,enabled,allow_private,created_at,updated_at,deleted_at)</code></td>
+<td>Webhook 订阅；secret 用宿主 <code>enc:v1:</code> AES-GCM 加密，仅存 <code>secret_hint</code>（后 4 位）</td>
+</tr>
+<tr>
+<td><code>nd_webhook_deliveries(...)</code></td>
+<td>投递日志：状态 <code>pending/retrying/sending/success/failed</code>、<code>attempts/max_attempts</code>、<code>last_status_code/last_error</code>、<code>response_body</code>、<code>next_attempt_at</code>、<code>duration_ms</code>、<code>signature</code></td>
+</tr>
+<tr>
+<td><code>nd_usage_samples(...)</code></td>
+<td>指标采样：宿主级（<code>app_id=''</code>，仅磁盘字段）+ 每应用分项（releases/data/backups/logs/db/total）、磁盘总量/已用/剩余/百分比、<code>over_quota</code>、<code>quota_json</code></td>
+</tr>
+<tr>
+<td><code>nd_maintenance_runs(...)</code></td>
+<td>维护任务运行历史：<code>task/trigger(schedule|manual)/status/started_at/finished_at/duration_ms/result_json/error</code></td>
+</tr>
+</tbody>
+</table>
+<p>运维设置存 <code>nd_settings["ops.settings"]</code>（<code>GET/PATCH /console/ops-settings</code>）：
+<code>diskWarnPercent</code>(90)、<code>minFreeDiskMb</code>(512)、<code>metricsIntervalSec</code>(60)、<code>defaultDiskMb</code>(2048)、<code>defaultMemoryMb</code>(512)、<code>defaultCpu</code>(1)、<code>defaultPids</code>(128)、<code>webhookAllowPrivate</code>(false)、<code>webhookTimeoutMs</code>(5000)、<code>webhookMaxAttempts</code>(4)、<code>webhookRetryBaseMs</code>(500)、<code>tmpMaxAgeHours</code>(24)、<code>dailyBackupHour</code>(3)、<code>certRenewHour</code>(3)、<code>certRenewDays</code>(30)。</p>
+<h2 id="2-api">2. 配额与磁盘监控 API<a class="headerlink" href="#2-api" title="Permanent link">&para;</a></h2>
+<p>用量分项：<code>releasesBytes</code>、<code>dataBytes</code>、<code>backupsBytes</code>、<code>logsBytes</code>、<code>dbBytes</code>（绑定托管库 <code>databases/&lt;db&gt;/data</code> 实际大小）、<code>totalBytes</code>；配额 <code>quota</code>（有效值=应用覆盖值或 ops 默认值）、<code>limitBytes=diskMb&lt;&lt;20</code>、<code>usagePercent</code>、<code>overQuota</code>、<code>over:["disk"|"database"]</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/console/usage</code></td>
+<td><code>{server:{path,totalBytes,usedBytes,freeBytes,usedPercent,diskWarnPercent,minFreeDiskMb,low}, apps:[Usage], items, totals, overQuota:[appId], sampledAt}</code>；<code>?history=1&amp;appId=</code> 附带采样历史</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/apps/{appId}/usage</code>（别名 <code>/console/usage/apps/{appId}</code>）</td>
+<td>单应用分项 + <code>server</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/usage/history?appId=&amp;limit=</code></td>
+<td><code>nd_usage_samples</code> 历史</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/apps/{appId}/quota</code></td>
+<td><code>{quota(有效), configured(应用覆盖), defaults, usage}</code></td>
+</tr>
+<tr>
+<td>PUT/PATCH</td>
+<td><code>/console/apps/{appId}/quota</code></td>
+<td>body <code>{diskMb?,memoryMb?,cpu?,pids?}</code>（也接受 <code>{quota:{...}}</code>）；校验范围 diskMb 1–1048576、memoryMb 32–1048576、cpu 0.05–256、pids 8–65536；审计 <code>update_quota</code>；若当前已超限会立即触发 <code>quota.exceeded</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/ops-settings</code> / PATCH 同路径</td>
+<td>运维设置读取/局部更新（未知字段 400 <code>ND_E_VALIDATION</code>）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/agent/apps/{appId}/usage</code></td>
+<td>Agent（需 app 作用域）；<code>GET /agent/apps/{appId}/quota</code>；<code>GET /agent/usage</code>（按令牌作用域过滤）</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>GET /agent/apps/{appId}/status</code>（MCP <code>app_status</code>）</td>
+<td>顶层新增 <code>usage</code>；<code>app.quota</code> 保留</td>
+</tr>
+</tbody>
+</table>
+<p><strong>发布前配额拦截</strong>（<code>engine.go</code> 在解包校验后、写入 <code>releases/vN</code> 前调用 <code>checkDeployQuota</code>）：
+- 产物 <code>runtime.resources.memoryMb/cpu/pids</code> 超过应用配额 → HTTP 422 <code>ND_E_QUOTA</code>，<code>details.resource=memory|cpu|pids</code>，附 <code>requested*/limit*</code> 与 <code>hint</code>；
+- 应用磁盘预估 <code>usage.totalBytes + 新版本大小 &gt; diskMb</code> → 422 <code>ND_E_QUOTA</code>，<code>details.resource=disk</code>，附 <code>usageBytes/newReleaseBytes/projectedBytes/limitBytes/limitMb/usage</code>；
+- 系统磁盘剩余 <code>&lt; minFreeDiskMb</code> → 422 <code>ND_E_QUOTA</code>，<code>details.resource=systemDisk</code>，附 <code>freeBytes/minFreeDiskMb/disk</code>；
+- 每次拦截记录审计 <code>quota_exceeded</code>（ok=false）并发出 <code>quota.exceeded</code> 事件（<code>source:"deploy"</code>）；旧版本不受影响继续服务。
+- 监控任务发现超限时按 1 小时节流发出 <code>quota.exceeded</code>（<code>source:"monitor"</code>，app 磁盘 / database 独立 <code>quota_mb</code> 超限）；磁盘达到 <code>diskWarnPercent</code> 或剩余低于 <code>minFreeDiskMb</code> → <code>disk.low</code> 事件 + <code>disk_low</code> 审计（阈值变化会重新告警）。</p>
+<h2 id="3-api">3. 项目与批量 API<a class="headerlink" href="#3-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/console/projects</code></td>
+<td><code>{items:[{id,projectId,name,description,appCount,statusCounts,createdAt,updatedAt}], total}</code>；自动物化旧应用默认项目</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/projects</code></td>
+<td><code>{name, description?}</code> → 201；重名 409 <code>ND_E_PROJECT_NAME_TAKEN</code>；非法名 400 <code>ND_E_VALIDATION</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/projects/{projectId}</code></td>
+<td>项目详情 + <code>apps</code> + 聚合 <code>usage</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/console/projects/{projectId}</code></td>
+<td>改名/描述</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/console/projects/{projectId}</code></td>
+<td>仅空项目可删，否则 409 <code>ND_E_VALIDATION</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/projects/{projectId}/apps</code></td>
+<td>项目下应用摘要</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/apps?projectId=</code>（或 <code>?project=</code>，支持项目 ID 或名称）</td>
+<td>按项目筛选；<code>appSummary</code> 新增 <code>projectName/quota/dataSizeBytes</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/agent/apps?projectId=</code></td>
+<td>Agent 按项目筛选（仍受令牌作用域约束）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/apps</code></td>
+<td>新增 <code>projectId</code> / <code>projectName</code>（不存在 <code>projectId</code> → 404 <code>ND_E_NOT_FOUND</code>；<code>projectName</code> 不存在则自动创建）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/agent/apps/resolve</code></td>
+<td><code>projectId</code> 非空时校验项目存在（404 <code>ND_E_NOT_FOUND</code>）；新应用无项目时自动物化默认项目</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/projects/{projectId}/deploy</code></td>
+<td>批量发布，逐项结果 <code>{ok, projectId, total, succeeded, failed, results:[{appId,name,ok,status,version,deployId,url,tempUrl,error?,errorCode?,message?}], items}</code>；HTTP 200（<code>ok = failed==0</code>）</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/console/projects/{projectId}/status</code></td>
+<td>逐应用状态 <code>{appId,name,status,currentVersion,previousVersion,url,tempUrl,port,health,lastDeploy,quota,usage,databases?,domains?,ok}</code>；POST 可传 <code>{appIds?}</code> 过滤</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/projects/{projectId}/rollback</code></td>
+<td>body <code>{toVersion?, reason?, appIds?}</code>（<code>toVersion</code> 缺省每应用上一版本），逐项结果；<code>ok = failed==0</code></td>
+</tr>
+</tbody>
+</table>
+<p>批量发布入口（两种）：
+1. JSON：<code>{items:[{appId, bundle, packageBase64, force?, snapshot?}]}</code>（<code>bundle</code> 可为 JSON 字符串或对象）；
+2. <code>multipart/form-data</code>：字段 <code>apps</code>（或 <code>manifest</code>）为 JSON 数组 <code>[{appId, bundle}]</code>，文件字段名 <code>package:&lt;appId&gt;</code>（或 <code>&lt;appId&gt;</code>）。</p>
+<p>逐项错误示例：未知应用 <code>ND_E_APP_NOT_FOUND</code>、跨项目 <code>ND_E_VALIDATION</code>、bundleId 不符 <code>ND_E_BUNDLE_HASH_MISMATCH</code>、非法 base64 <code>ND_E_VALIDATION</code>、配额超限 <code>ND_E_QUOTA</code>；单项失败不影响其余项，未成功的应用保持原版本运行。</p>
+<h2 id="4-webhook">4. Webhook 事件<a class="headerlink" href="#4-webhook" title="Permanent link">&para;</a></h2>
+<p>事件类型（订阅可写 <code>"*"</code> 或以下任一，未知类型 400）：<code>deploy.succeeded</code>、<code>deploy.failed</code>、<code>deploy.rolled_back</code>、<code>rolled_back</code>、<code>recover</code>、<code>db.backup.failed</code>、<code>domain.active</code>、<code>quota.exceeded</code>、<code>confirmation.pending</code>、<code>disk.low</code>、<code>app.created</code>、<code>maintenance.failed</code>、<code>webhook.test</code>。<code>rolled_back</code> 与 <code>deploy.rolled_back</code> 互为别名；宿主事件 <code>deploy.confirm.pending</code> 对外归一为 <code>confirmation.pending</code>。</p>
+<p>触发点（均经 <code>App.event</code>，改动最小）：
+- <code>deploy.succeeded</code>：<code>Deploy</code> 成功切换后；
+- <code>deploy.failed</code>（所有失败 stage，含健康检查/迁移/启动）与 <code>deploy.rolled_back</code>（存在旧版本且自动回滚时）在 <code>Deploy.tFail</code>；
+- <code>rolled_back</code>：<code>RollbackTo</code>/<code>activateExisting(kind=rollback)</code> 成功回滚后；
+- <code>recover</code>：<code>executeRecover</code> 完成（二次确认执行）后；
+- <code>confirmation.pending</code>：待确认创建（原 <code>deploy.confirm.pending</code>）；
+- <code>domain.active</code>：<code>advanceDomain</code> 首次进入 active 与 <code>renewExpiringDomains</code>/<code>cert_renew</code> 续期成功；
+- <code>db.backup.failed</code>：<code>backupDatabase</code> 底层 Dump 失败（每日/手动/发布前快照共用路径）；
+- <code>quota.exceeded</code>：发布配额拦截 + 监控发现超限 + 配额调低后已超限；
+- <code>disk.low</code>：<code>metrics_sample</code> 触发磁盘阈值告警；
+- <code>maintenance.failed</code>：维护任务 panic/返回错误。</p>
+<p>投递协议：
+- 请求：<code>POST &lt;url&gt;</code>，<code>Content-Type: application/json</code>，body 为事件信封 <code>{"id":"evt_...","type":"...","createdAt":"...","serverId":"srv_...","data":{...脱敏 payload}}</code>；
+- 请求头：<code>X-Nebula-Event</code>、<code>X-Nebula-Delivery</code>（投递 ID）、<code>X-Nebula-Event-Id</code>、<code>X-Nebula-Timestamp</code>（unix 秒）、<code>X-Nebula-Signature: sha256=&lt;hex(HMAC-SHA256(secret, rawBody))&gt;</code>、<code>User-Agent: nebula-deploy-webhook/1.0</code>；
+- 成功判定 HTTP 2xx；失败按指数退避重试：<code>delay = retryBaseMs * 2^(attempts-1)</code>（上限 5 分钟），直到 <code>maxAttempts</code>（默认 4 次 = 首次 + 3 重试）；
+- 每次投递落 <code>nd_webhook_deliveries</code>；<code>attempts</code> 达到 <code>maxAttempts</code> 仍失败 → <code>status=failed</code>（<code>lastError</code>/<code>lastStatusCode</code> 记录最后结果）。</p>
+<p>SSRF 基础防护：
+- 仅允许 <code>http/https</code>，禁止 URL 内嵌用户名/密码；创建与每次投递前解析主机并拒绝环回、RFC1918 私网、CGNAT <code>100.64/10</code>、link-local/云元数据 <code>169.254.0.0/16</code>、未指定地址、组播、IPv6 ULA/link-local 等；拦截 <code>localhost/.local/metadata.google.internal</code>；
+- 建立连接时由自定义 <code>DialContext</code> 重新解析并校验实际连接 IP（防 DNS rebinding）；不读取环境变量代理（<code>Proxy=nil</code>）；重定向最多 3 次且每跳重新校验；
+- 可配置放行内网回环：订阅 <code>allowPrivate:true</code>，或全局 <code>PATCH /console/ops-settings {"webhookAllowPrivate":true}</code>（即使放行也始终禁止 link-local 元数据/未指定/组播地址）。</p>
+<p>Console API：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/console/webhooks</code></td>
+<td><code>{items:[{id,name,url,events,enabled,allowPrivate,timeoutMs,maxAttempts,retryBaseMs,hasSecret,secretHint,lastDelivery,lastStatus,stats:{total,success,failed,pending}}], total, supportedEvents}</code>（永不返回 secret）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/webhooks</code></td>
+<td><code>{name,url,events?,secret?,timeoutMs?,maxAttempts?,retryBaseMs?,enabled?,allowPrivate?}</code> → 201 <code>{ok, webhook, secret, secretGenerated?}</code>；<code>secret</code> 仅本次响应返回一次（未传则生成 <code>whsec_...</code>），至少 8 字符；DB 仅存 <code>enc:v1:</code> 密文</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/webhooks/{id}</code></td>
+<td>详情 + 最近 20 条投递</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/console/webhooks/{id}</code></td>
+<td>修改 <code>name/url/events/timeoutMs/maxAttempts/retryBaseMs/enabled/allowPrivate</code>；<code>secret</code> 或 <code>rotateSecret:true</code> 重置密钥并只在本次响应返回一次新明文</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/console/webhooks/{id}</code></td>
+<td>软删除（404 后续）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/webhooks/{id}/test</code></td>
+<td>入队一条 <code>webhook.test</code>（走与真实事件相同的重试管道，异步），返回 <code>{ok, queued:true, deliveryId, delivery}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/webhooks/{id}/deliveries</code>（或 <code>/console/webhooks/deliveries?webhookId=&amp;status=&amp;limit=</code>）</td>
+<td>投递日志（<code>responseBody</code> 截断 512 字符；不含 secret/请求体）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/events?type=&amp;limit=</code></td>
+<td><code>nd_events</code> 事件日志</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5. 统一维护任务调度器<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p><code>App.maintenanceLoop</code>（<code>app.go</code>）现在委托 <code>startOpsLoops</code>（<code>ops_maintenance.go</code>）：启动统一 <code>MaintenanceScheduler</code>（每个 tick 串行检查到期任务）与 <code>webhookLoop</code>（投递/重试 worker；按最近 <code>next_attempt_at</code> 自适应休眠，最长 5 秒）。</p>
+<p>注册任务（<code>maintenanceTaskDefs</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调度</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confirm_expiry</code></td>
+<td>每 60s</td>
+<td>过期待确认归档为 <code>expired</code></td>
+</tr>
+<tr>
+<td><code>metrics_sample</code></td>
+<td>每 <code>metricsIntervalSec</code>（默认 60s）</td>
+<td>采样宿主磁盘 + 每应用用量写入 <code>nd_usage_samples</code>、汇总 per-app 磁盘告警、<code>quota.exceeded</code>/<code>disk.low</code> 事件与审计；回填 <code>nd_apps.data_size_bytes</code>/<code>nd_databases.size_bytes</code></td>
+</tr>
+<tr>
+<td><code>upload_tmp_cleanup</code></td>
+<td>启动时 + 每 3600s</td>
+<td>清理 <code>/var/lib/nebula/deploy/tmp</code> 下修改时间早于 <code>tmpMaxAgeHours</code> 的条目，保留新条目</td>
+</tr>
+<tr>
+<td><code>backup_cleanup</code></td>
+<td>启动时 + 每 3600s</td>
+<td>按 <code>Settings</code> 保留策略清理 <code>pre-deploy</code>/<code>pre-recover</code> 快照与过期数据库备份（<code>gcSnapshotsAndBackups</code>）</td>
+</tr>
+<tr>
+<td><code>daily_backup</code></td>
+<td>每日 <code>dailyBackupHour</code>（默认 03:00 本地时间）</td>
+<td>托管库每日备份（同日已有 <code>kind='daily'</code> 记录则跳过 → 幂等）</td>
+</tr>
+<tr>
+<td><code>cert_renew</code></td>
+<td>每日 <code>certRenewHour</code>（默认 03:00）</td>
+<td><code>cert_expires_at &lt; now + certRenewDays</code>（默认 30 天）→ <code>renewing</code> → <code>Renew</code> → <code>active</code>；失败置 <code>issue_error</code> 并发 <code>domain.renew.failed</code>；成功发 <code>domain.active(renewed:true)</code></td>
+</tr>
+</tbody>
+</table>
+<p>调度与并发保护：
+- 每个 tick（<code>NEBULA_DEPLOY_MAINT_TICK_MS</code>，默认 1000ms，最小 50ms；首个 tick 立即执行）计算到期：interval 任务首次启动即执行，之后距上次开始 ≥ interval（失败任务重试间隔为 <code>min(interval, 5min)</code> 且 ≥10s）；daily 任务仅在本地时间 <code>hour</code> 对应小时内且当日（本地日期）尚未运行过时执行一次；
+- 运行前双重占用：进程内 <code>taskRunning</code> 非阻塞占用 + DB 租约 <code>nd_settings["maint.lock.&lt;task&gt;"]</code>（<code>{owner,expiresAt}</code>，租约 <code>NEBULA_DEPLOY_MAINT_LEASE_SEC</code> 默认 900s，事务内检查并 upsert），已占用则本次 <code>status:"skipped", skipped:true, reason:"already_running"</code>（不落 run 记录），结束后删除租约；
+- 每次实际运行写入 <code>nd_maintenance_runs</code>（<code>mnt_...</code>，<code>running → ok|failed</code>）并写审计 <code>maintenance_run</code>；任务 panic 被捕获为 failed 并发 <code>maintenance.failed</code>；
+- 测试专用环境变量：<code>NEBULA_DEPLOY_MAINT_TEST_DELAY_MS</code> 仅让 <code>upload_tmp_cleanup</code> 延迟（用于验证并发保护）；<code>NEBULA_DEPLOY_MAINT_TICK_MS</code>/<code>NEBULA_DEPLOY_MAINT_LEASE_SEC</code> 可调。</p>
+<p>Console API：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/console/maintenance</code></td>
+<td><code>{scheduler:{running,startedAt,tickMs,tickCount,lastTickAt}, tasks:[{name,description,kind,schedule,intervalSec?/hour?,timeoutSec,registered,running,nextRunAt,lastRunAt?,lastStatus?,runCount,failCount}], total, controller:"MaintenanceScheduler"}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/console/maintenance/run</code></td>
+<td>body <code>{tasks?:[name...], force?}</code>；空 <code>tasks</code> = 全部 6 个任务；未知任务 400 <code>ND_E_VALIDATION</code>（<code>details.unknown/available</code>）；返回 <code>{ok, results:[{id,task,trigger:"manual",status:"ok|failed|skipped",ok,skipped,reason?,durationMs,result,error?}], items, total, succeeded, failed, skipped}</code>；<code>ok = failed==0</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/console/maintenance/runs?task=&amp;limit=</code></td>
+<td>运行历史</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6">6. 环境变量（本包新增）<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEBULA_DEPLOY_MAINT_TICK_MS</code></td>
+<td><code>1000</code></td>
+<td>调度器 tick（最小 50）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_MAINT_LEASE_SEC</code></td>
+<td><code>900</code></td>
+<td>DB 任务租约时长（最小 10）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_MAINT_TEST_DELAY_MS</code></td>
+<td><code>0</code></td>
+<td>仅测试：<code>upload_tmp_cleanup</code> 延迟毫秒</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DISK_WARN_PERCENT</code> / <code>NEBULA_DEPLOY_MIN_FREE_DISK_MB</code> / <code>NEBULA_DEPLOY_METRICS_INTERVAL_SEC</code></td>
+<td>—</td>
+<td>覆盖 ops 默认阈值/采样间隔</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-cherry-pick">7. 对主线共用文件的最小改动（cherry-pick 注意）<a class="headerlink" href="#7-cherry-pick" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>internal/nebulaedeploy/app.go</code>：<code>maintenanceLoop</code> 改为委托 <code>startOpsLoops</code>；<code>event()</code> 增加 webhook 发布（无订阅时只做一次 <code>nd_events</code> 插入）。</li>
+<li><code>internal/nebulaedeploy/engine.go</code>：Deploy 解包校验后增加 <code>checkDeployQuota</code>；<code>tFail</code>/成功分支/<code>activateExisting</code>/<code>executeRecover</code> 增加事件发送；<code>dailyBackups</code> 去掉末尾 <code>renewExpiringDomains</code>（改由独立 <code>cert_renew</code> 任务负责）。</li>
+<li><code>internal/nebulaedeploy/domain.go</code>：<code>advanceDomain</code> 与 <code>renewExpiringDomains</code> 在进入/续期成功 active 时发出 <code>domain.active</code>。</li>
+<li><code>internal/nebulaedeploy/dbmgr.go</code>：<code>backupDatabase</code> Dump 失败时发出 <code>db.backup.failed</code> + 审计。</li>
+<li><code>internal/nebulaedeploy/api_console.go</code>：<code>registerConsole</code> 末尾 <code>registerConsoleOps</code>；<code>handleConsoleListApps</code> 支持 <code>projectId/project</code> 筛选；<code>handleConsoleCreateApp</code> 支持 <code>projectId/projectName</code>；<code>handleConsoleAppDetail</code> 响应增加 <code>usage/projectName</code>。</li>
+<li><code>internal/nebulaedeploy/api_agent.go</code>：<code>registerAgent</code> 末尾 <code>registerAgentOps</code>；<code>appSummary</code> 增加 <code>projectName/quota/dataSizeBytes</code>；<code>handleAgentResolve</code> 校验 <code>projectId</code> 并在新建无项目应用时物化默认项目；<code>handleAgentListApps</code> 支持 <code>projectId</code> 筛选。</li>
+<li><code>internal/nebulaedeploy/api_mcp.go</code>：<code>buildAppStatus</code> 返回顶层 <code>usage</code>（MCP 工具数量保持 18 不变）。</li>
+<li><code>scripts/verify-all.mjs</code>：<code>KNOWN</code>/<code>ORDER</code> 登记 <code>deploy-ops</code>。</li>
+</ul>
+<h2 id="8">8. 已知限制<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>配额/磁盘拦截仅在发布入口与监控采样时评估，不主动暂停已运行进程；CPU/内存配额在下次发布（<code>resolveResources</code> → Runtime <code>StartRequest.Resources</code>）时生效。</li>
+<li>Agent REST 只提供用量读取（<code>GET /agent/apps/{id}/usage|quota</code>、<code>GET /agent/usage</code>）；修改配额仅 Console 提供（<code>PUT/PATCH /console/apps/{id}/quota</code>），未新增 MCP 工具（保持 18 工具断言）。</li>
+<li>Webhook 事件日志与投递日志未做自动保留清理（仅按 limit 查询）；订阅创建/修改审计不记录 secret。</li>
+<li>项目删除仅支持空项目；批量 deploy 目前为顺序执行（每应用内部仍由 <code>appLock</code> 串行化，整体不并发）；批量发布不支持直接引用服务器已上传的分段上传 ID（由调用方给出 bundle/package）。</li>
+<li><code>db.backup.failed</code> / <code>domain.active</code> / <code>quota.exceeded</code> 等通过真实业务路径触发；<code>recover</code> 事件钩子已接入 <code>executeRecover</code>，但 verify 脚本通过待确认创建验证 <code>confirmation.pending</code>，未额外跑完整 recover 流程。</li>
+<li>Windows 下 <code>statDisk</code> 为占位实现（返回 0，不告警）；Linux/Unix 使用 <code>syscall.Statfs</code>。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

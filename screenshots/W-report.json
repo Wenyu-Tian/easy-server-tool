@@ -1,0 +1,124 @@
+{
+  "baseUrl": "http://127.0.0.1:3193",
+  "ts": "2026-12-21T06:31:20.622Z",
+  "passed": 22,
+  "total": 22,
+  "failed": [],
+  "consoleErrors": [],
+  "pendingConsoleErrors": [],
+  "pageErrors": [],
+  "badResponses": [],
+  "apiNotReady": [],
+  "results": [
+    {
+      "name": "首页返回 200",
+      "status": "passed",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "页面标题正确",
+      "status": "passed",
+      "detail": "NEBULA Console · 星云终端管理控制台"
+    },
+    {
+      "name": "html lang=zh-CN / class=dark",
+      "status": "passed",
+      "detail": "lang=zh-CN, class=dark"
+    },
+    {
+      "name": "shell-root 可见",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "仪表盘渲染（主机/系统指标）",
+      "status": "passed",
+      "detail": "view-dashboard 文本长度 1010"
+    },
+    {
+      "name": "9 个导航项均可见",
+      "status": "passed",
+      "detail": "dashboard, terminal, files, software, storage, forwards, batch, snippets, audit"
+    },
+    {
+      "name": "导航 dashboard → view-dashboard 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 terminal → view-terminal 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 files → view-files 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 software → view-software 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 storage → view-storage 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 forwards → view-forwards 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 batch → view-batch 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 snippets → view-snippets 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "导航 audit → view-audit 渲染正常",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Ctrl+K 打开命令面板",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Esc / Ctrl+K 关闭命令面板",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "Ctrl+K 再次切换关闭",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "无 console error（不含后端未就绪 501 引发的网络错误）",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 404/500 资源或 API 请求",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无横向溢出（1440×900）",
+      "status": "passed",
+      "detail": "scrollWidth <= innerWidth"
+    }
+  ]
+}

@@ -1,0 +1,1341 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-forward/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>端口转发（Forward）— Go 后端实现 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#forward-go" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              端口转发（Forward）— Go 后端实现
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        数据模型
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        校验规则（400 中文错误）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        运行时行为
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="运行时行为">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        连接与统计
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#local-l" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local (-L)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remote-r" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        remote (-R)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dynamic-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dynamic (-D)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        冲突与错误映射
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#autostart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        autoStart 与并发
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        审计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        验证
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="forward-go">端口转发（Forward）— Go 后端实现<a class="headerlink" href="#forward-go" title="Permanent link">&para;</a></h1>
+<p>对齐旧 Node 实现（<code>lib/forward/rules.mjs</code>、<code>lib/forward/manager.mjs</code>、<code>lib/forward/service.ts</code>、<code>app/api/forward/**</code>、<code>docs/INTEGRATION-E.md</code> §3）与前端契约 <code>components/panels/forward/ForwardsPanel.tsx</code>。</p>
+<h2 id="_1">文件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/store/forwards.go</code></td>
+<td><code>forwards</code> 表 CRUD：<code>ListForwardRules</code> / <code>GetForwardRule</code> / <code>CreateForwardRule</code> / <code>UpdateForwardRule</code> / <code>DeleteForwardRule</code></td>
+</tr>
+<tr>
+<td><code>internal/api/forward_manager.go</code></td>
+<td><code>forwardManager</code> / <code>newForwardManager</code>（替代已删除的 <code>stub_forward.go</code>）、<code>ForwardStatus</code> / <code>ForwardRuleWithStatus</code>、规则校验与运行时生命周期（local / remote / dynamic）、autoStart、<code>stopAllForHost</code> / <code>stopAll</code>、SSH 断线检测、字节统计</td>
+</tr>
+<tr>
+<td><code>internal/api/forward_rules.go</code></td>
+<td><code>forwardInput</code>（宽松数字/布尔解析）、规则校验、9 个 HTTP 处理器（规则 CRUD + start/stop/restart + status）、审计写入</td>
+</tr>
+<tr>
+<td><code>internal/api/forward_socks5.go</code></td>
+<td>dynamic (-D) 最小 SOCKS5 服务：无认证协商、CONNECT、ATYP IPv4/域名/IPv6、经 SSH <code>Client.Dial</code> 转发、成功/失败回复</td>
+</tr>
+<tr>
+<td><code>scripts/verify-forward.mjs</code></td>
+<td>端到端验证脚本（Node 内置 <code>node:net</code> / <code>node:http</code>，真实 SSH + local/remote/SOCKS5 + 错误场景 + 重启 autoStart + 审计 + 清理）</td>
+</tr>
+<tr>
+<td><code>internal/api/stub_forward.go</code></td>
+<td>已删除（由上述文件取代）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">数据模型<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><code>ForwardRule</code>（SQLite <code>forwards</code> 表）：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;fwd_&lt;16hex&gt;&quot;, &quot;name&quot;: &quot;…&quot;, &quot;type&quot;: &quot;local|remote|dynamic&quot;,
+  &quot;hostId&quot;: &quot;host_…&quot;, &quot;hostName&quot;: &quot;…&quot;,
+  &quot;listenHost&quot;: &quot;127.0.0.1&quot;, &quot;listenPort&quot;: 18081,
+  &quot;targetHost&quot;: &quot;127.0.0.1&quot;, &quot;targetPort&quot;: 18082,
+  &quot;autoStart&quot;: false, &quot;enabled&quot;: true, &quot;notes&quot;: &quot;…&quot;,
+  &quot;createdAt&quot;: &quot;2026-…Z&quot;, &quot;updatedAt&quot;: &quot;2026-…Z&quot;
+}
+</code></pre>
+<ul>
+<li><code>targetHost</code> / <code>targetPort</code> 仅 local/remote 存在；dynamic 规则忽略输入中的 target 字段并从保存结果中省略（与旧 API 一致）。</li>
+<li><code>listenHost</code> 默认 <code>127.0.0.1</code>；<code>enabled</code> 默认 <code>true</code>；<code>notes</code> 截断到 300 字符；<code>name</code> ≤ 60 字符。</li>
+</ul>
+<p><code>ForwardStatus</code>（内存运行态，不持久化）：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;fwd_…&quot;, &quot;running&quot;: true, &quot;status&quot;: &quot;stopped|starting|running|error&quot;,
+  &quot;error&quot;: &quot;…&quot;, &quot;lastError&quot;: &quot;…&quot;, &quot;startedAt&quot;: &quot;…&quot;,
+  &quot;connectionCount&quot;: 1, &quot;bytesIn&quot;: 0, &quot;bytesOut&quot;: 0, &quot;sshConnected&quot;: true
+}
+</code></pre>
+<p>列表接口返回 <code>(ForwardRule &amp; ForwardStatus)</code> 扁平合并结构（<code>ForwardRuleWithStatus</code>：嵌入规则字段 + <code>running/status/error/lastError/startedAt/connectionCount/bytesIn/bytesOut/sshConnected</code>），前端 <code>ForwardsPanel.tsx</code> 的类型与轮询字段契约不变。</p>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/forward/rules</code></td>
+<td>触发惰性 autoStart，返回 <code>200 { rules: ForwardRuleWithStatus[] }</code></td>
+</tr>
+<tr>
+<td><code>POST /api/forward/rules</code></td>
+<td><code>201 { rule }</code>；校验失败 <code>400 { error }</code></td>
+</tr>
+<tr>
+<td><code>GET /api/forward/rules/{id}</code></td>
+<td><code>200 { rule }</code>（带状态）/ <code>404 { error: "转发规则不存在" }</code></td>
+</tr>
+<tr>
+<td><code>PATCH｜PUT /api/forward/rules/{id}</code></td>
+<td>部分更新；运行中先停止、保存后按新配置自动重启（重启失败体现在 <code>rule.status="error"</code> + <code>rule.error</code>）→ <code>200 { rule }</code></td>
+</tr>
+<tr>
+<td><code>DELETE /api/forward/rules/{id}</code></td>
+<td>先停止并释放端口/连接，再删除 → <code>200 { ok: true, id }</code></td>
+</tr>
+<tr>
+<td><code>POST /api/forward/rules/{id}/start</code></td>
+<td>成功 <code>200 { status, rule }</code>；失败 <code>400 { error, status, rule }</code>（<code>status.status="error"</code>、<code>status.error</code> 为中文原因；规则不存在 <code>404</code>）</td>
+</tr>
+<tr>
+<td><code>POST /api/forward/rules/{id}/stop</code></td>
+<td><code>200 { status, rule }</code>（重置计数与 <code>error</code>，释放资源）</td>
+</tr>
+<tr>
+<td><code>POST /api/forward/rules/{id}/restart</code></td>
+<td>先停止再启动；成功 <code>200 { status, rule }</code>，失败 <code>400 { error, status, rule }</code></td>
+</tr>
+<tr>
+<td><code>GET /api/forward/status</code></td>
+<td><code>200 { statuses: ForwardStatus[], rules: ForwardRuleWithStatus[], generatedAt }</code></td>
+</tr>
+</tbody>
+</table>
+<p>错误统一 <code>{ "error": "中文错误信息" }</code> + 非 2xx；响应由 <code>writeJSON</code> 设置 <code>Cache-Control: no-store</code>。</p>
+<h3 id="400">校验规则（400 中文错误）<a class="headerlink" href="#400" title="Permanent link">&para;</a></h3>
+<ul>
+<li>名称：空 → <code>规则名称不能为空</code>；&gt; 60 字符 → <code>规则名称不能超过 60 个字符</code>。</li>
+<li>类型：非 <code>local/remote/dynamic</code> → <code>转发类型必须是 local（本地）、remote（远程）或 dynamic（动态 SOCKS5）</code>。</li>
+<li>主机：空 → <code>请选择 SSH 主机</code>；<code>GetHostPublic</code> 不存在 → <code>所选 SSH 主机不存在，请重新选择</code>。</li>
+<li>监听地址：默认 <code>127.0.0.1</code>；含空格/特殊字符或超过 255 → <code>监听地址无效（需为 IP 或主机名，不能包含空格或特殊字符）</code>。</li>
+<li>监听端口：非整数或不在 1–65535（含 0 / 70000 / 非数字）→ <code>监听端口必须是 1-65535 之间的整数</code>。支持 JSON 数字与数字字符串（对齐旧 <code>parsePort</code>）。</li>
+<li>目标地址（local/remote）：默认 <code>127.0.0.1</code>；含空格 → <code>目标地址无效（不能包含空格）</code>。</li>
+<li>目标端口（local/remote）：必填，非整数或不在 1–65535 → <code>目标端口必须是 1-65535 之间的整数</code>。</li>
+<li>dynamic 不要求 target，提供的 target 字段被忽略。</li>
+</ul>
+<h2 id="_3">运行时行为<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="_4">连接与统计<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>启动时经 <code>s.dialHost(hostId, 15s)</code> 建立并持有常驻 <code>*sshpkg.Conn</code>（沿用 <code>SSH_KEEPALIVE_INTERVAL_MS</code> / <code>SSH_KEEPALIVE_COUNT_MAX</code> keepalive），<code>sshConnected=true</code>。</li>
+<li>后台 goroutine 等待 <code>ssh.Client.Wait()</code>：SSH 意外断开时释放 listener、活跃连接与 conn，置 <code>status="error"</code>、<code>error=lastError="SSH 连接已断开，转发已停止"</code>、<code>startedAt=""</code>、<code>sshConnected=false</code>；不影响其它规则或进程。</li>
+<li>每个转发连接双向 <code>io.Copy</code>，按方向用原子计数：<code>bytesIn</code> = 客户端→远端（入站侧读出的字节），<code>bytesOut</code> = 远端→客户端；连接建立 <code>connectionCount+1</code>。单连接错误只关闭该连接。</li>
+<li>半关闭：<code>io.Copy</code> 结束后对支持 <code>CloseWrite</code> 的 TCP/SSH channel 做半关闭，双方都结束后关闭并反注册。</li>
+<li>停止/删除/SSH 断开/<code>Shutdown()</code>（<code>s.fwd.stopAll()</code>）都会关闭 listener、所有活跃 conn 和 SSH conn；<code>stopAllForHost(hostId)</code> 在删除主机时停止该主机的全部规则。</li>
+</ul>
+<h3 id="local-l">local (-L)<a class="headerlink" href="#local-l" title="Permanent link">&para;</a></h3>
+<p><code>net.Listen("tcp", listenHost:listenPort)</code>；每个 accept 的本地连接经 <code>sshClient.Dial("tcp", targetHost:targetPort)</code> 打开 <code>direct-tcpip</code> 通道（15s 超时）后双向转发。dial 失败只关闭该客户端连接。</p>
+<h3 id="remote-r">remote (-R)<a class="headerlink" href="#remote-r" title="Permanent link">&para;</a></h3>
+<p><code>sshClient.Listen("tcp", listenHost:listenPort)</code>（x/crypto/ssh 内部发 <code>tcpip-forward</code> 并处理 <code>forwarded-tcpip</code> 通道），8s 超时；accept 后 <code>net.DialTimeout("tcp", targetHost:targetPort, 10s)</code> 连接目标并双向转发。停止时 <code>listener.Close()</code> 发送 <code>cancel-tcpip-forward</code>，远端监听端口随即关闭。</p>
+<h3 id="dynamic-d">dynamic (-D)<a class="headerlink" href="#dynamic-d" title="Permanent link">&para;</a></h3>
+<p>本地 TCP 监听 + 最小 SOCKS5（<code>internal/api/forward_socks5.go</code>）：</p>
+<ol>
+<li>协商：<code>VER=0x05</code>；读取方法列表，仅接受 <code>0x00</code>（无认证），回复 <code>05 00</code>；否则回复失败 <code>05 ff</code> 并关闭。非 0x05 版本回复 <code>rep=0x01</code>。</li>
+<li>请求：仅支持 <code>CMD=0x01</code>（CONNECT），否则 <code>rep=0x07</code>；ATYP 支持 <code>0x01</code> IPv4、<code>0x03</code> 域名、<code>0x04</code> IPv6，其他 <code>rep=0x08</code>；空主机或端口 0 → <code>rep=0x01</code>。</li>
+<li>目标解析后经 <code>sshClient.Dial("tcp", dest)</code> 连接（12s 超时）；失败回复 <code>rep=0x05</code>（超时 <code>rep=0x04</code>）并关闭该连接；成功回复 <code>05 00 00 01 00 00 00 00 00 00</code>，并将握手时多读的字节写入远端计入 <code>bytesIn</code>，随后双向转发并统计。</li>
+</ol>
+<h3 id="_5">冲突与错误映射<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>规则端口冲突（同处于 running/starting 的规则）：local/dynamic 之间按 <code>listenPort</code> + <code>hostsOverlap(listenHost)</code>（<code>0.0.0.0</code>/<code>::</code>/<code>localhost</code> 视为通配）判断 → <code>监听端口 host:port 已被规则「name」占用，请更换端口或先停止该规则</code>；两个 remote 规则在同一 <code>hostId</code> + <code>listenPort</code> + 重叠地址 → <code>远程转发端口 host:port 已被规则「name」占用</code>。冲突时该规则置 <code>status="error"</code> 并记录 <code>error/lastError</code>。</li>
+<li>本地监听系统错误（<code>friendlyListenError</code>）：<code>EADDRINUSE</code> → <code>监听地址 host:port 已被占用，请更换端口或先停止占用该端口的程序</code>；<code>EACCES</code> → 无权限（1024 以下端口需管理员权限）；<code>EADDRNOTAVAIL</code> → 无法绑定该地址；DNS 失败 → 无法解析监听地址；其他 → <code>监听 host:port 失败：…</code>。</li>
+<li>SSH 连接/认证错误（<code>sshpkg.DescribeError</code> + <code>dialHost</code>）：认证失败 → <code>认证失败：用户名、密码或私钥不正确</code>；主机不存在 → <code>所选 SSH 主机不存在，请重新选择</code>；连接拒绝/超时/不可达等沿用 <code>sshpkg</code> 中文提示。</li>
+<li>远程转发拒绝（<code>tcpip-forward</code> denied / <code>administratively prohibited</code> / <code>forwarding refused</code> / <code>open failed</code> 等）→ <code>远程主机拒绝监听 host:port（可能端口被占用，或 sshd 未开启 AllowTcpForwarding / GatewayPorts）</code>；8s 未响应 → <code>远程端口转发请求超时（host:port）</code>；SSH 断开 → <code>SSH 连接已断开，转发已停止</code>。</li>
+</ul>
+<h3 id="autostart">autoStart 与并发<a class="headerlink" href="#autostart" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>newForwardManager(s)</code> 在 <code>api.New</code> 中创建后立即后台调用 <code>ensureAutoStart()</code>；所有相关接口（列表、单条获取、status、start、restart）也等待 <code>ensureAutoStart()</code>，首次调用保证 <code>enabled &amp;&amp; autoStart</code> 的规则已尝试启动；单次执行（<code>autoStartMu</code> + channel 单飞，幂等、并发安全）。单条失败只记录 <code>status="error"</code> 与中文原因，不影响其他规则，不阻塞进程。</li>
+<li>规则持久化在 SQLite <code>forwards</code> 表；运行态只在内存（重启后计数归零，由 autoStart 重建）。</li>
+<li><code>forwardManager</code> 内 <code>sync.Mutex</code> 保护 <code>entries</code> 与每条规则的状态/资源字段；启动流程按 <code>lifecycle</code> 代数判断是否被停止/删除抢占（stale 启动完成后自行关闭刚建立的资源，不覆盖新状态）；并发 start 等待进行中的 <code>startDone</code>；<code>trackConn</code>/<code>addConn</code> 校验生命周期后再登记连接，停止时统一摘除并关闭。状态查询返回副本，字节/连接数使用原子计数。</li>
+<li>编辑（PATCH/PUT）：校验并保存 → 若原状态为 running/starting/有 SSH 连接则 <code>stopForward</code> 后按新规则（且 <code>enabled</code>）自动重启；否则仅停止清空运行态。重启失败保留 <code>status="error"</code> + <code>error</code>，接口仍返回 <code>200 { rule }</code>（与旧 <code>service.updateRule</code> 一致）。</li>
+</ul>
+<h2 id="_6">审计<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>通过 <code>s.audit</code> 写入 <code>audit_events</code>（失败不影响主流程）：</p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>type</th>
+<th>message</th>
+<th>meta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td><code>forward</code></td>
+<td><code>新建转发规则「name」（类型标签 链路）</code></td>
+<td><code>{action:"create", ruleId, type, listen:"host:port"}</code></td>
+</tr>
+<tr>
+<td>更新</td>
+<td><code>forward</code></td>
+<td><code>更新转发规则「name」（…）</code></td>
+<td><code>{action:"update", ruleId, type}</code></td>
+</tr>
+<tr>
+<td>删除</td>
+<td><code>forward</code></td>
+<td><code>删除转发规则「name」</code></td>
+<td><code>{action:"delete", ruleId}</code></td>
+</tr>
+<tr>
+<td>启动成功</td>
+<td><code>connect</code></td>
+<td><code>启动转发「name」：类型标签 链路</code></td>
+<td><code>{action:"start", ruleId, type, listen}</code></td>
+</tr>
+<tr>
+<td>重启成功</td>
+<td><code>connect</code></td>
+<td><code>重启转发「name」：类型标签 链路</code></td>
+<td><code>{action:"restart", ruleId, type}</code></td>
+</tr>
+<tr>
+<td>停止</td>
+<td><code>disconnect</code></td>
+<td><code>停止转发「name」</code></td>
+<td><code>{action:"stop", ruleId, bytesIn, bytesOut}</code></td>
+</tr>
+<tr>
+<td>启动失败</td>
+<td><code>error</code></td>
+<td><code>启动转发「name」失败：中文原因</code></td>
+<td><code>{action:"start-failed", ruleId, error}</code></td>
+</tr>
+<tr>
+<td>重启失败</td>
+<td><code>error</code></td>
+<td><code>重启转发「name」失败：中文原因</code></td>
+<td><code>{action:"restart-failed", ruleId, error}</code></td>
+</tr>
+</tbody>
+</table>
+<p>均带 <code>hostId</code> / <code>hostName</code>（规则所属主机）。</p>
+<h2 id="_7">验证<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<pre><code class="language-sh">go build ./...
+go build -o /tmp/nebula-p ./cmd/nebula
+node scripts/verify-forward.mjs
+# 可选：-race 构建 + 独立端口/数据目录
+go build -race -o /tmp/nebula-p-race ./cmd/nebula
+node scripts/verify-forward.mjs --bin=/tmp/nebula-p-race --port=3197 --data-dir=/tmp/nebula-p-race-data
+# 可选：对外部已启动的服务执行（不管理进程/数据目录）
+node scripts/verify-forward.mjs --no-start --base-url http://127.0.0.1:3196
+</code></pre>
+<p>脚本默认清理并重建 <code>--data-dir</code>（<code>/tmp/nebula-p-data</code>），以 <code>PORT=3196</code>、<code>HOST=127.0.0.1</code> 启动二进制，创建本机 SSH 主机（<code>ubuntu</code> + <code>~/.ssh/id_ed25519</code>），起本地 HTTP echo 服务（<code>[::]:18082</code> 双栈 + <code>127.0.0.1:18085</code>），并覆盖：</p>
+<ul>
+<li>校验错误：缺主机、不存在 hostId、端口 0/70000、目标端口 70000、非法类型、名称超长、非法监听地址 → 400 中文错误；dynamic 忽略 target；不存在规则各接口 404。</li>
+<li>local -L：<code>127.0.0.1:18081 → 127.0.0.1:18082</code> start 后 HTTP GET 成功，<code>/api/forward/status</code> 显示 running、<code>connectionCount≥1</code>、<code>bytesIn/bytesOut</code> 增长；规则端口冲突 400 中文 + <code>status="error"</code>；OS 端口占用（EADDRINUSE）400 中文；编辑运行中规则自动重启；stop 后端口拒绝连接且计数归零；restart 恢复；删除运行中规则停止并释放端口。</li>
+<li>dynamic -D：<code>127.0.0.1:18083</code> SOCKS5 握手（无认证、IPv4 / 域名 / IPv6 ATYP）经 SSH 转发到 18082 并 HTTP GET 成功；拒绝仅提供 <code>0x02</code> 认证方法的客户端（<code>0xff</code>）；状态计数增长；stop 后端口关闭。</li>
+<li>remote -R：<code>127.0.0.1:18084 → 127.0.0.1:18085</code> 经 SSH 主机监听，HTTP GET 成功，状态计数增长；stop 后远端端口关闭；远程端口被占用时 sshd 拒绝 → 400 中文原因。</li>
+<li>SSH 认证失败 → 400「认证失败」中文原因。</li>
+<li>autoStart：<code>autoStart:true</code> 规则在服务重启后首次 <code>GET /api/forward/rules</code> 自动启动并可转发。</li>
+<li>删除主机时 <code>stopAllForHost</code> 停止其规则并释放端口。</li>
+<li>审计事件 <code>forward</code> / <code>connect</code> / <code>disconnect</code> / <code>error</code> 及 <code>meta.action</code> 校验。</li>
+<li>清理规则、主机、echo 服务、服务进程与临时数据目录；<code>-race</code> 构建时若 <code>server.log</code> 出现 <code>DATA RACE</code> / <code>panic</code> 记为失败。</li>
+</ul>
+<p>本机验证结果（2026-12-21）：普通构建与 <code>-race</code> 构建均为 <code>30 passed, 0 failed, 1 skipped</code>（跳过项为本机 IPv6 回环不可用时的 IPv6 CONNECT 成功路径，脚本仍验证了 ATYP <code>0x04</code> 被正确解析并返回 <code>0x05</code>）；<code>-race</code> 日志无数据竞争，autoStart 重启压力测试连续 30 次通过。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

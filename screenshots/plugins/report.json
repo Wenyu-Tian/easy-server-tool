@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-12-21T14:53:30.995Z",
+  "baseUrl": "http://127.0.0.1:3326",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "screenshots": 14,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "主导航存在「插件」入口 nav-plugins，进入插件管理视图",
+      "status": "passed",
+      "detail": "nav-plugins → plugins-root，内置 nginx 卡片与徽标可见"
+    },
+    {
+      "name": "打开安装对话框：示例 tab、上传 ZIP tab、URL tab 与各 data-testid 齐备",
+      "status": "passed",
+      "detail": "示例插件 3 个全部列出"
+    },
+    {
+      "name": "切换到上传 ZIP tab：拖拽区与 input-plugin-zip 可见",
+      "status": "passed",
+      "detail": "上传 tab / URL tab 控件齐备"
+    },
+    {
+      "name": "上传 theme-neon.zip 安装数据型插件 → 卡片出现且已启用",
+      "status": "passed",
+      "detail": "theme-neon 已安装并运行中"
+    },
+    {
+      "name": "示例一键安装 hello-panel → 主导航出现 nav-plugin-hello → 打开面板 iframe 渲染内容",
+      "status": "passed",
+      "detail": "iframe 渲染正常（pluginId=hello-panel，init=已连接宿主，notify Toast 可见）"
+    },
+    {
+      "name": "示例一键安装 sysinfo-sidecar → 状态 running + 分配端口",
+      "status": "passed",
+      "detail": "状态：运行中\n:39841"
+    },
+    {
+      "name": "打开 sysinfo 面板 → iframe 经宿主代理读取 sidecar 数据（hostname / pid）",
+      "status": "passed",
+      "detail": "hostname=ecs-jssmfikn · pid=2670287 · badge=Sidecar 运行中 · PID 2670287"
+    },
+    {
+      "name": "返回插件页，打开日志对话框 → 显示 Sidecar stdout/stderr 日志行",
+      "status": "passed",
+      "detail": "日志内容 15 行"
+    },
+    {
+      "name": "禁用 sysinfo-sidecar → 状态已禁用/已停止、导航面板消失、贡献点移除",
+      "status": "passed",
+      "detail": "状态：已禁用，导航已移除"
+    },
+    {
+      "name": "点击卸载 hello-panel → 确认框出现",
+      "status": "passed",
+      "detail": "卸载确认框可见"
+    },
+    {
+      "name": "确认卸载 hello-panel → 卡片移除、导航面板消失、列表更新",
+      "status": "passed",
+      "detail": "剩余卡片 11 个（hello-panel 已移除）"
+    },
+    {
+      "name": "内置插件 nginx：内置徽标、不可卸载、可禁用/启用，且主导航有 nav-plugin-nginx",
+      "status": "passed",
+      "detail": "内置 nginx 面板已渲染（136 字符）"
+    },
+    {
+      "name": "终端外观设置显示插件主题 Neon Ocean，点击后生效",
+      "status": "passed",
+      "detail": "theme-card-neon-ocean 可选并生效"
+    },
+    {
+      "name": "快捷命令面板：显示插件贡献的只读快捷命令（来源筛选 + 只读标记，无编辑/删除按钮）",
+      "status": "passed",
+      "detail": "插件快捷命令只读展示正常（2 条）"
+    },
+    {
+      "name": "窄屏 390×844：插件列表与安装对话框自适应无横向溢出",
+      "status": "passed",
+      "detail": "390×844 无横向溢出（卡片 11 个，对话框 358px 宽）"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-plugins-empty-or-builtin.png",
+    "02-install-dialog.png",
+    "03-installed-data-plugin.png",
+    "04-iframe-panel.png",
+    "05-sidecar-running.png",
+    "06-sidecar-panel.png",
+    "07-sidecar-logs.png",
+    "08-disabled.png",
+    "09-uninstall-confirm.png",
+    "10-after-uninstall.png",
+    "11-builtin-plugin-nginx.png",
+    "12-plugin-theme.png",
+    "13-mobile-plugins.png",
+    "14-mobile-install-dialog.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

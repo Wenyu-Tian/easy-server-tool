@@ -1,0 +1,69 @@
+{
+  "passed": 9,
+  "failed": 0,
+  "total": 9,
+  "results": [
+    {
+      "name": "导航 nav-plugin-apps-manager 打开应用管理面板：运行时 chips / 空状态 / 顶栏 testid 齐全",
+      "status": "passed",
+      "detail": "chips=8 node=\"Node\nv24.24.0\" root=1108x764"
+    },
+    {
+      "name": "新建 Node 应用对话框：填表（含环境变量行/端口/内存限制/引号与 $ 的启动命令）→ 创建成功卡片显示运行中/端口/内存",
+      "status": "passed",
+      "detail": "status=active port=18099 mem=10.1 MB curl=ui-node-ok:hello"
+    },
+    {
+      "name": "日志对话框：显示 journal 输出、行数切换、unit 文件内容折叠查看、复制按钮",
+      "status": "passed",
+      "detail": "logs 含 Started 行 · 行数=100 · unitContent 含 EnvironmentFile/MemoryMax"
+    },
+    {
+      "name": "编辑应用：预填当前配置与 env 值 → 修改 APP_MSG=world 保存 → curl 返回 ui-node-ok:world",
+      "status": "passed",
+      "detail": "env APP_MSG=world 保存成功，curl=ui-node-ok:world"
+    },
+    {
+      "name": "停止/启动切换状态：stop → inactive 红色/灰色徽标且 curl 失败；start → active 恢复；开机自启开关切换",
+      "status": "passed",
+      "detail": "stop→inactive(curl失败) · enable 开关 off/on · start→active(curl 恢复)"
+    },
+    {
+      "name": "端口与进程 Tab：端口表映射 18099 → nebula-app-ui-node.service / ui-node（含 22 端口）",
+      "status": "passed",
+      "detail": "18099 → ui-node / nebula-app-ui-node.service · 22 端口存在"
+    },
+    {
+      "name": "窄屏 390×844：面板/卡片无横向溢出，新建对话框适配且可滚动",
+      "status": "passed",
+      "detail": "root=366x716 docOverflow=0 dialog=358x717"
+    },
+    {
+      "name": "删除确认框：显示应用目录与「同时删除应用目录」选项（/opt/nebula-apps 下可勾选）→ 确认删除后目录/unit 移除、卡片消失、空状态",
+      "status": "passed",
+      "detail": "对话框含目录选项 · unit/目录/env 已移除 · 回到空状态"
+    },
+    {
+      "name": "全程 console error 0 / pageerror 0 / 未预期失败请求 0",
+      "status": "passed",
+      "detail": "console 0 / pageerror 0 / failed 0"
+    }
+  ],
+  "screenshots": [
+    "01-apps-empty.png",
+    "02-app-created.png",
+    "03-app-logs.png",
+    "04b-app-edit-dialog.png",
+    "04-app-edit.png",
+    "05-app-stopped.png",
+    "07-ports.png",
+    "08-mobile.png",
+    "08b-mobile-dialog.png",
+    "06-app-delete.png",
+    "06b-app-deleted.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T15:04:31.768Z"
+}

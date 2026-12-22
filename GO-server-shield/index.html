@@ -1,0 +1,1796 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-server-shield/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Console — 内置「安全卫士」插件（server-shield）与 Linux 宿主机部署 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-console-server-shield-linux" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Console — 内置「安全卫士」插件（server-shield）与 Linux 宿主机部署
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能总览（10 个页签）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 组件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 宿主机执行抽象（Runner）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ss_-nebuladbkvshieldschemaversion1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 数据表（ss_*，全部位于 nebula.db，幂等建表，kv["shield.schemaVersion"]="1"）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 告警与事件
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api-apipluginsserver-shieldapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. API 摘要（/api/plugins/server-shield/api）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 安全边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 数据与目录
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Linux 一键安装与打包
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Linux 一键安装与打包">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-scriptsinstall-linuxsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 一键安装 scripts/install-linux.sh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-nebula-shieldservice-nebulaservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 nebula-shield.service 与 nebula.service 的区别
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-scriptsbuild-linux-installsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 打包 scripts/build-linux-install.sh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 升级 / 卸载
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docsscreenshotsshieldverify-shield-uimjs-reportjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截图清单（docs/screenshots/shield/，verify-shield-ui.mjs 生成，含 report.json）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Windows 宿主降级说明
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 已知限制与后续
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-console-server-shield-linux">NEBULA Console — 内置「安全卫士」插件（server-shield）与 Linux 宿主机部署<a class="headerlink" href="#nebula-console-server-shield-linux" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>目标：NEBULA Console <strong>server 端</strong>安装到 Linux 主机后，<strong>把宿主机本身当作一台可管理的服务器</strong>（无需先添加 SSH 主机），内置 native 插件 <code>server-shield</code>（安全卫士），提供仿「服务器安全卫士」的 10 个页签：系统防火墙 / SSH 管理 / 服务器安全 / 网站安全 / 安全检测 / 违规词检测 / PHP 网站安全 / 入侵防御 / 系统加固 / 扫描感知。</p>
+<p>契约与设计：<code>docs/designs/server-shield/CONTRACT.md</code>；前端验证脚本：<code>scripts/verify-shield-ui.mjs</code>；后端验证脚本：<code>scripts/verify-shield.mjs</code>；安装/打包验证：<code>scripts/verify-shield-install.mjs</code>。</p>
+</blockquote>
+<hr />
+<h2 id="1-10">1. 功能总览（10 个页签）<a class="headerlink" href="#1-10" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>页签</th>
+<th>前端 testid 前缀</th>
+<th>核心能力</th>
+<th>后端 API 前缀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>系统防火墙</td>
+<td><code>fw-*</code></td>
+<td>ufw/firewalld/nftables/iptables 状态与规则 CRUD、端口视角（监听与放行不匹配/高危端口）、规则模板、封禁黑名单、启停；<strong>防锁死</strong>：拒绝当前 SSH 端口时 409 需二次确认</td>
+<td><code>/firewall/*</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>SSH 管理</td>
+<td><code>ssh-*</code></td>
+<td>SSH 服务启停/重启；基础设置（密码/密钥登录、端口、Root 登录、MaxAuthTries 等）写 drop-in + <code>sshd -t</code> 校验 + diff 预览 + 备份回滚；系统账号 CRUD（密码、锁定/解锁、shell、sudo、备注）；<code>authorized_keys</code> 管理（增删/停用）；登录日志筛选/搜索/分页；IP 封禁/解封；踢下线</td>
+<td><code>/ssh/*</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>服务器安全</td>
+<td><code>shield-*</code></td>
+<td>登录统计（成功/失败、今日/昨日/7 天）、SSH 防护开关与指标、最后登录（SSH/面板）、<strong>安全评分</strong>（10 项权重合计 100，<code>safe≥80 / risky≥60 / unsafe</code>）、安全配置弹窗</td>
+<td><code>/overview</code>、<code>/ssh/stats</code>、<code>/protection</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>网站安全</td>
+<td><code>web-*</code></td>
+<td>从 nginx 配置发现站点；WAF 片段（observe/block，SQLi/XSS/穿越/RCE/扫描器/敏感路径/危险 UA/危险方法）；限速；IP 黑白名单；<strong>防篡改</strong>（baseline/scan/restore）；<strong>Webshell 扫描</strong>（eval/assert/base64 混淆/命令函数等）与隔离/删除</td>
+<td><code>/web/*</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>安全检测</td>
+<td><code>detect-*</code></td>
+<td>综合扫描：暴露面、弱口令/明文配置（不回显密码）、敏感文件（<code>.env</code> <code>.git</code> <code>*.sql</code> 备份等）、基线不合规、可疑 cron、恶意进程特征与临时目录可执行文件；忽略/取消忽略</td>
+<td><code>/detect/*</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>违规词检测</td>
+<td><code>words-*</code></td>
+<td>内置示例词库 + 自定义词库 + 排除词；站点文本扫描（命中位置 + 掩码片段）；最新结果与 CSV 导出</td>
+<td><code>/wordfilter/*</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>PHP 网站安全</td>
+<td><code>php-*</code></td>
+<td>PHP 版本/FPM/php.ini/pool 状态；危险配置清单（expose_php/display_errors/allow_url_include/allow_url_fopen/open_basedir/httponly/disable_functions）；一键修复写 <code>conf.d/99-nebula-shield.ini</code>；站点隔离 pool 片段；危险代码扫描</td>
+<td><code>/php/*</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>入侵防御</td>
+<td><code>intrusion-*</code></td>
+<td>关键路径文件完整性基线（<code>/etc</code>、<code>/root/.ssh</code>、<code>/usr/bin</code>、cron 等）；账号异常（UID 0/空密码/新增 sudo 组）；SUID/SGID；可疑进程与外联；持久化位置；事件列表与处理；响应（封禁 IP / 结束进程需 confirm 且绝不 kill PID 1）；白名单</td>
+<td><code>/intrusion/*</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>系统加固</td>
+<td><code>hardening-*</code></td>
+<td>ssh/sysctl/password/perms/audit/service/mac/auto-update 检查项；生成计划（预览将写入内容）；批量应用（写前备份、sysctl 写 <code>/etc/sysctl.d/99-nebula-shield.conf</code>、SSH 写 drop-in、audit 规则、PAM 片段、chmod）；回滚与备份列表</td>
+<td><code>/hardening/*</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>扫描感知</td>
+<td><code>scan-detect-*</code></td>
+<td>解析 <code>ufw.log</code>/iptables/nft/<code>ss</code>/auth.log/nginx access log，识别端口扫描（≥15 端口）、扫描探测（≥100 拒绝包）、SYN flood 疑似、Web 扫描特征；发现即告警；一键封禁；历史记录</td>
+<td><code>/scan-detect/*</code></td>
+</tr>
+</tbody>
+</table>
+<p>公共：告警 <code>/alerts</code>（ack / ack-all / 清空）、通用设置 <code>/settings</code>、页签元数据 <code>/categories</code>。</p>
+<hr />
+<h2 id="2">2. 架构<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 组件<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<pre><code>┌──────────────────────────── 浏览器（Vite/React SPA）───────────────────────────┐
+│  Hub 卡片 hub-card-plugin-panel:server-shield:server-shield                      │
+│  ShieldPanel（components/panels/servershield/ShieldPanel.tsx，data-testid=shield-root）│
+│  10 个页签组件 + lib/panels/servershield/{api.ts,types.ts}                       │
+└───────────────────────────────────┬─────────────────────────────────────────────┘
+                                    │ /api/plugins/server-shield/api/*
+┌───────────────────────────────────▼─────────────────────────────────────────────┐
+│  internal/servershield（内置 native 插件，builtin.Mode=native）                   │
+│   app.go / schema.go / hostfs.go / runner.go / cache.go                          │
+│   api_overview.go · ssh*.go · firewall*.go · scandetect.go · hardening*.go        │
+│   detect*.go · websec.go · phpsec.go · wordfilter.go · intrusion.go · alerts.go   │
+│                                                                                  │
+│   ┌──────────────┐   ┌─────────────────────────────┐   ┌──────────────────────┐ │
+│   │ hostfs       │──▶│ 文件根重定向 NEBULA_SHIELD_ROOT │   │ 数据: nebula.db ss_* │ │
+│   │ hostPath/    │   │ (FAKE=1 时 &lt;root&gt;/etc/...)    │   │      + &lt;DataDir&gt;/    │ │
+│   │ readHostFile │   └─────────────────────────────┘   │        shield/       │ │
+│   │ writeAtomic  │                                     └──────────────────────┘ │
+│   └──────┬───────┘                                                               │
+│          │ run()/shell()                                                         │
+│   ┌──────▼───────────────────────────────────────────────────────────────────┐  │
+│   │ Runner 接口（S01）：Run(ctx,name,args...) / RunShell(ctx,script,timeout)  │  │
+│   │  ├─ localRunner：Linux/macOS 直接 exec（非 root 自动前缀 sudo -n）；Windows cmd/PowerShell │
+│   │  └─ FakeRunner ：NEBULA_SHIELD_FAKE=1，读 $ROOT/fake/&lt;bin&gt;_&lt;arg1&gt;.out，绝不执行真实命令 │
+│   └───────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3 id="22-runner">2.2 宿主机执行抽象（Runner）<a class="headerlink" href="#22-runner" title="Permanent link">&para;</a></h3>
+<ul>
+<li>所有宿主命令经 <code>Runner.Run</code> / <code>Runner.RunShell</code> 执行，测试/演示通过环境变量切换 <code>FakeRunner</code>，<strong>绝不真实修改宿主</strong>。</li>
+<li>文件读取统一走 <code>a.hostPath(p)</code> / <code>a.readHostFile(p)</code> / <code>a.writeHostFileAtomic(p, data, perm)</code>：</li>
+<li>真实模式：直接访问 <code>/etc/...</code>、<code>/var/log/...</code> 等；</li>
+<li>假模式（<code>NEBULA_SHIELD_FAKE=1</code> + <code>NEBULA_SHIELD_ROOT=&lt;dir&gt;</code>）：映射为 <code>&lt;dir&gt;/etc/...</code>、<code>&lt;dir&gt;/var/log/...</code> 等，且命令不会真正执行。</li>
+<li><code>writeHostFileAtomic</code> 写前自动备份到 <code>&lt;DataDir&gt;/shield/backups/&lt;ts&gt;/…</code> 并返回备份路径/ID，失败可回滚（<code>restoreBackup</code>）。</li>
+<li>假模式命令输出夹具位于 <code>scripts/fixtures/shield/root/fake/</code>（<code>&lt;binary&gt;_&lt;sanitized first arg&gt;.out</code>，详见该目录 <code>README.md</code>）；文件型数据源（<code>etc/</code>、<code>var/log/</code>、<code>www/</code>、<code>proc/</code>）位于 <code>scripts/fixtures/shield/root/</code>。</li>
+<li>便捷函数：<code>a.run(ctx,name,args...) CmdResult</code>、<code>a.shell(ctx,script,timeout)</code>、<code>a.isRoot()</code>、<code>a.osInfo()</code>、<code>a.backupFile(ctx,path)</code>、<code>a.listBackups(prefix)</code>、<code>a.restoreBackup(ctx,id)</code>；缓存 <code>a.cached(key, ttl, fn)</code>（overview 15s、登录日志 15s 等）。</li>
+</ul>
+<h3 id="23-ss_-nebuladbkvshieldschemaversion1">2.3 数据表（<code>ss_*</code>，全部位于 <code>nebula.db</code>，幂等建表，<code>kv["shield.schemaVersion"]="1"</code>）<a class="headerlink" href="#23-ss_-nebuladbkvshieldschemaversion1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ss_settings(key, value, updated_at)</code></td>
+<td>通用 KV JSON（<code>protection_enabled</code>、<code>ssh_block_*</code>、<code>scan_block_*</code>、<code>password_policy</code>、<code>wordfilter.words</code>、<code>web_baseline:&lt;site&gt;</code>、<code>notify_webhook</code> 等）</td>
+</tr>
+<tr>
+<td><code>ss_alerts(id, kind, severity, title, detail, host_target, source, ref_id, status, created_at, acknowledged_at)</code></td>
+<td>告警（封禁/扫描/登录告警/入侵事件），<code>status=open|acknowledged</code></td>
+</tr>
+<tr>
+<td><code>ss_alert_rules(id, name, enabled, threshold_json, action_json, updated_at)</code></td>
+<td>防爆破/扫描自动封禁阈值规则</td>
+</tr>
+<tr>
+<td><code>ss_blocklist(id, ip, reason, source, permanent, expires_at, created_at, released_at)</code></td>
+<td>IP 封禁记录（活动：<code>released_at=''</code>；同 IP 活动唯一）</td>
+</tr>
+<tr>
+<td><code>ss_scans(id, kind, status, summary_json, findings_json, started_at, finished_at)</code></td>
+<td>扫描结果（<code>detect</code> / <code>wordfilter</code> / <code>webshell</code> / <code>php</code> / <code>scan-detect</code> 等）</td>
+</tr>
+<tr>
+<td><code>ss_integrity(id, path, sha256, size, mode, mtime, updated_at)</code></td>
+<td>入侵防御文件完整性基线（UNIQUE path）</td>
+</tr>
+<tr>
+<td><code>ss_events(id, ts, kind, payload_json)</code></td>
+<td>事件流（供通知/审计）</td>
+</tr>
+<tr>
+<td><code>ss_dismissed(id, check_id, created_at)</code></td>
+<td>忽略的检测项</td>
+</tr>
+<tr>
+<td><code>ss_web_files(site_id, path, sha256, size, mtime, updated_at)</code></td>
+<td>网站防篡改文件基线（PRIMARY KEY(site_id,path)，schema 预建）</td>
+</tr>
+</tbody>
+</table>
+<p>时间格式统一 <code>2006-01-02T15:04:05.000Z</code>（UTC）；ID 为 <code>&lt;prefix&gt;_&lt;16 hex&gt;</code>。
+文件备份/隔离位于 <code>&lt;DataDir&gt;/shield/backups/</code>、<code>&lt;DataDir&gt;/shield/webbak/</code>、<code>&lt;DataDir&gt;/shield/quarantine/</code>（均在数据目录内，不新增顶层文件）。</p>
+<h3 id="24">2.4 告警与事件<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>a.alert(ctx, kind, severity, title, detail, source, refID)</code>：写 <code>ss_alerts</code> + <code>ss_events</code>，按配置异步 POST Webhook（<code>X-Nebula-Signature: sha256=HMAC(secret, body)</code>，5s 超时，不重试），并调用 <code>deps.Events("shield.alert", …)</code>。</li>
+<li>有发现的扫描（<code>scan-detect</code>、<code>intrusion</code>、封禁）自动产生告警；可在 <code>/alerts</code> 确认。</li>
+<li>保护总开关 <code>ss_settings["protection_enabled"]</code>（<code>GET/PUT /protection</code>）：关闭后自动响应类后台任务（自动封禁、定时巡检）不执行，手动操作仍可用。</li>
+<li>所有写操作先写审计 <code>a.audit("shield-&lt;domain&gt;", "中文摘要", "", "", map[string]any{...})</code>（<code>deps.Audit</code>），在宿主 <code>/api/audit?type=shield-*</code> 可查。</li>
+</ul>
+<hr />
+<h2 id="3-api-apipluginsserver-shieldapi">3. API 摘要（<code>/api/plugins/server-shield/api</code>）<a class="headerlink" href="#3-api-apipluginsserver-shieldapi" title="Permanent link">&para;</a></h2>
+<p>统一响应 camelCase；错误 <code>{"error":"中文"}</code>（400/403/404/409/500/503）；列表 <code>{items,total}</code>；操作 <code>{ok:true,...}</code>；写接口支持 <code>dryRun:true</code> 仅预览。完整字段见 <code>docs/designs/server-shield/CONTRACT.md</code> §3。</p>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>方法与路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总览</td>
+<td><code>GET /overview</code>、<code>GET /categories</code>、<code>GET /settings</code>、<code>PUT /settings</code>、<code>GET/PUT /protection</code></td>
+<td>评分（10 项）、统计、最近登录、保护开关</td>
+</tr>
+<tr>
+<td>统计</td>
+<td><code>GET /ssh/stats</code></td>
+<td>成功/失败总数、今日/昨日/7 天、按小时、Top 失败 IP/用户</td>
+</tr>
+<tr>
+<td>SSH 服务/配置</td>
+<td><code>GET/POST /ssh/service</code>、<code>GET/PUT /ssh/config</code></td>
+<td>服务启停（stop 需 <code>confirm:true</code>）；配置读写（写 drop-in + diff + <code>sshd -t</code> + reload；禁用密码且无公钥 → 409，<code>force:true</code> 覆盖）</td>
+</tr>
+<tr>
+<td>SSH 账号</td>
+<td><code>GET/POST /ssh/accounts</code>、<code>PATCH/DELETE /ssh/accounts/{user}</code>、<code>GET/POST /ssh/accounts/{user}/keys</code>、<code>DELETE/PATCH /ssh/accounts/{user}/keys/{id}</code></td>
+<td>创建（可生成随机密码，一次性返回）/改密/锁定/删除（禁止 root 与系统账号，<code>confirm:true</code>）；密钥增删/停用</td>
+</tr>
+<tr>
+<td>SSH 日志/封禁</td>
+<td><code>GET /ssh/logs</code>、<code>POST /ssh/block</code>、<code>POST /ssh/block/release</code>、<code>GET /ssh/blocks</code>、<code>POST /ssh/kick</code></td>
+<td>过滤/搜索/分页；封禁/解封；踢会话（需 <code>confirm:true</code>）</td>
+</tr>
+<tr>
+<td>防火墙</td>
+<td><code>GET /firewall/status</code>、<code>GET/POST/DELETE /firewall/rules</code>、<code>POST /firewall/rules/delete</code>、<code>POST /firewall/enable</code>、<code>POST /firewall/disable</code>、<code>GET /firewall/ports</code>、<code>GET /firewall/templates</code>、<code>POST /firewall/templates/{id}/apply</code></td>
+<td>规则校验（端口/≤20 项/CIDR）；拒绝 SSH 端口 409；启用前检查 SSH 放行</td>
+</tr>
+<tr>
+<td>扫描感知</td>
+<td><code>POST /scan-detect/analyze</code>、<code>GET /scan-detect</code>、<code>POST /scan-detect/block</code></td>
+<td>分析并封禁</td>
+</tr>
+<tr>
+<td>系统加固</td>
+<td><code>GET /hardening/checks</code>、<code>POST /hardening/plan</code>、<code>POST /hardening/apply</code>、<code>POST /hardening/rollback</code>、<code>GET /hardening/backups</code></td>
+<td>检查/计划/应用（<code>confirm:true</code>）/回滚</td>
+</tr>
+<tr>
+<td>安全检测</td>
+<td><code>POST /detect/run</code>、<code>GET /detect/latest</code>、<code>GET /detect/scans</code>、<code>POST /detect/dismiss</code>、<code>GET /detect/ignored</code>、<code>POST /detect/undismiss</code></td>
+<td>exposure/weak-password/web-files/baseline/cron/malware</td>
+</tr>
+<tr>
+<td>网站安全</td>
+<td><code>GET /web/sites</code>、<code>GET /web/sites/{id}</code>、<code>POST /web/sites/{id}/waf|ratelimit|ip-rules</code>、<code>GET /web/sites/{id}/integrity</code>、<code>POST .../integrity/baseline|scan|restore</code>、<code>POST /web/webshell/scan</code>、<code>POST /web/webshell/quarantine|delete</code></td>
+<td>站点发现、WAF/限速/IP 规则片段、防篡改、Webshell</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td><code>GET /php/status</code>、<code>GET /php/findings</code>、<code>POST /php/fix</code>、<code>POST /php/pool</code>、<code>GET /php/sites</code>、<code>POST /php/scan</code></td>
+<td>状态、危险配置、修复、pool 隔离、代码扫描</td>
+</tr>
+<tr>
+<td>违规词</td>
+<td><code>GET/POST/DELETE /wordfilter/words</code>、<code>POST /wordfilter/import|exclude|scan</code>、<code>GET /wordfilter/latest</code>、<code>GET /wordfilter/report</code></td>
+<td>词库、扫描、CSV/JSON 导出</td>
+</tr>
+<tr>
+<td>入侵防御</td>
+<td><code>GET /intrusion/status</code>、<code>POST /intrusion/scan</code>、<code>GET /intrusion/events</code>、<code>POST /intrusion/events/{id}/handle</code>、<code>POST /intrusion/respond</code>、<code>GET/POST /intrusion/whitelist</code></td>
+<td>巡检/事件/响应/白名单</td>
+</tr>
+<tr>
+<td>告警</td>
+<td><code>GET /alerts</code>、<code>POST /alerts/{id}/ack</code>、<code>POST /alerts/ack-all</code>、<code>DELETE /alerts</code></td>
+<td>告警列表与确认</td>
+</tr>
+</tbody>
+</table>
+<p>鉴权：所有 <code>/api/plugins/server-shield/api/*</code> 走宿主登录态与 CSRF（前端 <code>api()</code> 自动带 <code>X-Requested-With</code>）；未登录 401，Cookie 写操作缺 <code>X-Requested-With</code> 403。</p>
+<hr />
+<h2 id="4">4. 安全边界<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>root 运行 = 高权限</strong>：完整权限单元 <code>nebula-shield.service</code>（安装为 <code>/etc/systemd/system/nebula.service</code>）以 <code>User=root</code> 运行，可以写 <code>/etc/ssh/sshd_config.d</code>、<code>/etc/sysctl.d</code>、<code>/etc/nginx</code>、<code>/etc/php</code>、<code>/etc/audit/rules.d</code>、<code>/etc/pam.d</code>、<code>/etc/login.defs</code>、<code>/etc/cron.d</code> 等并调用 <code>ufw</code>/<code>iptables</code>/<code>fail2ban</code>/<code>sshd -t</code>/<code>nginx -t</code>/<code>useradd</code>/<code>chpasswd</code>。<strong>面板管理员口令一旦泄露等价于宿主机 root。</strong> 请务必：</li>
+<li>保持默认监听 <code>127.0.0.1</code>，通过 HTTPS 反向代理对外（<code>docs/DEPLOYMENT.md</code> §6）；</li>
+<li>启用登录鉴权，建议开启 TOTP 与登录告警；</li>
+<li>仅授予可信管理员，限制访问来源 IP（云安全组/反代 allow）；</li>
+<li>不使用时可用 <code>--unprivileged</code> 安装旧非 root 单元（见 §6.2），或停止服务。</li>
+<li><strong>单元沙箱取舍</strong>：为支持上述写操作，<code>nebula-shield.service</code> 有意设置 <code>ProtectSystem=false</code>、<code>ProtectHome=false</code>、<code>ProtectKernelTunables=false</code>、<code>NoNewPrivileges=false</code>（见 unit 内注释）；若只需开放必要路径，可按注释中的 <code>ProtectSystem=strict</code> + <code>ReadWritePaths=...</code> 方案自行收窄。旧的 <code>deploy/systemd/nebula.service</code>（<code>User=nebula</code>，<code>ProtectSystem=strict</code>）保留给纯远程模式。</li>
+<li><strong>防锁死校验</strong>（NEBULA 自身依赖 SSH/远程访问）：</li>
+<li>关闭密码登录且未检测到任何可用公钥 → 409「未检测到可用公钥，禁用密码登录可能导致无法登录」，除非 <code>force:true</code>；</li>
+<li>防火墙添加会阻断当前 SSH 端口的拒绝规则 → 409「该规则可能阻断 SSH 连接」，除非 <code>force:true</code>；启用防火墙前检查 SSH 端口已放行；</li>
+<li>停止 SSH 服务需 <code>confirm:true</code>；删除账号禁止 root 与系统账号（UID&lt;1000）且需 <code>confirm:true</code>；</li>
+<li><code>POST /intrusion/respond</code> 的 <code>kill_process</code> 绝不 kill PID 1 或自身，需 <code>confirm:true</code>；<code>POST /ssh/kick</code> 保守只按 pid 且需 <code>confirm:true</code>。</li>
+<li>修改 SSH 配置：先写 drop-in（原子写）→ 备份 → <code>sshd -t</code> 校验，失败自动回滚并返回 400；再 reload。假模式跳过真实校验与 reload，但做文件读写与 diff。</li>
+<li><strong>写前备份 / 回滚</strong>：<code>writeHostFileAtomic</code> 写入前备份到 <code>&lt;DataDir&gt;/shield/backups/&lt;ts&gt;/</code>；系统加固 <code>apply</code> 返回 <code>backupId</code>，可 <code>POST /hardening/rollback</code>；Web 防篡改 baseline 可选备份高风险文本文件，<code>restore</code> 仅恢复有备份的文件；Webshell <code>quarantine</code> 先备份后移入隔离区。</li>
+<li><strong>假模式</strong>：<code>NEBULA_SHIELD_FAKE=1</code>（配合 <code>NEBULA_SHIELD_ROOT</code>）用于测试/演示/截图，<strong>绝不执行真实命令、绝不触碰真实宿主路径</strong>；生产环境不得设置。</li>
+<li><strong>绝不回显密钥</strong>：密码、私钥、TOTP secret、生成的一次性密码仅在创建响应中出现一次；审计/告警/日志/检测证据均不包含明文（weak-password 检测只提示路径与行号）。</li>
+<li><strong>诚实的能力边界</strong>：本插件无主机端常驻 Agent，无法在内核 <code>execve</code>/<code>setuid</code> 前拦截；入侵防御/检测/扫描感知为<strong>周期巡检 + 事后检测</strong>；不执行任何外部扫描器，不做暴力破解；云安全组不受本插件管理。</li>
+<li><strong>Windows 宿主降级</strong>：见 §8。</li>
+</ol>
+<hr />
+<h2 id="5">5. 数据与目录<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/opt/nebula/bin/nebula</code></td>
+<td>单二进制（Go + 内嵌 Web UI + SQLite），0755</td>
+</tr>
+<tr>
+<td><code>/etc/systemd/system/nebula.service</code></td>
+<td>完整权限单元（来自 <code>deploy/systemd/nebula-shield.service</code>）</td>
+</tr>
+<tr>
+<td><code>/etc/nebula/nebula.env</code></td>
+<td>环境变量（0640）：<code>HOST</code>、<code>PORT</code>、<code>CONSOLE_ENCRYPTION_KEY</code>（64 位 hex）等</td>
+</tr>
+<tr>
+<td><code>/var/lib/nebula</code></td>
+<td>数据目录（0700）：<code>nebula.db*</code>、<code>initial-admin-password.txt</code>、<code>shield/backups/</code>、<code>shield/webbak/</code>、<code>shield/quarantine/</code>、<code>logs/</code></td>
+</tr>
+<tr>
+<td><code>/etc/ssh/sshd_config.d/99-nebula-shield.conf</code></td>
+<td>SSH 管理写出的 drop-in（运行后由面板生成）</td>
+</tr>
+<tr>
+<td><code>/etc/sysctl.d/99-nebula-shield.conf</code></td>
+<td>系统加固 sysctl 配置</td>
+</tr>
+<tr>
+<td><code>/etc/audit/rules.d/99-nebula-shield.rules</code></td>
+<td>系统加固 audit 规则（如应用）</td>
+</tr>
+<tr>
+<td><code>/etc/php/&lt;ver&gt;/fpm/conf.d/99-nebula-shield.ini</code>、<code>pool.d/nebula-shield-&lt;site&gt;.conf</code></td>
+<td>PHP 加固与隔离</td>
+</tr>
+<tr>
+<td><code>/etc/nginx/conf.d/99-nebula-shield-&lt;site&gt;.conf</code>（或站点目录 <code>shield-*.inc</code>）</td>
+<td>站点 WAF/限速/IP 规则片段（需 <code>nginx -t &amp;&amp; reload</code>）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-linux">6. Linux 一键安装与打包<a class="headerlink" href="#6-linux" title="Permanent link">&para;</a></h2>
+<h3 id="61-scriptsinstall-linuxsh">6.1 一键安装 <code>scripts/install-linux.sh</code><a class="headerlink" href="#61-scriptsinstall-linuxsh" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 从本地已构建二进制安装（推荐先 scripts/build-linux-install.sh 生成 dist/bin/nebula-linux-amd64）
+sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64 --port 3000
+
+# 从发布地址下载（&lt;base-url&gt;/[v&lt;version&gt;/]nebula-linux-&lt;arch&gt;）
+sudo scripts/install-linux.sh --base-url https://example.com/nebula/releases --version 1.0.0
+
+# 预览/暂存（不要求 root，不调用 systemctl，不触碰宿主目录）
+scripts/install-linux.sh --dry-run --prefix /tmp/nebula-stage --binary dist/bin/nebula-linux-amd64 --port 3999
+
+# 非 root 纯远程模式（安装旧 deploy/systemd/nebula.service；安全卫士只读/降级）
+sudo scripts/install-linux.sh --unprivileged --binary dist/bin/nebula-linux-amd64
+
+# 卸载（默认保留 /var/lib/nebula 与 /etc/nebula；--purge 一并删除）
+sudo scripts/install-linux.sh --uninstall
+sudo scripts/install-linux.sh --uninstall --purge
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--binary PATH</code></td>
+<td>本地二进制（默认自动查找 <code>./nebula</code>、<code>dist/bin/nebula-linux-&lt;arch&gt;</code> 等）</td>
+</tr>
+<tr>
+<td><code>--base-url URL</code> / <code>--version X.Y.Z</code></td>
+<td>通过 curl/wget 下载 <code>nebula-linux-&lt;arch&gt;</code></td>
+</tr>
+<tr>
+<td><code>--port PORT</code> / <code>--host ADDR</code></td>
+<td>写入 <code>/etc/nebula/nebula.env</code> 的 <code>PORT</code>/<code>HOST</code>（默认 <code>3000</code>/<code>127.0.0.1</code>）</td>
+</tr>
+<tr>
+<td><code>--data-dir DIR</code></td>
+<td>数据目录说明（默认 <code>/var/lib/nebula</code>；systemd 单元 ExecStart 固定 <code>-data-dir /var/lib/nebula</code>）</td>
+</tr>
+<tr>
+<td><code>--unprivileged</code></td>
+<td>安装旧非 root 单元 <code>deploy/systemd/nebula.service</code></td>
+</tr>
+<tr>
+<td><code>--no-start</code></td>
+<td>仅安装并 enable，不重启服务</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>重写 <code>nebula.env</code>（<strong>保留已有 CONSOLE_ENCRYPTION_KEY</strong>）并强制重装</td>
+</tr>
+<tr>
+<td><code>--uninstall</code> / <code>--purge</code></td>
+<td>卸载 / 卸载并删除数据与配置</td>
+</tr>
+<tr>
+<td><code>--prefix DIR</code> / <code>--dry-run</code></td>
+<td>暂存根目录（所有文件写到 <code>DIR/opt</code>、<code>DIR/etc</code>、<code>DIR/var/lib</code>），<code>--dry-run</code> 必须配合 <code>--prefix</code></td>
+</tr>
+</tbody>
+</table>
+<p>安装器行为：
+- 检测 OS（Ubuntu/Debian/RHEL/CentOS/Rocky/Alma/Fedora/Arch/Alpine）、架构（amd64/arm64）、systemd 可用性（<code>systemctl</code> + <code>/run/systemd/system</code>）。
+- 非 dry-run 且 prefix=/ 时要求 root；安装 <code>/opt/nebula/bin/nebula</code>（0755，旧二进制保留 <code>.bak</code>）、<code>/etc/systemd/system/nebula.service</code>（0644）、<code>/etc/nebula/nebula.env</code>（0640；缺失时生成 64 位 hex <code>CONSOLE_ENCRYPTION_KEY</code>，已存在则保留密钥并更新 HOST/PORT）、<code>/var/lib/nebula</code>（0700）。
+- <code>systemctl daemon-reload</code> → <code>systemctl enable nebula</code> → 非 <code>--no-start</code> 时 <code>systemctl restart nebula</code> → 等待 <code>http://HOST:PORT/api/health</code> 最多 15 秒 → 打印访问地址与首次登录密码位置（<code>/var/lib/nebula/initial-admin-password.txt</code> 或 <code>journalctl -u nebula</code>）。
+- 幂等：重复运行不改变密钥、不产生多余备份；输出以 <code>[nebula-install]</code> 为前缀；退出码 <code>0</code> 成功 / <code>1</code> 运行失败 / <code>2</code> 参数错误。</p>
+<h3 id="62-nebula-shieldservice-nebulaservice">6.2 <code>nebula-shield.service</code> 与 <code>nebula.service</code> 的区别<a class="headerlink" href="#62-nebula-shieldservice-nebulaservice" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>安装后路径</th>
+<th>运行用户</th>
+<th>沙箱</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy/systemd/nebula-shield.service</code></td>
+<td>默认 <code>/etc/systemd/system/nebula.service</code></td>
+<td><code>root</code></td>
+<td><code>ProtectSystem=false</code> 等（有意放宽，见注释）</td>
+<td><strong>完整权限</strong>：宿主机安全防护（server-shield 写操作）可用</td>
+</tr>
+<tr>
+<td><code>deploy/systemd/nebula.service</code></td>
+<td>手动或 <code>--unprivileged</code> 安装为 <code>nebula.service</code></td>
+<td><code>nebula</code></td>
+<td><code>ProtectSystem=strict</code>、<code>ReadWritePaths=/var/lib/nebula</code></td>
+<td>纯远程模式（SSH/SFTP 管理远端主机）；安全卫士仅只读/降级</td>
+</tr>
+</tbody>
+</table>
+<p>两者 <code>ExecStart</code> 分别为 <code>/opt/nebula/bin/nebula -host ${HOST} -port ${PORT} -data-dir /var/lib/nebula</code>（完整权限）与 <code>/usr/local/bin/nebula -host 127.0.0.1 -port 3000 -data-dir /var/lib/nebula</code>（旧 unit）。完整权限单元附带 <code>EnvironmentFile=-/etc/nebula/nebula.env</code>、<code>Environment=HOST=127.0.0.1</code>、<code>Environment=PORT=3000</code>、<code>StateDirectoryMode=0700</code>、<code>Restart=on-failure</code>、<code>RestartSec=3</code>、<code>TimeoutStopSec=15</code>、<code>LimitNOFILE=65536</code>。静态检查：<code>systemd-analyze verify deploy/systemd/nebula-shield.service</code>（本机无对应二进制时会提示路径不存在，属预期）。</p>
+<h3 id="63-scriptsbuild-linux-installsh">6.3 打包 <code>scripts/build-linux-install.sh</code><a class="headerlink" href="#63-scriptsbuild-linux-installsh" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">scripts/build-linux-install.sh                      # 默认 amd64 + arm64，自动 npm run build:web
+scripts/build-linux-install.sh --skip-web --arch amd64 --version 1.0.0
+</code></pre>
+<p>产出：
+- <code>dist/bin/nebula-linux-&lt;arch&gt;</code>（<code>CGO_ENABLED=0 GOOS=linux GOARCH=&lt;arch&gt; go build -trimpath -ldflags "-s -w -X main.version=&lt;ver&gt;" ./cmd/nebula</code>）
+- <code>dist/desktop/nebula-console_&lt;ver&gt;_linux_&lt;arch&gt;.tar.gz</code>：<code>nebula-console/{nebula,install.sh,nebula.service,nebula.env.example,README.txt}</code>（<code>install.sh</code> 为 <code>scripts/install-linux.sh</code> 副本，<code>nebula.service</code> 为 <code>nebula-shield.service</code>，可在解包目录直接 <code>sudo ./install.sh --binary ./nebula</code>）
+- <code>dist/desktop/nebula-console_&lt;ver&gt;_linux_&lt;arch&gt;.deb</code>（需要 <code>dpkg-deb</code>）：<code>Package: nebula-console</code>，<code>/opt/nebula/bin/nebula</code>、<code>/lib/systemd/system/nebula.service</code>（完整权限 root 单元）、<code>/etc/nebula/nebula.env.example</code>、<code>/opt/nebula/install-linux.sh</code>；<code>postinst</code> 创建 <code>/var/lib/nebula</code>（0700）、首次生成 <code>nebula.env</code> 与主密钥并 <code>systemctl daemon-reload; systemctl enable --now nebula || true</code>；<code>prerm</code> 停止/禁用服务；<code>postrm</code> 清理（<code>purge</code> 时删除数据与配置）。</p>
+<p>校验：<code>dpkg-deb -I dist/desktop/nebula-console_&lt;ver&gt;_linux_amd64.deb</code>、<code>dpkg-deb -c ...</code>、<code>tar -tzf ...</code>（<code>scripts/verify-shield-install.mjs</code> 自动完成）。</p>
+<h3 id="64">6.4 升级 / 卸载<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>升级</strong>：重新下载/构建二进制后再次运行 <code>sudo scripts/install-linux.sh --binary &lt;new-binary&gt;</code>（或 <code>sudo dpkg -i nebula-console_&lt;ver&gt;_linux_amd64.deb</code>）。脚本会备份旧二进制为 <code>/opt/nebula/bin/nebula.bak</code>，<strong>保留</strong> <code>/etc/nebula/nebula.env</code>（含密钥）、<code>/var/lib/nebula</code>（数据库与基线）。回滚：停服后把 <code>.bak</code> 恢复为 <code>nebula</code> 并启动。</li>
+<li><strong>卸载</strong>：</li>
+<li>脚本：<code>sudo scripts/install-linux.sh --uninstall</code>（保留数据与配置）；加 <code>--purge</code> 一并删除 <code>/var/lib/nebula</code> 与 <code>/etc/nebula</code>（<strong>会丢失密钥与全部数据</strong>）。</li>
+<li>.deb：<code>sudo dpkg -r nebula-console</code>（保留 <code>/var/lib/nebula</code> 与 <code>/etc/nebula</code>）；<code>sudo dpkg -P nebula-console</code> 清除。</li>
+<li><strong>主密钥备份</strong>：<code>CONSOLE_ENCRYPTION_KEY</code> 与 <code>nebula.db</code> 同等重要，丢失后已保存的主机凭据与 TOTP secret 无法解密，请单独备份 <code>/etc/nebula/nebula.env</code>。</li>
+<li><strong>首次登录</strong>：管理员密码在 <code>/var/lib/nebula/initial-admin-password.txt</code>（0600）或 <code>journalctl -u nebula | grep -i '初始\|initial'</code>；登录后请立即修改并建议开启 TOTP。</li>
+</ul>
+<hr />
+<h2 id="7">7. 验证<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>端口</th>
+<th>超时</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/verify-shield.mjs</code></td>
+<td>3095（<code>SHIELD_PORT</code>）</td>
+<td>420s</td>
+<td>后端全量：插件注册/overview/ssh/firewall/scan-detect/hardening/detect/web/php/words/intrusion/alerts/audit/auth；<code>--real</code> 时为真实宿主只读冒烟（不设 FAKE，仅 GET）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-shield-ui.mjs</code></td>
+<td>3431（<code>SHIELD_UI_PORT</code>）</td>
+<td>720s</td>
+<td>Playwright 浏览器全流程 10 页签交互 + 截图 + 4 档响应式（1440/1024/768/390 无横向溢出）+ 刷新保持页签 + console error 0</td>
+</tr>
+<tr>
+<td><code>scripts/verify-shield-install.mjs</code></td>
+<td>—</td>
+<td>240s</td>
+<td><code>install-linux.sh --dry-run --prefix</code> 校验（权限/unit/env 密钥/幂等/升级备份/<code>--unprivileged</code>/卸载）+ <code>build-linux-install.sh</code> 产物（tar.gz/deb 内容）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">node scripts/verify-shield-install.mjs          # 无需后端 plugin 代码即可运行
+node scripts/verify-shield.mjs --skip-build     # 需先合并 internal/servershield
+node scripts/verify-shield-ui.mjs --skip-build  # 需先构建 dist/web 与合并前端 ShieldPanel
+node scripts/verify-shield.mjs --real --only=real-readonly   # 真实宿主只读冒烟（不写宿主）
+node scripts/verify-all.mjs --list              # 已注册 shield / shield-install / shield-ui
+</code></pre>
+<p>夹具（<code>scripts/fixtures/shield/</code>）：
+- <code>verify-lib.mjs</code>：后端验证公共库（构建/启动/停止/HTTP/断言/报告），由 <code>scripts/fixtures/wenyu/verify-lib.mjs</code> 适配。
+- <code>root/</code>：假宿主文件系统（复制到 <code>/tmp/nebula-shield-root-*/root</code> 后作为 <code>NEBULA_SHIELD_ROOT</code>；目录说明见 <code>scripts/fixtures/shield/root/README.md</code>；日志夹具以 <code>*.log.fixture</code> 存放以规避 <code>.gitignore</code> 的 <code>*.log</code>，复制时还原为 <code>*.log</code>）：
+  - <code>etc/ssh/sshd_config</code>（<code>Include sshd_config.d/*.conf</code>、<code>PermitRootLogin yes</code>、<code>MaxAuthTries 6</code>、<code>UseDNS no</code>、<code>X11Forwarding yes</code>、<code>LoginGraceTime 120</code>）、<code>etc/ssh/sshd_config.d/50-cloud-init.conf</code>（<code>PasswordAuthentication yes</code>）
+  - <code>etc/passwd</code>（root + deploy(1000) / alice(1001) / bob(1002) + 系统账号）、<code>etc/shadow</code>（alice 以 <code>!</code> 锁定）、<code>etc/group</code>（sudo: deploy,alice）、<code>etc/sudoers</code> 与 <code>etc/sudoers.d/90-cloud-init-users</code>（<code>deploy NOPASSWD:ALL</code>）
+  - <code>root/.ssh/authorized_keys</code> 与 <code>home/deploy/.ssh/authorized_keys</code>（测试 ed25519 公钥）
+  - <code>var/log/auth.log</code>（5 成功 + 10 失败：10.9.8.7 爆破 root、198.51.100.23 Invalid user admin/test 等）、<code>var/log/ufw.log</code>（198.51.100.77 扫描 ≥15 端口）、<code>var/log/nginx/access.log</code>
+  - <code>etc/nginx/conf.d/site.conf</code>（<code>example.test</code> → <code>/var/www/site</code>）、<code>etc/nginx/sites-enabled/default</code>（<code>_</code> → <code>/var/www/html</code>，含 <code>fastcgi_pass php8.1-fpm</code>）
+  - <code>www/html/</code> 与 <code>var/www/html/</code>、<code>var/www/site/</code>：<code>index.html</code>（含自定义违规词「测试违规词」）、<code>shell.php</code>（<code>eval($_POST['x'])</code>）、<code>.env</code>（明文 DB_PASSWORD 测试不泄露）、<code>about.php</code>、<code>backup.sql</code>、<code>var/www/site/.git/HEAD</code>
+  - <code>etc/php/8.1/fpm/php.ini</code>（expose_php=On、display_errors=On、allow_url_fopen=On、cookie_httponly=0、upload=2M/post=8M）、<code>etc/php/8.1/fpm/pool.d/www.conf</code>
+  - <code>etc/sysctl.d/*.conf</code>、<code>proc/sys/...</code>（tcp_syncookies=1、ip_forward=1、randomize_va_space=0、dmesg_restrict=0 …）
+  - <code>etc/login.defs</code>（PASS_MAX_DAYS 99999）、<code>etc/pam.d/{common-password,common-auth,sshd}</code>、<code>etc/security/pwquality.conf</code>
+  - <code>etc/crontab</code>、<code>etc/cron.d/*</code>、<code>var/spool/cron/crontabs/root</code>、<code>etc/audit/auditd.conf</code>、<code>etc/systemd/journald.conf</code>、<code>etc/apt/apt.conf.d/20auto-upgrades</code>
+  - <code>fake/*.out</code>：FakeRunner 命令输出夹具（<code>sshd_-T.out</code>、<code>ufw_status.out</code>、<code>fail2ban-client_status.out</code>、<code>systemctl_is-active.out</code>、<code>ss_-ltnup.out</code>、<code>ps_-eo.out</code>、<code>php_-v.out</code>、<code>nginx_-v.out</code>、<code>ip_-4.out</code>、<code>lastlog.out</code> 等；命名与局限见 <code>fake/README.md</code>）</p>
+<blockquote>
+<p><strong>假模式命令命名假设</strong>：S01 的 <code>FakeRunner</code> 按 <code>$NEBULA_SHIELD_ROOT/fake/&lt;binary&gt;_&lt;sanitized first arg&gt;.out</code> 查表（当前实现见 <code>internal/servershield/runner.go</code>）。合入后如命名变化，由协调者调整 <code>scripts/fixtures/shield/root/fake/</code>；验证脚本对命令输出做宽松断言，文件型数据源断言确定性高。</p>
+</blockquote>
+<h3 id="docsscreenshotsshieldverify-shield-uimjs-reportjson">截图清单（<code>docs/screenshots/shield/</code>，<code>verify-shield-ui.mjs</code> 生成，含 <code>report.json</code>）<a class="headerlink" href="#docsscreenshotsshieldverify-shield-uimjs-reportjson" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-hub-card.png</code></td>
+<td>功能大全 Hub 中的「安全卫士」卡片</td>
+</tr>
+<tr>
+<td><code>02-server-overview.png</code></td>
+<td>服务器安全总览：评分 <code>shield-score</code> + 10 项 <code>shield-check-*</code> + 统计卡</td>
+</tr>
+<tr>
+<td><code>03-server-config-dialog.png</code></td>
+<td>安全配置弹窗 <code>shield-config-dialog</code></td>
+</tr>
+<tr>
+<td><code>04-ssh-basic.png</code></td>
+<td>SSH 管理·基础设置 <code>ssh-sub-basic</code></td>
+</tr>
+<tr>
+<td><code>05-ssh-diff-dialog.png</code></td>
+<td>SSH 配置 diff 预览 <code>ssh-diff-dialog</code></td>
+</tr>
+<tr>
+<td><code>06-ssh-accounts.png</code></td>
+<td>SSH 系统账号管理 <code>ssh-accounts-table</code></td>
+</tr>
+<tr>
+<td><code>07-ssh-acct-dialog.png</code></td>
+<td>新建账号对话框 <code>ssh-acct-dialog</code></td>
+</tr>
+<tr>
+<td><code>08-ssh-logs.png</code></td>
+<td>SSH 登录日志 <code>ssh-logs-table</code> 与筛选</td>
+</tr>
+<tr>
+<td><code>09-firewall.png</code>（及 <code>09b-firewall-lockout-confirm.png</code>）</td>
+<td>系统防火墙规则/端口/黑名单与防锁死 409 确认</td>
+</tr>
+<tr>
+<td><code>10-web-waf.png</code></td>
+<td>网站安全·WAF 与片段预览</td>
+</tr>
+<tr>
+<td><code>11-web-integrity.png</code></td>
+<td>防篡改基线 + 变更检测</td>
+</tr>
+<tr>
+<td><code>12-web-webshell.png</code></td>
+<td>Webshell 扫描结果（命中 <code>shell.php</code>）</td>
+</tr>
+<tr>
+<td><code>13-detect.png</code></td>
+<td>安全检测结果与评分</td>
+</tr>
+<tr>
+<td><code>14-words.png</code></td>
+<td>违规词词库 + 扫描命中</td>
+</tr>
+<tr>
+<td><code>15-php.png</code></td>
+<td>PHP 状态 / 危险配置 / 修复</td>
+</tr>
+<tr>
+<td><code>16-intrusion.png</code></td>
+<td>入侵防御巡检与事件</td>
+</tr>
+<tr>
+<td><code>17-hardening-plan-dialog.png</code></td>
+<td>系统加固计划对话框</td>
+</tr>
+<tr>
+<td><code>18-hardening-applied.png</code></td>
+<td>系统加固应用结果</td>
+</tr>
+<tr>
+<td><code>19-scan-detect.png</code></td>
+<td>扫描感知分析结果与封禁</td>
+</tr>
+<tr>
+<td><code>20-alerts.png</code></td>
+<td>告警确认（抽屉/入口或 API ack 后的界面）</td>
+</tr>
+<tr>
+<td><code>21-responsive-1024.png</code> / <code>22-responsive-768.png</code> / <code>23-responsive-390.png</code> / <code>24-responsive-1440.png</code></td>
+<td>响应式 4 档（无横向溢出）</td>
+</tr>
+<tr>
+<td><code>25-after-reload.png</code></td>
+<td>刷新后仍停留在安全卫士且保持当前页签</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-windows">8. Windows 宿主降级说明<a class="headerlink" href="#8-windows" title="Permanent link">&para;</a></h2>
+<p><code>server-shield</code> 面向 Linux 宿主机设计。在 Windows（<code>platform: windows</code>）上：
+- 前端顶部显示提示条「当前为 Windows 宿主，部分功能仅支持只读/不可用」，依赖 systemd/ufw/sshd/fail2ban/sysctl/PAM/PHP-FPM 的页签（系统防火墙、SSH 管理写操作、系统加固、入侵防御、扫描感知的部分数据源）显示「不支持（Windows 宿主）」或 <code>unknown</code>/<code>unavailable</code>，不会崩溃；
+- <code>/hardening/checks</code> 的多数项返回 <code>unknown</code> + 说明；<code>/ssh/service</code>、<code>/firewall/status</code> 返回 <code>available:false</code> 等降级字段；
+- 网站安全 / PHP 安全 / 违规词检测在可读取的目录范围内（站点的 nginx/php 配置与文本文件）可执行只读扫描；写操作与 <code>nginx -t</code>/<code>php-fpm -t</code> 需宿主具备相应工具；
+- 任何写操作失败时返回明确中文错误，不尝试提权。</p>
+<hr />
+<h2 id="9">9. 已知限制与后续<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p>已知限制（v1.0）：
+- <strong>无主机端 Agent</strong>：入侵防御/检测/扫描感知为周期巡检与事后检测，无法在 <code>execve</code>/<code>setuid</code> 前拦截；不覆盖非 NEBULA 会话的命令审计。
+- <strong>登录日志来源有限</strong>：依赖 <code>auth.log</code>/<code>secure</code>/<code>journalctl</code>，日志轮转/被清空后历史仅来自插件自身；大流量主机需限幅；离线无 GeoIP，不显示 IP 归属地。
+- <strong>外部安全组不受控</strong>：云厂商安全组/外部防火墙不由本插件管理，改 SSH 端口后需自行放行。
+- <strong>假模式命令夹具</strong>：<code>FakeRunner</code> 的查表命名随 S01 实现可能调整；假模式不执行真实主机命令，因此真实 systemd/sshd/ufw/nginx 的集成行为需在真实主机验证。
+- <strong>默认仅回环监听</strong>：面板无内置 TLS；HTTPS 由反向代理终止（<code>panel-ssl</code> 评分据此判定）。
+- <strong>未提供</strong>：rpm 包（可选）、GeoIP 归属地、客户端证书认证、整机迁移/容灾。</p>
+<p>后续（v1.1 规划）：
+- 真实 systemd 环境集成测试（在 CI 容器/VM 中真实执行 <code>systemd-analyze verify</code>、sshd -t、ufw/nft 演练，仍以可回滚临时配置为主）；
+- <code>.rpm</code> / <code>.rpm</code>+dnf 仓库与签名；
+- 扫描感知 GeoIP 地区限制（离线库）与 ASN 统计；
+- 面板 mTLS / 客户端证书认证与更细粒度 RBAC；
+- 整机安全配置迁移/导出（策略包），以及 auditd 规则只读采集 <code>execve</code> 的只读命令审计增强。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

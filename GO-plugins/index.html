@@ -1,0 +1,1569 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-plugins/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GO-plugins — 插件系统实现说明与验证记录 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-plugins" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GO-plugins — 插件系统实现说明与验证记录
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 架构总览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 文件清单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 文件清单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后端（新增）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后端（最小改动）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前端（新增）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前端（最小改动）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        示例 / 脚本 / 文档
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. API 一览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 关键设计决策
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 已知限制与遗留
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-plugins">GO-plugins — 插件系统实现说明与验证记录<a class="headerlink" href="#go-plugins" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应需求：<strong>方案 C（清单式数据贡献点）+ 方案 A（沙箱化前端 iframe / Sidecar 后端插件）+ 插件管理界面 + SDK / 示例</strong>。
+面向插件作者的完整文档见 <a href="../PLUGIN-SDK/"><code>docs/PLUGIN-SDK.md</code></a>。</p>
+</blockquote>
+<h2 id="1">1. 架构总览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<pre><code>plugin.json（清单）
+   │  校验（manifest.go）：id/version/permissions/contributes/backend 白名单 + 拒绝未知字段
+   ▼
+Manager（internal/plugins/manager.go）
+   ├── builtin registry  ← internal/plugins/builtin（internal/nginx init() 注册 nginx）
+   ├── 磁盘插件目录 &lt;DATA_DIR&gt;/plugins/&lt;id&gt;/（zip 安全校验 zip.go → 临时目录 → 原子 rename）
+   ├── 状态持久化 SQLite kv: plugins.state.json（启用/来源/时间/清单哈希；零 schema 改动）
+   ├── Sidecar supervisor（sidecar.go）：空闲端口 + 随机 token + 健康检查 + 200 行环形日志 + 崩溃重启（0.5/1/2s，最多 3 次）
+   └── 贡献点聚合 Contributions()：tools / themes / snippets / panels / terminalMenu（仅 enabled）
+   ▼
+internal/api/plugins.go
+   ├── 管理 API：GET/POST /api/plugins...、assets、logs、health、samples、upgrade
+   ├── 代理：ANY /api/plugins/{id}/api/{path...} → ReverseProxy(127.0.0.1:&lt;port&gt;/api/...) 或 builtin.NativeHandler
+   └── 注入：X-Nebula-Plugin-Token / X-Nebula-Plugin-Id / X-Nebula-User-Id
+   ▼
+前端
+   ├── components/panels/plugins/PluginsPanel.tsx（「插件」管理视图 nav-plugins）
+   ├── components/plugins/PluginFrame.tsx（sandbox iframe + postMessage 桥）
+   ├── components/plugins/PluginPanelHost.tsx + nativePanels.tsx（iframe / 内置 native 面板）
+   ├── ConsoleShell 动态导航：nav-plugin-&lt;panelId&gt; / view-plugin-&lt;panelId&gt;（含 nginx）
+   ├── TerminalAppearance 插件主题合并；TerminalSettingsPanel 主题网格显示 Neon Ocean
+   └── Snippets 只读插件快捷命令（fromPlugin / readOnly）
+</code></pre>
+<h2 id="2">2. 文件清单<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="_1">后端（新增）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/plugins/builtin/builtin.go</code></td>
+<td>内置插件注册表：<code>Register</code>、<code>RegisterNative</code>（支持 <code>http.Handler</code>、<code>func(w,r)</code> 或工厂 <code>func(Deps) http.Handler</code>）、<code>SetDeps/GetDeps</code>（HostCreds/Audit/DataDir/Version）、<code>All/Get/NativeHandler/NativeIDs</code></td>
+</tr>
+<tr>
+<td><code>internal/plugins/manifest.go</code></td>
+<td><code>Manifest</code> 结构、<code>ParseManifest/ValidateManifest</code>、权限白名单、工具/主题/面板/菜单/Sidecar 字段严格校验</td>
+</tr>
+<tr>
+<td><code>internal/plugins/zip.go</code></td>
+<td>zip 安全检查（<code>..</code>/绝对路径/符号链接/特殊文件/体积/条目数/唯一 <code>plugin.json</code>/入口存在性）、<code>PeekManifestID</code>、<code>extractZip</code></td>
+</tr>
+<tr>
+<td><code>internal/plugins/manager.go</code></td>
+<td><code>Manager</code>（加载内置 + 磁盘插件、状态 KV、列表视图、启停/重启/卸载、资产路径解析、日志/健康）</td>
+</tr>
+<tr>
+<td><code>internal/plugins/manager_install.go</code></td>
+<td>贡献点聚合 <code>Contributions()</code>、<code>InstallZip/InstallBase64/InstallURL/InstallSample</code>、升级、示例扫描、URL 下载（20s/20MB）、工具冲突检测</td>
+</tr>
+<tr>
+<td><code>internal/plugins/sidecar.go</code></td>
+<td>Sidecar 监督器（进程组、健康探测带 token、日志、重启退避、停止/重启、ProbeHealth）</td>
+</tr>
+<tr>
+<td><code>internal/plugins/logs.go</code></td>
+<td>200 行环形日志缓冲与行拆分 writer</td>
+</tr>
+<tr>
+<td><code>internal/plugins/proc_unix.go</code> / <code>proc_windows.go</code></td>
+<td>进程组创建与进程树终止</td>
+</tr>
+<tr>
+<td><code>internal/plugins/tools_map.go</code></td>
+<td>管理器工具贡献的 wire 结构（避免 installer → plugins 循环依赖）</td>
+</tr>
+<tr>
+<td><code>internal/plugins/plugins_test.go</code></td>
+<td>单测（清单/zip/生命周期/升级/内置/工具冲突/sidecar 崩溃与坏 sidecar/示例与 URL 安装）</td>
+</tr>
+<tr>
+<td><code>internal/api/plugins.go</code></td>
+<td>插件路由与处理器（安装/升级/启停/重启/卸载/日志/健康/资产/代理/贡献点/示例/审计）</td>
+</tr>
+<tr>
+<td><code>internal/api/plugins_snippets.go</code></td>
+<td>插件快捷命令的只读视图与写保护</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_2">后端（最小改动）<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/api/server.go</code></td>
+<td><code>Server.plugins</code> 字段；<code>New</code> 中 <code>initPlugins</code>（创建 Manager、<code>builtin.SetDeps</code>、注册 installer 工具 provider）与 <code>StartAllAsync</code>；<code>routes()</code> 中 <code>registerPluginRoutes(m)</code>；保留 M/V 的 tmux 与 install/versions 路由</td>
+</tr>
+<tr>
+<td><code>internal/api/stub_misc.go</code></td>
+<td><code>Shutdown()</code> 增加 <code>s.plugins.StopAll()</code></td>
+</tr>
+<tr>
+<td><code>internal/api/handlers_core.go</code></td>
+<td><code>GET /api/snippets</code> 合并插件快捷命令；<code>GET/PUT/PATCH/DELETE /api/snippets/{id}</code> 支持只读插件命令</td>
+</tr>
+<tr>
+<td><code>internal/installer/plugin_tools.go</code>（新）</td>
+<td><code>ExternalTool</code>、<code>RegisterExternalToolsProvider</code>、<code>RegisterExternalToolSource</code>、<code>AllExternalTools</code>、<code>GetExternalTool</code>、<code>ExternalToolPluginID</code>、<code>AllTools</code>、<code>ResetExternalToolsProvider</code>、<code>ValidateExternalTool</code></td>
+</tr>
+<tr>
+<td><code>internal/installer/catalog.go</code></td>
+<td><code>GetTool</code> 回退外部工具；<code>PublicTools/Categories/AllToolIDs</code> 改用 <code>AllTools()</code>；<code>ToPublicTool</code> 增加 <code>pluginId</code></td>
+</tr>
+<tr>
+<td><code>internal/api/install.go</code></td>
+<td>未知工具错误提示补充「若为已禁用插件贡献的工具，请先在插件管理中启用」</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">前端（新增）<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>components/panels/plugins/PluginsPanel.tsx</code></td>
+<td>插件管理面板：header、统计条、筛选/搜索、卡片网格、启停开关、重启/健康/日志/打开面板/卸载、安装对话框（示例/上传 ZIP/URL）、日志对话框、卸载确认；<code>data-testid</code> 与规格一致</td>
+</tr>
+<tr>
+<td><code>components/plugins/PluginFrame.tsx</code></td>
+<td>iframe 宿主（预检 + sandbox + 加载态 + 错误态 + postMessage 桥 init/theme/resize/notify/copy/navigate/ready + ref.reload）</td>
+</tr>
+<tr>
+<td><code>components/plugins/PluginPanelHost.tsx</code></td>
+<td>按 panel.type 渲染 iframe 或 native 组件；iframe 工具栏（标题/重新加载）</td>
+</tr>
+<tr>
+<td><code>components/plugins/nativePanels.tsx</code></td>
+<td>native 面板映射 <code>NginxPanel → @/components/panels/nginx/NginxPanel</code>（React.lazy + 缺失容错）</td>
+</tr>
+<tr>
+<td><code>components/plugins/types.ts</code></td>
+<td>插件前端类型、状态/权限/分类标签、<code>PLUGINS_CHANGED_EVENT</code>、<code>emitPluginsChanged</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">前端（最小改动）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>components/context/TerminalContextMenu.tsx</code></td>
+<td>终端右键菜单追加「插件命令」分组（<code>terminalMenu</code> 贡献，最多 8 项，<code>ctx-plugin-menu-&lt;pluginId&gt;-&lt;id&gt;</code>），未连接终端时禁用</td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td><code>ViewKey</code> 增加 <code>"plugins"</code> 与 <code>`plugin-panel:${string}`</code>；<code>VIEWS</code> 新增「插件」(<code>nav-plugins</code>)；拉取 <code>/api/plugins/contributions</code> 动态追加 <code>nav-plugin-&lt;panelId&gt;</code>；渲染 <code>view-plugins</code>（<code>PluginsPanel</code>）与 <code>view-plugin-&lt;panelId&gt;</code>（<code>PluginPanelHost</code>）；监听 <code>nebula:plugins-changed</code> 与 <code>nebula:navigate</code> 的 <code>plugin-panel:</code> 形式；当前插件面板被禁用/卸载时自动回到插件管理</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalAppearance.ts</code></td>
+<td>插件主题注册表：<code>setPluginTerminalThemes</code>、<code>getPluginTerminalThemes</code>、<code>getAllThemePresets</code>、<code>usePluginThemePresets</code>、<code>ensurePluginThemesLoaded</code>；<code>normalizeAppearance</code> 接受插件主题 id；启动加载时先拉取插件主题；当前插件主题被移除时回退 <code>nebula</code></td>
+</tr>
+<tr>
+<td><code>components/settings/TerminalSettingsPanel.tsx</code></td>
+<td>主题网格渲染内置 + 插件主题，并显示插件主题数量提示（<code>plugin-themes-hint</code>）</td>
+</tr>
+<tr>
+<td><code>components/panels/snippets/Snippets.tsx</code></td>
+<td>识别 <code>fromPlugin/readOnly</code>：显示「插件 · 名称」徽标与「只读」标记、隐藏编辑/删除按钮、增加来源筛选（全部来源/内置/插件）</td>
+</tr>
+<tr>
+<td><code>lib/snippet-types.ts</code></td>
+<td><code>SnippetView</code> 增加 <code>fromPlugin?</code>、<code>pluginName?</code>、<code>readOnly?</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">示例 / 脚本 / 文档<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>examples/plugins/theme-neon/**</code> + <code>dist/theme-neon.zip</code></td>
+<td>数据型示例：主题 <code>neon-ocean</code>、2 条快捷命令、1 条终端菜单</td>
+</tr>
+<tr>
+<td><code>examples/plugins/hello-panel/**</code> + <code>dist/hello-panel.zip</code></td>
+<td>iframe 示例：<code>ui/index.html</code>（postMessage 桥演示、深色玻璃风格）+ 工具 <code>tree</code>（apt）+ 快捷命令 + 终端菜单</td>
+</tr>
+<tr>
+<td><code>examples/plugins/sysinfo-sidecar/**</code> + <code>dist/sysinfo-sidecar.zip</code></td>
+<td>Sidecar + iframe 示例：零依赖 Node.js <code>server.js</code>（token 校验、<code>/health</code>、<code>/api/ping</code>、<code>/api/info</code>、<code>/api/echo</code>、<code>/api/crash</code>）+ <code>ui/index.html</code></td>
+</tr>
+<tr>
+<td><code>scripts/build-sample-plugins.mjs</code></td>
+<td>纯 Node.js 可复现 zip 打包/校验（<code>--check</code>）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-plugins.mjs</code></td>
+<td>插件 API 端到端验证（22 项）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-plugins-ui.mjs</code></td>
+<td>Playwright UI 验证（18 项 + 14 张截图）</td>
+</tr>
+<tr>
+<td><code>docs/PLUGIN-SDK.md</code></td>
+<td>插件 SDK 文档</td>
+</tr>
+<tr>
+<td><code>docs/GO-plugins.md</code></td>
+<td>本文档</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/plugins/*.png</code> + <code>report.json</code></td>
+<td>UI 验收截图与报告</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-api">3. API 一览<a class="headerlink" href="#3-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins</code></td>
+<td><code>{ plugins: PluginView[] }</code>（内置优先，其次按名称）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/contributions</code></td>
+<td>已启用插件的 <code>{ tools, themes, snippets, panels, terminalMenu }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/samples</code></td>
+<td>示例插件列表</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/install</code></td>
+<td>multipart <code>file</code> / JSON <code>zipBase64</code> / <code>url</code> / <code>sample</code>；<code>?enable=0|1</code>；201 <code>{ plugin }</code>（sidecar 启动失败时附 <code>warning</code>）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/upgrade</code></td>
+<td>升级（200 <code>{ plugin }</code>；id 不一致 400）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}</code></td>
+<td><code>{ plugin }</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/plugins/{id}/enable</code> / <code>disable</code> / <code>restart</code></td>
+<td>生命周期操作 → <code>{ plugin, warning? }</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/plugins/{id}</code></td>
+<td>卸载（内置 400）→ <code>{ ok: true, id }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}/logs?lines=200</code></td>
+<td><code>{ lines: [{ts, stream, line}], running }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/plugins/{id}/health</code></td>
+<td><code>{ ok, pluginId, status, port?, statusCode?, error? }</code></td>
+</tr>
+<tr>
+<td>GET/HEAD</td>
+<td><code>/api/plugins/{id}/assets/{path...}</code></td>
+<td>静态资源（仅 enabled；其它方法 405；<code>..</code>/<code>%2e</code> 400/404）</td>
+</tr>
+<tr>
+<td>ANY</td>
+<td><code>/api/plugins/{id}/api/{path...}</code></td>
+<td>Sidecar 代理（→ 127.0.0.1:<code>&lt;port&gt;</code>/api/...，注入 token/id/user 头）或内置 native handler（去掉 <code>/api/plugins/&lt;id&gt;</code> 前缀）</td>
+</tr>
+</tbody>
+</table>
+<p>代理路径约定：<code>/api/plugins/&lt;id&gt;/api/&lt;rest&gt;</code> → sidecar <code>/&lt;api&gt;/&lt;rest&gt;</code>；例如 <code>/api/plugins/sysinfo-sidecar/api/info</code> → sidecar <code>/api/info</code>，<code>/api/plugins/sysinfo-sidecar/api</code> → sidecar <code>/api</code>；查询串原样保留。内置 native handler 收到的是去掉 <code>/api/plugins/&lt;id&gt;</code> 后的路径（nginx：<code>/api/plugins/nginx/api/status</code> → <code>/status</code>；<code>/api/plugins/nginx/api</code> → <code>/api</code>，nginx handler 的 <code>/</code> 路由兜底返回索引 JSON）。</p>
+<p>审计事件（<code>type: "plugin"</code>）：安装插件 / 升级插件 / 启用插件 / 禁用插件 / 重启插件 / 卸载插件，meta 含 <code>pluginId/version/action/source/enabled/status</code>。</p>
+<h2 id="4">4. 关键设计决策<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>持久化用 <code>kv</code> 表</strong>：不新增 SQLite 表、不改 <code>store_test.go</code> 的表清单测试；状态键 <code>plugins.state.json</code> 保存 <code>{enabled, source, installedAt, updatedAt, manifestHash}</code>。</li>
+<li><strong>安装原子性</strong>：zip 先在 <code>&lt;DATA_DIR&gt;/plugins/.tmp-&lt;id&gt;-&lt;ts&gt;</code> 解压，再 rename 到 <code>plugins/&lt;id&gt;</code>；升级时旧目录先 rename 为 <code>.old-*</code>，失败回滚并恢复旧 sidecar。</li>
+<li><strong>工具合并无循环依赖</strong>：<code>internal/installer</code> 定义 <code>ExternalTool</code> 与 provider 注册函数，<code>api.New</code> 把 <code>plugins.Manager.InstallerTools()</code> 适配注入；<code>GetTool</code> 每次实时读取（启停插件即时生效），内置工具优先、跨插件工具 id 冲突在安装时 409 拒绝（含内置工具 id 冲突）。</li>
+<li><strong>Sidecar 健康检查带 token</strong>：宿主探测 <code>healthPath</code> 时同样携带 <code>X-Nebula-Plugin-Token</code>，因此示例 sidecar 可以对所有请求（含 <code>/health</code>）强制校验 token，直连无 token 一律 401。</li>
+<li><strong>进程树清理</strong>：Unix 下 <code>Setpgid</code>，停止时向 <code>-pid</code> 进程组发送 SIGTERM，超时 SIGKILL；启动超时同样强制终止。</li>
+<li><strong>不阻塞启动</strong>：<code>api.New</code> 中已启用 sidecar 的启动通过 <code>StartAllAsync</code> 在 goroutine 中进行（状态 <code>starting</code>），<code>Shutdown()</code> 并发停止全部 sidecar。</li>
+<li><strong>内置插件不可卸载</strong>：<code>Uninstall</code> 对内建返回 400；磁盘上若存在与内置同 id 的目录会被忽略；zip 安装同 id 返回 409。内置插件前端通过 <code>nativePanels.tsx</code> 懒加载映射，<code>React.lazy</code> + <code>.catch</code> 容错避免模块缺失导致整站构建失败。</li>
+<li><strong>插件主题动态扩展</strong>：<code>TerminalAppearance</code> 在启动加载外观前先拉取 <code>/api/plugins/contributions</code>，保证服务器保存的插件主题 id 能通过 <code>normalizeAppearance</code>；<code>nebula:plugins-changed</code> 事件触发重新加载与回退。</li>
+<li><strong>与并行 worker 的集成</strong>：V（软件中心版本选择，提交 <code>0b41135</code>）与 M（右键菜单 + tmux，提交 <code>9390a21</code>）提交后在其基础上做最小接入；NG（内置 nginx 插件，提交 <code>d5c2949</code>）直接使用 <code>builtin.Register/RegisterNative/SetDeps</code> 接口，零改动接入。</li>
+</ol>
+<h2 id="5">5. 验证结果<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>构建与静态检查（本地实际执行）：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>PASS（api / crypto / installer / nginx / plugins / store 全部 ok）</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS（vite build + sync-webui 45 文件）</td>
+</tr>
+<tr>
+<td><code>node scripts/build-sample-plugins.mjs --check</code></td>
+<td>PASS（3 个示例 zip 与源目录一致）</td>
+</tr>
+</tbody>
+</table>
+<p><code>go test ./internal/plugins/</code> 单测覆盖：</p>
+<ul>
+<li><code>TestManifestValidation</code>：合法清单 + 21 组非法用例（缺失名称/非法 id/重复权限/未知权限/非法颜色/第三方 native/iframe 入口越界/工具 method/包名与 versionCmd 注入/主题缺键/非法键/sidecar 绝对路径/环境变量 NEBULA_ 前缀/healthPath/native 后端/未知 mode 等），以及未知字段拒绝；</li>
+<li><code>TestZipSafety</code>：合法 zip、单一顶层目录（忽略 <code>__MACOSX</code>）、<code>../</code> 与嵌套穿越、绝对路径、无/多个 <code>plugin.json</code>、入口缺失、sidecar 相对可执行文件缺失/存在、非 zip、&gt;20MB、符号链接、声明解压 &gt;100MB；</li>
+<li><code>TestInstallLifecycle</code>：安装 → 目录写入 → 重复 409 → 与内置工具冲突 409 → 贡献点（panels/tools/snippets/themes/terminalMenu）→ 资产解析与穿越拒绝 → 禁用/启用 → 重启持久化 → 卸载清理与不再列出；</li>
+<li><code>TestUpgrade</code>：1.0.0 → 1.1.0 文件替换；</li>
+<li><code>TestBuiltinNotRemovable</code>：builtin 视图、卸载 400、与 builtin id 冲突 409、禁用/启用及贡献点消失/恢复；</li>
+<li><code>TestToolConflictBetweenPlugins</code>：跨插件工具 id 冲突 409（含占用插件已禁用时）；</li>
+<li><code>TestSidecarLifecycle</code>（真实 node 进程）：安装示例 sysinfo-sidecar → running + port → 无 token 直连 401 → 带 token <code>/api/info</code> 正常 → 日志 → 健康 → 重启 → 禁用 stopped → 重启被拒 → 启用恢复 → 卸载清理；</li>
+<li><code>TestSidecarCrashRestartAndBadSidecar</code>：启动即退出（error + 中文 lastError + stderr 日志 + 服务不崩溃 + 卸载清理）、启动超时（error 含「超时」+ 进程被终止）、运行中 <code>/api/crash</code> 后自动重启并分配新端口；</li>
+<li><code>TestSamplesAndURLInstall</code>：3 个示例类型（data/iframe/sidecar）、sample 安装、URL 安装（本地 HTTP 服务）、404 URL 中文 400、file:// 拒绝。</li>
+</ul>
+<p><code>node scripts/verify-plugins.mjs</code>（端口 3186，临时 DATA_DIR，实际执行）— <strong>22/22 PASS</strong>：</p>
+<ol>
+<li>初始列表含内置 nginx（builtin/removable/工具/native 面板）✔</li>
+<li><code>/api/plugins/contributions</code> 200 且结构完整（含 nginx）✔</li>
+<li>内置插件不可卸载（400）；可禁用（native API 409）→ 启用（200）✔</li>
+<li><code>/api/plugins/samples</code> 列出 3 个示例及类型 ✔</li>
+<li>multipart 上传 theme-neon.zip → 启用 → contributions 含主题 <code>neon-ocean</code>、2 条快捷命令、terminalMenu ✔</li>
+<li><code>/api/snippets</code> 合并只读插件快捷命令（<code>fromPlugin</code>/<code>readOnly</code>），PUT/DELETE 被拒 ✔</li>
+<li>重复安装同 id → 409 中文 ✔</li>
+<li>上传 hello-panel.zip → assets <code>ui/index.html</code> 200 html、根路径返回 entry、POST 405 ✔</li>
+<li><code>/api/install/tools</code> 含 <code>tree</code>（pluginId=hello-panel）与 <code>nginx</code>（pluginId=nginx）；分类计数同步；<code>/api/install/check</code> 检测 tree；<code>run</code> 未知工具 400 白名单，tree/nginx 通过白名单（无效主机 404）✔</li>
+<li>安装 sysinfo-sidecar → running + 端口；代理 <code>/api/info</code> 返回 hostname/pid/pluginId；<code>/api</code> 根路径；<code>/api/echo?msg=...</code> 保留查询串并注入 <code>X-Nebula-Plugin-Id</code>/<code>X-Nebula-User-Id</code>；无 token 直连 401 ✔</li>
+<li>sidecar assets 200 html；health 200；logs 含启动行与请求记录 ✔</li>
+<li><code>POST /api/crash</code> → 自动重启恢复 running 且端口变化 ✔</li>
+<li>禁用 → stopped、代理 409 中文、assets 409、贡献点消失、旧端口关闭；启用恢复 running + <code>/api/ping</code> ✔</li>
+<li>重启 → PID 变化、running ✔</li>
+<li>卸载 → 404、目录删除、端口关闭、代理 404 ✔</li>
+<li>资产路径穿越 5 种变体（<code>../</code>、<code>%2e%2e</code>、嵌套、<code>..%2f</code>、<code>..%5c</code>）全部 400/404 且不泄露；不存在插件 404 ✔</li>
+<li>坏 zip（无 manifest / 非法 id / 非法权限 / 越界路径 zip / 非 zip / 非法 base64）全部 400 中文且未写入越界文件 ✔</li>
+<li>坏 sidecar（启动即退出、启动超时）→ 201 安装 + status=error + 中文 lastError + stderr/stdout 日志 + 服务不崩溃 + 卸载清理 ✔</li>
+<li>URL 安装（本地临时 HTTP 服务）→ 201；404 URL → 400 中文；file:// → 400 ✔</li>
+<li>sample 安装（enable=false）→ upgrade 接口 1.0.0→1.1.0 → 启用 ✔</li>
+<li>卸载 hello-panel → tree 工具移除（nginx 保留）；审计含安装/升级/启用/禁用/卸载 plugin 事件；插件目录无残留 ✔</li>
+<li>重启服务（复用 DATA_DIR）→ theme-neon 仍启用且为 1.1.0；内置 nginx 正常；贡献点保留 ✔</li>
+</ol>
+<p><code>node scripts/verify-plugins-ui.mjs</code>（端口 3326，临时 DATA_DIR，Chromium headless）— <strong>18/18 PASS，14 张截图，console error 0 / pageerror 0 / 失败请求 0</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>截图</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-plugins-empty-or-builtin.png</code></td>
+<td>插件管理视图 + 内置 nginx 卡片</td>
+</tr>
+<tr>
+<td><code>02-install-dialog.png</code></td>
+<td>安装对话框（示例插件 tab）</td>
+</tr>
+<tr>
+<td><code>03-installed-data-plugin.png</code></td>
+<td>上传 theme-neon.zip 后已安装卡片（主题/快捷命令/菜单贡献）</td>
+</tr>
+<tr>
+<td><code>04-iframe-panel.png</code></td>
+<td>hello-panel 动态导航 <code>nav-plugin-hello</code> → iframe 渲染并完成 <code>nebula:init</code>（含 Toast 演示）</td>
+</tr>
+<tr>
+<td><code>05-sidecar-running.png</code></td>
+<td>sysinfo-sidecar 运行中（端口/贡献摘要）</td>
+</tr>
+<tr>
+<td><code>06-sidecar-panel.png</code></td>
+<td>sysinfo 面板经宿主代理读取 sidecar（hostname/pid/内存）</td>
+</tr>
+<tr>
+<td><code>07-sidecar-logs.png</code></td>
+<td>日志对话框（stdout/stderr）</td>
+</tr>
+<tr>
+<td><code>08-disabled.png</code></td>
+<td>禁用后状态、导航面板消失</td>
+</tr>
+<tr>
+<td><code>09-uninstall-confirm.png</code></td>
+<td>卸载确认对话框</td>
+</tr>
+<tr>
+<td><code>10-after-uninstall.png</code></td>
+<td>卸载后列表更新</td>
+</tr>
+<tr>
+<td><code>11-builtin-plugin-nginx.png</code></td>
+<td>内置 nginx 徽标、不可卸载、原生面板已渲染</td>
+</tr>
+<tr>
+<td><code>12-plugin-theme.png</code></td>
+<td>终端外观设置中的插件主题 Neon Ocean 选中生效</td>
+</tr>
+<tr>
+<td><code>13-mobile-plugins.png</code></td>
+<td>390×844 插件列表</td>
+</tr>
+<tr>
+<td><code>14-mobile-install-dialog.png</code></td>
+<td>390×844 安装对话框</td>
+</tr>
+</tbody>
+</table>
+<p>其他覆盖：快捷命令面板只读插件命令（来源筛选 + 无编辑/删除按钮 + 只读标记）；插件主题选中后 <code>shell-root[data-terminal-theme=neon-ocean]</code>。</p>
+<h3 id="_6">回归<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go test ./internal/...</code> 全通过（含 V 的 installer 版本选择测试、M 的 tmux 测试、NG 的 nginx 测试）。</li>
+<li><code>node scripts/verify-core.mjs --no-build</code>：<strong>27/27 PASS</strong>（首次运行发现数据目录多出空的 <code>plugins/</code> 目录，已改为按需惰性创建，重启后数据目录仅含 <code>nebula.db*</code>）。</li>
+<li><code>node scripts/verify-settings-ui.mjs --skip-build</code>：<strong>18/18 PASS</strong>（10 张截图，无 console error / pageerror / 失败请求）。</li>
+</ul>
+<h2 id="6">6. 已知限制与遗留<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li>插件与宿主同用户运行，非操作系统级沙箱；iframe 使用 <code>allow-scripts allow-same-origin</code>（与宿主同源）以便直接调用 <code>/api/plugins/&lt;id&gt;/api/*</code>，适合本地可信插件。</li>
+<li>插件主题的滚动条颜色未在调色板中声明时使用默认半透明值。</li>
+<li>终端右键菜单已追加「插件命令」分组（<code>components/context/TerminalContextMenu.tsx</code>，读取 <code>/api/plugins/contributions</code> 的 <code>terminalMenu</code>，最多显示 8 项，<code>ctx-plugin-menu-&lt;pluginId&gt;-&lt;id&gt;</code>）。</li>
+<li>Sidecar 日志仅保存在内存（最近 200 行），宿主重启后清空。</li>
+<li>插件目录 <code>&lt;DATA_DIR&gt;/plugins/</code> 不随 SQLite 备份。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

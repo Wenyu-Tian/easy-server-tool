@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-21T15:05:29.061Z",
+  "base": "http://127.0.0.1:3171",
+  "total": 14,
+  "passed": 13,
+  "failed": 1,
+  "results": [
+    {
+      "name": "打开 / 显示登录页，不渲染主界面",
+      "status": "passed",
+      "detail": "登录页可见，主界面未挂载"
+    },
+    {
+      "name": "错误密码显示错误提示（login-error）",
+      "status": "passed",
+      "detail": "用户名或密码错误"
+    },
+    {
+      "name": "正确密码登录进入功能大全首页（回车提交）",
+      "status": "failed",
+      "detail": "未渲染功能大全首页视图（view-hub）"
+    },
+    {
+      "name": "顶栏账户菜单 btn-account-menu 可见并展开",
+      "status": "passed",
+      "detail": "含修改密码 / 活跃会话 / API 令牌 / 退出登录"
+    },
+    {
+      "name": "修改密码对话框（校验 + 修改成功）",
+      "status": "passed",
+      "detail": "弱密码校验提示正常"
+    },
+    {
+      "name": "提交修改密码成功并关闭对话框",
+      "status": "passed",
+      "detail": "对话框已关闭"
+    },
+    {
+      "name": "API 令牌：创建并一次性显示明文 + 复制",
+      "status": "passed",
+      "detail": "prefix=nb_91b0eeca… 已复制"
+    },
+    {
+      "name": "活跃会话对话框列出当前会话",
+      "status": "passed",
+      "detail": "共 1 个会话，当前会话已标记"
+    },
+    {
+      "name": "刷新页面仍保持登录（Cookie）",
+      "status": "passed",
+      "detail": "刷新后直接进入控制台"
+    },
+    {
+      "name": "退出登录回到登录页；旧密码失效、新密码可登录",
+      "status": "passed",
+      "detail": "旧密码 401，新密码登录成功，退出后 Cookie 清除"
+    },
+    {
+      "name": "窄屏 390×844 登录页无横向溢出",
+      "status": "passed",
+      "detail": "scrollWidth-innerWidth=0px"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "无非预期 4xx/5xx 或失败请求",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "01-login.png",
+    "02-login-error.png",
+    "03-logged-in.png",
+    "04-account-menu.png",
+    "05-change-password.png",
+    "06-api-tokens.png",
+    "07-sessions.png",
+    "08-logged-out.png",
+    "09-mobile-login.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

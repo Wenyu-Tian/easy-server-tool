@@ -1,0 +1,1753 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-wenyu/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Wenyu Bots 插件（wenyu-bots）— 仿 Orca 的 Bots / 主聊天 / 项目工作区 / 任务编排面板 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wenyu-bots-wenyu-bots-orca-bots" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Wenyu Bots 插件（wenyu-bots）— 仿 Orca 的 Bots / 主聊天 / 项目工作区 / 任务编排面板
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概述
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-internalpluginsbuiltin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 宿主扩展（internal/plugins/builtin 等）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 插件模块与运行时
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-wy_-fts5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 数据表（wy_* 与 FTS5）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 前端
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 快速开始
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. API 摘要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 安全（摘要）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 配置项
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 配置项">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 环境变量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-getpatch-settingskvwenyusettings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 设置字段（GET/PATCH /settings，kv["wenyu.settings"]）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 部署注意
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 验证
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-v11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 已知限制与 v1.1 规划
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 已知限制与 v1.1 规划">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-v1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 v1 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-v11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 v1.1 规划
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="wenyu-bots-wenyu-bots-orca-bots">Wenyu Bots 插件（<code>wenyu-bots</code>）— 仿 Orca 的 Bots / 主聊天 / 项目工作区 / 任务编排面板<a class="headerlink" href="#wenyu-bots-wenyu-bots-orca-bots" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应需求：在 NEBULA Console 中以内置 native 插件的形式集成一个仿 Orca 左栏（Bots / 主聊天 / 工作区 / 项目）的协作面板——多 bot 会话、按项目/工作区并行派活、任务编排、<code>Needs you</code> 待办与审批白名单、Items、通知与搜索。</p>
+<p>命名口径（以 <a href="../designs/orca-bots/WENYU-CONTRACT/"><code>WENYU-CONTRACT.md</code></a> §0 为准）：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插件 ID / 名称</td>
+<td><code>wenyu-bots</code> / 「Bots」</td>
+</tr>
+<tr>
+<td>面板</td>
+<td>标题「Bots」，<code>Order: 72</code>，<code>Category: "extension"</code>（扩展），颜色 <code>#22d3ee</code>，图标 <code>Bot</code>，<code>FullBleed: true</code></td>
+</tr>
+<tr>
+<td>Go 包</td>
+<td><code>internal/wenyubots</code>（插件）、<code>internal/agentrt</code>（运行时）</td>
+</tr>
+<tr>
+<td>数据表</td>
+<td>主库 <code>nebula.db</code> 中的 <code>wy_*</code> 表 + <code>wy_messages_fts</code>（FTS5 trigram）</td>
+</tr>
+<tr>
+<td>API 前缀</td>
+<td><code>/api/plugins/wenyu-bots/api</code>（native handler 看到去掉前缀后的相对路径）</td>
+</tr>
+<tr>
+<td>前端组件</td>
+<td><code>WenyuBotsPanel</code>（<code>components/panels/wenyubots/WenyuBotsPanel.tsx</code>），数据层 <code>lib/panels/wenyubots/</code></td>
+</tr>
+<tr>
+<td>权限声明</td>
+<td><code>hosts:read</code>、<code>api:proxy</code>、<code>notifications</code>、<code>ssh:exec</code>、<code>bots:admin</code></td>
+</tr>
+<tr>
+<td>产物目录</td>
+<td><code>&lt;DATA_DIR&gt;/wenyu-bots/</code>（<strong>懒创建</strong>，仅存放可重建物）</td>
+</tr>
+</tbody>
+</table>
+<p>设计文档：<a href="../designs/orca-bots/00-SUMMARY/"><code>00-SUMMARY.md</code></a> 与 <code>01</code>–<code>10</code>（产品 / UI / 前端 / 后端 / 数据 / 运行时 / 编排 / 安全 / 集成 / 路线图）；实现契约以 <code>WENYU-CONTRACT.md</code> 为准。</p>
+</blockquote>
+<p>提交说明：本文件由文档 worker（W13）编写；业务代码由并行 worker（W01–W12）提供，合并进主分支后如下命令与截图可复现。</p>
+<hr />
+<h2 id="1">1. 功能概述<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bot</strong></td>
+<td>长期配置 + 人格（名称、头像预设 <code>mascot:A1</code>、颜色、agent 类型 <code>claude</code>/<code>codex</code>/<code>shell</code>、模型、推理强度、专长、<code>SOUL.md</code>/<code>MEMORY.md</code>）；不是常驻进程，创建时自动生成「主聊天」；支持暂停/恢复与归档（删除 = 归档）</td>
+</tr>
+<tr>
+<td><strong>聊天</strong></td>
+<td>每个 Bot 一个主聊天 + 多个附加聊天；消息不可变，<code>clientMsgId</code> 幂等；用户 / Bot / 系统 / 结果消息；未读按 <code>last_read_seq</code> 计算；发送后按模式触发自动分派或仅聊天</td>
+</tr>
+<tr>
+<td><strong>项目 / 工作区</strong></td>
+<td>项目带 2 字缩写徽标；工作区关联本机目录（可登记为 git worktree）或已保存 SSH 主机目录；绑定到 Bot 后在左栏展示状态点、主机标签与错误徽标（删除失败显示红色「删除失败」并可重试/放弃）</td>
+</tr>
+<tr>
+<td><strong>任务编排</strong></td>
+<td>一条消息触发 <code>Run → Task → Dispatch</code>：规则 Planner 拆解为 DAG 任务，单 goroutine 调度器按并发上限派发 worker（<code>claude</code>/<code>codex</code>/<code>shell</code>），支持重试退避、取消、计划审批、重启后孤儿回收（<code>lost</code>）</td>
+</tr>
+<tr>
+<td><strong>Needs you / 审批白名单</strong></td>
+<td>统一待办队列：计划审批、提问、权限请求、失败升级等；侧栏 <code>💬 N</code> 与顶栏铃铛红点；<code>allow</code> / <code>deny</code> / 文本回答；低中风险可「总是允许」写入 <code>wy_approval_rules</code>（按 Bot / Bot+主机作用域、TTL 7 天、可撤销），<code>high</code>/<code>deny</code> 永不记住</td>
+</tr>
+<tr>
+<td><strong>Items</strong></td>
+<td>编号 <code>#n</code> 的用户可见交付物/决策，六态（<code>planned/working/waiting/needs_you/done/canceled</code>）与只追加事件史；与 Needs 联动</td>
+</tr>
+<tr>
+<td><strong>通知</strong></td>
+<td>浏览器通道（SSE <code>notify</code> 事件 → Toast / 系统 <code>Notification</code>）与 Webhook 通道（<code>X-Nebula-Signature</code> HMAC）；outbox 持久化、失败重试；HTTPS 入站 Webhook 可触发消息/Run</td>
+</tr>
+<tr>
+<td><strong>搜索</strong></td>
+<td>Bot 名、聊天标题、项目/缩写、工作区名、消息正文（FTS5 trigram，≥3 字；短词回退 <code>LIKE</code>）</td>
+</tr>
+<tr>
+<td><strong>设置 / Agents 探测</strong></td>
+<td><code>GET /doctor</code> 探测 <code>claude</code> / <code>codex</code> / <code>shell</code> 是否安装与版本；引擎设置（并发、重试、超时、计划审批策略、通知、保留天数）存 <code>kv["wenyu.settings"]</code></td>
+</tr>
+<tr>
+<td><strong>实时同步</strong></td>
+<td>SSE <code>/events</code>（断线重连回放 <code>Last-Event-ID</code>、<code>resync</code> 纠正乱序）+ 45s 看门狗降级 5s ETag 轮询；<code>/sidebar</code> 聚合快照带 <code>ETag</code>/304</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 架构<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="21-internalpluginsbuiltin">2.1 宿主扩展（<code>internal/plugins/builtin</code> 等）<a class="headerlink" href="#21-internalpluginsbuiltin" title="Permanent link">&para;</a></h3>
+<p><code>wenyu-bots</code> 是第 10 个内置插件，为使用宿主数据库、事件与 worker 公开回调，对宿主做了以下扩展（W01 实现，详见 <a href="../PLUGIN-SDK/"><code>PLUGIN-SDK.md</code></a> §10）：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>builtin.Deps.DB</code>（<code>DBHandle</code>）</td>
+<td><code>ExecContext / QueryContext / BeginTx</code> + <code>Generation() uint64</code>（数据库文件被备份恢复替换后递增，插件据此重跑幂等 schema / 清缓存）</td>
+</tr>
+<tr>
+<td><code>Deps.BaseURL</code> / <code>Runtime</code> / <code>Events</code></td>
+<td>宿主环回地址 <code>http://127.0.0.1:&lt;port&gt;</code>（worker 回调基址）；可选运行期句柄；可选事件回调</td>
+</tr>
+<tr>
+<td><code>Lifecycle{Start,Stop,Refresh,Health}</code></td>
+<td>由插件管理器在启用/禁用/重启/关停/健康检查时调用；<code>Refresh</code> 在备份恢复后重跑 schema 并 <code>Recover()</code></td>
+</tr>
+<tr>
+<td><code>RegisterPublicAPI(pluginID, prefix, guard)</code></td>
+<td>免 Cookie/CSRF 的公开前缀，仅 <code>guard(r)</code> 为真时放行；本插件注册 <code>/api/plugins/wenyu-bots/api/worker/</code>，guard 要求带 <code>X-Wenyu-Worker-Token</code> 头；handler 内仍强制验令牌</td>
+</tr>
+<tr>
+<td><code>Panel.FullBleed</code></td>
+<td>仅<strong>内置且 <code>type: "native"</code></strong> 的面板允许；Bots 视图占满主区并把宿主主机侧栏收为 48px rail（rail 上 <code>btn-host-sidebar-open</code> 打开宿主侧栏抽屉）</td>
+</tr>
+<tr>
+<td>权限标签</td>
+<td><code>PermissionLabels</code> 新增 <code>ssh:exec</code>、<code>hosts:write</code> 与 <code>bots:read/write/run/approve/secrets/admin</code>，前端 <code>PERMISSION_LABELS</code> 同步</td>
+</tr>
+<tr>
+<td><code>authWrap</code> / <code>afterRestore</code> / <code>Shutdown</code></td>
+<td><code>PublicAPIAllowed</code> 在鉴权中间件步骤 4 前放行；<code>resetCachesAfterRestore()</code> 调 <code>LifecycleRefresh</code>；<code>Shutdown()</code> 先 <code>LifecycleStopAll</code>（3s 超时）关闭 SSE/引擎/worker 进程组</td>
+</tr>
+</tbody>
+</table>
+<p>宿主接线：<code>internal/api/wenyubots_builtin.go</code> 空白 import <code>internal/wenyubots</code>；<code>internal/api/builtin_db.go</code> 以 <code>builtinDB</code> 适配 <code>*store.Store</code>。</p>
+<h3 id="22">2.2 插件模块与运行时<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<pre><code>浏览器 ──REST(CSRF) / SSE──▶ authWrap ──▶ handlePluginAPIProxy（剥前缀）──▶ internal/wenyubots.App.ServeHTTP
+                                                                                │
+   ┌────────────────────────────────────────────────────────────────────────────┤
+   │ App：bus（SSE 发布/订阅，ring 512、chan 64、resync）                          │
+   │ Engine（单 goroutine 调度循环 + Planner + 重试退避 + Recover）                │
+   │ PolicyEngine（命令分类/规则匹配） · SecretBox（AES-GCM 加密与明文回扫）        │
+   │ Needs / outbox pump / items / webhook（HMAC） · 审计经 deps.Audit            │
+   └───────────────┬───────────────────────────────┬────────────────────────────┘
+                   ▼                               ▼
+        internal/agentrt.Runner           wy_* / wy_messages_fts（nebula.db）
+     claude / codex JSONL CLI · shell（sh -c）
+                   │  worker 回调：POST &lt;BaseURL&gt;/api/plugins/wenyu-bots/api/worker/*
+                   ▼  Header: X-Wenyu-Worker-Token: wy_...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>builtin.go</code> / <code>handler.go</code></td>
+<td>注册 <code>Definition</code>、native handler、Lifecycle、PublicAPI；<code>http.ServeMux</code> 路由（<code>registerCore/registerEngine/registerNeeds/registerSecurity</code>）；未命中 404 JSON</td>
+</tr>
+<tr>
+<td><code>app.go</code> / <code>bus.go</code> / <code>schema.go</code></td>
+<td><code>NewApp(deps)</code>、<code>Start/Stop/Refresh/Health</code>、<code>ensureSchema</code>（幂等迁移，<code>kv["wenyu.schemaVersion"]="3"</code>）、<code>tx</code> 短事务、<code>audit</code>、<code>event</code>（落 <code>wy_events</code> + 发布 SSE）</td>
+</tr>
+<tr>
+<td><code>engine.go</code> / <code>planner.go</code> / <code>scheduler.go</code> / <code>retry.go</code></td>
+<td>Run/Task/Dispatch 状态机；Kahn 环检测；并发上限 <code>maxWorkers</code>（全局默认 8）；退避 <code>[1s,4s,15s]</code>+抖动（<code>rate_limited</code> 5s 起）；重启后 <code>starting/running</code> 的 dispatch 置 <code>lost(host_restart)</code> 并重试</td>
+</tr>
+<tr>
+<td><code>needs.go</code> / <code>item_sync.go</code> / <code>outbox.go</code> / <code>notify.go</code></td>
+<td>Needs 过期（24h 默认）、回答 CAS（409「该待办已处理或已过期」）、items 同步、outbox 2s pump 与 webhook 投递（5s 超时，最多 3 次）</td>
+</tr>
+<tr>
+<td><code>policy.go</code> / <code>approvals.go</code> / <code>secrets.go</code> / <code>webhook.go</code> / <code>redact.go</code></td>
+<td>策略分类、审批规则、秘密箱、入站 webhook 验签、文本脱敏</td>
+</tr>
+<tr>
+<td><code>internal/agentrt</code></td>
+<td><code>Runner</code> 接口（<code>Run</code> / <code>Doctor</code>）、<code>NewRunner(Options{MaxAgents, AgentRoot, GlobalMax})</code>；纯 Go 零新依赖；进程组终止（Unix <code>Setpgid</code>，Windows <code>taskkill /T /F</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-wy_-fts5">2.3 数据表（<code>wy_*</code> 与 FTS5）<a class="headerlink" href="#23-wy_-fts5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身份域</td>
+<td><code>wy_bots</code>、<code>wy_projects</code>、<code>wy_workspaces</code>、<code>wy_bot_workspaces</code>、<code>wy_chats</code>、<code>wy_messages</code>、<code>wy_items</code>、<code>wy_item_links</code>、<code>wy_item_events</code>、<code>wy_counters</code></td>
+</tr>
+<tr>
+<td>编排域</td>
+<td><code>wy_runs</code>、<code>wy_tasks</code>、<code>wy_dispatches</code>（<code>UNIQUE(task_id,attempt)</code>；部分唯一索引 <code>ux_wy_dispatch_active</code> 保证一个 Task 至多一个活跃 Dispatch）、<code>wy_needs</code>（pending <code>dedupe_key</code> 唯一）、<code>wy_outbox</code>、<code>wy_events</code></td>
+</tr>
+<tr>
+<td>安全域</td>
+<td><code>wy_secrets</code>（<code>enc:v1:</code> 密文）、<code>wy_approval_rules</code>（唯一索引 <code>ux_wy_rule_uniq</code>）</td>
+</tr>
+<tr>
+<td>搜索</td>
+<td><code>wy_messages_fts</code>：FTS5 external content（<code>content='wy_messages', content_rowid='seq', tokenize='trigram'</code>）+ 三触发器；建表失败回退 <code>LIKE</code></td>
+</tr>
+</tbody>
+</table>
+<p>其余配置（<code>wenyu.settings</code>、通知通道 <code>wenyu.channels</code>、入站 hooks <code>wenyu.hooks</code>、安全策略 <code>wenyu.security</code>、schema 版本）存宿主 <code>kv</code> 表。所有 <code>wy_*</code> 与宿主同库，自动纳入 <code>VACUUM INTO</code> 备份；恢复后 <code>DBHandle.Generation()</code> 递增触发幂等迁移重放。</p>
+<h3 id="24">2.4 前端<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>数据层</strong>（<code>lib/panels/wenyubots/</code>）：<code>store.ts</code> 模块级单例（<code>useSyncExternalStore</code>）；<code>sync.ts</code> 建同源 <code>EventSource(&lt;prefix&gt;/events)</code>，45s 无任何帧 / <code>onerror</code> → 降级 5s ETag 轮询（<code>connection: "polling"</code>，<code>stale: true</code>），重连或 <code>resync</code> 后补拉快照恢复 <code>live</code>；模块级保存状态，面板卸载（切走视图）后顶栏铃铛仍可读。</li>
+<li><strong>组件</strong>（<code>components/panels/wenyubots/</code>）：<code>WenyuBotsPanel</code>（左栏 <code>bots-rail</code> 默认 320px 可拖 260–420px + 右侧 <code>bots-detail</code>）、<code>BotsLeftPane</code>、<code>ChatView</code>/<code>MessageList</code>/<code>NeedsStrip</code>、<code>NeedsView</code>、<code>WorkspaceView</code>、<code>BotsSettingsView</code>、<code>BotDialogs</code>；消息与日志一律纯文本渲染（<code>whitespace-pre-wrap</code>，禁用 <code>dangerouslySetInnerHTML</code>）。</li>
+<li><strong>宿主联动</strong>：<code>nativePanels.tsx</code> 懒加载 <code>WenyuBotsPanel</code>；<code>ConsoleShell</code> 对 <code>fullBleed</code> 面板使用 48px rail 布局 + <code>btn-host-sidebar-open</code> 抽屉；顶栏铃铛 <code>topbar-bell</code> 显示 <code>needsYou</code> 计数并跳转 Bots；Hub 卡片 <code>hub-card-plugin-panel:wenyu-bots:wenyu-bots</code>（分类 <code>extension</code>，图标 <code>Bot</code>）；命令面板导航项自动出现；响应式 4 档（≤1024px 左栏抽屉，≤640px 主区全屏 + <code>bots-mobile-back</code>）。</li>
+</ul>
+<hr />
+<h2 id="3">3. 快速开始<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>进入面板</strong>：默认首页为仪表盘；打开功能大全（<code>nav-hub</code>）→「扩展」分类 → 卡片 <strong>Bots</strong>（<code>hub-card-plugin-panel:wenyu-bots:wenyu-bots</code>）；也可点击顶栏铃铛（有待办时带红点）或通过命令面板（<code>Ctrl/Cmd+K</code>）搜索「Bots」/ <code>wenyu-bots</code>。面板支持 <code>?view=plugin-panel:wenyu-bots:wenyu-bots</code> 深链与 <code>lastView</code> 刷新恢复。</li>
+<li><strong>创建 Bot</strong>：左栏右上角 <code>btn-bot-new</code> → 填写名称、选择 agent（<code>claude</code> / <code>codex</code> / <code>shell</code>）、头像与颜色；创建后自动生成「主聊天」。设置页 <code>loadAgents()</code> 可查看三种 agent 的探测结果（未安装 CLI 时界面提示安装或改用 <code>shell</code>）。</li>
+<li><strong>发送消息与自动分派</strong>：在 <code>bot-composer</code> 输入并 <code>Ctrl/Cmd+Enter</code> 发送；模式选「自动分派」（默认）或「仅聊天」。自动分派时 Planner 按规则拆分任务：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>计划</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@parallel 3 检查三个服务的健康状态</code></td>
+<td>N=3 个并行任务</td>
+</tr>
+<tr>
+<td><code>@step 写接口 | 写单测 | 更新文档</code></td>
+<td>顺序任务（后者依赖前者）</td>
+</tr>
+<tr>
+<td>多行列表（每行一任务）</td>
+<td>第 2 项起默认依赖上一项；行尾带 <code>(parallel)</code> 表示与上一项并行</td>
+</tr>
+<tr>
+<td>其它文本</td>
+<td>单个任务</td>
+</tr>
+</tbody>
+</table>
+<p>多任务计划在 <code>requirePlanApproval: "auto"</code>（默认）或 <code>"always"</code> 下会先生成「计划待审批」Needs；批准后任务进入 <code>ready</code>，调度器受 <code>maxWorkers</code>（默认 4、全局上限 8）约束派发 worker。有循环依赖时返回 400「计划存在循环依赖」。
+4. <strong>shell 模式</strong>：agent 为 <code>shell</code> 时不调用 LLM CLI，而把任务 <code>spec</code> 当作 shell 脚本用 <code>sh -c</code> 执行，并注入环境变量 <code>WENYU_API</code>（<code>&lt;BaseURL&gt;/api/plugins/wenyu-bots/api</code>）、<code>WENYU_TOKEN</code>（本次 Dispatch 的 worker 令牌）、<code>WENYU_DISPATCH_ID</code>、<code>WENYU_TASK_ID</code>、<code>WENYU_RUN_ID</code>、<code>WENYU_PROMPT</code>。适合无 CLI 的容器环境与自动化验证；worker 通过 <code>POST $WENYU_API/worker/report</code>（带 <code>X-Wenyu-Worker-Token: $WENYU_TOKEN</code>）汇报结果，也可 <code>POST /worker/ask</code> 发起审批。
+5. <strong>处理待办</strong>：出现权限请求/提问/计划审批时，左栏 Bot 行显示 <code>💬 N</code>、顶栏铃铛出现红点；在 Needs 卡片中「允许 / 总是允许（仅低中风险）/ 拒绝（可填理由）/ 回答文本」。待办默认 24h 过期；重复回答返回 409。
+6. <strong>项目与工作区</strong>：<code>btn-project-new</code> 新建项目（自动取 2 字缩写）；<code>btn-ws-new</code> 登记本机绝对路径（或绑定已保存主机目录）并指派给 Bot；<code>bot-ws-*</code> 显示状态与错误；删除失败显示红色「删除失败」，可在 <code>bot-error-dialog</code> 中重试（<code>POST /workspaces/{id}/retry-delete</code>）或放弃。
+7. <strong>设置</strong>：右侧 <code>btn-bots-tab-settings</code> 查看连接状态、Agents 探测、浏览器通知开关、引擎设置（<code>btn-save-bots-settings</code>）、重连（<code>btn-bots-reconnect</code>）；安全/秘密/审批规则等完整管理走 API 与面板管理入口。</p>
+<hr />
+<h2 id="4-api">4. API 摘要<a class="headerlink" href="#4-api" title="Permanent link">&para;</a></h2>
+<p>基址：<code>/api/plugins/wenyu-bots/api</code>。除 <code>/worker/*</code> 公开前缀外，全部走宿主登录态（Cookie + CSRF 或 Bearer API Token）；错误统一 <code>{"error":"中文"}</code>（400 校验、404 不存在、409 冲突、413 体过大、401/403 鉴权）。JSON 字段 camelCase，时间 UTC RFC3339 毫秒。<code>internal/wenyubots</code> 的业务 handler 可直接以 <code>httptest</code> 单测。</p>
+<table>
+<thead>
+<tr>
+<th>分组</th>
+<th>方法与路径（相对基址）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>元信息</td>
+<td><code>GET /</code>、<code>GET /doctor</code></td>
+<td><code>{plugin:"wenyu-bots",version,endpoints}</code>；Agents 探测 <code>{agents:[{id:"claude"\|"codex"\|"shell",installed,path,version?}], node}</code></td>
+</tr>
+<tr>
+<td>sidebar</td>
+<td><code>GET /sidebar</code>（<code>?lite=1</code>）</td>
+<td>聚合快照 <code>{seq,serverTime,counts:{needsYou,unread,working},bots,projects}</code>；<code>ETag: W/"&lt;seq&gt;-&lt;countsHash&gt;"</code>，<code>If-None-Match</code> 命中返回 304</td>
+</tr>
+<tr>
+<td>events</td>
+<td><code>GET /events</code></td>
+<td>SSE：<code>retry: 3000</code>；<code>Last-Event-ID</code> 或 <code>?after=</code> 回放最多 512 条；15s <code>: ping</code>；<code>id: &lt;seq&gt;</code>；seq 跳号先发 <code>event: resync</code></td>
+</tr>
+<tr>
+<td>bots</td>
+<td><code>GET/POST /bots</code>；<code>GET/PATCH/DELETE /bots/{id}</code>；<code>POST /bots/{id}/pause</code>；<code>POST /bots/{id}/resume</code></td>
+<td>校验名称 1–40 字唯一、<code>agent ∈ claude\|codex\|shell</code>、<code>soulMd/memoryMd ≤64KB</code>；<code>DELETE</code> 为归档</td>
+</tr>
+<tr>
+<td>chats</td>
+<td><code>GET/POST /bots/{id}/chats</code>；<code>GET/PATCH/DELETE /chats/{id}</code>；<code>POST /chats/{id}/read</code>；<code>GET /chats/{id}/messages?before=&amp;limit=</code></td>
+<td>主聊天不可删（409「主聊天不能删除」）；<code>limit</code> 1..200；<code>read</code> 推进 <code>last_read_seq</code></td>
+</tr>
+<tr>
+<td>messages</td>
+<td><code>POST /chats/{id}/messages</code>；<code>GET /messages/{id}</code></td>
+<td>体 <code>{text, clientMsgId?, mode?, autoRun?}</code>；<code>text</code> 1–32000 字；<code>(chat_id,client_msg_id)</code> 幂等返回 <code>duplicate:true</code>；自动分派返回 <code>{message, run?}</code></td>
+</tr>
+<tr>
+<td>projects</td>
+<td><code>GET/POST /projects</code>；<code>PATCH/DELETE /projects/{id}</code></td>
+<td>名称唯一；删除时若有未删除工作区返回 409「项目下仍有工作区」</td>
+</tr>
+<tr>
+<td>workspaces</td>
+<td><code>GET/POST /workspaces</code>；<code>PATCH/DELETE /workspaces/{id}</code>；<code>POST /workspaces/{id}/retry-delete</code>；<code>POST/DELETE /bots/{id}/workspaces[/{workspaceId}]</code></td>
+<td>路径须为绝对路径且 <code>(host_id,path)</code> 活跃唯一；删除失败置 <code>lifecycle=delete_failed</code> 并返回 <code>status:"delete_failed"</code>（支持 <code>{simulateError:true}</code> 模拟）；绑定/解绑为 <code>INSERT OR IGNORE</code> / 删除</td>
+</tr>
+<tr>
+<td>search</td>
+<td><code>GET /search?q=</code></td>
+<td><code>{query,bots,chats,projects,workspaces,messages}</code>；消息 FTS5（q≥3 字）否则 <code>LIKE</code> 限 20 条</td>
+</tr>
+<tr>
+<td>settings</td>
+<td><code>GET/PATCH /settings</code></td>
+<td><code>{settings:{maxWorkers,maxAttempts,taskTimeoutMs,heartbeatTimeoutMs,requirePlanApproval,browserNotifyDefault,retentionDays}}</code>（<code>kv["wenyu.settings"]</code>）</td>
+</tr>
+<tr>
+<td>runs</td>
+<td><code>GET /runs?status=&amp;limit=</code>；<code>POST /runs</code>；<code>GET /runs/{id}</code>；<code>POST /runs/{id}/cancel</code>；<code>POST /runs/{id}/plan/approve</code>；<code>POST /runs/{id}/plan/reject</code></td>
+<td><code>POST /runs</code> 支持 <code>planMode: auto\|single\|template</code>、<code>plan?</code>、<code>maxWorkers?</code>、<code>autoApprove?</code>；审批仅 <code>awaiting_plan</code> 否则 409</td>
+</tr>
+<tr>
+<td>tasks</td>
+<td><code>GET/PATCH /tasks/{id}</code>；<code>POST /tasks/{id}/retry</code>；<code>POST /tasks/{id}/cancel</code></td>
+<td><code>GET</code> 返回 <code>{task,dispatches,needs,logTail}</code>；<code>PATCH</code> 仅 <code>pending/ready/blocked/failed</code>；<code>retry</code> 模式 <code>retry\|edit</code></td>
+</tr>
+<tr>
+<td>dispatches</td>
+<td>（经 <code>GET /tasks/{id}</code>、<code>GET /runs/{id}</code> 与 SSE <code>dispatch.updated</code> 观察）</td>
+<td><code>dispatches[]</code> 含 <code>status/runtime/agent/model/log/exitCode/reportJson/usageJson</code> 等；终态迁移统一 CAS</td>
+</tr>
+<tr>
+<td>needs</td>
+<td><code>GET /needs?status=&amp;chatId=&amp;botId=</code>；<code>POST /needs/{id}/answer</code>；<code>POST /needs/{id}/dismiss</code>；<code>POST /needs/{id}/deny</code></td>
+<td><code>answer</code> 体 <code>{choice?,text?,reason?,remember?}</code>，CAS 失败 409；<code>permission</code> 的 <code>remember</code> 仅低中风险生成规则；<code>plan_approval</code> 交由引擎处理</td>
+</tr>
+<tr>
+<td>items</td>
+<td><code>GET/POST /items</code>；<code>GET/PATCH /items/{uid}</code>；<code>POST /items/{uid}/comment</code>；<code>POST /items/{uid}/done</code>；<code>POST /items/{uid}/cancel</code></td>
+<td><code>number</code> 由 <code>wy_counters</code> 原子分配；状态变更写 <code>wy_item_events</code>；<code>status=needs_you</code> 建 <code>gate</code> 待办</td>
+</tr>
+<tr>
+<td>notify</td>
+<td><code>GET/PUT /notify/channels</code>；<code>POST /notify/test</code>；<code>GET /notify/outbox?limit=50</code></td>
+<td>通道类型 <code>browser\|webhook</code>，webhook secret 加密存储；测试事件 <code>notify.test</code></td>
+</tr>
+<tr>
+<td>approvals</td>
+<td><code>GET /approvals/rules?botId=</code>；<code>DELETE /approvals/rules/{id}</code></td>
+<td>撤销置 <code>revoked_at</code> 并审计 <code>bots-approve</code></td>
+</tr>
+<tr>
+<td>secrets</td>
+<td><code>GET/POST /secrets</code>；<code>PATCH/DELETE /secrets/{id}</code></td>
+<td><code>GET ?botId=</code> 只返回 <code>{id,botId,name,provider,hint,hasValue:true,...}</code>；名称 <code>^[A-Z][A-Z0-9_]{1,63}$</code>；<code>PATCH {value?,keepSecret?}</code>；<code>DELETE</code> 需 <code>{confirm:true}</code></td>
+</tr>
+<tr>
+<td>policy</td>
+<td><code>GET/PUT /security/policy</code>；<code>POST /policy/check</code></td>
+<td><code>{policy:{defaultMode:"safe",egressAllowlist:[...],hostExecEnabled:false}}</code>；<code>policy/check</code> 供登录态调试 <code>{decision}</code></td>
+</tr>
+<tr>
+<td>webhooks</td>
+<td><code>GET/POST /webhooks</code>；<code>DELETE /webhooks/{id}</code>；<code>POST /webhooks/{hookId}/trigger</code></td>
+<td>创建时仅返回一次 secret；<code>trigger</code> 需登录且校验 <code>X-Nebula-Signature</code> 与时间戳；触发 = 写 user 消息 + 自动运行</td>
+</tr>
+<tr>
+<td>worker</td>
+<td><code>POST /worker/heartbeat</code>、<code>/worker/progress</code>、<code>/worker/report</code>、<code>/worker/ask</code>、<code>/worker/check</code>；<code>GET /worker/tasks/{taskId}/spec</code></td>
+<td><strong>公开前缀</strong>，不要求 Cookie；必须带 <code>X-Wenyu-Worker-Token: wy_...</code>（库中仅存 SHA-256，绑定 dispatch、未过期、<code>status IN (starting,running)</code>），否则 401 <code>{"error":"worker 令牌无效"}</code>；<code>report</code> 体 ≤256KB 且按 <code>reportId</code> 幂等；<code>ask</code> 的 <code>waitMs</code> 上限 30000</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5">5. 安全（摘要）<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>完整威胁模型、残余风险与宿主加固见 <a href="../SECURITY/"><code>docs/SECURITY.md</code></a>「Wenyu Bots 插件」小节；这里只列与本插件直接相关的控制点：</p>
+<ul>
+<li><strong>秘密</strong>：<code>wy_secrets.ciphertext</code> 用宿主 <code>crypto.EncryptSecret</code>（<code>enc:v1:</code> AES-256-GCM）落库；接口与审计永不返回明文/密文，仅 <code>hint</code>（末 4 位）与 <code>fingerprint</code>（sha256 前 12 hex，不可逆）；明文仅在派发时注入子进程环境，并在输出入库/展示前回扫替换。</li>
+<li><strong>命令策略与审批</strong>：<code>PolicyEngine</code> 对命令做归一化分类（<code>deny / high / low / medium</code>），<code>deny</code> 恒拒绝、<code>high</code> 逐次审批；白名单规则 <code>argv_prefix</code> 逐 token 精确匹配、作用域 <code>bot</code> / <code>bot_host</code>、默认 TTL 7 天、<code>maxUses</code>（0 不限）、可撤销；<code>high</code>/<code>deny</code> 永不写入规则。</li>
+<li><strong>Worker 能力令牌</strong>：<code>wy_</code> 前缀，仅 Header 传递；库中只存 <code>sha256</code> 哈希与过期时间；绑定 dispatch，dispatch 终态/超时即失效；worker 令牌不能访问 <code>/runs</code>、<code>/needs</code>、<code>/secrets</code>、<code>/approvals</code>、<code>/security</code>，永无审批权。</li>
+<li><strong>入站 Webhook</strong>：<code>X-Nebula-Signature: sha256=hex(HMAC-SHA256(secret, ts+"."+body))</code> + <code>X-Nebula-Timestamp</code> ±300s + <code>X-Nebula-Delivery</code> 24h nonce 去重 + body ≤64KB；只能触发消息/Run，不能回答待办或改策略。出站 webhook 用 <code>HMAC(secret, body)</code> 签名。</li>
+<li><strong>脱敏与 Prompt Injection</strong>：<code>redactText</code> 去除 ANSI/控制字符、替换常见令牌正则（<code>sk-ant-</code>、<code>sk-</code>、<code>ghp_</code>、<code>github_pat_</code>、<code>xox*</code>、<code>AKIA…</code>、<code>Bearer …</code>、<code>wy_…</code>）与已注册秘密明文；模型/worker 输出一律视为数据、纯文本渲染；授权判定只在服务端（审批/规则/能力位），不从模型文本解析「已批准」。</li>
+<li><strong>审计</strong>：<code>bots-run</code>、<code>bots-dispatch</code>、<code>bots-approve</code>、<code>bots-retry</code>、<code>bots-cancel</code>、<code>bots-notify</code>、<code>bots-secret</code>、<code>bots-policy</code>、<code>bots-security</code>（经 <code>deps.Audit</code>，meta 仅 ID/哈希/摘要）。</li>
+</ul>
+<hr />
+<h2 id="6">6. 配置项<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 环境变量<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WENYU_MAX_AGENTS</code></td>
+<td>实现默认 <code>8</code>（以 <code>internal/config/config.go</code> 为准）</td>
+<td>全局并发 worker 上限（<code>agentrt</code> Semaphore 的 <code>GlobalMax</code>；单个 Run 另有 <code>maxWorkers</code>，实际并发取两者较小值）</td>
+</tr>
+<tr>
+<td><code>WENYU_AGENT_ROOT</code></td>
+<td>空（实现可回退到数据目录下的懒创建可重建目录，以 <code>internal/config/config.go</code> 为准）</td>
+<td>agent 运行/物化根目录（<code>Options.AgentRoot</code>）；可指向 <code>/var/lib/nebula/...</code> 或其它可写路径以适配 systemd 加固</td>
+</tr>
+<tr>
+<td><code>WENYU_CLAUDE_BIN</code></td>
+<td>空（自动探测）</td>
+<td>手动指定 <code>claude</code> 可执行文件路径；未设置时 <code>Doctor</code> 在 <code>PATH</code>、<code>~/.local/bin</code>、<code>~/.nvm/versions/node/*/bin</code> 中探测</td>
+</tr>
+<tr>
+<td><code>WENYU_CODEX_BIN</code></td>
+<td>空（自动探测）</td>
+<td>手动指定 <code>codex</code> 可执行文件路径</td>
+</tr>
+<tr>
+<td><code>NEBULA_PLUGIN_ALLOW_PRIVATE_URL</code></td>
+<td>未设置（关闭）</td>
+<td>允许插件「URL 安装」访问回环/私有网段地址（SSRF 加固 G5 的例外开关；生产保持关闭）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>验证脚本另用 <code>WENYU_PORT</code>、<code>WENYU_WEBHOOK_PORT</code> 等脚本内端口覆盖变量（见 §8）；它们不是服务运行时配置。</p>
+</blockquote>
+<h3 id="62-getpatch-settingskvwenyusettings">6.2 设置字段（<code>GET/PATCH /settings</code>，<code>kv["wenyu.settings"]</code>）<a class="headerlink" href="#62-getpatch-settingskvwenyusettings" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>maxWorkers</code></td>
+<td><code>4</code></td>
+<td>单个 Run 的最大并行 worker 数</td>
+</tr>
+<tr>
+<td><code>maxAttempts</code></td>
+<td><code>3</code></td>
+<td>任务最大尝试次数（含首次）；超过后进入 <code>failed</code>/<code>blocked</code></td>
+</tr>
+<tr>
+<td><code>taskTimeoutMs</code></td>
+<td><code>1800000</code></td>
+<td>单任务超时（30 分钟），超时置 <code>timed_out</code> 并按退避重试</td>
+</tr>
+<tr>
+<td><code>heartbeatTimeoutMs</code></td>
+<td><code>60000</code></td>
+<td>worker 心跳失联判定（超过视为 <code>lost</code>）</td>
+</tr>
+<tr>
+<td><code>requirePlanApproval</code></td>
+<td><code>"auto"</code></td>
+<td><code>auto</code>（多任务时需审批）| <code>always</code> | <code>never</code></td>
+</tr>
+<tr>
+<td><code>browserNotifyDefault</code></td>
+<td><code>true</code></td>
+<td>浏览器通知默认开关（前端另需 <code>localStorage["wenyu-browser-notify"]</code> 与 Notification 权限）</td>
+</tr>
+<tr>
+<td><code>retentionDays</code></td>
+<td><code>14</code></td>
+<td>事件/运行记录等的保留天数（分批清理）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 部署注意<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>systemd（<code>deploy/systemd/nebula.service</code>）</strong>：单元默认 <code>ProtectHome=read-only</code>、<code>ProtectSystem=strict</code>、<code>ReadWritePaths=/var/lib/nebula</code>。若 Bots 工作区位于 <code>/home/*</code> 下，服务需要读取/写入该目录：放宽为 <code>ProtectHome=false</code>（或 <code>ProtectHome=read-only</code> 且仅在需要时读）并在 <code>ReadWritePaths=</code> 追加工作区根；否则把工作区放在 <code>/var/lib/nebula/workspaces</code> 下。<code>WENYU_AGENT_ROOT</code> 同样需位于可写路径。worker 子进程可用的环境变量会剔除 <code>CLAUDE_CODE_*</code>、<code>CLAUDECODE</code>、<code>CONSOLE_ENCRYPTION_KEY</code>、非白名单 <code>NEBULA_*</code>，仅保留 <code>PATH/HOME/USER/LANG/LC_*/TZ/TMPDIR/XDG_*/NVM_*/NODE_*</code> 等白名单项；把 <code>claude</code>/<code>codex</code> 安装在 <code>/home/nebula/.local/bin</code> 或 nvm 下时需注意 <code>ProtectHome</code> 是否允许执行。</li>
+<li><strong>Docker（<code>Dockerfile</code> / <code>docker-compose.yml</code>）</strong>：运行时镜像为 Alpine 基础层，<strong>不含 <code>claude</code> / <code>codex</code></strong>；<code>/doctor</code> 将返回 <code>installed: false</code>。可在容器中使用 <code>shell</code> agent，或自行把 CLI 及其依赖（Node 等）挂载/打入镜像，并设置 <code>WENYU_CLAUDE_BIN</code> / <code>WENYU_CODEX_BIN</code>。容器内数据卷为 <code>/data</code>（UID <code>10001</code>），工作区路径须在 <code>/data</code> 或额外挂载的可写卷内。</li>
+<li><strong>数据目录洁净</strong>：<code>wy_*</code> 表全部在 <code>nebula.db</code> 内（随 <code>VACUUM INTO</code> 备份）；空数据目录顶层仍仅 <code>nebula.db*</code>、<code>logs/</code>、<code>backups/</code>。<code>&lt;DATA_DIR&gt;/wenyu-bots/</code> 及其下的可重建物（如 <code>SOUL.md</code>/<code>MEMORY.md</code> 物化、进程登记、agent 临时目录）<strong>按需懒创建</strong>，不写任何顶层 JSON，满足 <code>verify-core.mjs</code> 的洁净断言。</li>
+<li><strong>进程与关停</strong>：宿主 <code>Shutdown()</code> 先调用 <code>LifecycleStopAll</code>（3s 超时）关闭 SSE、停止引擎并终止 worker 进程组，避免优雅关停被 SSE 长连接拖满 5s。重启后原 <code>starting/running</code> 的 dispatch 会置 <code>lost(host_restart)</code> 并按可重试策略重新调度。</li>
+<li><strong>单连接 SQLite</strong>：所有写操作使用短事务、查询后立即关闭 <code>rows</code>、清理分批（<code>LIMIT 500</code>），避免长事务阻塞宿主其它 API。</li>
+<li><strong>反代</strong>：SSE <code>/events</code> 需要关闭代理缓冲（响应已带 <code>X-Accel-Buffering: no</code>）；入站 webhook 触发需同源反代且 body ≤64KB。</li>
+</ul>
+<hr />
+<h2 id="8">8. 验证<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<p>以下命令在代码合并后执行；脚本遵循仓库约定（自构建临时二进制、临时 <code>DATA_DIR</code>、<code>NEBULA_AUTH_DISABLED=1</code>、独立端口、结束后清理；支持 <code>--skip-build</code> / <code>--keep-data</code> / <code>--port</code> / <code>--only=&lt;段&gt;</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>端口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node scripts/verify-wenyu.mjs</code></td>
+<td>3091</td>
+<td>插件注册/contributions/禁用 409/卸载 400、SSE 回放与 ping、Bot/Chat/Project/Workspace CRUD 与校验、<code>clientMsgId</code> 幂等、编排（计划→并行 shell worker→<code>/worker/report</code>→结果）、取消、重试、Needs 回答与二次 409、通知、入站 webhook、审计、worker 令牌与鉴权段（<code>--only=reg,lifecycle,data,orchestration,...</code>）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-wenyu-data.mjs</code></td>
+<td>3092</td>
+<td><code>wy_*</code> 表/索引/触发器与 <code>kv["wenyu.schemaVersion"]</code>、空数据目录仅 <code>nebula.db*</code>/<code>logs/</code>/<code>backups/</code>、备份恢复后 <code>Generation()</code> 递增与 <code>Refresh</code>、FTS rebuild、ETag/304、未读、<code>delete_failed</code> 文案、保留清理</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-wenyu-runtime.mjs</code></td>
+<td>3093</td>
+<td><code>internal/agentrt</code>：<code>shell</code>/假 agent 夹具、JSONL 解析容错、超时/取消/空闲进程组清理、env 白名单、并发 ≤ 上限、输出脱敏、<code>/doctor</code> 探测；<code>--with-real</code> 时才在已装 CLI 上跑真实 smoke</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-wenyu-security.mjs</code></td>
+<td>3094</td>
+<td>秘密加密落库/不回显/<code>keepSecret</code>/删除确认、策略分类（deny/high/low/medium）、审批规则生成与撤销、worker 令牌跨 dispatch/越权访问 <code>/runs</code> 拒绝、webhook HMAC ±300s/nonce/体限、脱敏、CSRF/401/403 矩阵</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-wenyu-ui.mjs</code></td>
+<td>3430</td>
+<td>Playwright 真实浏览器：Hub 进入 Bots、新建 bot、发送消息（自动分派/仅聊天）、Needs 批准、新建项目/工作区、<code>simulateError</code> 删除失败红标与重试、顶栏铃铛红点、4 档响应式（1440×900 / 1024×768 / 768×1024 / 390×844）截图运行时生成到 <code>docs/screenshots/wenyu/01..NN-*.png</code> + <code>report.json</code>，console error 0 / pageerror 0</td>
+</tr>
+</tbody>
+</table>
+<p>辅助命令：</p>
+<pre><code class="language-bash">node scripts/verify-all.mjs --list                       # 应包含 5 个 wenyu* 模块（wenyu / wenyu-data / wenyu-runtime / wenyu-security / wenyu-ui）
+node scripts/verify-all.mjs --only=wenyu,wenyu-data,wenyu-runtime,wenyu-security
+node scripts/verify-all.mjs --only=wenyu-ui              # UI 验收（需 Chromium）
+go test -race ./internal/wenyubots/... ./internal/agentrt/...
+go test -race ./internal/plugins/... ./internal/api/... ./internal/store/...
+</code></pre>
+<ul>
+<li>单测不依赖真实 <code>claude</code>/<code>codex</code>、sshd 或外网：使用 <code>httptest</code>、假 <code>builtin.DBHandle</code>、假 <code>Runner</code> 与 <code>scripts/fixtures/wenyu/</code> 下的 <code>fake-worker.sh</code> / <code>fake-agent.sh</code>。</li>
+<li>脚手架/夹具与面板元数据护栏（<code>internal/plugins/panelmeta/panelmeta_test.go</code>、<code>scripts/verify-hub-meta.mjs</code> 的 <code>BUILTIN_PANELS</code> 含 <code>wenyu-bots</code> 行与「10 个」文案）由 W11 同步更新；实跑结果在合并回归后补录于本节。</li>
+<li>回归重点：<code>verify-core</code>（数据目录洁净）、<code>verify-plugins</code>、<code>verify-plugins-ui</code>、<code>verify-hub-meta</code>、<code>verify-hub-ui</code>、<code>verify-collapse-ui</code>、<code>verify-web</code>、<code>verify-auth*</code>、<code>verify-security*</code>。</li>
+</ul>
+<hr />
+<h2 id="9-v11">9. 已知限制与 v1.1 规划<a class="headerlink" href="#9-v11" title="Permanent link">&para;</a></h2>
+<h3 id="91-v1">9.1 v1 已知限制<a class="headerlink" href="#91-v1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>仅本机执行</strong>：worker（<code>claude</code>/<code>codex</code>/<code>shell</code>）运行在 NEBULA 进程所在的宿主机与同一 OS 用户下；不是操作系统级沙箱。工作区可登记已保存 SSH 主机的目录，但任务本身不会在远端主机执行（仅工作区映射与「在终端/文件管理打开」）。</li>
+<li><strong>无本机 PTY / 终端嵌入</strong>：工作区视图提供文件/终端跳转，不提供内嵌交互式 agent 终端；<code>shell</code> agent 为非交互脚本执行。</li>
+<li><strong>Planner 为规则模板</strong>：自动分派依赖 <code>@parallel</code> / <code>@step</code> / 列表语法；无 Agent 自主规划（可手动编辑任务规格后重试）。</li>
+<li><strong>单管理员</strong>：<code>owner_id</code> 预留字段恒为 <code>local</code>，无多用户/团队隔离与 RBAC；API Token scopes 未细分到 <code>bots:*</code>。</li>
+<li><strong>秘密与配置单密钥</strong>：沿用宿主 <code>CONSOLE_ENCRYPTION_KEY</code>，不支持在线轮换；密钥泄露需重新录入全部凭据。</li>
+<li><strong>Orca CLI 未接入</strong>：不读写本机 Orca 数据；不提供 Orca 只读镜像或 <code>orca orchestration</code> adapter。</li>
+<li><strong>提示注入不能根治</strong>：缓解依赖服务端策略、审批、能力位、输出脱敏与纯文本渲染，残余风险见 <code>docs/SECURITY.md</code>。</li>
+<li><strong>Docker 镜像无 CLI</strong>：需使用 <code>shell</code> 或自行挂载 <code>claude</code>/<code>codex</code>。</li>
+<li><strong>CLI 流式输出契约非稳定</strong>：<code>claude</code>/<code>codex</code> 的 stream-json 解析对未知事件透传容错，但版本升级可能影响字段语义。</li>
+<li><strong>外部插件 iframe 同源（G4）与 <code>X-Nebula-User-Id</code> 部分修正（G2）</strong>：宿主插件平台既有缺口未在一次迭代内彻底解决。</li>
+</ul>
+<h3 id="92-v11">9.2 v1.1 规划<a class="headerlink" href="#92-v11" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>远程 SSH 执行</td>
+<td>通过 <code>sshpkg</code> 在已保存主机的 tmux 会话中执行 worker，流式回传并支持取消/审批</td>
+</tr>
+<tr>
+<td>本机 PTY</td>
+<td>本机工作区「在终端中打开」的伪主机终端与交互式 agent 会话</td>
+</tr>
+<tr>
+<td>Orca CLI 只读镜像 / 适配器</td>
+<td>可选 <code>orca</code> adapter（<code>worker-start</code> 等）与 <code>orca bot list/chats</code> 只读镜像，默认关闭</td>
+</tr>
+<tr>
+<td>worktree 隔离与合并</td>
+<td>每任务独立 git worktree 自动分配、合并与冲突升级为 Needs</td>
+</tr>
+<tr>
+<td>多租户与权限</td>
+<td><code>Principal</code> / <code>RequirePerm</code>、<code>bots:*</code> Token scopes、按 owner/租户隔离数据与规则</td>
+</tr>
+<tr>
+<td>跨插件事件</td>
+<td>监控告警（<code>monitor.alert</code>）等经 <code>Deps.Events</code> 触发 Run；MCP Server 只读工具</td>
+</tr>
+<tr>
+<td>更多 agent adapter</td>
+<td>除 <code>claude</code>/<code>codex</code>/<code>shell</code> 外的 CLI 接入与版本校准告警</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>文档索引：设计总览 <a href="../designs/orca-bots/00-SUMMARY/"><code>designs/orca-bots/00-SUMMARY.md</code></a>；宿主插件扩展 <a href="../PLUGIN-SDK/"><code>PLUGIN-SDK.md</code></a> §10；安全 <a href="../SECURITY/"><code>SECURITY.md</code></a>；Hub 面板元数据 <a href="../GO-hub-panels/"><code>GO-hub-panels.md</code></a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

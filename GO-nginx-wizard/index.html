@@ -1,0 +1,1826 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nginx-wizard/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>内置插件 nginx-wizard — 建站向导 + 站点批量管理 + 站点备份还原（宝塔第一批 B1） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nginx-wizard-b1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              内置插件 nginx-wizard — 建站向导 + 站点批量管理 + 站点备份还原（宝塔第一批 B1）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 插件注册
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api-apipluginsnginx-wizardapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API（相对路径 = /api/plugins/nginx-wizard/api + 路径）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 后端 API（相对路径 = /api/plugins/nginx-wizard/api + 路径）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-wizardrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 WizardRequest 字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 校验规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 建站执行顺序与回滚
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 批量操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 备份与还原
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 审计
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-nginxwizardpanel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端面板 NginxWizardPanel
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 前端面板 NginxWizardPanel">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 顶栏与 Tabs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-tabwizard-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 建站向导 Tab（wizard-tab）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-tabbatch-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 批量管理 Tab（batch-tab）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-tabbackups-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 备份还原 Tab（backups-tab）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-node-scriptsverify-nginxwizmjs-3201-18-pass-0-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 后端端到端 node scripts/verify-nginxwiz.mjs（端口 3201）— 18 PASS / 0 FAIL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-ui-node-scriptsverify-nginxwiz-uimjs-3411-8-pass-0-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 UI 验收 node scripts/verify-nginxwiz-ui.mjs（端口 3411）— 8 PASS / 0 FAIL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-docsscreenshotsnginxwiz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 截图清单（docs/screenshots/nginxwiz/）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nginx-wizard-b1">内置插件 <code>nginx-wizard</code> — 建站向导 + 站点批量管理 + 站点备份还原（宝塔第一批 B1）<a class="headerlink" href="#nginx-wizard-b1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>内置 native 插件</strong> <code>nginx-wizard</code>（独立插件包 <code>internal/nginxwiz</code>，未修改 <code>internal/nginx/**</code>）：
+- native 导航面板：<code>{ID:"nginx-wizard", Title:"建站向导", Icon:"Wand2", Type:"native", Entry:"NginxWizardPanel", Order:62}</code>
+  - 导航入口：<code>nav-plugin-nginx-wizard</code>；视图：<code>view-plugin-nginx-wizard</code>
+- native HTTP API：<code>/api/plugins/nginx-wizard/api/*</code>
+- 不贡献软件中心工具（nginx 已由内置 <code>nginx</code> 插件贡献）；与 <code>internal/nginx</code> 的站点文件格式完全兼容（<code>sites-available</code> + <code>sites-enabled</code> 软链 + <code>conf.d/*.conf(.disabled)</code>），可在「Nginx 运维」面板继续管理向导创建的站点。</p>
+<p>所有远程操作均通过 SSH（<code>sshpkg.DefaultPool().Get</code> 复用连接池）在目标主机执行；非 root 用户使用 <code>sudo -n</code>，无免密 sudo 时返回中文错误「需要免密 sudo 权限（sudo -n）…」。所有写入内容经 <strong>stdin base64</strong> 传输，不经过命令行参数；命令参数一律 <code>ShellQuote</code> 单引号转义；变更类操作均经 <code>nginx -t</code> 校验并自动回滚。</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/nginxwiz/builtin.go</code></td>
+<td><code>init()</code> 注册插件清单 <code>builtin.Register(...)</code> 与 <code>builtin.RegisterNative("nginx-wizard", ...)</code></td>
+</tr>
+<tr>
+<td><code>internal/api/nginxwiz_builtin.go</code></td>
+<td>唯一一行 blank import <code>_ "github.com/nebula-console/nebula/internal/nginxwiz"</code>（无需改 <code>server.go</code>）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/types.go</code></td>
+<td><code>Runner</code> 接口（<code>Run(cmd, stdin, timeout)</code>）与 <code>OpError</code></td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/models.go</code></td>
+<td>API 请求/响应结构体（Runtimes、WizardRequest/Plan/CreateResult、SiteSummary、Batch、Backup 等）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/validate.go</code></td>
+<td>参数校验：站点名 / 作用域 / 域名（去重/小写/通配/IP）/ 端口 / env key/value / 启动命令注入拒绝 / 绝对路径 / 运行用户 / 代理目标 / 健康检查路径 / 备份 ID；<code>ShellQuote</code></td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/parser.go</code></td>
+<td>轻量 nginx 配置词法/语法解析（server/listen/server_name/ssl_certificate/root/proxy_pass/return）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/templates.go</code></td>
+<td>请求规范化（<code>NormalizeWizardRequest</code>）、7 类站点 Nginx 配置模板、systemd unit、EnvironmentFile、index.html/index.php/package.json 模板、预览计划 <code>BuildPlan</code>（无副作用）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_common.go</code></td>
+<td>Runner 调用封装、sudo 错误映射、响应标记解析、base64 工具</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_runtimes.go</code></td>
+<td>单条 SSH 脚本检测运行环境脚本 + <code>ParseRuntimesOutput</code> + <code>GetRuntimes</code></td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_sites.go</code></td>
+<td>站点扫描脚本（base64 打包读取）+ <code>ParseSitesDump</code> + <code>ListSites</code> / <code>GetSiteDetail</code> / 端口冲突检测（按 <code>nginx -t</code> 兼容结构解析域名/监听/SSL/应用类型）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/scripts_create.go</code></td>
+<td>建站执行脚本生成器：文件清单（pipe 分隔、base64 内容）、可选 <code>apt-get install -y php-fpm</code>、站点配置写入 + 软链、<code>nginx -t</code>、systemd enable/--now、reload；任一步失败调用 <code>rollback()</code> 回滚已创建站点/软链/单元/env/文件/目录</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_create.go</code></td>
+<td><code>PlanWizard</code> / <code>CreateWizard</code>：运行时检测 → 校验 → 同名 409 → 端口冲突 400 → 执行 → 解析步骤/服务状态 → 错误映射（400 + <code>{error, details, rolledBack, log, steps}</code>）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_batch.go</code></td>
+<td>批量操作脚本（快照 → 全部应用 → <code>nginx -t</code> → 失败整体回滚到操作前快照 → reload）+ <code>BatchSites</code>（enable/disable/delete/reload）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/ops_backups.go</code></td>
+<td>备份存储 <code>/var/backups/nebula-nginx/&lt;UTC时间戳&gt;/</code>（<code>manifest.json</code> + <code>files/&lt;scope&gt;/&lt;file&gt;</code>）；创建/列表（倒序最多 50）/恢复（overwrite / skip-existing，<code>nginx -t</code> 失败回滚）/删除/下载（tar.gz 流）</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/handler.go</code></td>
+<td>HTTP handler（Go 1.22 <code>ServeMux</code> 方法+路径模式）、SSH 连接池获取、统一 JSON/错误、安全响应头、审计</td>
+</tr>
+<tr>
+<td><code>internal/nginxwiz/nginxwiz_test.go</code></td>
+<td>Go 单测：校验（名称/域名/端口/env/命令注入/路径/用户/代理/备份 ID）、7 类模板生成、plan 无副作用、create 流程与回滚、冲突/端口占用、站点 dump 解析、批量脚本生成与解析/回滚、备份清单解析/创建/恢复/删除/下载、HTTP handler 路由</td>
+</tr>
+<tr>
+<td><code>components/panels/nginxwiz/types.ts</code></td>
+<td>前端 API 类型、<code>wizApi</code> fetch 封装（保留 <code>details</code>/<code>rolledBack</code>/<code>log</code>/<code>steps</code>）、<code>splitDomains</code>/<code>formatBytes</code>/<code>formatTime</code></td>
+</tr>
+<tr>
+<td><code>components/panels/nginxwiz/NginxWizardPanel.tsx</code></td>
+<td>面板主组件：顶栏（Wand2 图标 + 说明 + 主机搜索组合框 + 刷新运行环境）+ 二级 Tabs（建站向导 / 批量管理 / 备份还原）</td>
+</tr>
+<tr>
+<td><code>components/panels/nginxwiz/WizardTab.tsx</code></td>
+<td>建站向导 Tab：运行环境状态条、7 类型卡片组（可用/未安装徽标）、动态表单、预览配置、一键创建、步骤/结果卡、错误与回滚说明</td>
+</tr>
+<tr>
+<td><code>components/panels/nginxwiz/BatchTab.tsx</code></td>
+<td>批量管理 Tab：搜索、全选、站点表（复选框/名称/scope/域名/监听/状态/类型）、批量启用/禁用/删除（确认框）/重新加载、逐项结果与错误详情</td>
+</tr>
+<tr>
+<td><code>components/panels/nginxwiz/BackupsTab.tsx</code></td>
+<td>备份还原 Tab：备注 + 立即备份全部/备份选中、备份卡片（时间/备注/站点数/大小/站点标签）、恢复确认对话框（模式选择 + 站点列表）、下载 tar.gz、删除确认、恢复结果卡</td>
+</tr>
+<tr>
+<td><code>components/plugins/nativePanels.tsx</code></td>
+<td><strong>共享文件最小追加</strong>：<code>NATIVE_PANELS</code> 新增一项 <code>NginxWizardPanel</code> 懒加载映射</td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginxwiz.mjs</code></td>
+<td>后端端到端验证（端口 3201，真实 SSH + nginx + systemd + curl）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginxwiz-ui.mjs</code></td>
+<td>Playwright 真实浏览器 UI 验收 + 截图（端口 3411）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/nginxwiz/*.png</code></td>
+<td>UI 验收截图（<code>01-wizard-init.png</code> … <code>07-mobile.png</code>）+ <code>report.json</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>未修改</strong>：<code>internal/nginx/**</code>、<code>internal/plugins/**</code>、<code>internal/api/server.go</code>、<code>components/layout/ConsoleShell.tsx</code>、<code>components/panels/nginx/**</code> 及任何其它 worker 文件。</p>
+<hr />
+<h2 id="2">2. 插件注册<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<pre><code class="language-go">builtin.Register(builtin.Definition{
+    ID: &quot;nginx-wizard&quot;, Name: &quot;Nginx 建站向导&quot;, Version: &quot;1.0.0&quot;,
+    Icon: &quot;Wand2&quot;, Color: &quot;#a78bfa&quot;, Category: &quot;ops&quot;,
+    Permissions: []string{&quot;hosts:read&quot;, &quot;api:proxy&quot;, &quot;notifications&quot;},
+    Backend: &amp;builtin.Backend{Mode: &quot;native&quot;},
+    Contributes: builtin.Contributes{
+        Panels: []builtin.Panel{
+            {ID: &quot;nginx-wizard&quot;, Title: &quot;建站向导&quot;, Icon: &quot;Wand2&quot;, Type: &quot;native&quot;, Entry: &quot;NginxWizardPanel&quot;, Order: 62},
+        },
+    },
+})
+builtin.RegisterNative(&quot;nginx-wizard&quot;, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+    NewHandler(builtin.GetDeps()).ServeHTTP(w, r)
+}))
+</code></pre>
+<p>新增内置插件默认启用；<code>handler</code> 处理每个请求时从 <code>builtin.GetDeps()</code> 读取 <code>HostCreds</code> / <code>Audit</code>，无初始化竞态。</p>
+<hr />
+<h2 id="3-api-apipluginsnginx-wizardapi">3. 后端 API（相对路径 = <code>/api/plugins/nginx-wizard/api</code> + 路径）<a class="headerlink" href="#3-api-apipluginsnginx-wizardapi" title="Permanent link">&para;</a></h2>
+<p>所有响应带 <code>Cache-Control: no-store</code>、<code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: DENY</code>、<code>Referrer-Policy: no-referrer</code>。错误统一 <code>{"error":"中文"}</code>；校验/执行失败附 <code>details</code>（<code>nginx -t</code> 或 systemctl 输出）、<code>rolledBack</code>、<code>log</code>、<code>steps</code> 等扩展字段。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>请求</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/runtimes?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, os, distro, php:{installed,version?,fpmService?,fpmSock?}, node:{installed,version?,binPath?}, java:{...}, go:{...}, python3:{...}, pm2:{installed}, systemd, sudo:"root"\|"passwordless"\|"none", nginx:{installed,version?,running}, sites:{count}}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/wizard/plan</code></td>
+<td><code>WizardRequest</code></td>
+<td><code>{ok:true, type, name, files:[{path,content,description,mode}], commands:[{description,command}], warnings:[], ports:[], installPackages?, appSpec?, service?, url, domain}</code>（<strong>不落盘</strong>）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/wizard/create</code></td>
+<td><code>WizardRequest</code>（含 <code>hostId</code>）</td>
+<td><code>{ok:true, site:{name,scope,path,enabled,domains,listenPort,type,appPort?}, service?:{name,active,status}, files:[], steps:[{title,ok,output}], url}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sites?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, sites:[{name,scope,enabled,path,domains[],listens[],hasSsl,hasApp,appType?,updatedAt,status:"ok"\|"disabled",size,summary}]}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sites/detail?hostId=&amp;name=&amp;scope=</code></td>
+<td>—</td>
+<td><code>{site, content}</code>；不存在 <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/sites/batch</code></td>
+<td><code>{hostId, action:"enable"\|"disable"\|"delete"\|"reload", names:[{name,scope}]}</code></td>
+<td><code>{ok:true, action, results:[{name,scope,action,ok,error?}], reloaded}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/backups/create</code></td>
+<td><code>{hostId, names?:[{name,scope}], note?}</code>（省略 names = 全部站点）</td>
+<td><code>{ok:true, backup:{id, createdAt, note, sites:[{name,scope,enabled,path,size}], sizeBytes}}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/backups?hostId=</code></td>
+<td>—</td>
+<td><code>{backups:[{id, createdAt, note, sites:[{name,scope,enabled,path,size}], sizeBytes}]}</code>（倒序，最多 50）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/backups/restore</code></td>
+<td><code>{hostId, id, mode?:"overwrite"\|"skip-existing"}</code></td>
+<td><code>{ok:true, restored:[...], skipped:[...], reloaded, backupId}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/backups/delete</code></td>
+<td><code>{hostId, id}</code></td>
+<td><code>{ok:true, id}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/backups/download?hostId=&amp;id=</code></td>
+<td>—</td>
+<td><code>application/gzip</code> 流，<code>Content-Disposition: attachment; filename="nebula-nginx-sites-&lt;id&gt;.tar.gz"</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>—</td>
+<td>API 索引 <code>{plugin:"nginx-wizard", name, version, endpoints}</code></td>
+</tr>
+<tr>
+<td>其它</td>
+<td>未知路径</td>
+<td>—</td>
+<td><code>404 {error:"接口不存在：..."}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-wizardrequest">3.1 <code>WizardRequest</code> 字段<a class="headerlink" href="#31-wizardrequest" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{
+  &quot;hostId&quot;: &quot;host_xxx&quot;,
+  &quot;type&quot;: &quot;static|php|node|java|go|python|proxy&quot;,
+  &quot;name&quot;: &quot;my-site&quot;,
+  &quot;domains&quot;: [&quot;example.com&quot;, &quot;*.example.com&quot;],
+  &quot;listenPort&quot;: 80,
+  &quot;scope&quot;: &quot;sites-available|conf.d&quot;,
+  &quot;phpVersion&quot;: &quot;8.1&quot;,
+  &quot;installPhp&quot;: false,
+  &quot;root&quot;: &quot;/var/www/my-site&quot;,
+  &quot;proxyTarget&quot;: &quot;http://127.0.0.1:8080&quot;,
+  &quot;ssl&quot;: false,
+  &quot;forceHttps&quot;: false,
+  &quot;createIndex&quot;: true,
+  &quot;app&quot;: {
+    &quot;port&quot;: 3000,
+    &quot;startCommand&quot;: &quot;node index.js&quot;,
+    &quot;cwd&quot;: &quot;/opt/nebula-apps/my-site&quot;,
+    &quot;user&quot;: &quot;ubuntu&quot;,
+    &quot;env&quot;: [{&quot;key&quot;: &quot;NODE_ENV&quot;, &quot;value&quot;: &quot;production&quot;}],
+    &quot;healthPath&quot;: &quot;/health&quot;
+  }
+}
+</code></pre>
+<h3 id="32">3.2 校验规则<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>站点名</strong>：<code>^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$</code>（不接受 <code>/ \ ; ' " \</code> $ 空格 ..`）。</li>
+<li><strong>域名</strong>：去空格、小写、去重；支持逗号/空格分隔；字符白名单 <code>^[A-Za-z0-9.*_-]+$</code>；通配符仅允许 <code>*.example.com</code> 形式；允许 IPv4；至少 1 个、最多 32 个；禁止 <code>..</code>。</li>
+<li><strong>监听端口</strong>：默认 80；范围 1–65535；应用端口不得等于监听端口，且不得与已有站点的 Nginx 监听端口冲突；监听端口被其他站点占用 → 400 中文提示。</li>
+<li><strong>作用域</strong>：<code>sites-available</code>（默认，创建软链）或 <code>conf.d</code>（直接生效）；其它值拒绝。</li>
+<li><strong>环境变量 key</strong>：<code>^[A-Za-z_][A-Za-z0-9_]*$</code>；重复 key 拒绝；value 禁止换行/空字节，最多 4KB；env 文件以 base64 经 stdin 传输，<code>0600</code> 权限并 <code>chown</code> 运行用户。</li>
+<li><strong>启动命令</strong>：禁止 <code>;</code>、<code>&amp;&amp;</code>、<code>||</code>、<code>|</code>、<code>`</code>、<code>$(</code>、<code>${</code>、<code>&gt;</code>、<code>&lt;</code>、换行与空字节（<code>=&gt;</code> JS 箭头函数 token 允许）；最长 1024 字符；进入 systemd unit 时前缀裸命令 <code>node/java/go/python3</code> 会解析为绝对路径。</li>
+<li><strong>路径</strong>（<code>root</code>/<code>cwd</code>）：必须是绝对路径、仅 <code>[A-Za-z0-9._/-]</code>、禁止 <code>..</code> 与 <code>//</code>。</li>
+<li><strong>运行用户</strong>：<code>^[a-z_][a-z0-9_-]{0,31}$</code>，默认 <code>ubuntu</code>（可选 <code>root</code>）；主机上创建前校验用户存在。</li>
+<li><strong>代理目标</strong>：<code>http://</code> 或 <code>https://</code>，允许裸 <code>host:port</code>（自动补 <code>http://</code>）；主机名白名单、端口 1–65535；禁止查询/锚点/<code>..</code>/特殊字符。</li>
+</ul>
+<h3 id="33">3.3 建站执行顺序与回滚<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p>① 检测运行环境（缺 nginx / 缺对应运行时（node/java/go/python3）/ 缺 PHP-FPM 且未勾选 <code>installPhp</code> → 400 中文提示）→ ② 同名站点已存在 → 409；端口冲突 → 400 → ③ 远端脚本：写 manifest（stdin，<code>action|path|mode|owner|base64</code>）→ 可选 <code>apt-get install -y php-fpm</code>（记录到 steps，检测 socket <code>/run/php/php&lt;ver&gt;-fpm.sock</code>）→ 写应用目录/文件（静态 index.html 或 index.php 若缺；Node <code>package.json</code> 若缺；env 文件 <code>0600</code>；systemd unit <code>/etc/systemd/system/nebula-&lt;name&gt;.service</code>，含 <code>WorkingDirectory</code>/<code>ExecStart</code>/<code>EnvironmentFile=-/etc/nebula-apps/&lt;name&gt;.env</code>/<code>Restart=always</code>/<code>User=</code>）→ 写 Nginx 站点配置到 <code>sites-available</code> 并建 <code>sites-enabled</code> 软链（或 <code>conf.d/&lt;name&gt;.conf</code>）→ ④ <code>nginx -t</code> 失败 → 删除站点/软链/unit/env/已创建文件与空目录回滚 → ⑤ <code>systemctl daemon-reload &amp;&amp; systemctl enable --now nebula-&lt;name&gt;</code>（检查 <code>is-active</code>，失败取 status+journal 日志并回滚）→ ⑥ <code>systemctl reload nginx</code>（失败回滚）→ 返回 <code>{ok:true, site, service?, files, steps, url}</code>。
+- 类型模板：<code>static</code>（root/index/try_files/访问错误日志）、<code>php</code>（<code>location ~ \.php$ { include snippets/fastcgi-php.conf; fastcgi_pass unix:/run/php/php&lt;ver&gt;-fpm.sock; }</code>）、<code>node/java/go/python</code>（<code>proxy_pass http://127.0.0.1:&lt;app.port&gt;</code> + Upgrade/Connection/Host/X-Real-IP/X-Forwarded-* 头 + 可选 <code>healthPath</code> location）、<code>proxy</code>（<code>proxy_pass &lt;proxyTarget&gt;</code>）。
+- 监听：<code>listen &lt;port&gt;;</code>（默认 80 时为 <code>listen 80;</code>，非 80 时为 <code>listen &lt;port&gt;;</code>，测试使用 127.0.0.1 上自定义端口）。
+- 失败响应：<code>400 {error, details, rolledBack, log, steps}</code>（或 409 同名）；SSH/远端基础设施错误 502。
+- <code>ssl</code> 为向导预留开关（仅生成警告"稍后可在「SSL 证书管理」中申请"），<code>forceHttps</code> 在未启用 SSL 时给出警告并忽略。</p>
+<h3 id="34">3.4 批量操作<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<ul>
+<li>先校验全部 <code>names</code>（<code>ValidateSiteRef</code>：accept 与 nginx 插件兼容的名称集，conf.d 自动去除 <code>.conf</code>/<code>.conf.disabled</code> 后缀），去重；不存在的站点在变更前即检测并返回 <code>404 {error:"站点不存在：..."}</code>。</li>
+<li>远端脚本：逐项快照（文件 + 软链目标 / conf.d 双态）→ 依次应用（enable：建软链 / 去掉 <code>.disabled</code>；disable：删软链 / 改 <code>.disabled</code>；delete：备份到 <code>/etc/nginx/.nebula-backups/&lt;ts&gt;-&lt;name&gt;</code> 后删除软链+文件）→ <code>nginx -t</code> → 失败则<strong>全部回滚到操作前快照</strong>并返回 <code>400 {error, details, rolledBack:true, results, log}</code> → 成功 <code>systemctl reload nginx</code>（仅 active/reloading 时）→ <code>200 {ok:true, action, results:[{name,scope,action,ok,error?}], reloaded:true}</code>。</li>
+<li><code>action:"reload"</code> 允许空 <code>names</code>，仅执行 <code>nginx -t</code> + reload。</li>
+</ul>
+<h3 id="35">3.5 备份与还原<a class="headerlink" href="#35" title="Permanent link">&para;</a></h3>
+<ul>
+<li>存储：<code>/var/backups/nebula-nginx/&lt;UTC时间戳[-n]&gt;/</code>，<code>0700</code>，包含 <code>manifest.json</code>（<code>id/createdAt/note/sites[{name,scope,enabled,path,file,size}]</code>）与 <code>files/&lt;scope&gt;/&lt;file&gt;</code>；<code>id</code> 形如 <code>20261221T055147Z</code> 或冲突时 <code>20261221T055147Z-1</code>。</li>
+<li><code>create</code>：省略 <code>names</code> 备份全部（sites-available 全部文件 + conf.d 全部 <code>.conf</code>/<code>.conf.disabled</code>）；指定 <code>names</code> 时逐个校验存在性（缺失 404）、记录当前启用状态；无任何站点（全量）→ 400「没有可备份的站点」。</li>
+<li><code>restore</code>：读取 manifest；<code>overwrite</code> 覆盖同名文件并按 manifest 还原 enabled 软链/<code>.conf.disabled</code> 状态；<code>skip-existing</code> 跳过目标主机已存在的站点（文件或软链存在）；恢复前快照目标 → <code>nginx -t</code> 失败回滚到恢复前状态并返回 <code>400 {error, details, rolledBack:true}</code> → 成功 reload → <code>{ok:true, restored, skipped, reloaded, backupId}</code>。</li>
+<li><code>download</code>：远端 <code>tar -czf - -C /var/backups/nebula-nginx &lt;id&gt; | base64</code>，Go 侧解码后以 <code>application/gzip</code> 流式返回，文件名 <code>nebula-nginx-sites-&lt;id&gt;.tar.gz</code>。</li>
+<li>备份 ID 严格校验 <code>^\d{8}T\d{6}Z(-\d+)?$</code>，防止路径穿越。</li>
+</ul>
+<h3 id="36">3.6 审计<a class="headerlink" href="#36" title="Permanent link">&para;</a></h3>
+<p>所有变更操作通过 <code>deps.Audit("plugin", "中文消息", hostID, hostName, meta)</code> 记录（<code>meta.plugin = "nginx-wizard"</code>）：
+- <code>建站向导: 创建 &lt;type&gt; 站点 &lt;name&gt;</code> / <code>建站向导: 创建站点 &lt;name&gt; 失败：...</code>
+- <code>站点批量管理: 批量启用/批量禁用/批量删除/重新加载 Nginx ...</code> / 失败记录
+- <code>站点备份: 创建备份 &lt;id&gt;</code> / <code>恢复备份 &lt;id&gt;</code> / <code>删除备份 &lt;id&gt;</code> 及失败记录</p>
+<hr />
+<h2 id="4-nginxwizardpanel">4. 前端面板 <code>NginxWizardPanel</code><a class="headerlink" href="#4-nginxwizardpanel" title="Permanent link">&para;</a></h2>
+<p>导航：<code>nav-plugin-nginx-wizard</code>（视图 <code>view-plugin-nginx-wizard</code>）；根节点 <code>data-testid="nginxwiz-root"</code>。</p>
+<h3 id="41-tabs">4.1 顶栏与 Tabs<a class="headerlink" href="#41-tabs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wizard-host-select</code> / <code>wizard-host-select-wrap</code> / <code>wizard-host-options</code> / <code>wizard-host-option-&lt;hostId&gt;</code></td>
+<td>主机搜索组合框（未传 <code>hosts</code> 时自取 <code>/api/hosts</code>）</td>
+</tr>
+<tr>
+<td><code>btn-wizard-refresh-runtimes</code></td>
+<td>刷新运行环境与站点列表</td>
+</tr>
+<tr>
+<td><code>wizard-last-refreshed</code></td>
+<td>最近刷新时间</td>
+</tr>
+<tr>
+<td><code>wizard-tabs</code> / <code>wizard-tab-btn</code>（建站向导）/ <code>wizard-tab-batch</code>（批量管理，带站点数徽标）/ <code>wizard-tab-backups</code>（备份还原）</td>
+<td>二级 Tabs</td>
+</tr>
+<tr>
+<td><code>wizard-hosts-loading</code> / <code>wizard-no-hosts</code></td>
+<td>加载/空主机状态</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-tabwizard-tab">4.2 建站向导 Tab（<code>wizard-tab</code>）<a class="headerlink" href="#42-tabwizard-tab" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wizard-runtime-bar</code></td>
+<td>运行环境状态条</td>
+</tr>
+<tr>
+<td><code>wizard-rt-nginx</code> / <code>wizard-rt-php</code> / <code>wizard-rt-node</code> / <code>wizard-rt-java</code> / <code>wizard-rt-go</code> / <code>wizard-rt-python3</code> / <code>wizard-rt-systemd</code> / <code>wizard-rt-sudo</code></td>
+<td>各运行时徽标（已安装/未安装/运行中/sudo 模式）</td>
+</tr>
+<tr>
+<td><code>wizard-runtime-error</code></td>
+<td>运行环境检测失败文案</td>
+</tr>
+<tr>
+<td><code>wizard-nginx-missing</code> / <code>wizard-nginx-stopped</code></td>
+<td>Nginx 未安装/未运行提示条</td>
+</tr>
+<tr>
+<td><code>wizard-type-cards</code> / <code>wizard-type-static</code> / <code>wizard-type-php</code> / <code>wizard-type-node</code> / <code>wizard-type-java</code> / <code>wizard-type-go</code> / <code>wizard-type-python</code> / <code>wizard-type-proxy</code></td>
+<td>类型选择卡片（<code>data-active</code>；带可用/未安装徽标）</td>
+</tr>
+<tr>
+<td><code>wizard-type-unavailable</code></td>
+<td>所选类型运行时未安装提示</td>
+</tr>
+<tr>
+<td><code>wizard-form</code></td>
+<td>表单容器</td>
+</tr>
+<tr>
+<td><code>input-wizard-name</code></td>
+<td>站点名称</td>
+</tr>
+<tr>
+<td><code>input-wizard-domains</code></td>
+<td>域名/绑定（逗号或空格分隔；下方实时显示 chips）</td>
+</tr>
+<tr>
+<td><code>input-wizard-port</code></td>
+<td>监听端口（默认 80）</td>
+</tr>
+<tr>
+<td><code>select-wizard-scope</code></td>
+<td>作用域（sites-available / conf.d）</td>
+</tr>
+<tr>
+<td><code>input-wizard-root</code></td>
+<td>站点根目录（static/php）</td>
+</tr>
+<tr>
+<td><code>input-wizard-php-version</code></td>
+<td>PHP 版本（php）</td>
+</tr>
+<tr>
+<td><code>switch-wizard-install-php</code></td>
+<td>自动安装 PHP-FPM 开关（PHP 未安装时显示）</td>
+</tr>
+<tr>
+<td><code>wizard-app-fields</code></td>
+<td>应用进程配置容器（node/java/go/python）</td>
+</tr>
+<tr>
+<td><code>input-wizard-app-port</code> / <code>input-wizard-start-command</code> / <code>input-wizard-cwd</code> / <code>select-wizard-user</code> / <code>input-wizard-health-path</code></td>
+<td>应用端口 / 启动命令 / 运行目录 / 运行用户（ubuntu/root）/ 健康检查路径</td>
+</tr>
+<tr>
+<td><code>input-wizard-env-key-N</code> / <code>input-wizard-env-val-N</code> / <code>btn-wizard-env-add</code> / <code>btn-wizard-env-remove-N</code></td>
+<td>环境变量键值对编辑</td>
+</tr>
+<tr>
+<td><code>input-wizard-proxy-target</code></td>
+<td>反向代理目标（proxy）</td>
+</tr>
+<tr>
+<td><code>switch-wizard-create-index</code></td>
+<td>创建默认首页 index.html/index.php</td>
+</tr>
+<tr>
+<td><code>switch-wizard-ssl</code> / <code>switch-wizard-force-https</code></td>
+<td>SSL 预留开关 / 强制 HTTPS</td>
+</tr>
+<tr>
+<td><code>btn-wizard-plan</code></td>
+<td>预览配置按钮</td>
+</tr>
+<tr>
+<td><code>btn-wizard-create</code></td>
+<td>一键创建站点按钮</td>
+</tr>
+<tr>
+<td><code>wizard-output</code></td>
+<td>右侧输出区容器</td>
+</tr>
+<tr>
+<td><code>wizard-empty-preview</code></td>
+<td>空状态（预览/结果占位）</td>
+</tr>
+<tr>
+<td><code>wizard-plan-loading</code> / <code>wizard-plan-error</code></td>
+<td>预览加载中 / 预览错误</td>
+</tr>
+<tr>
+<td><code>wizard-plan-panel</code></td>
+<td>预览结果面板</td>
+</tr>
+<tr>
+<td><code>wizard-plan-url</code> / <code>wizard-plan-warnings</code> / <code>wizard-plan-warning-N</code> / <code>wizard-plan-install</code></td>
+<td>访问 URL / 警告列表 / 将安装软件包</td>
+</tr>
+<tr>
+<td><code>wizard-plan-files</code> / <code>wizard-plan-file-N</code> / <code>wizard-plan-content-N</code></td>
+<td>将写入的文件列表（路径/说明/权限 + 只读等宽代码块）</td>
+</tr>
+<tr>
+<td><code>wizard-plan-commands</code> / <code>wizard-plan-command-N</code></td>
+<td>将执行的命令列表</td>
+</tr>
+<tr>
+<td><code>wizard-creating</code></td>
+<td>创建中提示</td>
+</tr>
+<tr>
+<td><code>wizard-result</code></td>
+<td>成功结果卡</td>
+</tr>
+<tr>
+<td><code>wizard-result-url</code> / <code>wizard-result-service</code>（<code>data-active</code>）/ <code>wizard-steps</code> / <code>wizard-step-N</code>（<code>data-ok</code>）</td>
+<td>访问 URL / 应用服务状态 / 逐步骤结果（可展开输出）</td>
+</tr>
+<tr>
+<td><code>btn-wizard-open-nginx</code></td>
+<td>「打开 Nginx 面板」按钮（<code>onOpenPluginPanel("nginx","nginx")</code>，回退 <code>nebula:navigate</code> 事件）</td>
+</tr>
+<tr>
+<td><code>wizard-error</code> / <code>wizard-error-message</code> / <code>wizard-error-rollback</code>（<code>data-rolled-back</code>）/ <code>wizard-error-step-N</code> / <code>wizard-error-details</code></td>
+<td>失败错误、回滚说明、失败步骤与可展开的 details/log</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-tabbatch-tab">4.3 批量管理 Tab（<code>batch-tab</code>）<a class="headerlink" href="#43-tabbatch-tab" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input-wizard-site-search</code></td>
+<td>搜索站点名称/域名/端口/类型</td>
+</tr>
+<tr>
+<td><code>btn-batch-enable</code> / <code>btn-batch-disable</code> / <code>btn-batch-delete</code> / <code>btn-batch-reload</code> / <code>btn-batch-refresh</code></td>
+<td>批量操作工具条</td>
+</tr>
+<tr>
+<td><code>batch-select-all-label</code> / <code>batch-select-all</code></td>
+<td>全选当前过滤结果（支持半选）</td>
+</tr>
+<tr>
+<td><code>batch-table</code></td>
+<td>站点表容器</td>
+</tr>
+<tr>
+<td><code>batch-row-&lt;scope&gt;-&lt;name&gt;</code>（<code>data-selected</code> / <code>data-enabled</code>）</td>
+<td>站点行</td>
+</tr>
+<tr>
+<td><code>batch-check-&lt;scope&gt;-&lt;name&gt;</code></td>
+<td>行复选框</td>
+</tr>
+<tr>
+<td><code>batch-site-name-&lt;name&gt;</code> / <code>batch-status-&lt;name&gt;</code></td>
+<td>站点名 / 状态徽标（已启用/已禁用 + SSL）</td>
+</tr>
+<tr>
+<td><code>batch-results</code> / <code>batch-result-N</code>（<code>data-ok</code>）</td>
+<td>逐项操作结果</td>
+</tr>
+<tr>
+<td><code>batch-error</code> / <code>batch-error-message</code> / <code>batch-error-details</code></td>
+<td>批量失败错误 + 回滚说明 + details</td>
+</tr>
+<tr>
+<td><code>batch-empty</code> / <code>batch-loading</code> / <code>batch-load-error</code> / <code>batch-no-match</code></td>
+<td>空状态/加载/错误/无匹配</td>
+</tr>
+<tr>
+<td><code>batch-delete-dialog</code> / <code>batch-delete-list</code> / <code>btn-batch-delete-cancel</code> / <code>btn-batch-delete-confirm</code></td>
+<td>批量删除确认框（列出 N 个站点名称）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-tabbackups-tab">4.4 备份还原 Tab（<code>backups-tab</code>）<a class="headerlink" href="#44-tabbackups-tab" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>testid</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input-backup-note</code></td>
+<td>备份备注</td>
+</tr>
+<tr>
+<td><code>btn-backup-create-all</code></td>
+<td>立即备份全部站点</td>
+</tr>
+<tr>
+<td><code>btn-backup-create-selected</code></td>
+<td>备份选中站点（来自批量管理 Tab 勾选）</td>
+</tr>
+<tr>
+<td><code>btn-backup-refresh</code></td>
+<td>刷新备份列表</td>
+</tr>
+<tr>
+<td><code>backup-card-&lt;id&gt;</code> / <code>backup-id-&lt;id&gt;</code> / <code>backup-note-&lt;id&gt;</code></td>
+<td>备份卡片（时间、备注、站点数、大小、站点标签）</td>
+</tr>
+<tr>
+<td><code>btn-backup-restore-&lt;id&gt;</code> / <code>btn-backup-download-&lt;id&gt;</code> / <code>btn-backup-delete-&lt;id&gt;</code></td>
+<td>恢复 / 下载 tar.gz / 删除</td>
+</tr>
+<tr>
+<td><code>restore-dialog</code> / <code>restore-mode-overwrite</code> / <code>restore-mode-skip</code> / <code>restore-sites-list</code> / <code>btn-restore-cancel</code> / <code>btn-restore-confirm</code></td>
+<td>恢复确认对话框（模式选择 + 将恢复的站点列表）</td>
+</tr>
+<tr>
+<td><code>backup-delete-dialog</code> / <code>btn-backup-delete-cancel</code> / <code>btn-backup-delete-confirm</code></td>
+<td>删除备份确认框</td>
+</tr>
+<tr>
+<td><code>restore-result</code> / <code>btn-restore-go-batch</code></td>
+<td>恢复结果卡（恢复/跳过站点 + 重载状态 + 查看站点列表）</td>
+</tr>
+<tr>
+<td><code>backups-error</code> / <code>backups-error-details</code></td>
+<td>操作错误 + details</td>
+</tr>
+<tr>
+<td><code>backups-empty</code> / <code>backups-loading</code> / <code>backups-load-error</code> / <code>backups-list</code></td>
+<td>空状态/加载/错误/列表</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5">5. 验证结果<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51-node-scriptsverify-nginxwizmjs-3201-18-pass-0-fail">5.1 后端端到端 <code>node scripts/verify-nginxwiz.mjs</code>（端口 3201）— <strong>18 PASS / 0 FAIL</strong><a class="headerlink" href="#51-node-scriptsverify-nginxwizmjs-3201-18-pass-0-fail" title="Permanent link">&para;</a></h3>
+<ul>
+<li>插件注册（<code>builtin=true</code>、<code>native</code>、默认启用）、贡献面板 <code>nginx-wizard</code>（<code>NginxWizardPanel</code>/<code>Wand2</code>/order 62）、API 基础路由（缺 hostId 400 / 不存在 404 / 索引）。</li>
+<li><code>/runtimes</code> 检测到 nginx 1.18.0（运行中）、node v24.24.0、python3 3.10.12、systemd、sudo=passwordless、php.installed=false。</li>
+<li><code>/wizard/plan</code>（static/node/proxy）不创建任何文件/服务；域名去重/小写；systemd unit/proxy_pass/ports/warnings 正确。</li>
+<li>创建 <code>wiz-static</code>（18091）→ curl 返回含站点名 HTML；<code>wiz-node</code>（app 18092，nginx 18093，<code>node -e</code> 启动命令）→ systemd active + env 0600 + unit 内容 + curl <code>wiznodeok</code>；<code>wiz-proxy</code>（18094 → 18092）→ curl <code>wiznodeok</code>。</li>
+<li>PHP 未安装：create 返回 400 中文提示；<code>installPhp</code> plan 给出 <code>installPackages:["php-fpm"]</code> 与 fastcgi_pass 配置。</li>
+<li>重复同名 409；端口冲突 400；18 项非法输入（名称 <code>;</code>/<code>..</code>、端口 70000/-1、域名非法/空/通配非法、env key 非法、启动命令 <code>;rm</code>/<code>&amp;&amp;</code>/<code>$()</code>/换行、应用端口非法/等于监听端口、代理目标非法/协议非法、type/scope 非法）全部 400 且无残留文件。</li>
+<li>批量 disable（curl 不通）/ enable（恢复）/ reload / delete（文件移除 + curl 不通）；不存在站点 404；非法 action 400；空 names 400。</li>
+<li>备份全部（4 站点）/ 备份选中（仅 1 站点）/ 列表包含新备份 / 删除选中备份；删除 <code>wiz-static</code> 后 <code>skip-existing</code> 仅恢复缺失站点、<code>overwrite</code> 全部恢复，curl 可访问；非法 mode 400；不存在备份 404。</li>
+<li>下载 tar.gz（2070B，<code>application/gzip</code>，<code>Content-Disposition</code> 含备份 ID）可 <code>tar -tzf</code> 解压且含 <code>manifest.json</code> 与站点文件；非法备份 ID 400。</li>
+<li>43 条 <code>nginx-wizard</code> 审计记录（type=plugin），覆盖创建 static/node/proxy、批量禁用/启用/删除、创建/恢复/删除备份。</li>
+<li>清理后 nginx active、无测试站点/服务/目录/备份残留。</li>
+</ul>
+<h3 id="52-ui-node-scriptsverify-nginxwiz-uimjs-3411-8-pass-0-fail">5.2 UI 验收 <code>node scripts/verify-nginxwiz-ui.mjs</code>（端口 3411）— <strong>8 PASS / 0 FAIL</strong><a class="headerlink" href="#52-ui-node-scriptsverify-nginxwiz-uimjs-3411-8-pass-0-fail" title="Permanent link">&para;</a></h3>
+<ul>
+<li>导航 <code>nav-plugin-nginx-wizard</code> 打开建站向导，运行环境状态条（nginx 运行中 / node / python3 等徽标）、7 类型卡片、表单与空状态预览；<code>01-wizard-init.png</code>。</li>
+<li>选择 Node.js 应用 → 填名称/域名/监听端口/应用端口/启动命令/运行目录/用户/2 个环境变量 → 预览配置（4 个文件：站点配置、systemd unit、env、package.json；命令列表；警告）；预览未创建任何文件；<code>02-wizard-plan.png</code>。</li>
+<li>一键创建 → 成功结果卡（URL <code>http://wiz-ui.local:18111</code>、服务 <code>nebula-wiz-ui-node</code> active、4 个步骤全部 ok、文件列表、打开 Nginx 面板按钮）→ curl 返回 <code>wiz-ui-ok</code>；<code>03-wizard-created.png</code>。</li>
+<li>批量管理 Tab 搜索/勾选/批量禁用 → 逐项结果、状态徽标「已禁用」、curl 不通；<code>04-batch.png</code>。</li>
+<li>批量启用恢复 → 备份还原 Tab 立即备份（备注「UI 验收备份」）→ 列表出现 → API 删除站点 → 恢复确认框（显示站点列表）→ 覆盖恢复 → 结果卡 + 站点回来且 curl 返回 <code>wiz-ui-ok</code>；<code>05-backup-restore.png</code>。</li>
+<li>非法输入（名称 <code>bad;name</code> + 端口 70000）→ 错误面板中文文案 + 未产生回滚说明；<code>06-wizard-validation.png</code>。</li>
+<li>窄屏 390×844：无横向溢出（root 366×716，docOverflow=0）；<code>07-mobile.png</code>。</li>
+<li>console error 0 / pageerror 0 / 未预期失败请求 0。</li>
+</ul>
+<h3 id="53">5.3 回归<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code> ✅、<code>go vet ./...</code> ✅、<code>go test ./internal/...</code> ✅（含 <code>internal/nginxwiz</code> 全部单测）、<code>npx tsc --noEmit</code> ✅、<code>npm run build:web</code> ✅。</li>
+<li><code>node scripts/verify-nginx.mjs</code>（nginx 面板回归）<strong>24 PASS / 0 FAIL</strong>。</li>
+<li>清理后本机 nginx 保持 active，<code>/etc/nginx/sites-available</code> 仅 <code>default</code>，<code>/etc/nginx/conf.d</code> 为空，无 <code>/var/backups/nebula-nginx</code>、无 <code>nebula-wiz-*</code> 服务残留。</li>
+</ul>
+<h3 id="54-docsscreenshotsnginxwiz">5.4 截图清单（<code>docs/screenshots/nginxwiz/</code>）<a class="headerlink" href="#54-docsscreenshotsnginxwiz" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>01-wizard-init.png</code> — 建站向导初始态（运行环境条/类型卡片/静态表单/空预览）</li>
+<li><code>02-wizard-plan.png</code> — Node 应用表单 + 配置预览（文件/命令/警告）</li>
+<li><code>03-wizard-created.png</code> — 创建成功结果卡 + 步骤列表</li>
+<li><code>04-batch.png</code> — 批量管理（搜索、勾选、批量禁用结果）</li>
+<li><code>05-backup-restore.png</code> — 备份还原（恢复结果 + 备份列表）</li>
+<li><code>06-wizard-validation.png</code> — 非法输入校验错误面板</li>
+<li><code>07-mobile.png</code> — 窄屏 390×844</li>
+<li><code>report.json</code> — UI 验收结构化报告</li>
+</ul>
+<hr />
+<h2 id="6">6. 已知限制<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>PHP</strong>：本机未安装 PHP-FPM，因此 <code>verify-nginxwiz.mjs</code> 仅验证「未安装提示 400 + installPhp plan 返回 installPackages/fastcgi_pass 模板」；真实 <code>apt-get install -y php-fpm</code> 流程已实现（脚本步骤 + socket 自动探测与配置重写），但因需联网 apt 安装未在自动化脚本中实际执行。</li>
+<li><strong>Java/Go/Python 应用</strong>：模板/单元/代理配置由单测覆盖；e2e 仅真实创建了 Node 应用（本机 java 未安装；go/python 模板相同）。</li>
+<li><strong>SSL</strong>：向导仅预留开关并给出警告，实际证书申请需在 SSL 证书管理（ng-ssl worker）中完成；未生成 443/HTTPS 配置。</li>
+<li><strong>批量操作失败回滚</strong>：单测通过 fake runner 验证了 <code>nginx -t</code> 失败整体回滚路径与 400/details/rolledBack 响应；e2e 脚本验证了正常批量与不存在站点 404，未在真实主机写入非法站点来触发批量回滚（避免污染系统 nginx 配置）。</li>
+<li><strong>备份列表 sizeBytes</strong>：列表接口的 <code>sizeBytes</code> 为 manifest 中站点文件大小之和的估算（创建时返回 <code>du -sb</code> 精确目录大小，仅对创建响应可见）；需要精确大小时可下载 tar.gz 查看。</li>
+<li><strong>conf.d 删除/恢复</strong>：conf.d 站点以 <code>conf.d/&lt;name&gt;.conf</code> 或 <code>.conf.disabled</code> 管理；恢复时按 manifest 还原启用状态。</li>
+<li><strong>应用端口冲突检测</strong>：向导会校验应用端口不被现有 Nginx 站点监听端口占用，但不会主动探测主机上其它进程是否已监听该端口（例如已有 node/python 服务）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

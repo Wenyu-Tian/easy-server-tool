@@ -1,0 +1,2094 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/DEPLOYMENT/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Console 部署指南 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-console" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Console 部署指南
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 部署方式对比
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 环境要求
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 构建
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 构建">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 本地构建二进制
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 交叉编译
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-systemd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 裸机部署（二进制 + systemd）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 裸机部署（二进制 + systemd）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 创建服务用户和目录
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-systemd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 安装 systemd 单元与环境文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 启动与检查
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 修改端口 / 监听地址
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 桌面端安装包
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-docker-docker-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Docker / Docker Compose 部署
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Docker / Docker Compose 部署">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 镜像结构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 构建与运行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-docker-compose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Docker Compose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 镜像与体积
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-httpsnginx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 反向代理与 HTTPS（Nginx 示例）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 环境变量完整表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 环境变量完整表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 核心
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 插件（本迭代插件系统合并后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-w1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 登录鉴权（本迭代 W1 合并后，默认开启）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74-ssh-w2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 SSH 主机密钥与安全响应头（本迭代 W2 合并后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75-w3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 备份、日志与指标（本迭代 W3 合并后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 数据目录、备份与迁移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 数据目录、备份与迁移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 目录内容
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 备份
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 恢复 / 迁移到新机器
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 升级步骤
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 故障排查
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Linux 一键安装（含安全卫士）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-console">NEBULA Console 部署指南<a class="headerlink" href="#nebula-console" title="Permanent link">&para;</a></h1>
+<p>本文档覆盖 NEBULA Console 的生产部署方式：裸机二进制 + systemd、Docker / Docker Compose、HTTPS 反向代理、桌面端安装包、数据备份与升级、环境变量完整表与故障排查。</p>
+<blockquote>
+<p>架构要点：单个 Go 二进制（<code>cmd/nebula</code>，默认内嵌 Vite 构建的静态 SPA），运行时<strong>不需要 Node.js</strong>；全部状态存于 <code>&lt;DATA_DIR&gt;/nebula.db</code>（SQLite，WAL 模式，纯 Go 驱动 <code>modernc.org/sqlite</code>，<code>CGO_ENABLED=0</code> 可交叉编译）。</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 部署方式对比<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适用场景</th>
+<th>入口文件</th>
+<th>监听地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>裸机二进制（手动运行）</td>
+<td>本机 / 开发 / 临时验证</td>
+<td><code>go build ./cmd/nebula</code> → <code>./nebula</code></td>
+<td>默认 <code>127.0.0.1:3000</code></td>
+</tr>
+<tr>
+<td>裸机二进制 + systemd</td>
+<td>长期运行的 Linux 服务器 / VM</td>
+<td><code>deploy/systemd/nebula.service</code></td>
+<td><code>127.0.0.1:3000</code>（由反代对外）</td>
+</tr>
+<tr>
+<td>Docker / Docker Compose</td>
+<td>容器化部署、隔离运行环境</td>
+<td><code>Dockerfile</code>、<code>docker-compose.yml</code></td>
+<td>容器内 <code>0.0.0.0:3000</code>，映射 <code>${NEBULA_PORT:-3000}:3000</code></td>
+</tr>
+<tr>
+<td>桌面端安装包</td>
+<td>单机个人使用</td>
+<td><code>packaging/</code>、<code>scripts/build-desktop.sh</code></td>
+<td>默认随机回环端口（见 <a href="../DESKTOP/">DESKTOP.md</a>）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>安全默认</strong>：<code>nebula</code> 默认只监听 <code>127.0.0.1</code>。如果直接改为 <code>0.0.0.0</code> 暴露到内网/公网，请先阅读 <a href="../SECURITY/">SECURITY.md</a>，并务必配置登录鉴权与 HTTPS 反向代理。</p>
+</blockquote>
+<hr />
+<h2 id="2">2. 环境要求<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>构建时</strong>：Go ≥ 1.27（<code>go.mod</code> 声明 <code>go 1.27</code>）；Node.js ≥ 20.9（推荐 22 / 24）与 npm（仅构建前端 <code>npm run build:web</code> 时需要）。</li>
+<li><strong>运行时</strong>：无外部依赖（Linux/macOS/Windows 单二进制；SQLite 已静态内联）。</li>
+<li>远端主机操作（SSH / SFTP / 软件安装 / 端口转发 / Nginx 面板）：服务所在机器需要能访问目标主机的 SSH 端口；软件安装需要目标主机具备 <code>apt</code> / <code>dnf</code> / <code>yum</code> / <code>apk</code> / <code>pacman</code> 或 npm / nvm 环境，非 root 用户需免密 <code>sudo -n</code>（否则返回明确中文错误）。</li>
+<li>可选工具：<code>tmux</code>（终端右键 tmux 快捷操作）、<code>nginx</code>（内置 Nginx 插件可通过面板一键安装）、<code>jq</code>（部分验证脚本）。</li>
+</ul>
+<hr />
+<h2 id="3">3. 构建<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 本地构建二进制<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 1) 构建前端并同步到 go:embed 目录（dist/web → cmd/nebula/webui_dist + cmd/nebula-desktop/webui_dist）
+npm ci
+npm run build:web
+
+# 2) 构建静态二进制（内嵌前端 + SQLite 驱动）
+CGO_ENABLED=0 go build -trimpath -ldflags &quot;-s -w -X main.version=$(node -p &quot;require('./package.json').version&quot;)&quot; \
+  -o nebula ./cmd/nebula
+</code></pre>
+<p>或使用 Makefile：</p>
+<pre><code class="language-bash">make web       # npm run build:web + 同步桌面端嵌入目录
+make build     # 检查 cmd/nebula/webui_dist/index.html 后构建 dist/bin/nebula-linux-amd64（带版本号）
+make server    # 等价于直接 CGO_ENABLED=0 go build ./cmd/nebula
+</code></pre>
+<blockquote>
+<p>若未先构建前端（<code>webui_dist/index.html</code> 不存在），页面会返回 404/空白。<code>make build</code> 会提示先执行 <code>make web</code>；也可运行时用 <code>NEBULA_WEB_DIR=dist/web</code> 指定磁盘上的前端目录。</p>
+</blockquote>
+<h3 id="32">3.2 交叉编译<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p><code>CGO_ENABLED=0</code> 即可交叉编译，例如：</p>
+<pre><code class="language-bash">CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags &quot;-s -w&quot; -o dist/bin/nebula-linux-amd64 ./cmd/nebula
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags &quot;-s -w&quot; -o dist/bin/nebula-windows-amd64.exe ./cmd/nebula
+</code></pre>
+<p>三平台安装包（<code>.deb</code> / <code>.tar.gz</code> / Windows 便携 zip / macOS <code>.app</code> zip）见 <code>scripts/build-desktop.sh</code> 与 <a href="../DESKTOP/">DESKTOP.md</a>。</p>
+<hr />
+<h2 id="4-systemd">4. 裸机部署（二进制 + systemd）<a class="headerlink" href="#4-systemd" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 创建服务用户和目录<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">sudo useradd --system --home-dir /var/lib/nebula --shell /usr/sbin/nologin nebula
+sudo install -d -m 0700 -o nebula -g nebula /var/lib/nebula
+sudo install -d -m 0750 -o root -g nebula /etc/nebula
+
+sudo install -m 0755 nebula /usr/local/bin/nebula
+</code></pre>
+<blockquote>
+<p>数据目录 <code>/var/lib/nebula</code> 必须由服务用户可写（<code>0700</code>）。数据库文件 <code>nebula.db*</code> 会以服务用户身份创建。</p>
+</blockquote>
+<h3 id="42-systemd">4.2 安装 systemd 单元与环境文件<a class="headerlink" href="#42-systemd" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">sudo install -m 0644 deploy/systemd/nebula.service /etc/systemd/system/nebula.service
+sudo install -m 0640 -o root -g nebula deploy/systemd/nebula.env.example /etc/nebula/nebula.env
+sudo editor /etc/nebula/nebula.env        # 至少设置 CONSOLE_ENCRYPTION_KEY
+</code></pre>
+<p>生成主密钥并写入 <code>/etc/nebula/nebula.env</code>：</p>
+<pre><code class="language-bash">openssl rand -hex 32    # 将输出填入 CONSOLE_ENCRYPTION_KEY=
+</code></pre>
+<h3 id="43">4.3 启动与检查<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now nebula
+systemctl status nebula
+journalctl -u nebula -f
+curl -fsS http://127.0.0.1:3000/api/health
+</code></pre>
+<blockquote>
+<p><strong>关于 <code>-data-dir</code> 与 <code>StateDirectory=</code></strong>：单元启用了 <code>StateDirectory=nebula</code>，systemd 会在启动前自动创建 <code>/var/lib/nebula</code>（<code>StateDirectoryMode=0700</code>）并归属 <code>User</code>/<code>Group</code>。若你手动创建目录，请保持 <code>-data-dir</code> 指向同一路径。</p>
+</blockquote>
+<p><code>deploy/systemd/nebula.service</code> 关键配置：</p>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ExecStart</code></td>
+<td><code>/usr/local/bin/nebula -host 127.0.0.1 -port 3000 -data-dir /var/lib/nebula</code></td>
+<td>命令行参数优先于环境变量</td>
+</tr>
+<tr>
+<td><code>User</code> / <code>Group</code></td>
+<td><code>nebula</code> / <code>nebula</code></td>
+<td>非 root 运行</td>
+</tr>
+<tr>
+<td><code>StateDirectory</code></td>
+<td><code>nebula</code></td>
+<td>自动创建并归属 <code>/var/lib/nebula</code>（<code>0700</code>）</td>
+</tr>
+<tr>
+<td><code>EnvironmentFile</code></td>
+<td><code>-/etc/nebula/nebula.env</code></td>
+<td><code>-</code> 前缀表示文件缺失也不报错</td>
+</tr>
+<tr>
+<td><code>Restart</code> / <code>RestartSec</code></td>
+<td><code>on-failure</code> / <code>3</code></td>
+<td>异常退出自动重启</td>
+</tr>
+<tr>
+<td><code>LimitNOFILE</code></td>
+<td><code>65536</code></td>
+<td>大量并发 SSH/SFTP/WebSocket 连接</td>
+</tr>
+<tr>
+<td><code>NoNewPrivileges=true</code></td>
+<td>—</td>
+<td>禁止提权</td>
+</tr>
+<tr>
+<td><code>ProtectSystem=strict</code></td>
+<td>—</td>
+<td>整个文件系统只读（仅 <code>ReadWritePaths</code> 例外）</td>
+</tr>
+<tr>
+<td><code>ProtectHome=read-only</code></td>
+<td>—</td>
+<td>不写用户 home</td>
+</tr>
+<tr>
+<td><code>ReadWritePaths=/var/lib/nebula</code></td>
+<td>—</td>
+<td>仅数据目录可写（SQLite、插件、日志、备份）</td>
+</tr>
+<tr>
+<td><code>After=network-online.target</code> / <code>WantedBy=multi-user.target</code></td>
+<td>—</td>
+<td>网络就绪后启动</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注意</strong>：单元启用了 <code>ProtectHome=read-only</code>，服务无法读取 <code>/home/*/.ssh</code> 下的私钥文件；但 NEBULA 的主机私钥保存在 SQLite 中（由 <code>POST /api/hosts</code> 写入并加密），因此不受影响。若未来使用本地文件路径凭据，请放在 <code>/var/lib/nebula</code> 下。</p>
+<p>静态检查单元文件：<code>systemd-analyze verify deploy/systemd/nebula.service</code>（本机无 <code>/usr/local/bin/nebula</code> 时会提示该可执行文件不存在，属预期）。</p>
+</blockquote>
+<h3 id="44">4.4 修改端口 / 监听地址<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<ul>
+<li>修改 <code>ExecStart</code> 中的 <code>-host</code> / <code>-port</code> 后执行 <code>systemctl daemon-reload &amp;&amp; systemctl restart nebula</code>。</li>
+<li>不建议直接改为 <code>-host 0.0.0.0</code>；优先保持 <code>127.0.0.1</code> 并通过 Nginx/Caddy 做 TLS 终止（见 §6）。</li>
+</ul>
+<h3 id="45">4.5 桌面端安装包<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<p>桌面端（Windows <code>.exe</code> / macOS <code>.dmg</code> / Linux <code>.deb</code>）随用户身份运行，不需要 systemd。构建与安装见 <a href="../DESKTOP/">DESKTOP.md</a>，CI 三平台发布见 <a href="../CI/">CI.md</a> 与 <code>.github/workflows/desktop-release.yml</code>。</p>
+<hr />
+<h2 id="5-docker-docker-compose">5. Docker / Docker Compose 部署<a class="headerlink" href="#5-docker-docker-compose" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 镜像结构<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p><code>Dockerfile</code> 为三阶段构建：</p>
+<ol>
+<li><code>web</code>（<code>node:24-alpine</code>）：<code>npm ci</code> → <code>npm run build:web</code> → 产出 <code>dist/web</code> 并同步到 <code>cmd/nebula/webui_dist</code> / <code>cmd/nebula-desktop/webui_dist</code>。</li>
+<li><code>build</code>（<code>golang:1.27</code>）：<code>go mod download</code> → 复制源码与前端产物 → <code>CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=..." -o /out/nebula ./cmd/nebula</code>。</li>
+<li><code>runtime</code>（<code>alpine:3.20</code>）：仅包含 <code>/usr/local/bin/nebula</code>、时区与 CA 证书（复用基础镜像自带 busybox <code>wget</code> 做健康检查），非 root 用户 <code>10001:10001</code>，<code>DATA_DIR=/data</code>、<code>HOST=0.0.0.0</code>、<code>PORT=3000</code>，<code>VOLUME ["/data"]</code>，<code>EXPOSE 3000</code>，<code>HEALTHCHECK</code> 调用 <code>/api/health</code>。</li>
+</ol>
+<p>构建参数（按需覆盖）：</p>
+<table>
+<thead>
+<tr>
+<th>Build Arg</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VERSION</code></td>
+<td><code>1.0.0</code></td>
+<td>写入 <code>-X main.version</code> 与 OCI label</td>
+</tr>
+<tr>
+<td><code>GOPROXY</code></td>
+<td><code>https://proxy.golang.org,direct</code></td>
+<td>Go 模块代理；网络受限地区可用 <code>https://goproxy.io,direct</code> 或 <code>https://goproxy.cn,direct</code></td>
+</tr>
+<tr>
+<td><code>NPM_REGISTRY</code></td>
+<td><code>https://registry.npmjs.org</code></td>
+<td>npm 源；构建时用 <code>--replace-registry-host=always</code> 忽略 lockfile 中记录的镜像源</td>
+</tr>
+<tr>
+<td><code>NODE_IMAGE</code> / <code>GO_IMAGE</code> / <code>RUNTIME_IMAGE</code></td>
+<td><code>node:24-alpine</code> / <code>golang:1.27</code> / <code>alpine:3.20</code></td>
+<td>基础镜像（可替换为私有镜像仓库地址）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52">5.2 构建与运行<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash">docker build -t nebula-console:latest .
+
+docker run -d --name nebula \
+  -p 3000:3000 \
+  -e CONSOLE_ENCRYPTION_KEY=&quot;$(openssl rand -hex 32)&quot; \
+  -v nebula-data:/data \
+  --restart unless-stopped \
+  nebula-console:latest
+
+# 健康检查与日志
+docker inspect --format '{{.State.Health.Status}}' nebula
+curl -fsS http://127.0.0.1:3000/api/health
+docker logs -f nebula
+</code></pre>
+<blockquote>
+<p><strong>主机目录挂载权限</strong>：容器内进程以 UID/GID <code>10001:10001</code> 运行。若使用绑定挂载（如 <code>-v /srv/nebula:/data</code>），请先 <code>sudo chown -R 10001:10001 /srv/nebula</code>，否则启动会报 <code>打开数据库失败: 初始化数据库失败: unable to open database file</code>。使用命名卷（<code>-v nebula-data:/data</code>）时 Docker 会自动按镜像内 <code>/data</code> 的属主初始化。</p>
+<p><strong>数据落盘验证</strong>：容器内 <code>DATA_DIR=/data</code>，数据库路径为 <code>/data/nebula.db</code>（及 <code>-wal</code> / <code>-shm</code>）。实测创建主机后
+<code>/tmp/nebula-docker-data/nebula.db</code> 存在且后续重启数据仍在。</p>
+</blockquote>
+<h3 id="53-docker-compose">5.3 Docker Compose<a class="headerlink" href="#53-docker-compose" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 生成主密钥（可写入同目录 .env，已被 .gitignore 忽略）
+export CONSOLE_ENCRYPTION_KEY=&quot;$(openssl rand -hex 32)&quot;
+export NEBULA_PORT=3000
+
+docker compose up -d --build
+docker compose ps
+docker compose logs -f nebula
+curl -fsS http://127.0.0.1:3000/api/health
+docker compose down          # 停止并删除容器（命名卷 nebula-data 保留数据）
+docker compose down -v       # 连同数据卷一起删除（慎用）
+</code></pre>
+<p><code>docker-compose.yml</code> 要点：</p>
+<ul>
+<li>服务名 <code>nebula</code>，<code>build: .</code>，镜像 <code>nebula-console:${NEBULA_TAG:-latest}</code>，<code>restart: unless-stopped</code>。</li>
+<li>端口映射 <code>${NEBULA_PORT:-3000}:3000</code>，数据卷 <code>nebula-data:/data</code>。</li>
+<li>环境变量：<code>CONSOLE_ENCRYPTION_KEY</code>（留空时由服务首次启动自动生成并写入 SQLite <code>meta.encryption_key</code>，但仍<strong>强烈建议</strong>显式提供并单独备份）、<code>DATA_DIR=/data</code>、<code>HOST=0.0.0.0</code>、<code>PORT=3000</code>；注释中列出可选的 <code>SESSION_RECORDING</code>、<code>NEBULA_AUTH_PASSWORD</code>、<code>NEBULA_COOKIE_SECURE</code>、<code>SSH_HOST_KEY_POLICY</code> 等。</li>
+<li><code>healthcheck</code> 同 Dockerfile；<code>security_opt: no-new-privileges:true</code>；<code>logging</code> 限制 <code>json-file</code> 单文件 10MB × 3。</li>
+</ul>
+<h3 id="54">5.4 镜像与体积<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<ul>
+<li>构建实测（2026-12-21，linux/amd64，BuildKit，冷缓存约 64s，取决于网络）：运行时镜像约 <strong>39.6 MB</strong>（未压缩），其中静态二进制约 19 MB。</li>
+<li>镜像层顺序已优化：<code>go mod download</code> 与 <code>npm ci</code> 分别在复制源码前执行，修改业务代码可复用依赖缓存。</li>
+</ul>
+<hr />
+<h2 id="6-httpsnginx">6. 反向代理与 HTTPS（Nginx 示例）<a class="headerlink" href="#6-httpsnginx" title="Permanent link">&para;</a></h2>
+<p>生产环境推荐：NEBULA 仅监听 <code>127.0.0.1:3000</code>，由 Nginx 终止 TLS 并反向代理。必须转发 WebSocket 升级头（<code>/ws/terminal</code>）以及 <code>X-Forwarded-Proto</code>（用于 Secure Cookie / HSTS 等判断）。</p>
+<pre><code class="language-nginx"># /etc/nginx/sites-available/nebula.conf
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name nebula.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name nebula.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/nebula.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nebula.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # 可选：额外一层 HTTP Basic Auth（在 NEBULA 自身登录鉴权之外）
+    # auth_basic &quot;NEBULA Console&quot;;
+    # auth_basic_user_file /etc/nginx/.htpasswd-nebula;
+
+    # 文件上传 / 插件 zip 安装（服务端上限 64MB；按需调整）
+    client_max_body_size 64m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+
+        # WebSocket（终端 /ws/terminal）
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+</code></pre>
+<pre><code class="language-bash">sudo ln -s /etc/nginx/sites-available/nebula.conf /etc/nginx/sites-enabled/
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx
+</code></pre>
+<p>要点：</p>
+<ul>
+<li><code>proxy_http_version 1.1</code> + <code>Upgrade</code>/<code>Connection</code> 头：否则终端 WebSocket 握手失败（400/502）。</li>
+<li><code>proxy_read_timeout</code> 足够大（建议 ≥ 1h）：长连接终端不能被反代提前断开。</li>
+<li><code>X-Forwarded-Proto $scheme</code>：HTTPS 请求到达 Go 服务后被视为安全请求（Cookie <code>Secure</code>、HSTS 等）。</li>
+<li><code>client_max_body_size</code>：SFTP 上传 / 插件 zip 上传走 <code>/api/*</code>，服务端默认限制 64MB（单次上传另有更小限制）。</li>
+<li>若使用 NEBULA 内置登录鉴权（见 <a href="../SECURITY/">SECURITY.md</a>）：HTTPS 后建议设置 <code>NEBULA_COOKIE_SECURE=1</code>（或在反代正确传递 <code>X-Forwarded-Proto</code>）。</li>
+<li>从 Nginx 自身可用性角度，<code>X-Real-IP</code> / <code>X-Forwarded-For</code> 也用于登录限速按 IP 统计。</li>
+</ul>
+<hr />
+<h2 id="7">7. 环境变量完整表<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>配置来源优先级：<strong>命令行参数</strong> &gt; <strong>进程环境变量</strong> &gt; 工作目录 <code>.env</code> / <code>.env.local</code>（不覆盖已有环境变量）&gt; 默认值。</p>
+<blockquote>
+<p>说明：下表按当前基线（<code>d5c2949</code>）代码核实；标注「本迭代合并后」的变量来自并行开发的安全/稳定分支（W1 登录鉴权、W2 安全头与 SSH 主机密钥、W3 备份/日志/指标），合并后生效，未合并前会被忽略。</p>
+</blockquote>
+<h3 id="71">7.1 核心<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td>HTTP/WebSocket 监听端口（<code>-port</code> 优先）</td>
+</tr>
+<tr>
+<td><code>HOST</code></td>
+<td><code>127.0.0.1</code></td>
+<td>监听地址（<code>-host</code> 优先）</td>
+</tr>
+<tr>
+<td><code>DATA_DIR</code> / <code>NEBULA_DATA_DIR</code></td>
+<td><code>./data</code></td>
+<td>数据目录；<code>NEBULA_DATA_DIR</code> 优先，<code>-data-dir</code> 最高；不可写时回退 <code>&lt;用户配置目录&gt;/nebula-console/data</code></td>
+</tr>
+<tr>
+<td><code>CONSOLE_ENCRYPTION_KEY</code></td>
+<td>自动生成</td>
+<td>凭据加密主密钥（64 位 hex / 32 字节 base64；其它字符串经 SHA-256 派生）。留空时首次启动生成 32 字节随机密钥并写入 SQLite <code>meta.encryption_key</code>（设置环境变量时也会持久化到 meta）。<strong>务必与 <code>nebula.db</code> 一并备份</strong></td>
+</tr>
+<tr>
+<td><code>NEBULA_WEB_DIR</code></td>
+<td>未设置</td>
+<td>显式指定前端静态目录（优先于内嵌 <code>webui_dist</code> 与 <code>./dist/web</code>）</td>
+</tr>
+<tr>
+<td><code>NEBULA_VERSION</code></td>
+<td><code>2.0.0-go</code></td>
+<td><code>/api/health</code> 返回的 <code>version</code> 字段（二进制 <code>-X main.version</code> 用于桌面端与 <code>--version</code>）</td>
+</tr>
+<tr>
+<td><code>SESSION_RECORDING</code></td>
+<td><code>true</code></td>
+<td>是否录制终端输出到 SQLite <code>session_logs</code>（<code>false</code> 关闭）</td>
+</tr>
+<tr>
+<td><code>SESSION_RECORD_LIMIT</code></td>
+<td><code>200000</code></td>
+<td>单会话录制字符上限（超出标记 <code>logTruncated</code>）</td>
+</tr>
+<tr>
+<td><code>SSH_KEEPALIVE_INTERVAL_MS</code></td>
+<td><code>15000</code></td>
+<td>SSH 传输层 keepalive 间隔（<code>0</code> 关闭）</td>
+</tr>
+<tr>
+<td><code>SSH_KEEPALIVE_COUNT_MAX</code></td>
+<td><code>5</code></td>
+<td>连续多少次 keepalive 无响应判定断线</td>
+</tr>
+<tr>
+<td><code>SHELL_HEARTBEAT_INTERVAL_MS</code></td>
+<td><code>60000</code></td>
+<td>会话层 NUL 心跳间隔（仅空闲时发送；<code>0</code> 关闭）</td>
+</tr>
+<tr>
+<td><code>WS_PING_INTERVAL_MS</code></td>
+<td><code>30000</code></td>
+<td>WebSocket 协议层 Ping 间隔（<code>0</code> 关闭）</td>
+</tr>
+<tr>
+<td><code>WS_PONG_TIMEOUT_MS</code></td>
+<td><code>90000</code></td>
+<td>超过该时长无 pong/消息则终止连接</td>
+</tr>
+<tr>
+<td><code>SESSION_IDLE_TIMEOUT_MS</code></td>
+<td><code>1800000</code></td>
+<td>会话空闲上限（30 分钟）</td>
+</tr>
+<tr>
+<td><code>STORAGE_SCHEDULER_INTERVAL_MS</code></td>
+<td><code>30000</code></td>
+<td>网盘定时备份调度器检查间隔（最小 300，最大 3600000 ms）</td>
+</tr>
+<tr>
+<td><code>NEBULA_STORAGE_TEST_MODE</code></td>
+<td>未设置</td>
+<td><code>1</code> 时调度器最小间隔放宽到 1 分钟（仅验证脚本使用）</td>
+</tr>
+<tr>
+<td><code>NEBULA_BROWSER</code> / <code>NEBULA_NO_BROWSER</code></td>
+<td>未设置</td>
+<td>桌面端 <code>--browser</code> 模式：指定浏览器路径 / 非空时不自动拉起浏览器</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72">7.2 插件（本迭代插件系统合并后）<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEBULA_EXAMPLES_DIR</code></td>
+<td><code>&lt;repo&gt;/examples/plugins</code></td>
+<td>示例插件目录（插件管理「示例」安装来源）</td>
+</tr>
+<tr>
+<td><code>NEBULA_PLUGIN_PORT</code> / <code>NEBULA_PLUGIN_ID</code> / <code>NEBULA_PLUGIN_DIR</code> / <code>NEBULA_PLUGIN_TOKEN</code></td>
+<td>宿主注入</td>
+<td>仅传给 Sidecar 子进程，由宿主自动生成/覆盖，无需手工配置</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-w1">7.3 登录鉴权（本迭代 W1 合并后，默认开启）<a class="headerlink" href="#73-w1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEBULA_AUTH_DISABLED</code></td>
+<td><code>0</code></td>
+<td><code>1</code> 关闭鉴权（等价 <code>-no-auth</code>）；<strong>仅限受信任本地/验证脚本</strong></td>
+</tr>
+<tr>
+<td><code>NEBULA_AUTH_USER</code></td>
+<td><code>admin</code></td>
+<td>管理员用户名</td>
+</tr>
+<tr>
+<td><code>NEBULA_AUTH_PASSWORD</code></td>
+<td>未设置</td>
+<td>首次启动初始化管理员密码；留空则随机生成 16 位密码，打印在日志一次并写入 <code>&lt;DATA_DIR&gt;/initial-admin-password.txt</code>（<code>0600</code>）</td>
+</tr>
+<tr>
+<td><code>NEBULA_SESSION_TTL_HOURS</code></td>
+<td><code>168</code></td>
+<td>登录会话有效期（小时）</td>
+</tr>
+<tr>
+<td><code>NEBULA_COOKIE_SECURE</code></td>
+<td>未设置</td>
+<td><code>1</code> 强制会话 Cookie 带 <code>Secure</code>（HTTPS 反代时自动判断，也可显式开启）</td>
+</tr>
+</tbody>
+</table>
+<p>命令行：<code>nebula -no-auth</code>、<code>nebula -reset-password</code>。详见 <code>docs/GO-security-auth.md</code>（合并后）。</p>
+<h3 id="74-ssh-w2">7.4 SSH 主机密钥与安全响应头（本迭代 W2 合并后）<a class="headerlink" href="#74-ssh-w2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSH_HOST_KEY_POLICY</code></td>
+<td><code>accept-new</code></td>
+<td>SSH 主机密钥校验策略：<code>accept-new</code>（TOFU，首次信任并记录，变化拒绝）/ <code>strict</code>（仅信任预先记录的指纹）/ <code>off</code>（不校验，仅记录；兼容旧行为）</td>
+</tr>
+<tr>
+<td><code>NEBULA_TEST_HOOKS</code></td>
+<td>未设置</td>
+<td><code>1</code> 开启测试专用钩子（非生产）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="75-w3">7.5 备份、日志与指标（本迭代 W3 合并后）<a class="headerlink" href="#75-w3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BACKUP_INTERVAL_HOURS</code></td>
+<td><code>24</code></td>
+<td>距上次自动备份超过该小时数则在启动时立即备份</td>
+</tr>
+<tr>
+<td><code>BACKUP_INTERVAL_MINUTES</code></td>
+<td><code>60</code></td>
+<td>后台定时检查间隔；<code>0</code> 关闭启动与定时备份（手动备份 API 仍可用）</td>
+</tr>
+<tr>
+<td><code>BACKUP_KEEP</code></td>
+<td><code>7</code></td>
+<td>自动备份（<code>nebula-*.db</code>）保留份数</td>
+</tr>
+<tr>
+<td><code>NEBULA_AUTO_RESTORE</code></td>
+<td><code>0</code></td>
+<td><code>1</code> 时启动完整性检查失败自动从最近一份合法备份恢复</td>
+</tr>
+<tr>
+<td><code>LOG_LEVEL</code></td>
+<td><code>info</code></td>
+<td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></td>
+</tr>
+<tr>
+<td><code>LOG_FORMAT</code></td>
+<td><code>text</code></td>
+<td><code>text</code> 或 <code>json</code></td>
+</tr>
+<tr>
+<td><code>LOG_MAX_MB</code></td>
+<td><code>20</code></td>
+<td>单日志文件轮转大小</td>
+</tr>
+<tr>
+<td><code>LOG_MAX_FILES</code></td>
+<td><code>5</code></td>
+<td>日志保留文件数（含当前）</td>
+</tr>
+<tr>
+<td><code>LOG_HTTP</code></td>
+<td><code>api</code></td>
+<td>HTTP 访问日志：<code>api</code>（仅 <code>/api/*</code>）/ <code>all</code> / <code>off</code></td>
+</tr>
+<tr>
+<td><code>METRICS_DISABLED</code></td>
+<td><code>0</code></td>
+<td><code>1</code> 关闭 <code>GET /metrics</code>（返回 404）</td>
+</tr>
+<tr>
+<td><code>METRICS_TOKEN</code></td>
+<td>未设置</td>
+<td>设置后 <code>/metrics</code> 需要 <code>Authorization: Bearer &lt;token&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8">8. 数据目录、备份与迁移<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 目录内容<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/nebula.db</code></td>
+<td>SQLite 主库（hosts/snippets/sessions/session_logs/audit_events/settings/meta/forwards/batch_history/storage_*/kv 等）</td>
+</tr>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/nebula.db-wal</code> / <code>-shm</code></td>
+<td>WAL 日志与共享内存（运行期正常存在；停服或 checkpoint 后合并进主库）</td>
+</tr>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/initial-admin-password.txt</code></td>
+<td>仅登录鉴权构建且自动生成密码时存在（<code>0600</code>），改密后自动删除</td>
+</tr>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/plugins/</code></td>
+<td>已安装插件（本迭代插件系统合并后）</td>
+</tr>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/backups/</code></td>
+<td>SQLite 自动备份 <code>nebula-*.db</code> 与恢复前快照 <code>pre-restore-*.db</code>（W3 合并后）</td>
+</tr>
+<tr>
+<td><code>&lt;DATA_DIR&gt;/logs/nebula.log*</code></td>
+<td>轮转日志（W3 合并后）</td>
+</tr>
+</tbody>
+</table>
+<p>目录以 <code>0700</code> 创建。容器部署时以上均在 <code>/data</code> 卷中。</p>
+<h3 id="82">8.2 备份<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>最简单可靠</strong>：停服后拷贝整个数据目录（或至少 <code>nebula.db</code> + <code>nebula.db-wal</code> + <code>nebula.db-shm</code>），例如：
+  <code>bash
+  sudo systemctl stop nebula
+  sudo tar -C /var/lib -czf nebula-backup-$(date +%F).tar.gz nebula
+  sudo systemctl start nebula</code></li>
+<li><strong>在线备份</strong>（不中断服务）：
+  <code>bash
+  sqlite3 /var/lib/nebula/nebula.db ".backup '/var/lib/nebula/backups/manual-$(date +%F-%H%M).db'"
+  # 或使用 SQLite 自身 VACUUM INTO：
+  sqlite3 /var/lib/nebula/nebula.db "VACUUM INTO '/tmp/nebula-snapshot.db';"</code>
+  合并 W3 后也可在界面/API 直接创建、下载、恢复备份（<code>GET/POST /api/system/backups</code>、<code>POST /api/system/restore</code>）。</li>
+<li><strong>主密钥备份</strong>：<code>CONSOLE_ENCRYPTION_KEY</code>（或 SQLite <code>meta.encryption_key</code>）与数据库同等重要。<strong>丢失密钥 = 已保存的主机密码/私钥/对象存储密钥全部无法解密</strong>（需要重新录入）。</li>
+<li>备份文件包含加密后的凭据，仍应按机密数据保管（权限 <code>0600</code>）。</li>
+</ul>
+<h3 id="83">8.3 恢复 / 迁移到新机器<a class="headerlink" href="#83" title="Permanent link">&para;</a></h3>
+<ol>
+<li>安装相同或更新版本的 <code>nebula</code> 二进制。</li>
+<li>停服，将备份的 <code>nebula.db</code>（以及 <code>-wal</code>/<code>-shm</code>，若存在）放入新机器的 <code>&lt;DATA_DIR&gt;</code>，属主设为服务用户。</li>
+<li>提供相同的 <code>CONSOLE_ENCRYPTION_KEY</code>（若之前显式设置过），或依赖数据库 <code>meta.encryption_key</code>（两者都在时须一致，否则无法解密——以环境变量为准）。</li>
+<li>启动并访问 <code>/api/health</code>、登录后检查主机列表。</li>
+</ol>
+<hr />
+<h2 id="9">9. 升级步骤<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>备份</strong>：停服或在线备份 <code>nebula.db</code> 与 <code>CONSOLE_ENCRYPTION_KEY</code>（见 §8.2）。</li>
+<li><strong>替换二进制</strong>：</li>
+<li>裸机/systemd：
+     <code>bash
+     sudo systemctl stop nebula
+     sudo install -m 0755 nebula-new /usr/local/bin/nebula
+     sudo systemctl start nebula
+     journalctl -u nebula -n 50</code></li>
+<li>Docker：修改代码/tag 后 <code>docker compose up -d --build</code>（或 <code>docker pull</code> 新镜像后 <code>docker compose up -d</code>），命名卷 <code>nebula-data</code> 保留。</li>
+<li><strong>数据兼容</strong>：Go 版启动时执行 <code>CREATE TABLE IF NOT EXISTS</code> 等幂等 schema 初始化，旧库直接可用；本迭代新增功能（鉴权元数据、主机密钥指纹、备份、日志、插件目录）均存放在既有 SQLite 表/<code>kv</code>/<code>meta</code> 中，<strong>无需手工迁移</strong>。</li>
+<li><strong>升级后验证</strong>：</li>
+<li><code>curl -fsS http://127.0.0.1:3000/api/health</code></li>
+<li>登录（鉴权构建）→ 主机列表、测试连接、终端连接正常。</li>
+<li>如合并了登录鉴权：首次启动会生成管理员密码（见 <code>journalctl -u nebula</code> 或 <code>/var/lib/nebula/initial-admin-password.txt</code>）。</li>
+<li><strong>回滚</strong>：停服 → 恢复旧二进制与升级前的 <code>nebula.db</code> → 启动。跨版本新增表结构对旧二进制通常忽略，但降级前恢复备份最稳妥。</li>
+</ol>
+<hr />
+<h2 id="10">10. 故障排查<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动报 <code>listen tcp ...: bind: address already in use</code></td>
+<td>端口被占用</td>
+<td><code>ss -ltnp \| grep 3000</code> 找到占用进程；或 <code>-port 3100</code> / <code>PORT=3100</code></td>
+</tr>
+<tr>
+<td>启动报 <code>打开数据库失败: unable to open database file</code></td>
+<td>数据目录不存在/权限不足（如容器以 UID 10001 绑定挂载 root 目录）</td>
+<td><code>chown -R nebula:nebula /var/lib/nebula</code>（容器为 <code>10001:10001</code>）；检查 <code>ProtectSystem</code>/<code>ReadWritePaths</code></td>
+</tr>
+<tr>
+<td>启动报 <code>database is locked</code> / 写入超时</td>
+<td>多个进程共用同一 <code>nebula.db</code>，或磁盘满</td>
+<td>只运行一个实例；<code>df -h</code> 检查磁盘；检查是否有残留进程</td>
+</tr>
+<tr>
+<td>systemd 启动失败 <code>status=226/NAMESPACE</code> 或读写被拒</td>
+<td>数据目录不在 <code>ReadWritePaths</code> 内</td>
+<td>修改单元 <code>ReadWritePaths=</code> 指向实际 <code>-data-dir</code></td>
+</tr>
+<tr>
+<td>页面空白 / 404 / 只有 JSON</td>
+<td>构建时未嵌入前端（<code>webui_dist/index.html</code> 缺失）</td>
+<td>执行 <code>npm run build:web</code> 后重新构建；或 <code>NEBULA_WEB_DIR=/path/to/dist/web</code></td>
+</tr>
+<tr>
+<td><code>/api/health</code> 正常但 HTTPS 下登录态不保持（鉴权构建）</td>
+<td>Cookie <code>Secure</code> 与反代协议不匹配</td>
+<td>反代传 <code>X-Forwarded-Proto https</code>；或在 HTTPS 环境设置 <code>NEBULA_COOKIE_SECURE=1</code></td>
+</tr>
+<tr>
+<td>浏览器控制台报 CSP 阻止内联脚本/样式</td>
+<td>合并 W2 安全头后 CSP 收紧了 <code>script-src 'self'</code> / <code>style-src 'self' 'unsafe-inline'</code></td>
+<td>确认使用最新前端构建；自定义反向代理不要注入内联脚本；插件 iframe 使用独立宽松策略</td>
+</tr>
+<tr>
+<td>终端连接失败（<code>认证失败：用户名、密码或私钥不正确</code>）</td>
+<td>主机凭据错误 / 私钥 passphrase 不匹配 / 目标 sshd 未开启密码或公钥认证</td>
+<td>在目标主机验证 <code>ssh -i key user@host true</code>；检查 <code>sshd_config</code> 的 <code>PasswordAuthentication</code> / <code>PubkeyAuthentication</code></td>
+</tr>
+<tr>
+<td>终端连接失败（<code>connection refused</code> / 超时）</td>
+<td>目标 22 端口不可达、防火墙、<code>sshd</code> 未运行</td>
+<td><code>systemctl status ssh</code>；<code>nc -vz host 22</code>；检查安全组</td>
+</tr>
+<tr>
+<td>软件中心安装提示「需要免密 sudo 权限（sudo -n）」</td>
+<td>目标用户无免密 sudo</td>
+<td>配置 <code>/etc/sudoers.d/nebula</code> 或改用 root / 用户目录安装方式</td>
+</tr>
+<tr>
+<td>软件中心安装日志停在 <code>apt-get update</code> 慢/失败</td>
+<td>目标主机外网/软件源不可达</td>
+<td>在目标主机检查 <code>/etc/apt/sources.list</code> 与网络；或选择 npm/nvm 方式</td>
+</tr>
+<tr>
+<td>SSH 主机密钥校验失败（W2 合并后：<code>HostKeyMismatch</code> / 指纹变化）</td>
+<td>目标主机重装或中间人攻击</td>
+<td>在主机详情核对指纹后手动信任/更新；确认无误前不要设 <code>SSH_HOST_KEY_POLICY=off</code></td>
+</tr>
+<tr>
+<td>端口转发 / 批量执行异常</td>
+<td>目标 sshd 禁止 <code>AllowTcpForwarding</code> / 并发连接超限</td>
+<td>检查目标 <code>sshd_config</code>、<code>MaxStartups</code>；减少并发度</td>
+</tr>
+<tr>
+<td>插件 sidecar 启动失败（<code>status=error</code>）</td>
+<td>插件入口命令不存在或端口冲突/超时</td>
+<td>查看 <code>GET /api/plugins/{id}/logs</code>；确认插件依赖（如 node / python3）在当前运行用户 PATH 中</td>
+</tr>
+<tr>
+<td>Nginx 面板操作提示 <code>nginx -t</code> 失败已回滚</td>
+<td>配置语法错误或证书路径不存在</td>
+<td>查看返回的 <code>details</code> 输出；面板已自动恢复备份文件</td>
+</tr>
+<tr>
+<td>tmux 右键操作失败</td>
+<td>目标主机未安装 tmux</td>
+<td>在软件中心安装 tmux，或 <code>apt-get install -y tmux</code></td>
+</tr>
+</tbody>
+</table>
+<p>更多运行日志：<code>journalctl -u nebula -f</code>（systemd）、<code>docker logs -f nebula</code>（容器）、合并 W3 后 <code>&lt;DATA_DIR&gt;/logs/nebula.log</code> 或 <code>LOG_FORMAT=json LOG_LEVEL=debug</code> 排查。</p>
+<hr />
+<h2 id="11-linux">11. Linux 一键安装（含安全卫士）<a class="headerlink" href="#11-linux" title="Permanent link">&para;</a></h2>
+<p>面向 Linux 服务器（Ubuntu/Debian/RHEL/Rocky/Alma/Fedora/Arch/Alpine，amd64/arm64）的「宿主机即服务器」场景：一条命令安装 NEBULA Console 并以<strong>完整权限</strong>运行，内置 <code>server-shield</code>（安全卫士）插件即可管理本机防火墙、SSH、网站/PHP 安全、系统加固、入侵防御与扫描感知，无需先添加 SSH 主机。完整说明见 <strong><a href="../GO-server-shield/">GO-server-shield.md</a></strong>。</p>
+<pre><code class="language-bash"># 1) 构建发布二进制与安装包（产出 dist/bin/ 与 dist/desktop/*.tar.gz / *.deb）
+scripts/build-linux-install.sh --arch amd64
+#    或直接使用发布产物 nebula-console_&lt;ver&gt;_linux_amd64.tar.gz（内含 nebula、install.sh、nebula.service、README.txt）
+
+# 2) 一键安装（需 root；自动生成 /etc/nebula/nebula.env 的 CONSOLE_ENCRYPTION_KEY，创建 /var/lib/nebula 0700）
+sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64 --port 3000
+#    或使用 .deb（postinst 自动 daemon-reload + enable --now）
+sudo dpkg -i dist/desktop/nebula-console_1.0.0_linux_amd64.deb
+
+# 3) 首次登录
+#    管理员密码：sudo cat /var/lib/nebula/initial-admin-password.txt  或  journalctl -u nebula | grep -i '初始\|initial'
+curl -fsS http://127.0.0.1:3000/api/health
+</code></pre>
+<blockquote>
+<p><strong>运行单元区别</strong>：默认安装 <code>deploy/systemd/nebula-shield.service</code> 为 <code>/etc/systemd/system/nebula.service</code>（<code>User=root</code>，<code>ProtectSystem=false</code>，允许安全卫士读写 <code>/etc/ssh</code>、<code>/etc/nginx</code>、<code>/etc/php</code>、<code>/etc/sysctl.d</code>、<code>/etc/pam.d</code> 等并调用 <code>ufw</code>/<code>fail2ban</code>/<code>sshd -t</code> 等）；旧的 <code>deploy/systemd/nebula.service</code>（<code>User=nebula</code>、<code>ProtectSystem=strict</code>）保留给纯远程模式，可用 <code>scripts/install-linux.sh --unprivileged</code> 安装。完整权限面板的口令等价于宿主机 root，请保持默认 <code>127.0.0.1</code> 监听 + HTTPS 反代 + 登录鉴权/TOTP，详见 <a href="../GO-server-shield/">GO-server-shield.md</a> §4。</p>
+</blockquote>
+<pre><code class="language-bash"># 仅预览/暂存（不调用 systemctl、不触碰宿主目录）
+scripts/install-linux.sh --dry-run --prefix /tmp/nebula-stage --binary dist/bin/nebula-linux-amd64
+# 升级（保留 nebula.env 与 /var/lib/nebula，旧二进制备份为 /opt/nebula/bin/nebula.bak）
+sudo scripts/install-linux.sh --binary /path/to/new/nebula
+# 卸载（默认保留数据与配置；--purge 一并删除）
+sudo scripts/install-linux.sh --uninstall
+sudo scripts/install-linux.sh --uninstall --purge
+# 安装/打包验证
+node scripts/verify-shield-install.mjs
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

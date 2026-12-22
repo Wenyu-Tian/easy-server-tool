@@ -1,0 +1,1403 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-appearance/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>终端外观设置（字体 / 字号 / 行高 / 光标 / 配色主题 / 自定义颜色） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              终端外观设置（字体 / 字号 / 行高 / 光标 / 配色主题 / 自定义颜色）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 界面入口与无障碍
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 后端 API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 前端持久化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 验证记录
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 验证记录">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docsscreenshotssettings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截图清单（docs/screenshots/settings/）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">终端外观设置（字体 / 字号 / 行高 / 光标 / 配色主题 / 自定义颜色）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应 owner 需求：<strong>「能支持设置终端的字体和样式么？」</strong>
+交付：前端共享外观模块 + 右侧滑出设置面板 + 所有已打开终端标签实时生效 + Go <code>/api/settings</code> 持久化到 SQLite + 真实浏览器 / API 验证脚本。</p>
+</blockquote>
+<h2 id="1">1. 功能概览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>设置项</th>
+<th>控件 / data-testid</th>
+<th>取值范围 / 选项</th>
+<th>默认值</th>
+<th>生效方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配色主题 <code>theme</code></td>
+<td>卡片网格 <code>theme-card-&lt;id&gt;</code></td>
+<td><code>nebula</code> <code>matrix</code> <code>dracula</code> <code>one-dark</code> <code>solarized-dark</code> <code>tokyo-night</code> <code>gruvbox-dark</code> <code>light</code> + <code>custom</code></td>
+<td><code>nebula</code></td>
+<td>实时：<code>term.options.theme</code> + 终端容器背景/描边/顶部小字同步跟随</td>
+</tr>
+<tr>
+<td>字体 <code>fontFamily</code></td>
+<td>下拉 <code>select-terminal-font</code>，自定义输入 <code>input-terminal-custom-font</code></td>
+<td><code>jetbrains-mono</code>（默认，内置）、<code>geist-mono</code>（内置）、<code>fira-code</code>、<code>cascadia-code</code>、<code>consolas</code>、<code>menlo</code>、<code>system-mono</code>、<code>custom</code></td>
+<td><code>jetbrains-mono</code></td>
+<td>实时：<code>term.options.fontFamily</code>（自动追加等宽回退栈），并重新 <code>fit()</code></td>
+</tr>
+<tr>
+<td>字号 <code>fontSize</code></td>
+<td>滑块 <code>input-terminal-font-size</code> + 数值显示；快捷键终端内 <code>Ctrl+=</code> / <code>Ctrl+-</code> / <code>Ctrl+0</code>（兼容 Cmd 与数字小键盘）</td>
+<td>12–28 px，步进 1</td>
+<td><code>14</code></td>
+<td>实时 + 重新 <code>fit()</code> 并同步远端 cols/rows</td>
+</tr>
+<tr>
+<td>行高 <code>lineHeight</code></td>
+<td>滑块 <code>input-terminal-line-height</code></td>
+<td>1.0–1.6，步进 0.05</td>
+<td><code>1.25</code></td>
+<td>实时 + 重新 <code>fit()</code></td>
+</tr>
+<tr>
+<td>字重 <code>fontWeight</code></td>
+<td>下拉 <code>select-terminal-font-weight</code></td>
+<td><code>normal</code> / <code>500</code> / <code>600</code> / <code>bold</code> / <code>900</code></td>
+<td><code>normal</code></td>
+<td>实时</td>
+</tr>
+<tr>
+<td>字间距 <code>letterSpacing</code></td>
+<td>滑块 <code>input-terminal-letter-spacing</code></td>
+<td>0–2 px，步进 0.1</td>
+<td><code>0</code></td>
+<td>实时 + 重新 <code>fit()</code></td>
+</tr>
+<tr>
+<td>光标样式 <code>cursorStyle</code></td>
+<td>按钮组 <code>btn-cursor-block</code> / <code>btn-cursor-underline</code> / <code>btn-cursor-bar</code></td>
+<td><code>block</code> / <code>underline</code> / <code>bar</code></td>
+<td><code>bar</code></td>
+<td>实时</td>
+</tr>
+<tr>
+<td>光标闪烁 <code>cursorBlink</code></td>
+<td>Switch <code>switch-cursor-blink</code></td>
+<td>开 / 关</td>
+<td>开</td>
+<td>实时</td>
+</tr>
+<tr>
+<td>自定义颜色 <code>customColors</code></td>
+<td>折叠区 <code>btn-toggle-custom-colors</code>：<code>color-terminal-bg</code> / <code>color-terminal-fg</code> / <code>color-terminal-cursor</code> / <code>color-terminal-selection</code> + 十六进制输入 <code>hex-terminal-*</code>；重置按钮 <code>btn-reset-custom-colors</code></td>
+<td><code>#rrggbb</code></td>
+<td>nebula 配色（<code>#050914</code> / <code>#dbe7f7</code> / <code>#22d3ee</code> / <code>#22d3ee</code>）</td>
+<td>修改任意颜色自动切到 <code>custom</code> 主题；保留当前所选预设的 16 色 ANSI 调色板</td>
+</tr>
+<tr>
+<td>回滚行数 <code>scrollback</code></td>
+<td>滑块 <code>input-terminal-scrollback</code></td>
+<td>1000–20000，步进 500</td>
+<td><code>5000</code></td>
+<td>实时：<code>term.options.scrollback</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>所有更改通过 <code>useSyncExternalStore</code> 共享状态广播给<strong>每一个已挂载的 <code>TerminalPane</code></strong>（包括处于隐藏标签页、保持 WebSocket 连接的 xterm 实例），直接写入 <code>term.options.*</code> 并 <code>fitAddon.fit()</code>，无需刷新或重连；新开标签在初始化 xterm 时读取当前设置。</li>
+<li>终端容器 <code>.terminal-shell</code> 的背景、描边、发光与顶部 <code>user@host</code> 小字颜色跟随当前主题的 <code>background</code> / <code>cursor</code> / <code>foreground</code>（浅色主题使用深色文字对比色），避免默认深色外壳与浅色终端不协调。</li>
+<li>设置面板打开时后台终端实时变化；面板底部显示「已保存 / 正在保存… / 保存到服务器失败（已在本地生效）」状态；恢复默认与重置成功均有 toast 提示。</li>
+</ul>
+<h2 id="2">2. 界面入口与无障碍<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<ul>
+<li>终端会话工具栏（<code>btn-term-copy</code> 右侧）：<code>btn-term-appearance</code>（Palette 图标，<code>title="终端外观设置"</code>、<code>aria-label="终端外观设置"</code>）。</li>
+<li>终端工作区标签栏右侧：<code>btn-workspace-appearance</code>；空状态引导中：<code>btn-empty-terminal-settings</code>。</li>
+<li>全局顶栏（TopBar 右侧、命令面板按钮旁）：<code>btn-open-terminal-settings</code>（<code>aria-label="终端外观设置"</code>），未打开终端标签时也可调整。</li>
+<li>设置面板：右滑 Sheet（<code>terminal-settings-panel</code>，桌面宽 400px、移动端 100vw 自适应，玻璃拟态深色），基于 Radix Dialog：<code>Esc</code> 关闭、焦点自动进入面板、关闭后恢复焦点；底色遮罩较淡（<code>bg-[#02040a]/35</code>）以便预览后台终端变化。</li>
+<li>底部按钮：<code>btn-terminal-settings-reset</code>（恢复默认：nebula · JetBrains Mono · 14px · 行高 1.25 · 竖线光标闪烁 · 5000 行）与 <code>btn-terminal-settings-close</code>（关闭）。</li>
+<li>折叠区按钮带 <code>aria-expanded</code> / <code>aria-controls</code>；主题卡片、光标按钮带 <code>aria-pressed</code> / <code>data-active</code>；滑块带 <code>aria-label</code> / <code>aria-valuetext</code>；开关带 <code>aria-label</code>。</li>
+</ul>
+<h2 id="3-api">3. 后端 API<a class="headerlink" href="#3-api" title="Permanent link">&para;</a></h2>
+<p>路由注册于 <code>internal/api/server.go</code> 的 <code>routes()</code>：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/settings</code></td>
+<td>返回 <code>{ "settings": {...} }</code>；保留 <code>GetSettings()</code> 的默认键 <code>recordingEnabled</code>（尊重 <code>SESSION_RECORDING=false</code>）</td>
+</tr>
+<tr>
+<td><code>PATCH</code> / <code>PUT</code></td>
+<td><code>/api/settings</code></td>
+<td>请求体为 JSON 对象（≤ 16KB，超过返回 413）。顶层键覆盖合并；若 patch 与现有值均为对象（如 <code>terminal</code>），做一层嵌套合并，局部更新不会丢失同级字段。持久化到 SQLite <code>settings</code> 表（<code>key → JSON value</code>），返回 <code>{ "settings": {...} }</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>请求体校验：空 body / 非法 JSON / 非对象（数组、<code>null</code>）/ 尾随多个 JSON → <code>400 {"error":"中文提示"}</code>；设置键为空字符串 → <code>400</code>；超过 16KB → <code>413 {"error":"请求体过大，设置内容不能超过 16KB"}</code>。</li>
+<li>存储：复用 <code>internal/store/snippets.go</code> 中已有的 <code>GetSettings()</code> / <code>UpdateSettings()</code>（未新增 store 文件，仅在 handler 内用 <code>DB.Lock()/Unlock()</code> 串行化读改写）。</li>
+<li>不影响 <code>/api/health</code>、未知 <code>/api/*</code> 的 JSON 404 等既有行为（已有单测覆盖）。</li>
+</ul>
+<h2 id="4">4. 前端持久化<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>实现见 <code>components/terminal/TerminalAppearance.ts</code>：</p>
+<ol>
+<li><code>ConsoleShell</code> 挂载时调用 <code>ensureTerminalAppearanceLoaded()</code>：先用 <code>localStorage["nebula:terminal-appearance:v1"]</code> 兜底渲染，再请求 <code>GET /api/settings</code>；服务器存在 <code>settings.terminal</code> 时以其为准（规范化后写回 localStorage）；请求失败则保留本地缓存或默认值，不阻断界面。</li>
+<li>任意修改立即更新共享状态并写入 localStorage 备份，同时 300ms 防抖 <code>PATCH /api/settings</code>，body 为 <code>{ terminal: &lt;完整外观对象&gt; }</code>。</li>
+<li>HTTP 保存失败：本地继续生效，面板底部状态变为琥珀色「保存到服务器失败（已在本地生效）」，并弹出一次 toast「设置已在本地生效，但保存到服务器失败」。</li>
+<li>页面 <code>pagehide</code> 时立即 flush 待保存的修改。</li>
+</ol>
+<h2 id="5">5. 文件清单<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>变更</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>components/terminal/TerminalAppearance.ts</code></td>
+<td>新增</td>
+<td>类型、默认值、8 套完整 <code>ITheme</code> 主题预设 + 自定义、字体预设与回退栈、<code>normalizeAppearance</code> / <code>resolveTerminalTheme</code> / <code>applyAppearanceToTerminal</code>、共享 store、加载与防抖保存、<code>zoomTerminalFont</code>、<code>openTerminalSettings</code> 事件</td>
+</tr>
+<tr>
+<td><code>components/settings/TerminalSettingsPanel.tsx</code></td>
+<td>新增</td>
+<td>右侧滑出设置面板（主题预览卡片网格、字体/字号/行高/字重/字间距、光标三选一 + 闪烁开关、自定义颜色折叠区、scrollback、底部状态与恢复默认/关闭）</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalPane.tsx</code></td>
+<td>修改</td>
+<td>初始化读取当前外观；外观变化实时应用到 xterm 并 <code>fit()</code>；<code>Ctrl+= / Ctrl+- / Ctrl+0</code> 字号快捷键；<code>btn-term-appearance</code> 按钮；<code>.terminal-shell</code> 背景/描边跟随主题</td>
+</tr>
+<tr>
+<td><code>components/terminal/TerminalWorkspace.tsx</code></td>
+<td>修改</td>
+<td>标签栏 <code>btn-workspace-appearance</code>、空状态 <code>btn-empty-terminal-settings</code></td>
+</tr>
+<tr>
+<td><code>components/layout/TopBar.tsx</code></td>
+<td>修改</td>
+<td>顶栏全局入口 <code>btn-open-terminal-settings</code>（新增可选 prop <code>onOpenTerminalSettings</code>）</td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td>修改</td>
+<td>启动加载/全局事件监听/卸载前 flush；挂载 <code>TerminalSettingsPanel</code>；<code>shell-root</code> 上输出 <code>data-terminal-theme</code> / <code>data-terminal-font-size</code></td>
+</tr>
+<tr>
+<td><code>internal/api/settings.go</code></td>
+<td>新增</td>
+<td><code>handleGetSettings</code> / <code>handleUpdateSettings</code>（16KB 限制、JSON 校验、一层嵌套合并）</td>
+</tr>
+<tr>
+<td><code>internal/api/server.go</code></td>
+<td>修改（2 组路由）</td>
+<td>注册 <code>GET /api/settings</code>、<code>PATCH /api/settings</code>、<code>PUT /api/settings</code></td>
+</tr>
+<tr>
+<td><code>internal/api/settings_test.go</code></td>
+<td>新增</td>
+<td>默认值、PATCH/PUT/局部合并、持久化、错误请求（400/413）、不影响 health 的单测</td>
+</tr>
+<tr>
+<td><code>scripts/verify-settings.mjs</code></td>
+<td>新增</td>
+<td>API + 重启持久化验证脚本（PASS/FAIL 输出）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-settings-ui.mjs</code></td>
+<td>新增</td>
+<td>Playwright 真实浏览器验收脚本（10 张截图 + 18 项断言 + console/pageerror/失败请求自动断言）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/settings/*.png</code>、<code>report.json</code></td>
+<td>新增</td>
+<td>UI 验证截图与结果报告</td>
+</tr>
+<tr>
+<td><code>docs/GO-appearance.md</code></td>
+<td>新增</td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>未改动 <code>src/styles/globals.css</code>（主题通过内联样式覆盖 <code>.terminal-shell</code> / <code>.terminal-host</code> 背景）；未新增 store 文件（复用 <code>GetSettings</code> / <code>UpdateSettings</code>）。</p>
+</blockquote>
+<h2 id="6">6. 验证记录<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>验证环境：Linux，Go（<code>go version</code> 输出见下），Node v24.24.0，Chromium（playwright-core 1.55.0，<code>~/.cache/ms-playwright/chromium-1187</code>），本地 sshd（127.0.0.1:22，ubuntu + <code>~/.ssh/id_ed25519</code>）。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS</td>
+<td></td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>PASS</td>
+<td></td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>PASS</td>
+<td><code>internal/api</code>、<code>internal/store</code>、<code>internal/crypto</code> 全部通过（含新增 <code>settings_test.go</code> 4 个用例）</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS</td>
+<td>Vite 构建 + 同步 47 个文件到 <code>cmd/nebula/webui_dist/</code></td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings.mjs</code></td>
+<td>PASS <strong>8 / 8</strong></td>
+<td>见下表</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs</code></td>
+<td>PASS <strong>18 / 18</strong></td>
+<td>截图 10 张，console error 0 / pageerror 0 / 失败请求 0</td>
+</tr>
+<tr>
+<td><code>node scripts/ui-verify.mjs --only=c</code></td>
+<td>见最终报告</td>
+<td>回归终端既有阶段（连接、echo、搜索、重连、多标签、快捷命令、Ctrl+K）</td>
+</tr>
+</tbody>
+</table>
+<p><code>verify-settings.mjs</code> 明细（<code>go build -o /tmp/nebula-set ./cmd/nebula</code>，<code>DATA_DIR=/tmp/nebula-set-data</code>，<code>PORT=3191</code>，独立 cwd）：</p>
+<ol>
+<li>GET <code>/api/settings</code> 默认 <code>{"recordingEnabled":true}</code>。</li>
+<li>PATCH <code>{terminal:{fontSize:18,theme:"matrix"}}</code> → 响应与 GET 均读回 <code>{fontSize:18,theme:"matrix"}</code>，<code>recordingEnabled</code> 保持 <code>true</code>。</li>
+<li>局部 PATCH <code>{terminal:{cursorStyle:"block"}}</code> → 合并为 <code>{cursorStyle:"block",fontSize:18,theme:"matrix"}</code>。</li>
+<li>PUT <code>{terminal:{fontSize:20,cursorBlink:false}}</code> → 同义，保留其余字段。</li>
+<li>顶层键 <code>recordingEnabled=false</code>、<code>uiHint</code> 可写入。</li>
+<li>错误请求：空 body 400、非法 JSON 400、数组 400、&gt;16KB 413，均返回中文 <code>error</code>。</li>
+<li><code>/api/health</code> 仍 200 <code>ok:true</code>；<code>/api/settings/unknown</code> 仍 JSON 404。</li>
+<li>停止服务后以同一 <code>DATA_DIR</code> 重启，GET 仍返回 <code>{cursorBlink:false,cursorStyle:"block",fontSize:20,theme:"matrix"}</code> 与 <code>recordingEnabled:false</code>（SQLite 持久化）。</li>
+</ol>
+<p><code>verify-settings-ui.mjs</code> 明细（临时 <code>DATA_DIR</code>，端口 3319，测试结束后清理进程与数据目录）：</p>
+<ol>
+<li>顶栏 <code>btn-open-terminal-settings</code> 可见，<code>aria-label</code>/<code>title</code> 正确。</li>
+<li>通过 API 创建 127.0.0.1 测试主机（ubuntu + <code>~/.ssh/id_ed25519</code>），打开终端并输出彩色文本 <code>printf '\033[32m绿色…'</code> 与 <code>ls --color=always</code>。</li>
+<li>点击 <code>btn-term-appearance</code> 打开面板；断言分区（配色主题/字体/字号/行高/光标/自定义颜色）与全部 data-testid；默认选中 <code>theme-card-nebula</code> → <code>01-panel-open.png</code>。</li>
+<li>切 <code>matrix</code>：容器背景 <code>rgb(5, 9, 20)</code> → <code>rgb(2, 10, 4)</code>，xterm <code>theme.background=#020a04</code> → <code>02-theme-matrix.png</code>；切 <code>light</code>：容器背景 <code>rgb(247, 248, 250)</code>，xterm <code>#f7f8fa</code> → <code>02b-theme-light.png</code>。</li>
+<li>字号 14→20：<code>term.options.fontSize</code> 14→20，字符网格 screenH 528→512、rows 24→16（实时重新 fit）→ <code>03-font-size-20.png</code>。</li>
+<li>字体改 <code>fira-code</code>：<code>term.options.fontFamily</code> 含 <code>Fira Code</code>，面板预览字体同步 → <code>04-font-changed.png</code>。</li>
+<li>光标 <code>block</code> + 关闭闪烁：<code>cursorStyle=block</code>、<code>cursorBlink=false</code> → <code>05-cursor.png</code>。</li>
+<li>自定义背景 <code>#102030</code>：自动切到 <code>custom</code> 主题，容器背景 <code>rgb(16, 32, 48)</code>，xterm <code>#102030</code> → <code>06-custom-color.png</code>。</li>
+<li>关闭面板后 GET <code>/api/settings</code> 断言服务器已保存 <code>theme=custom fontSize=20 font=fira-code cursor=block/false bg=#102030</code>。</li>
+<li>清除 localStorage → 刷新 → 重新打开终端：从服务器读回并应用全部设置，面板回显一致 → <code>07-after-reload.png</code>。</li>
+<li>终端内 <code>Ctrl+=</code> → 21、<code>Ctrl+-</code> → 20、<code>Ctrl+0</code> → 14，且 14 已保存到服务器。</li>
+<li>恢复默认：回到 <code>nebula</code> / 14px / <code>bar</code> / blink=true / JetBrains Mono / 行高 1.25 / <code>#050914</code>，服务器同步重置 → <code>08-reset.png</code>。</li>
+<li><code>Esc</code> 关闭面板；顶栏按钮重新打开，焦点进入面板。</li>
+<li>窄屏 390×844：面板 390×844 完整贴合视口，无横向溢出，内容区可纵向滚动 → <code>09-mobile.png</code>。</li>
+<li>全程 console error 0、pageerror 0、失败请求 0。</li>
+</ol>
+<h3 id="docsscreenshotssettings">截图清单（<code>docs/screenshots/settings/</code>）<a class="headerlink" href="#docsscreenshotssettings" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-panel-open.png</code></td>
+<td>首开面板（默认 nebula 主题、JetBrains Mono 14px）</td>
+</tr>
+<tr>
+<td><code>02-theme-matrix.png</code></td>
+<td>切换 matrix 主题（绿黑终端）</td>
+</tr>
+<tr>
+<td><code>02b-theme-light.png</code></td>
+<td>切换 light 浅色主题</td>
+</tr>
+<tr>
+<td><code>03-font-size-20.png</code></td>
+<td>字号 20px（终端实时放大）</td>
+</tr>
+<tr>
+<td><code>04-font-changed.png</code></td>
+<td>字体切换为 Fira Code（回退栈生效）</td>
+</tr>
+<tr>
+<td><code>05-cursor.png</code></td>
+<td>光标样式 block + 闪烁关闭</td>
+</tr>
+<tr>
+<td><code>06-custom-color.png</code></td>
+<td>自定义背景 <code>#102030</code>（custom 主题）</td>
+</tr>
+<tr>
+<td><code>07-after-reload.png</code></td>
+<td>清缓存刷新后从服务器读回设置</td>
+</tr>
+<tr>
+<td><code>08-reset.png</code></td>
+<td>恢复默认（nebula / 14px / bar / blink）</td>
+</tr>
+<tr>
+<td><code>09-mobile.png</code></td>
+<td>窄屏 390×844 面板</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>自动化断言与截图报告</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7">7. 已知限制<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li>字体预置中的 <code>Fira Code</code> / <code>Cascadia Code</code> / <code>Consolas</code> / <code>Menlo</code> 依赖本机已安装字体，未安装时按字体栈自动回退到内置 <code>JetBrains Mono Variable</code> / 系统等宽字体（面板提示已说明）。仅 <code>JetBrains Mono Variable</code> 与 <code>Geist Mono Variable</code> 通过 <code>@fontsource-variable</code> 内置打包。</li>
+<li><code>custom</code> 主题只覆盖 background / foreground / cursor / selection 四个颜色，16 色 ANSI 调色板沿用切换前选中的主题（默认 nebula）。</li>
+<li><code>scrollback</code> 修改即时写入 <code>term.options.scrollback</code>；已超出新上限的历史行由 xterm 在后续写入时裁剪，不会立即删除已缓存行。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

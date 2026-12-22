@@ -1,0 +1,1760 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/manual/21-nebula-deploy/">
+      
+      
+        <link rel="prev" href="../20-deploy/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Deploy 使用指南 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#21-nebula-deploy-ai" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Deploy 使用指南
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 它能帮你做什么
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 准备工作
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 第一次发布（最简流程）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 第一次发布（最简流程）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 在 Console 创建部署令牌
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 告诉 AI 你的服务器地址和令牌
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 让 AI 发布
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 应用面板：发布之后看什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 应用面板：发布之后看什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 版本、预热与回滚
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 发布失败与一键恢复
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 发布失败与一键恢复">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 发起恢复
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 在确认页二次确认
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 数据库
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 数据库">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 托管数据库
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 外部数据库（接入已有库）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 只读查询（脱敏）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 域名与 HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-webhook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 运维：用量、配额、项目批量、Webhook 与维护任务
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 设置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 令牌与安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 常见问题（小白版）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 它能帮你做什么
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 准备工作
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 第一次发布（最简流程）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 第一次发布（最简流程）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 在 Console 创建部署令牌
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 告诉 AI 你的服务器地址和令牌
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 让 AI 发布
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 应用面板：发布之后看什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 应用面板：发布之后看什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 版本、预热与回滚
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 发布失败与一键恢复
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 发布失败与一键恢复">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 发起恢复
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 在确认页二次确认
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 数据库
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 数据库">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 托管数据库
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 外部数据库（接入已有库）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 只读查询（脱敏）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 域名与 HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-webhook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 运维：用量、配额、项目批量、Webhook 与维护任务
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 设置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 令牌与安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 常见问题（小白版）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="21-nebula-deploy-ai">21 NEBULA Deploy 使用指南（给 AI 用的应用发布）<a class="headerlink" href="#21-nebula-deploy-ai" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>一句话理解</strong>：NEBULA Deploy 是 NEBULA Console 内置的「应用发布」插件。你不需要懂 Linux 命令，只要在 WorkBuddy / Claude Code / Codex 里对 AI 说「帮我把这个项目发布上线」，AI 就会在本机把项目打包验证，再交给服务器上线；访问地址、版本回滚、数据库、HTTPS 域名、出问题时的一键恢复，都在 Console 的「NEBULA Deploy」面板里看得见、点得动。</p>
+<p>面向开发者的技术文档（架构、接口、环境变量、故障排查）见 <a href="../../GO-nebula-deploy/">GO-nebula-deploy.md</a>；设计与验收契约见 <a href="../../designs/ai-deploy-plugin/CONTRACT/">CONTRACT.md</a>。</p>
+</blockquote>
+<p><img alt="正在进行的发布：实时步骤与日志" src="../../screenshots/deploy/v1/08-live-deploy-log-sse.png" /></p>
+<h2 id="1">1. 它能帮你做什么<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>你想要的</th>
+<th>NEBULA Deploy 的做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把本地项目发布成线上应用</td>
+<td>AI 用 <code>nebula pack</code> 在<strong>本机</strong>构建并试运行验证，再上传到服务器；服务器启动新版本、做健康检查，通过后才切换流量</td>
+</tr>
+<tr>
+<td>改坏了能马上退回去</td>
+<td>每次发布都是独立版本；一键回滚到上一版或任意历史版本；健康检查失败会自动回滚，旧版本不停机</td>
+</tr>
+<tr>
+<td>新版本先「试一试」</td>
+<td>预热（Preview）：在隔离端口启动新版本，先访问预览地址看看，确认没问题再正式发布</td>
+</tr>
+<tr>
+<td>不写 SQL 也能管数据库</td>
+<td>发布时自动创建托管 PostgreSQL / MySQL 并注入连接；也可以接入你已有的外部数据库（连接串加密保存，AI 看不到）</td>
+</tr>
+<tr>
+<td>绑定域名与 HTTPS</td>
+<td>在面板发起绑定，按提示把域名解析到服务器 IP，确认后自动申请证书、配置 nginx，证书快到期自动续期</td>
+</tr>
+<tr>
+<td>改坏了连数据一起恢复</td>
+<td>发布前自动给数据目录和数据库做快照；失败后点「恢复到发布前」，<strong>需要二次确认</strong>，代码和数据一起还原</td>
+</tr>
+<tr>
+<td>知道服务器发生了什么</td>
+<td>实时部署日志、待确认提示、Webhook 通知、用量/配额、审计记录都在面板里</td>
+</tr>
+</tbody>
+</table>
+<p><strong>它不会做什么</strong>（安全边界）：AI 不能通过它执行任意 shell 命令、不能 SSH、不能写数据库（只允许只读查询）、看不到任何密码/连接串明文、也不能替你点「确认」。所有破坏性操作（恢复数据、删应用、删数据库等）都必须你本人在 Console 里确认。</p>
+<h2 id="2">2. 准备工作<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>服务器</strong>：已安装 NEBULA Console（见 <a href="../20-deploy/">20 部署与 Linux 一键安装</a>）。推荐安装 Docker（应用会跑在隔离容器里）；没有 Docker 时可用 systemd 模式；只做演示可用 fake 模式（无需特权）。</li>
+<li><strong>本机</strong>：安装 Node.js（发布 Node / 静态前端项目）或 Go（发布 Go 项目）等构建工具，以及 NEBULA 的 <code>nebula</code> 命令行（随安装脚本或桌面端提供）。</li>
+<li><strong>AI 工具</strong>：Claude Code / Codex / WorkBuddy 任一。安装脚本会尽量自动写入 Skill 与本地 MCP 配置；也可以稍后在面板里创建令牌，再手动运行 <code>nebula install-ai</code>。</li>
+</ol>
+<h2 id="3">3. 第一次发布（最简流程）<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31-console">3.1 在 Console 创建部署令牌<a class="headerlink" href="#31-console" title="Permanent link">&para;</a></h3>
+<ol>
+<li>打开 Console → 左侧「更多」或功能大全 Hub → <strong>NEBULA Deploy</strong>（火箭图标，橙色）。</li>
+<li>进入 <strong>令牌</strong> 页签 → 点击「新建令牌」：</li>
+<li>名称：例如 <code>my-laptop</code>；</li>
+<li>权限档：日常使用选默认的 <strong>deployer</strong>（只读工具请选 <strong>reader</strong>；需要删应用/轮换令牌才用 <strong>admin</strong>）；</li>
+<li>作用域：可限制为全部应用（<code>*</code>）或只允许某几个应用；高级选项可只勾选允许的操作（读 / 发布 / 数据库 / 域名 / 管理）；</li>
+<li>有效期：默认 90 天。</li>
+<li>创建后<strong>明文令牌只显示这一次</strong>，请立即复制保存。面板不会再次显示它。</li>
+</ol>
+<p><img alt="令牌页签：新建令牌、作用域与轮换" src="../../screenshots/deploy/v1/26-tokens-create-scoped.png" /></p>
+<h3 id="32-ai">3.2 告诉 AI 你的服务器地址和令牌<a class="headerlink" href="#32-ai" title="Permanent link">&para;</a></h3>
+<p>把下面这段话发给 AI（替换成你的实际地址与令牌）：</p>
+<blockquote>
+<p>请运行 <code>nebula login --server http://&lt;服务器地址&gt;:3000 --token ndt_xxx</code>，然后帮我检查环境（<code>nebula doctor</code>）。</p>
+</blockquote>
+<p>如果你希望 AI 工具里直接出现「nebula-deploy」技能和工具，可在本机执行：</p>
+<pre><code class="language-bash">nebula install-ai --server http://&lt;服务器地址&gt;:3000 --token ndt_xxx
+# 或使用脚本（可加 --dry-run 预览）
+scripts/install-deploy-ai.sh --server http://&lt;服务器地址&gt;:3000 --token ndt_xxx
+</code></pre>
+<h3 id="33-ai">3.3 让 AI 发布<a class="headerlink" href="#33-ai" title="Permanent link">&para;</a></h3>
+<p>在 AI 工具里对项目说：</p>
+<blockquote>
+<p>帮我发布这个项目上线。</p>
+</blockquote>
+<p>AI 会按技能指引完成：<code>nebula doctor</code>（检查本机工具）→ <code>nebula pack</code>（本地构建、启动试运行、做健康检查，<strong>绝不会连接线上数据库</strong>）→ <code>nebula deploy</code>（首次自动创建应用并记住绑定）→ 返回访问地址。</p>
+<blockquote>
+<p>小提示：本机构建或本地健康检查不通过时，AI 会收到明确的错误和修复建议，此时<strong>不会发布</strong>，服务器上的旧版本完全不受影响。</p>
+</blockquote>
+<h2 id="4">4. 应用面板：发布之后看什么<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>打开 <strong>NEBULA Deploy → 应用</strong> 页签，每个应用是一张卡片：</p>
+<p><img alt="应用列表" src="../../screenshots/deploy/v1/02-apps-list.png" /></p>
+<p>点击应用进入详情，可以看到：</p>
+<table>
+<thead>
+<tr>
+<th>区块</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态与地址</td>
+<td>运行状态、当前版本 / 上一版本、正式访问地址（绑定域名后为 <code>https://域名</code>）、临时访问地址（<code>http://服务器IP:30080/__nd/应用名/</code>，未绑域名也能先访问）</td>
+</tr>
+<tr>
+<td>版本列表</td>
+<td>每个版本的编号、构建时间、大小、是否当前/上一版本；可对任意可回滚版本点「回滚」</td>
+</tr>
+<tr>
+<td>部署历史</td>
+<td>每次发布 / 回滚 / 恢复的步骤摘要、耗时、健康检查结果与错误原因</td>
+</tr>
+<tr>
+<td>实时日志</td>
+<td>部署过程中的步骤（校验 → 快照 → 迁移 → 启动 → 健康检查 → 切换）与输出日志实时滚动；页面断线会自动重连并补发遗漏事件</td>
+</tr>
+<tr>
+<td>预热（Preview）</td>
+<td>选一个已有版本点「预热」，会在隔离端口启动一份预览实例，给出预览地址；预览使用独立数据目录，不影响线上。看完点「停止预热」</td>
+</tr>
+<tr>
+<td>回滚 / 恢复</td>
+<td>「回滚到上一版 / 指定版本」只切换代码；「恢复到发布前」会同时还原代码与数据，需要在确认页二次确认</td>
+</tr>
+<tr>
+<td>快照</td>
+<td>每次发布前自动保存的数据快照列表（数据目录 + 托管数据库导出）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="应用详情与版本列表" src="../../screenshots/deploy/02-app-detail.png" /></p>
+<p><img alt="回滚确认弹窗" src="../../screenshots/deploy/v1/06-rollback-dialog.png" /></p>
+<h3 id="41">4.1 版本、预热与回滚<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>指定版本回滚</strong>：在版本列表里选择任意历史版本，确认后服务器会用该版本的只读产物重新启动并健康检查，通过后切换流量；不需要恢复数据时选它即可。</li>
+<li><strong>预热</strong>：适合「新版本想先自己看看」或「发布前提前把进程拉起来」。预热实例与线上实例端口、数据目录、访问路径互相隔离；超过有效期（默认 30 分钟）会自动清理。</li>
+<li><strong>并发保护</strong>：同一个应用正在发布/回滚/恢复时，再次发起会提示「应用正在处理中」，避免互相覆盖。</li>
+</ul>
+<h2 id="5">5. 发布失败与一键恢复<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>发布过程中任何一步失败（构建产物校验、迁移 SQL 报错、启动失败、健康检查不通过），系统都会：</p>
+<ol>
+<li>保持或自动切回上一个正常版本继续服务（用户访问不中断）；</li>
+<li>在应用详情和 AI 的返回值里给出原因（例如「迁移失败：003_add.sql 第 2 行，事务已回滚」「健康检查返回 500」）；</li>
+<li>如果是迁移失败或你之前的数据有变更，AI 会提示你可以「恢复到发布前」。</li>
+</ol>
+<h3 id="51">5.1 发起恢复<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<ul>
+<li>对 AI 说：「把应用恢复到发布前」，或在应用详情点「恢复到发布前」。</li>
+<li>首次发起只会生成一条<strong>待确认请求</strong>，不会立即执行。</li>
+</ul>
+<h3 id="52">5.2 在确认页二次确认<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<ol>
+<li>打开 <strong>待确认</strong> 页签（或点顶栏待确认提示），进入确认页。</li>
+<li>页面会用大白话写明：把哪个应用、从失败的哪个版本、回滚到哪个版本，会恢复哪些数据库快照与数据目录，以及「v5 上线之后写入的数据会丢失」。</li>
+<li>勾选「我已知晓数据将恢复到发布前」复选框，再点击二次确认按钮。</li>
+<li>执行完成后状态变为「已执行」，应用回到恢复前的版本，数据与数据库也回到快照时刻。恢复前系统还会自动把当前数据另存一份（<code>pre-recover</code> 快照），防止误操作。</li>
+</ol>
+<blockquote>
+<p>只有 Console 当前登录用户能点确认；AI 和令牌不能替你确认或拒绝。确认请求默认 30 分钟内有效，过期作废。</p>
+</blockquote>
+<p><img alt="待确认页面：复选框 + 二次确认" src="../../screenshots/deploy/v1/11-confirm-recover-second-step.png" /></p>
+<p><img alt="待确认列表" src="../../screenshots/deploy/05-confirmations.png" /></p>
+<h2 id="6">6. 数据库<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p><strong>数据库</strong> 页签统一列出「托管数据库」（NEBULA Deploy 用 Docker 容器帮你跑的 PostgreSQL / MySQL）和「外部数据库」（你自己已有的库）。</p>
+<p><img alt="数据库页签" src="../../screenshots/deploy/06-databases.png" /></p>
+<h3 id="61">6.1 托管数据库<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<ul>
+<li>应用发布时声明了数据库依赖，服务器会自动创建托管库、生成随机密码并注入应用（密码加密保存，任何界面和日志都不显示）。</li>
+<li>支持启动 / 停止 / 重启、查看概览（表数、行数、占用）、手动备份、恢复、下载备份文件。</li>
+<li><strong>每日自动备份</strong>：默认每天 03:00 对每个托管库做一次备份，保留 7 天（可在设置中调整时间与天数）。</li>
+<li>删除应用<strong>不会</strong>自动删除数据库；数据库还有应用绑定时，删除会被拒绝并提示。</li>
+</ul>
+<h3 id="62">6.2 外部数据库（接入已有库）<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<ol>
+<li>在「数据库」页签点「注册外部数据库」。</li>
+<li>填写名称、引擎（PostgreSQL / MySQL）、连接串（如 <code>postgres://用户:密码@主机:5432/库名</code>），可先点「测试连接」。</li>
+<li>保存后连接串以密文存储，列表与日志只显示 <code>主机:端口/库名</code>，不回显密码；AI 只能看到「用了哪个变量名」，看不到值。</li>
+<li>发布时在项目配置里以 <code>mode: "external"</code> 引用该库名称即可注入连接串。外部库默认不做自动迁移、不参与「恢复到发布前」，请用外部库自身的备份机制。</li>
+</ol>
+<h3 id="63">6.3 只读查询（脱敏）<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<p>在数据库详情里可以直接写 <code>SELECT</code> 查询（AI 也可调用 <code>db_query</code>）：</p>
+<ul>
+<li>只允许单条查询语句（<code>SELECT/WITH/SHOW/DESCRIBE/EXPLAIN</code>），写操作和删表等一律拒绝；</li>
+<li>自动限制返回行数并带超时；</li>
+<li>列名像 <code>password</code>、<code>secret</code>、<code>token</code>、<code>api_key</code> 等，或值像 <code>$2b$</code>、<code>argon2</code>、<code>enc:v1:</code> 的，会自动显示为 <code>***</code>，并在结果里列出「已脱敏列」；</li>
+<li>结构变更请写迁移 SQL 文件随版本发布，不要试图在查询里改表。</li>
+</ul>
+<h2 id="7-https">7. 域名与 HTTPS<a class="headerlink" href="#7-https" title="Permanent link">&para;</a></h2>
+<p>在 <strong>域名</strong> 页签为应用绑定域名：</p>
+<p><img alt="域名页签" src="../../screenshots/deploy/08-domains.png" /></p>
+<ol>
+<li>点「绑定域名」，输入例如 <code>app.example.com</code>，可选择同时绑定 <code>www</code>（主域与 www 共用一张证书）。</li>
+<li>绑定是<strong>需确认操作</strong>：提交后到「待确认」里点确认。确认后状态是「等待 DNS」。</li>
+<li>到你的域名服务商处，把域名 A 记录指向服务器的公网 IP（可在 <strong>设置</strong> 页签查看或自动探测服务器 IP）。</li>
+<li>回到域名页签点「检查」：DNS 未生效会显示「DNS 错误」并提示期望的 IP；DNS 正确后自动进入「签发中」→「已启用」，显示证书到期时间与 <code>https://</code> 地址。</li>
+<li>如果签发失败（例如服务器 80 端口不可达、域名未解析），状态会显示「签发失败」和原因，修正后再次「检查」即可重试。</li>
+<li><strong>解绑</strong> 同样需要确认；解绑后该域名不再指向此应用，临时访问地址仍然保留。</li>
+<li>证书快到期（30 天内）时维护任务会自动续期。</li>
+</ol>
+<h2 id="8-webhook">8. 运维：用量、配额、项目批量、Webhook 与维护任务<a class="headerlink" href="#8-webhook" title="Permanent link">&para;</a></h2>
+<p><strong>运维</strong> 页签集中管理这些「上线之后」的事项：</p>
+<p><img alt="运维页签" src="../../screenshots/deploy/v1/21-ops-usage-exceeded.png" /></p>
+<ul>
+<li><strong>用量与配额</strong>：查看每个应用占用的磁盘（版本产物、数据、备份、日志、数据库）与配额百分比；配额快超或超限时会提示。可在应用上设置 <code>diskMb</code>、<code>memoryMb</code>、<code>cpu</code>、<code>pids</code>；超过配额的新发布会直接被拦截（旧版本继续服务），调大配额后重新发布即可。</li>
+<li><strong>项目与批量</strong>：把多个应用归到一个项目，按项目统一查看状态、批量发布或批量回滚；批量结果逐项显示成功/失败原因，某一项失败不会影响其它项。</li>
+<li><strong>Webhook 通知</strong>：填写接收地址（例如企业微信/钉钉机器人网关或你自己的服务）并选择关心的事件（发布成功/失败/自动回滚/恢复/配额超限/域名生效/待确认等）。每条通知带 <code>X-Nebula-Signature</code> 签名头（HMAC-SHA256），投递失败会按指数退避自动重试；可点「测试发送」验证，并在投递日志里查看每次结果。出于安全考虑，默认不允许填写内网/本机地址，确需本地测试可在订阅里开启「允许内网」。</li>
+<li><strong>维护任务</strong>：列出后台自动任务（待确认过期、用量采样、临时文件清理、备份清理、每日备份、证书续期）与下次运行时间；可以点「立即运行」按单个任务或全部执行，并查看运行历史。</li>
+</ul>
+<p><img alt="Webhook 订阅与投递日志" src="../../screenshots/deploy/v1/23-ops-webhook-form.png" /></p>
+<h2 id="9">9. 设置<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p><strong>设置</strong> 页签（部分选项需要管理员）：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>服务器 IP</td>
+<td>用于 DNS 期望值与临时访问地址；可手动填或「自动探测」</td>
+</tr>
+<tr>
+<td>ACME 邮箱</td>
+<td>申请 Let's Encrypt 证书时接收到期提醒</td>
+</tr>
+<tr>
+<td>自动 HTTPS</td>
+<td>关闭后检查域名只验证 DNS，不自动签发</td>
+</tr>
+<tr>
+<td>临时访问端口</td>
+<td>默认 <code>30080</code></td>
+</tr>
+<tr>
+<td>快照保留数量 / 备份保留天数</td>
+<td>发布前快照保留个数（默认 5）与数据库备份保留天数（默认 7）</td>
+</tr>
+<tr>
+<td>版本保留数量</td>
+<td>回滚时保留的历史版本数（默认 10）</td>
+</tr>
+<tr>
+<td>运行镜像</td>
+<td>为不同技术栈指定/预热运行镜像，离线环境可导入镜像包</td>
+</tr>
+<tr>
+<td>运行时模式</td>
+<td>显示当前是 Docker / systemd / fake，以及是否可用</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="设置页签" src="../../screenshots/deploy/09-settings.png" /></p>
+<h2 id="10">10. 令牌与安全<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>令牌权限档</strong>：<code>reader</code> 只读；<code>deployer</code> 可发布/回滚/发起需确认的请求；<code>admin</code> 额外可删应用、直接解绑域名（仍需确认）。</li>
+<li><strong>细粒度作用域</strong>：可为令牌限定只能操作某几个应用，或只允许某类动作（读 read / 发布 deploy / 数据库 db / 域名 domain / 管理 admin / 上传 upload / 迁移 migrate / 用量 usage / 镜像 images）。显式勾选的动作会严格限制所有 Agent 路由（未列出的操作返回 <code>ND_E_TOKEN_SCOPE</code> 403）；不勾选/旧令牌仍按权限档兼容。给不同电脑或不同 AI 工具各发一个令牌，互不影响。</li>
+<li><strong>轮换</strong>：怀疑令牌泄露或定期更换时，在令牌页签点「轮换」：旧令牌默认立即失效，新令牌明文只显示一次；如果担心正在使用的 AI 工具断线，可设置「宽限期」（例如 120 秒内旧令牌仍可用）。</li>
+<li><strong>撤销</strong>：删除令牌后立即失效。</li>
+<li><strong>审计</strong>：所有发布、回滚、恢复、确认、令牌、数据库、Webhook、维护任务操作都会记入审计（面板设置页或 <code>GET /console/audit</code>），且绝不记录令牌、密码或连接串明文。</li>
+</ul>
+<h2 id="11">11. 常见问题（小白版）<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<p><strong>Q：发布后打不开应用怎么办？</strong>
+先看应用详情里的临时地址能不能打开、健康检查是否正常；再让 AI 运行 <code>nebula logs</code> 看启动日志。最常见原因是应用没有监听平台分配的端口（应读取 <code>PORT</code> 环境变量并监听 <code>0.0.0.0</code>），或健康检查路径写错（在 <code>nebula.config.json</code> 的 <code>health.path</code> 指定）。</p>
+<p><strong>Q：提示「本地验证失败」？</strong>
+说明项目在你本机就没跑起来，服务器不会收到产物。按 AI 给出的错误修好本地构建或启动问题后再发布。如果项目依赖数据库，本地验证会自动用临时数据库，不会连接线上库。</p>
+<p><strong>Q：提示「超出配额」？</strong>
+到「运维」页签看该应用用量，到应用设置或配额里调大 <code>diskMb</code>（或清理备份/旧数据），再重新发布。</p>
+<p><strong>Q：域名一直是「等待 DNS」或「DNS 错误」？</strong>
+确认 A 记录指向的 IP 与「设置」里的服务器 IP 一致（可点自动探测）；如果开启了「同时绑定 www」，主域和 <code>www.</code> 都要解析；刚改解析可能需要等几分钟生效；确认后点「检查」。</p>
+<p><strong>Q：发布新版本后想马上看看，又不想影响线上用户？</strong>
+用「预热」：在版本列表点预热，打开给出的预览地址检查；确认无误后再让 AI 正式发布，或直接回滚到该版本。</p>
+<p><strong>Q：AI 说需要我确认，我去哪里点？</strong>
+打开 NEBULA Deploy → <strong>待确认</strong> 页签，找到对应请求点进去；恢复数据这类操作需要勾选复选框并再次点击确认。</p>
+<p><strong>Q：迁移失败后数据变了吗？</strong>
+迁移按事务执行，失败的迁移会整体回滚、后续迁移不会执行；如果你担心此前版本产生的数据，可发起「恢复到发布前」并二次确认。</p>
+<p><strong>Q：能不用 AI，自己操作吗？</strong>
+可以。面板里的每个功能（发布令牌、看状态、回滚、预热、管理数据库、域名、Webhook、维护任务）都能直接点；命令行用户可用 <code>nebula</code>（<code>nebula doctor / pack / deploy / status / rollback / recover / versions / preheat / db_* / token / webhook</code> 等，加 <code>--json</code> 输出机器可读结果）。</p>
+<p><strong>Q：如何确认一切都正常？</strong>
+仓库提供总验收脚本 <code>scripts/verify-deploy-v1.mjs</code>，在 fake 模式（无需 Docker/root）下会端到端走一遍发布、回滚、预热、迁移、恢复、外部库、分段上传、配额、批量、Webhook、SSE、令牌、维护任务与域名流程并输出汇总表；开发者可按 <a href="../../GO-nebula-deploy/">GO-nebula-deploy.md</a> §24 运行各专项脚本。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

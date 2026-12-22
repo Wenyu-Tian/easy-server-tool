@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-12-21T06:30:47.155Z",
+  "port": 3171,
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "name": "创建 127.0.0.1 主机并测试连接成功，记录 trusted 指纹",
+      "status": "passed",
+      "detail": "fingerprint=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY · status=trusted · keyType=ecdsa-sha2-nistp256"
+    },
+    {
+      "name": "GET /api/hosts 与 /api/hosts/{id} 带 hostKeyFingerprint / hostKeyStatus",
+      "status": "passed",
+      "detail": "列表与详情已合并指纹字段"
+    },
+    {
+      "name": "首次记录写入 sshkey 审计（已记录主机密钥指纹）",
+      "status": "passed",
+      "detail": "已记录主机密钥指纹 SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY（127.0.0.1:22）"
+    },
+    {
+      "name": "直接篡改 SQLite kv ssh_hostkeys.json 为错误指纹",
+      "status": "passed",
+      "detail": "kv 已改为 SHA256:AAAA…"
+    },
+    {
+      "name": "POST /test 返回 ok:false + hostKeyMismatch + expected/actual + 中文错误",
+      "status": "passed",
+      "detail": "actual=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY · 错误文案含期望/实际指纹"
+    },
+    {
+      "name": "SFTP /api/files/list 同样被拒绝（指纹不匹配中文错误）",
+      "status": "passed",
+      "detail": "HTTP 502"
+    },
+    {
+      "name": "主机列表标记 mismatch 且 lastError 为指纹不匹配",
+      "status": "passed",
+      "detail": "hostKeyStatus=mismatch"
+    },
+    {
+      "name": "审计记录 error/sshkey 不匹配事件（含 expected/actual meta）",
+      "status": "passed",
+      "detail": "type=error meta.expected=SHA256:AAAAAAAAA…"
+    },
+    {
+      "name": "POST /hostkey/trust 后测试连接恢复成功，状态 trusted",
+      "status": "passed",
+      "detail": "trusted fingerprint=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY"
+    },
+    {
+      "name": "DELETE /hostkey 重置指纹：清空记录，下次测试重新记录",
+      "status": "passed",
+      "detail": "重新记录 SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY"
+    },
+    {
+      "name": "PATCH 修改端口后指纹被清除并写审计；改回并测试后重新记录",
+      "status": "passed",
+      "detail": "port 变更 → 清除 + 审计；改名 → 保留"
+    },
+    {
+      "name": "GET / 响应头含 CSP / Referrer-Policy / X-Frame-Options / Permissions-Policy / COOP / CORP",
+      "status": "passed",
+      "detail": "CSP 11 条指令 + Permissions-Policy + COOP/CORP + 无 HSTS(HTTP)"
+    },
+    {
+      "name": "/api/health 带安全头 + Cache-Control: no-store；X-Forwarded-Proto: https 下发 HSTS",
+      "status": "passed",
+      "detail": "API 安全头 + no-store；https 转发时 HSTS 生效"
+    },
+    {
+      "name": "不支持的 API 方法返回 JSON 405；未知 API 返回 JSON 404",
+      "status": "passed",
+      "detail": "PUT trust → 404 JSON；POST /api/health → 404 JSON"
+    },
+    {
+      "name": "创建含密码主机 + 对象存储连接（含 SecretAccessKey）响应与审计均无明文",
+      "status": "passed",
+      "detail": "已脱敏 meta：password/secretAccessKey/passphrase/token → ***；message 内联密钥已掩码"
+    },
+    {
+      "name": "超大请求体（65MB）→ 400/413 中文错误，服务不崩溃",
+      "status": "passed",
+      "detail": "HTTP 400 · 请求体过大（上限 64 MB） · 服务正常"
+    },
+    {
+      "name": "strict：新主机首次 /test 失败并提示需批准，hostkey 状态 pending",
+      "status": "passed",
+      "detail": "untrusted · pending fingerprint=SHA256:raaBF/Kcypyz/W+kdbF7n9YveSsiJihPyfYcFyi0GEY"
+    },
+    {
+      "name": "strict：POST /hostkey/trust 后测试连接成功，状态 trusted",
+      "status": "passed",
+      "detail": "trust 后连接成功"
+    },
+    {
+      "name": "off：不校验（错误指纹也放行），但仍记录并审计 mismatch",
+      "status": "passed",
+      "detail": "off：连接放行，指纹记录为 mismatch 并写审计"
+    },
+    {
+      "name": "测试钩子 NEBULA_TEST_HOOKS 未启用时 /api/_test/* 返回 404",
+      "status": "passed",
+      "detail": "404"
+    }
+  ]
+}

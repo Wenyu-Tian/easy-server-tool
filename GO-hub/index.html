@@ -1,0 +1,1876 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-hub/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GO-hub — 功能大全 Hub + 导航瘦身 + 布局记忆（H1 前端主改造） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-hub-hub-h1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GO-hub — 功能大全 Hub + 导航瘦身 + 布局记忆（H1 前端主改造）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 架构与文件清单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 架构与文件清单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#h1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        新增 / 修改文件（H1 拥有）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#h2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        未修改（H2 负责）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Hub 视图设计
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Hub 视图设计">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 布局
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 卡片数据与分类表（17 个内置 + 动态插件面板）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 交互
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-consoleshell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 导航瘦身（ConsoleShell）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 导航瘦身（ConsoleShell）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-data-testidview-tabs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 顶栏视图标签栏（data-testid="view-tabs" 保留）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Hub 渲染
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 快捷键
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-commandpalette" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 命令面板（CommandPalette）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-schemasettingsui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 持久化 schema（settings.ui）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 旧 testid 兼容与修改的既有脚本
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 旧 testid 兼容与修改的既有脚本">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 兼容方案
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-helper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 修改的既有脚本清单（仅导航 helper / 初始视图断言 / 过时计数断言）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hub-scriptsverify-hub-uimjs-3420" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub 验收项（scripts/verify-hub-ui.mjs，端口 3420）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docsscreenshotshub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截图清单（docs/screenshots/hub/）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知边界与后续
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-hub-hub-h1">GO-hub — 功能大全 Hub + 导航瘦身 + 布局记忆（H1 前端主改造）<a class="headerlink" href="#go-hub-hub-h1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>对应需求：顶部导航栏原有 17+ 个平铺视图标签（含 10 个插件面板）过长过乱；改为桌面式「<strong>功能大全</strong>」卡片网格（分类、图标、说明、搜索、常用固定、自定义隐藏/排序），并<strong>记住布局</strong>：当前视图刷新后保留、功能大全个性化保留、侧栏折叠/筛选保留、各面板 Tab 保留（面板 Tab 由 H2 通过同一 <code>lib/ui-prefs.ts</code> 模块实现，见 <a href="../GO-hub-panels/"><code>docs/GO-hub-panels.md</code></a>）。</p>
+</blockquote>
+<p>提交：
+- <code>7445853</code> feat(ui-prefs): shared <code>settings.ui</code> preference store
+- <code>9d5f476</code> feat(hub): 功能大全 Hub view, slimmed top navigation, ui.lastView/sidebar persistence, nav-compat for UI scripts
+- （本文件与脚本微调随后续提交）</p>
+<hr />
+<h2 id="1">1. 架构与文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="h1">新增 / 修改文件（H1 拥有）<a class="headerlink" href="#h1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/ui-prefs.ts</code>（新）</td>
+<td>通用 UI 偏好持久化模块：<code>ensureUiPrefsLoaded()</code>、<code>getUiPref&lt;T&gt;(path, fallback)</code>、<code>setUiPref(path, value)</code>、<code>removeUiPref</code>、<code>subscribeUiPrefs(fn)</code>、<code>useUiPref&lt;T&gt;(path, fallback)</code>、<code>useUiPrefsSnapshot()</code>、<code>flushUiPrefsSave()</code></td>
+</tr>
+<tr>
+<td><code>components/hub/HubView.tsx</code>（新）</td>
+<td>功能大全视图 <code>HubView</code>（default + named export）：卡片数据表、分类 chips、搜索、常用固定、编辑模式（固定/隐藏/上移下移/HTML5 拖拽）、右键菜单、恢复默认</td>
+</tr>
+<tr>
+<td><code>src/styles/globals.css</code></td>
+<td>追加 Hub 专用少量样式：<code>.hub-grid</code>（<code>repeat(auto-fill, minmax(168px,1fr))</code>，≤480px 2 列）、<code>.hub-tile</code>（圆角 14 / 渐变 / hover 上浮青色描边）、<code>.hub-chip-on</code>（青色渐变选中）、拖拽高亮</td>
+</tr>
+<tr>
+<td><code>components/layout/ConsoleShell.tsx</code></td>
+<td><code>ViewKey</code> 增加 <code>"hub"</code>；默认首页 dashboard（仪表盘），<code>lastView</code> 恢复校验（无记录/非法/插件不存在时回退 dashboard）；顶栏快捷项 5 个 + 当前视图占位 chip + 「更多」下拉（保留全部旧 <code>nav-*</code> / <code>nav-plugin-*</code> testid）；<code>Alt+1..5</code> 映射快捷项；渲染 <code>&lt;div data-testid="view-hub"&gt;&lt;HubView/&gt;&lt;/div&gt;</code></td>
+</tr>
+<tr>
+<td><code>components/layout/Sidebar.tsx</code></td>
+<td><code>group</code> / <code>statusFilter</code> / <code>collapsed</code> 改读写 <code>useUiPref("sidebar.group" / "sidebar.statusFilter" / "sidebar.collapsedGroups")</code>；<code>query</code> 仍为本地瞬时状态（不持久化）；分组折叠按钮新增 <code>data-testid="sidebar-group-toggle-&lt;g&gt;"</code>、<code>data-collapsed</code>、<code>aria-expanded</code></td>
+</tr>
+<tr>
+<td><code>components/CommandPalette.tsx</code></td>
+<td>「页面导航」补全：功能大全(hub)、网盘、端口转发、批量执行、插件管理，以及 <code>/api/plugins/contributions</code> 返回的全部插件面板（<code>plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;</code>）</td>
+</tr>
+<tr>
+<td><code>lib/nebula-events.ts</code></td>
+<td><code>NebulaView</code> 类型与 <code>NEBULA_VIEW_LABELS</code> 补全 hub/storage/forwards/batch/plugins</td>
+</tr>
+<tr>
+<td><code>scripts/lib/nav-compat.mjs</code>（新）</td>
+<td>旧 UI 脚本导航兼容 helper：<code>clickNavTestId(page, testId)</code>、<code>hasNavEntry(page, testId)</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-hub-ui.mjs</code>（新）</td>
+<td>Hub + 导航 + 布局记忆 Playwright 验收（端口 3420，17 项）</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/hub/*.png</code></td>
+<td>12 张 Hub 验收截图（<code>01</code>–<code>10</code> 与 <code>03b</code>、<code>04-navigated-more</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="h2">未修改（H2 负责）<a class="headerlink" href="#h2" title="Permanent link">&para;</a></h3>
+<p><code>internal/**</code>、<code>components/plugins/types.ts</code>、<code>components/plugins/nativePanels.tsx</code>、各业务面板 <code>components/panels/**</code>（H2 已通过 <code>useUiPref("panelTabs.&lt;key&gt;", ...)</code> 接入 Tab 持久化）。</p>
+<hr />
+<h2 id="2-hub">2. Hub 视图设计<a class="headerlink" href="#2-hub" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 布局<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<ul>
+<li>容器：<code>view-hub</code>（滚动容器）→ <code>hub-root</code>（圆角 16 卡片容器：深色渐变 <code>linear-gradient(180deg, rgba(12,20,40,.92), rgba(6,10,22,.96))</code> + 1px <code>rgba(148,178,255,.14)</code> 边框 + 顶部青/紫径向光晕，叠加在全局 <code>.app-backdrop</code> / <code>.grid-bg</code> 之上，不冲突）。</li>
+<li>头部：<code>MISSION CONTROL / 功能大全</code> 标题 + 副标题 + 搜索框（<code>input-hub-search</code>，右侧 <code>Ctrl K</code> 快捷按钮打开全局命令面板，输入时显示清除按钮） + 右侧 <code>自定义布局</code>（<code>btn-hub-customize</code>）与 <code>恢复默认</code>（<code>btn-hub-reset</code>）。</li>
+<li>常用固定区：<code>hub-pinned</code>，紧凑胶囊（<code>hub-pinned-item-&lt;key&gt;</code>），默认固定 <code>["dashboard","terminal","files","software","plugin-panel:nginx:nginx"]</code>（不存在的 key 自动忽略）；编辑模式下胶囊右侧出现取消固定按钮 <code>btn-hub-unpin-&lt;key&gt;</code>。</li>
+<li>分类 chips：<code>hub-category-all</code> + <code>hub-category-&lt;id&gt;</code>（<code>core|hosts|web|data|monitor|extension</code>），带数量徽标；选中为青色渐变（<code>.hub-chip-on</code>）。</li>
+<li>分类分区：<code>hub-section-&lt;cat&gt;</code>，标题 + 渐变小横线 + 分隔线 + 数量。</li>
+<li>卡片网格：<code>hub-grid</code>，<code>auto-fill minmax(168px,1fr)</code>；≤480px 固定 2 列。</li>
+<li>卡片（<code>article</code>）：<code>data-testid="hub-card-&lt;key&gt;"</code>、<code>data-nav-testid="&lt;旧 nav testid&gt;"</code>、<code>data-category</code>、<code>data-edit-mode</code>、<code>data-dragging</code>、<code>data-dragover</code>；图标色块（<code>${color}24</code> 背景 + 同色 18px 发光）、名称、两行描述、右上角标（<code>核心</code> 青色 / <code>插件</code> 紫色）、核心卡片青色边框。hover 上浮 2px + 青色描边/光晕。</li>
+<li>底部说明：<code>hub-footer-count</code>「共 N 个功能 · 当前筛选 M 个」+ 操作提示。</li>
+<li>空状态：<code>hub-empty</code>（搜索无结果或分类为空）+ <code>btn-hub-clear-filters</code>。</li>
+</ul>
+<h3 id="22-17">2.2 卡片数据与分类表（17 个内置 + 动态插件面板）<a class="headerlink" href="#22-17" title="Permanent link">&para;</a></h3>
+<p>内置 10 个功能静态写全（标题 / 描述 / 分类 / 颜色 / 图标 / 关键词 / 角标）：</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>标题</th>
+<th>描述</th>
+<th>分类</th>
+<th>颜色</th>
+<th>图标</th>
+<th>角标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dashboard</code></td>
+<td>仪表盘</td>
+<td>主机健康、资源指标与会话动态</td>
+<td><code>core</code></td>
+<td><code>#22d3ee</code></td>
+<td>LayoutDashboard</td>
+<td>核心</td>
+</tr>
+<tr>
+<td><code>terminal</code></td>
+<td>终端</td>
+<td>多标签 SSH 交互会话 · 心跳保活</td>
+<td><code>core</code></td>
+<td><code>#a78bfa</code></td>
+<td>Terminal</td>
+<td>核心</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>文件管理</td>
+<td>SFTP 浏览 · 代码编辑预览 · 传输</td>
+<td><code>core</code></td>
+<td><code>#34d399</code></td>
+<td>FolderOpen</td>
+<td>核心</td>
+</tr>
+<tr>
+<td><code>software</code></td>
+<td>软件中心</td>
+<td>Claude Code / Codex / npm 一键装</td>
+<td><code>core</code></td>
+<td><code>#fbbf24</code></td>
+<td>PackageOpen</td>
+<td>核心</td>
+</tr>
+<tr>
+<td><code>storage</code></td>
+<td>网盘 / 对象存储</td>
+<td>S3 兼容 · 远程互传 · 定时备份</td>
+<td><code>data</code></td>
+<td><code>#34d399</code></td>
+<td>Cloud</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>forwards</code></td>
+<td>端口转发</td>
+<td>本地 -L / 远程 -R / 动态 SOCKS5</td>
+<td><code>hosts</code></td>
+<td><code>#60a5fa</code></td>
+<td>Network</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>batch</code></td>
+<td>批量执行</td>
+<td>多主机并发下发命令与结果汇总</td>
+<td><code>hosts</code></td>
+<td><code>#22d3ee</code></td>
+<td>ListChecks</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>snippets</code></td>
+<td>快捷命令</td>
+<td>常用命令库 · 一键发送到终端</td>
+<td><code>hosts</code></td>
+<td><code>#fbbf24</code></td>
+<td>Zap</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>audit</code></td>
+<td>会话记录</td>
+<td>操作审计 · 终端录制回放</td>
+<td><code>monitor</code></td>
+<td><code>#fb7185</code></td>
+<td>ScrollText</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>plugins</code></td>
+<td>插件管理</td>
+<td>安装/启用 · 主题/命令/工具扩展 · SDK</td>
+<td><code>data</code></td>
+<td><code>#a78bfa</code></td>
+<td>Puzzle</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>动态插件面板：来自 <code>ConsoleShell</code> 的 <code>pluginPanels</code>（<code>GET /api/plugins/contributions</code>，排除与内置静态 key 重名的面板）。
+- key：<code>plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;</code>（例：<code>plugin-panel:nginx:nginx</code>、<code>plugin-panel:monitor-center:monitor-center</code>）。
+- <code>data-testid="hub-card-plugin-panel:nginx:nginx"</code>，<code>data-nav-testid="nav-plugin-nginx"</code>。
+- 分类 / 描述 / 图标 / 颜色<strong>优先读取贡献元数据</strong>（H2 的 <code>category</code> / <code>description</code> / <code>icon</code> / <code>color</code>）；缺失时回退静态映射表 <code>PLUGIN_PANEL_DEFAULTS</code>（保证在 H2 元数据提交前也正确分类）：</p>
+<table>
+<thead>
+<tr>
+<th>panelId</th>
+<th>标题</th>
+<th>分类</th>
+<th>描述</th>
+<th>颜色</th>
+<th>图标</th>
+<th>order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nginx</code></td>
+<td>Nginx</td>
+<td><code>hosts</code></td>
+<td>站点 / 主配置 / 日志 / 上游负载均衡</td>
+<td><code>#a78bfa</code></td>
+<td>Globe</td>
+<td>60</td>
+</tr>
+<tr>
+<td><code>nginx-wizard</code></td>
+<td>建站向导</td>
+<td><code>web</code></td>
+<td>静态 / PHP / Node / Java / Go 一键建站</td>
+<td><code>#34d399</code></td>
+<td>Wand2</td>
+<td>62</td>
+</tr>
+<tr>
+<td><code>nginx-ssl</code></td>
+<td>SSL 证书</td>
+<td><code>web</code></td>
+<td>Let's Encrypt / 自签 / 上传 · 到期提醒</td>
+<td><code>#34d399</code></td>
+<td>ShieldCheck</td>
+<td>63</td>
+</tr>
+<tr>
+<td><code>nginx-stats</code></td>
+<td>访问统计</td>
+<td><code>web</code></td>
+<td>PV/UV · 状态码 · Top 路径 · 趋势图</td>
+<td><code>#22d3ee</code></td>
+<td>BarChart3</td>
+<td>64</td>
+</tr>
+<tr>
+<td><code>apps-manager</code></td>
+<td>应用管理</td>
+<td><code>web</code></td>
+<td>Node/Java/Go/Python 应用托管</td>
+<td><code>#60a5fa</code></td>
+<td>Boxes</td>
+<td>65</td>
+</tr>
+<tr>
+<td><code>cron-manager</code></td>
+<td>计划任务</td>
+<td><code>web</code></td>
+<td>systemd timer · Cron 表达式 · 立即执行</td>
+<td><code>#fbbf24</code></td>
+<td>CalendarClock</td>
+<td>66</td>
+</tr>
+<tr>
+<td><code>docker-manager</code></td>
+<td>Docker</td>
+<td><code>web</code></td>
+<td>容器 / 镜像 / 网络 / 卷 可视化管理</td>
+<td><code>#f472b6</code></td>
+<td>Container</td>
+<td>67</td>
+</tr>
+<tr>
+<td><code>database-manager</code></td>
+<td>数据库</td>
+<td><code>data</code></td>
+<td>PostgreSQL / MySQL · SQL 控制台 · 备份</td>
+<td><code>#22d3ee</code></td>
+<td>Database</td>
+<td>70</td>
+</tr>
+<tr>
+<td><code>monitor-center</code></td>
+<td>监控告警</td>
+<td><code>monitor</code></td>
+<td>指标趋势 · 阈值规则 · Webhook 通知</td>
+<td><code>#a78bfa</code></td>
+<td>Activity</td>
+<td>68</td>
+</tr>
+<tr>
+<td><code>wenyu-bots</code></td>
+<td>Bots</td>
+<td><code>extension</code></td>
+<td>多 bot 会话 · 项目工作区 · 任务编排 · Needs you</td>
+<td><code>#22d3ee</code></td>
+<td>Bot</td>
+<td>72</td>
+</tr>
+</tbody>
+</table>
+<p>未识别插件面板 → <code>extension</code> 扩展分类，标题取 <code>contribution.title</code>，图标按 lucide 名映射，未知回退 <code>Puzzle</code>，角标 <code>插件</code>。</p>
+<blockquote>
+<p>更新（wenyu-bots）：内置插件面板由 9 个增至 <strong>10 个</strong>（新增 <code>wenyu-bots</code>，标题「Bots」，分类 <code>extension</code>，图标 <code>Bot</code>，颜色 <code>#22d3ee</code>，<code>Order: 72</code>，<code>FullBleed: true</code>）。<code>wenyu-bots</code> 来自 <code>/api/plugins/contributions</code>，卡片的真实分类/描述/图标/颜色取贡献元数据；<code>PLUGIN_PANEL_DEFAULTS["wenyu-bots"]</code> 仅作缺省回退。其 <code>FullBleed</code> 视图在 <code>ConsoleShell</code> 中启用 48px rail 形态（见 <a href="../GO-wenyu/"><code>docs/GO-wenyu.md</code></a> 与 <a href="../PLUGIN-SDK/"><code>docs/PLUGIN-SDK.md</code></a> §10）。下文第 6 节记录的验收数字（如「9 个 <code>nav-plugin-*</code>」「20 条页面导航」）为 H1/H2 当时的历史结果，加入第 10 个内置面板后相应 +1；<code>verify-hub-meta.mjs</code> 的 <code>BUILTIN_PANELS</code> 与「10 个」文案、<code>internal/plugins/panelmeta/panelmeta_test.go</code> 的期望行由 W11 同步更新。</p>
+</blockquote>
+<p>分类展示顺序：<code>core → hosts → web → data → monitor → extension</code>。</p>
+<h3 id="23">2.3 交互<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>点击卡片</strong>：<code>onNavigate(key)</code>（插件面板走 <code>plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;</code>）；编辑模式下不触发导航。</li>
+<li><strong>分类 chips</strong>：单选过滤（<code>all</code> 或某分类），卡片数量按真实可见（未隐藏）卡片统计。</li>
+<li><strong>搜索</strong>（<code>input-hub-search</code>）：匹配标题 / 描述 / key / 旧 testid / 关键词 / 分类标签，空格分词全部命中；无结果展示 <code>hub-empty</code>。</li>
+<li><strong>编辑模式</strong>（<code>btn-hub-customize</code>，再点「完成」退出）：</li>
+<li>每张卡片显示控制条：固定（<code>btn-hub-pin-&lt;key&gt;</code>，<code>data-active</code>）、上移（<code>btn-hub-move-up-&lt;key&gt;</code>）、下移（<code>btn-hub-move-down-&lt;key&gt;</code>）、隐藏（<code>btn-hub-hide-&lt;key&gt;</code>）；卡片 <code>draggable=true</code>，左侧拖拽手柄图标。</li>
+<li>隐藏后卡片从分区移除；编辑模式底部出现「已隐藏（N）」恢复区（<code>hub-hidden-section</code> / <code>hub-hidden-item-&lt;key&gt;</code> / <code>btn-hub-show-&lt;key&gt;</code>）。</li>
+<li>排序：仅同分类内移动；原生 HTML5 拖拽（<code>dragstart</code> 记录 key → <code>dragover</code> 高亮 <code>data-dragover</code> → <code>drop</code> 按指针相对卡片中线位置插入前/后），同时提供上移/下移按钮（移动端/测试可靠）。排序结果写入 <code>order</code>（全局 key 顺序，仅覆盖自定义键，其余按默认顺序）。</li>
+<li>常用胶囊在编辑模式下可直接取消固定（<code>btn-hub-unpin-&lt;key&gt;</code>）。</li>
+<li><strong>右键菜单</strong>（非编辑模式右键卡片）：<code>hub-ctx-menu</code>（固定/取消固定 <code>hub-ctx-pin</code>、隐藏 <code>hub-ctx-hide</code>、进入自定义 <code>hub-ctx-customize</code>）；点击外部 / Esc / 滚动关闭。</li>
+<li><strong>恢复默认</strong>（<code>btn-hub-reset</code>）：<code>pinned = DEFAULT_PINNED_KEYS</code>、<code>hidden = []</code>、<code>order = []</code>，清空搜索/分类并退出编辑模式。</li>
+<li><strong>窄屏</strong>：≤480px 卡片 2 列；顶栏快捷项在 <code>&lt;sm</code> 仅显示 hub 图标，其余快捷项隐藏文字；「更多」下拉保留。</li>
+</ul>
+<hr />
+<h2 id="3-consoleshell">3. 导航瘦身（ConsoleShell）<a class="headerlink" href="#3-consoleshell" title="Permanent link">&para;</a></h2>
+<h3 id="31-data-testidview-tabs">3.1 顶栏视图标签栏（<code>data-testid="view-tabs"</code> 保留）<a class="headerlink" href="#31-data-testidview-tabs" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>快捷项 5 个</strong>（顺序固定）：<code>nav-hub</code>（功能大全）、<code>nav-dashboard</code>（仪表盘）、<code>nav-terminal</code>（终端）、<code>nav-files</code>（文件管理）、<code>nav-software</code>（软件中心）。样式沿用原有渐变选中 + 底部发光条；terminal/files 徽标计数保留。</li>
+<li><strong>当前视图占位 chip</strong>（<code>nav-current-view</code>，<code>data-view-key</code>）：当当前视图不是 5 个快捷项之一时显示（「更多」中的内置视图或任意插件面板），高亮样式 + 当前视图名/图标（插件面板附「插件」小徽标）；点击返回 Hub（<code>navigate("hub")</code>）。</li>
+<li><strong>「更多」下拉</strong>（<code>nav-more</code> + Radix <code>DropdownMenuContent</code> 门户渲染，<code>nav-more-menu</code>）：</li>
+<li>更多功能：<code>nav-storage</code>、<code>nav-forwards</code>、<code>nav-batch</code>、<code>nav-snippets</code>、<code>nav-audit</code>、<code>nav-plugins</code>（带当前项高亮）。</li>
+<li>插件面板：<code>nav-plugin-&lt;panelId&gt;</code>（<code>data-plugin-id</code>，附「插件」徽标）。</li>
+<li>全部旧 <code>nav-*</code> / <code>nav-plugin-*</code> testid 在菜单展开时<strong>唯一</strong>存在（Hub 卡片使用 <code>hub-card-&lt;key&gt;</code>，避免 Playwright strict mode 重复）。</li>
+<li>右侧当前视图描述提示（<code>2xl:flex</code>）保留。</li>
+<li>专注模式（终端 <code>Ctrl+Shift+Enter</code>）隐藏整个 TopBar + 视图标签栏的行为不变；终端侧栏折叠窄条不变。</li>
+</ul>
+<h3 id="32-hub">3.2 Hub 渲染<a class="headerlink" href="#32-hub" title="Permanent link">&para;</a></h3>
+<pre><code class="language-tsx">{view === &quot;hub&quot; &amp;&amp; (
+  &lt;div className=&quot;h-full overflow-y-auto scrollbar-thin&quot; data-testid=&quot;view-hub&quot;&gt;
+    &lt;HubView pluginPanels={pluginPanels} view={view} hosts={hosts}
+             onNavigate={(v) =&gt; navigate(v)}
+             onOpenTerminalSettings={() =&gt; setTerminalSettingsOpen(true)} /&gt;
+  &lt;/div&gt;
+)}
+</code></pre>
+<h3 id="33">3.3 快捷键<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Alt+1</code> 功能大全（hub）</li>
+<li><code>Alt+2</code> 仪表盘（dashboard）</li>
+<li><code>Alt+3</code> 终端（terminal）</li>
+<li><code>Alt+4</code> 文件管理（files）</li>
+<li><code>Alt+5</code> 软件中心（software）</li>
+<li>其余不再映射（tooltip 同步显示新 <code>Alt+N</code>）。</li>
+<li><code>Ctrl/Cmd+K</code> 全局命令面板；<code>Alt+B</code> 终端侧栏折叠；<code>Ctrl+Shift+Enter</code> 专注模式——均保持不变。</li>
+</ul>
+<h3 id="34-commandpalette">3.4 命令面板（CommandPalette）<a class="headerlink" href="#34-commandpalette" title="Permanent link">&para;</a></h3>
+<ul>
+<li>「页面导航」：功能大全(hub)、仪表盘、终端、文件管理、软件中心、网盘、端口转发、批量执行、快捷命令、会话记录、插件管理，以及 <code>GET /api/plugins/contributions</code> 的全部插件面板（<code>plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;</code>，图标/颜色/描述取贡献元数据，<code>data-testid="command-palette-item-nav-plugin-&lt;pluginId&gt;-&lt;panelId&gt;"</code>）。</li>
+<li><code>onNavigate</code> 类型放宽为 <code>NebulaView | plugin-panel:${string}</code>；<code>ConsoleShell</code> 侧 <code>isViewKey</code> 已支持 <code>plugin-panel:</code>。</li>
+</ul>
+<hr />
+<h2 id="4-schemasettingsui">4. 持久化 schema（<code>settings.ui</code>）<a class="headerlink" href="#4-schemasettingsui" title="Permanent link">&para;</a></h2>
+<p><code>internal/api/settings.go</code> 的 <code>PATCH /api/settings</code> 对<strong>顶层字段</strong>做一层合并：<code>{ui:{...}}</code> 会<strong>整体替换</strong>旧 <code>ui</code>。<code>lib/ui-prefs.ts</code> 在内存中维护<strong>完整 ui 对象</strong>，每次 <code>setUiPref</code> 更新嵌套路径后防抖 300ms 整体 <code>PATCH { ui: fullUiObj }</code>，同时写 localStorage 备份 <code>nebula:ui-prefs:v1</code>（<code>{ ui, savedAt }</code>）。</p>
+<pre><code class="language-jsonc">{
+  &quot;ui&quot;: {
+    &quot;lastView&quot;: &quot;hub&quot;,                       // 上次视图：内置 ViewKey 或 &quot;plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;&quot;
+    &quot;hub&quot;: {
+      &quot;pinned&quot;: [&quot;dashboard&quot;, &quot;terminal&quot;, &quot;files&quot;, &quot;software&quot;, &quot;plugin-panel:nginx:nginx&quot;],
+      &quot;hidden&quot;: [],                           // 隐藏的卡片 key
+      &quot;order&quot;: []                             // 自定义排序后的全局 key 顺序（仅含参与排序的 key）
+    },
+    &quot;sidebar&quot;: {
+      &quot;group&quot;: &quot;__all__&quot;,                     // 主机分组筛选；保存值不存在时回退 __all__
+      &quot;statusFilter&quot;: &quot;all&quot;,                  // all | online | offline | unknown
+      &quot;collapsedGroups&quot;: { &quot;生产环境&quot;: true }  // 分组折叠 map
+      // query（主机搜索词）不持久化，刷新后为空
+    },
+    &quot;panelTabs&quot;: {                            // 由 H2 各面板写入（同一模块/同一 ui 对象）
+      &quot;nginx&quot;: &quot;logs&quot;,
+      &quot;storage&quot;: &quot;backups&quot;,
+      &quot;docker-manager&quot;: &quot;images&quot;
+    }
+  }
+}
+</code></pre>
+<p>加载与校验流程：
+1. <code>ensureUiPrefsLoaded()</code>：模块初始化即同步读取 localStorage 备份（避免首屏闪烁）；挂载后 <code>GET /api/settings</code> 读 <code>settings.ui</code>。服务端有则采用服务端；服务端无但本地有则沿用本地并回写；都无则 <code>{}</code>。加载期间发生的本地写入（<code>pendingWrites</code>）叠加在服务端数据之上。
+2. <code>ConsoleShell</code> 初始 <code>view</code> 同步取本地备份的 <code>lastView</code>（若是内置 key 直接用；若是 <code>plugin-panel:</code> 先展示 hub 占位），随后 <code>Promise.race(ensureUiPrefsLoaded(), 3s)</code> 完成后按服务端值校正：
+   - 内置 key 且 <code>BASE_VIEW_KEYS.includes</code> → 采用；
+   - <code>plugin-panel:</code> → 等 <code>pluginPanels</code> 加载完成（<code>pluginPanelsLoaded</code>）后校验该面板存在 → 存在则采用，否则回退 <code>hub</code>；
+   - 其它非法值 → 回退 <code>hub</code>。
+   - 恢复完成前渲染 <code>workspace-restoring</code> 加载骨架，不渲染错误视图、不写 <code>lastView</code>。
+3. <code>navigate(key)</code> 更新 state，并在 <code>viewRestored</code> 后自动 <code>setUiPref("lastView", view)</code>；<code>pagehide</code> 时 <code>flushUiPrefsSave()</code>。
+4. 插件被禁用/卸载后若停留在其面板视图，仍回到 <code>plugins</code>（原逻辑保留，恢复完成前不触发）。
+5. 与 <code>settings.terminal</code>（<code>TerminalAppearance</code> / <code>TerminalChrome</code> 使用）顶层键互不影响。</p>
+<hr />
+<h2 id="5-testid">5. 旧 testid 兼容与修改的既有脚本<a class="headerlink" href="#5-testid" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 兼容方案<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Hub 卡片：<code>data-testid="hub-card-&lt;key&gt;"</code> + <strong><code>data-nav-testid="nav-&lt;key&gt;"</code> / <code>data-nav-testid="nav-plugin-&lt;panelId&gt;"</code></strong>（唯一，不重复旧 testid）。</li>
+<li>顶栏快捷项：<code>nav-hub</code>、<code>nav-dashboard</code>、<code>nav-terminal</code>、<code>nav-files</code>、<code>nav-software</code>（始终可见）。</li>
+<li>顶栏「更多」下拉展开时渲染其余内置 <code>nav-*</code> 与全部 <code>nav-plugin-*</code>（旧 testid 唯一）。</li>
+<li>例外：<code>nav-hub</code> 为新增。</li>
+</ul>
+<p>旧脚本统一改用 <code>scripts/lib/nav-compat.mjs</code>：
+- <code>clickNavTestId(page, testId)</code>：① 可见的 <code>[data-testid=testId]</code>（快捷项 / 当前菜单项）→ ② 当前 Hub 卡片 <code>[data-nav-testid=testId]</code> → ③ 点 <code>nav-hub</code> 回 Hub 再点卡片 → ④ 展开 <code>nav-more</code> 点菜单项。
+- <code>hasNavEntry(page, testId)</code>：不改视图；检查可见 testid / Hub 卡片 / 内置 key 恒存在 / 插件面板查 <code>/api/plugins/contributions</code>。</p>
+<h3 id="52-helper">5.2 修改的既有脚本清单（仅导航 helper / 初始视图断言 / 过时计数断言）<a class="headerlink" href="#52-helper" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>修改内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/ui-verify.mjs</code></td>
+<td><code>clickNav</code> 改为调用 <code>clickNavTestId</code>；阶段 A 在断言仪表盘空状态前先经 <code>clickNav(page,"dashboard")</code> 进入仪表盘（默认首页现为仪表盘，Hub 仍可从 nav-hub 进入）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-dialogs-ui.mjs</code></td>
+<td><code>clickNav</code> 改为调用 <code>clickNavTestId</code>；「分享链接」步骤改为点击 <code>storage-tab-browse</code>（原硬编码 <code>storage-tab-browser</code> 不存在，H2 面板 Tab 持久化后会停留在「定时备份」Tab，导致 <code>storage-upload-input</code> 不可见）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-auth-ui.mjs</code></td>
+<td><code>waitLoggedIn</code> 等待 <code>view-hub</code>（登录后首页为功能大全）；登录成功断言改为 <code>view-hub</code>，标题/返回值文案同步</td>
+</tr>
+<tr>
+<td><code>scripts/verify-stability-ui.mjs</code></td>
+<td>起始先等待 <code>hub-root</code> 再点击 <code>nav-dashboard</code> 进入仪表盘（数据备份卡片在仪表盘底部）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-apphost-ui.mjs</code></td>
+<td><code>openAppsPanel</code> 改用 <code>clickNavTestId("nav-plugin-apps-manager")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-cronmgr-ui.mjs</code></td>
+<td><code>openCronPanel</code> 改用 <code>clickNavTestId("nav-plugin-cron-manager")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-dbmgr-ui.mjs</code></td>
+<td><code>openDbPanel</code> 改用 <code>clickNavTestId("nav-plugin-database-manager")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-dockermgr-ui.mjs</code></td>
+<td><code>openDockerPanel</code> 改用 <code>clickNavTestId("nav-plugin-docker-manager")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-monitor-ui.mjs</code></td>
+<td><code>openMonitorPanel</code> 改用 <code>clickNavTestId("nav-plugin-monitor-center")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginx-ui.mjs</code></td>
+<td><code>openNginxPanel</code> 改用 <code>clickNavTestId("nav-plugin-nginx")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-nginxwiz-ui.mjs</code></td>
+<td>建站向导入口改用 <code>clickNavTestId("nav-plugin-nginx-wizard")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngssl-ui.mjs</code></td>
+<td>SSL 证书入口改用 <code>clickNavTestId("nav-plugin-nginx-ssl")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngstats-ui.mjs</code></td>
+<td><code>openStatsPanel</code> 改用 <code>clickNavTestId("nav-plugin-nginx-stats")</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-plugins-ui.mjs</code></td>
+<td>所有 <code>nav-plugins</code> / <code>nav-plugin-*</code> / <code>nav-snippets</code> 点击改用 <code>clickNavTestId</code>；「导航出现/消失」断言改为 <code>hasNavEntry</code>（hello-panel 卡片改为检查 <code>hub-card-plugin-panel:hello-panel:hello</code>，含 Hello 文本）；<strong>过时断言修复</strong>：卸载 hello-panel 后卡数原断言 <code>=== 3</code>（已过期：后续合并的 8 个内置插件也渲染 <code>plugin-card-*</code>，实际 11），改为「非内置插件卡片 = 2（theme-neon + 已禁用 sysinfo-sidecar）且内置卡片 ≥ 9」</td>
+</tr>
+<tr>
+<td><code>scripts/verify-security-ui.mjs</code></td>
+<td>全视图切换循环改用 <code>clickNavTestId(nav)</code></td>
+</tr>
+<tr>
+<td><code>scripts/verify-web.mjs</code></td>
+<td><code>NAVS</code> 增加 <code>hub → view-hub</code>；首页断言改为功能大全 Hub（<code>hub-root</code>，截图 <code>W-01-hub.png</code>），再点 <code>nav-dashboard</code> 断言仪表盘；导航入口检查改为 Hub 卡片 <code>data-nav-testid</code>；逐项点击改用 <code>clickNavTestId</code></td>
+</tr>
+</tbody>
+</table>
+<p>未修改（快捷项仍可见，无需改动）：<code>verify-collapse-ui.mjs</code>、<code>verify-settings-ui.mjs</code>、<code>verify-context-tmux-ui.mjs</code>、<code>verify-install-versions-ui.mjs</code>、<code>verify-ux-ui.mjs</code>（仅点击 <code>nav-terminal</code> / <code>nav-files</code> / <code>nav-software</code>）。</p>
+<hr />
+<h2 id="6">6. 验证结果<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>环境：Ubuntu · Chromium headless (playwright-core) · 各脚本独立端口 + 临时 DATA_DIR + <code>NEBULA_AUTH_DISABLED=1</code>（<code>verify-auth-ui.mjs</code> 除外，开启鉴权）。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>0 error</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>✓ built，<code>sync-webui 94 files</code></td>
+</tr>
+<tr>
+<td><code>go build ./...</code></td>
+<td>OK</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>全部 PASS（含 <code>internal/plugins</code>、<code>internal/api</code>、<code>internal/store</code> 等）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-hub-ui.mjs</code></td>
+<td><strong>17/17 PASS</strong>，12 张截图，console error 0 / pageerror 0 / 失败请求 0</td>
+</tr>
+<tr>
+<td><code>node scripts/ui-verify.mjs</code></td>
+<td><strong>83/83 PASS</strong>（89 张截图）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-plugins-ui.mjs</code></td>
+<td><strong>18/18 PASS</strong>（14 张截图）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-nginx-ui.mjs</code></td>
+<td>12/12 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-nginxwiz-ui.mjs</code></td>
+<td>8/8 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-ngssl-ui.mjs</code></td>
+<td>10/10 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-ngstats-ui.mjs</code></td>
+<td>8/8 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-apphost-ui.mjs</code></td>
+<td>9/9 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-cronmgr-ui.mjs</code></td>
+<td>11/11 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dockermgr-ui.mjs</code></td>
+<td>14/14 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dbmgr-ui.mjs</code></td>
+<td>12/12 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-monitor-ui.mjs</code></td>
+<td>9/9 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-collapse-ui.mjs</code></td>
+<td>17/17 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs</code></td>
+<td>18/18 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-context-tmux-ui.mjs</code></td>
+<td>28/28 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dialogs-ui.mjs</code></td>
+<td>15/15 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-ux-ui.mjs</code></td>
+<td>16/16 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-auth-ui.mjs</code></td>
+<td>14/14 PASS（登录后首页 view-hub）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-security-ui.mjs</code></td>
+<td>11/11 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-stability-ui.mjs</code></td>
+<td>6/6 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-install-versions-ui.mjs</code></td>
+<td>11/11 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-web.mjs</code>（base-url 临时服务）</td>
+<td>24/24 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-hub-tabs-ui.mjs</code>（H2，联调复验）</td>
+<td>7/7 PASS</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：所有既有脚本文件在修改后均以 <code>--skip-build</code> 方式复用已构建的最新二进制（<code>/tmp/nebula-*-ui-verify</code> 已同步为最新构建）运行；首次全量构建在 <code>verify-hub-ui.mjs</code> 无 <code>--skip-build</code> 运行时完成。</p>
+</blockquote>
+<h3 id="hub-scriptsverify-hub-uimjs-3420">Hub 验收项（<code>scripts/verify-hub-ui.mjs</code>，端口 3420）<a class="headerlink" href="#hub-scriptsverify-hub-uimjs-3420" title="Permanent link">&para;</a></h3>
+<ol>
+<li>默认首页为仪表盘（dashboard）；点击 nav-hub 进入功能大全 Hub：<code>view-hub</code>/<code>hub-root</code>、5 个快捷项 + <code>nav-more</code>、<code>nav-storage</code> 不平铺、常用胶囊（仪表盘/终端/文件管理/软件中心/Nginx）、7 个分类 chips、5 个分区、≥18 张卡片、<code>data-category</code>/<code>data-nav-testid</code>、卡片圆角 14px、搜索/自定义/恢复默认按钮。</li>
+<li>分类切换 <code>hub-category-web</code> → 仅 Web 服务 6 张卡片（建站向导/SSL 证书/访问统计/应用管理/计划任务/Docker）。</li>
+<li>搜索 <code>docker</code> → 仅 Docker 1 张；无结果 → <code>hub-empty</code>。</li>
+<li>点击 Nginx 卡片 → <code>view-plugin-nginx</code>、<code>plugin-panel-nginx-nginx</code> 渲染、<code>nav-current-view</code> 占位 chip 显示 Nginx；「更多」菜单含 6 个内置 <code>nav-*</code> + 9 个 <code>nav-plugin-*</code>（唯一）。</li>
+<li>占位 chip 返回 Hub；<code>nav-dashboard</code> 进入仪表盘。</li>
+<li>刷新保持仪表盘（<code>settings.ui.lastView</code>）；刷新保持插件面板视图（等待面板列表校验）；非法 <code>lastView</code>（不存在的插件面板）回退 Hub。</li>
+<li>自定义：隐藏 batch、固定 audit、core 上移 files、原生 HTML5 拖拽 hosts 的 snippets 到 forwards 前 → 截图；刷新后 hidden/pinned/order 全部保留（清 localStorage 前验证服务端 <code>ui.hub</code> 已保存）；再清 localStorage 后断言仍从服务器恢复（由第 7 项 <code>waitSettingsSaved</code> 服务端校验 + 第 12 项侧栏清 localStorage 刷新验证）。</li>
+<li>恢复默认：batch 重新出现、audit 取消固定、core 顺序还原、服务端 <code>hidden=[] order=[]</code>。</li>
+<li>侧栏分组折叠 → 清 localStorage 备份 → 刷新 → 分组仍折叠（从 <code>settings.ui.sidebar.collapsedGroups</code> 恢复）。</li>
+<li>命令面板含 Hub + 插件面板（20 条页面导航），搜索 Docker 回车进入 <code>view-plugin-docker-manager</code>。</li>
+<li>窄屏 390×844：core 4 张卡片 2 列 2 行、无横向溢出、<code>nav-hub</code> 可见。</li>
+<li>全局：console error 0 / pageerror 0 / 非预期失败请求 0。</li>
+</ol>
+<h3 id="docsscreenshotshub">截图清单（<code>docs/screenshots/hub/</code>）<a class="headerlink" href="#docsscreenshotshub" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-hub.png</code></td>
+<td>功能大全 Hub（经 nav-hub 进入，1440×900）</td>
+</tr>
+<tr>
+<td><code>02-category-web.png</code></td>
+<td>Web 服务分类筛选</td>
+</tr>
+<tr>
+<td><code>03-search.png</code></td>
+<td>搜索 <code>docker</code> 过滤结果</td>
+</tr>
+<tr>
+<td><code>03b-search-empty.png</code></td>
+<td>搜索无结果空状态</td>
+</tr>
+<tr>
+<td><code>04-navigated.png</code></td>
+<td>顶栏快捷项进入仪表盘（其余标签已收起）</td>
+</tr>
+<tr>
+<td><code>04-navigated-more.png</code></td>
+<td>顶栏「更多」下拉展开（更多内置 + 插件面板）</td>
+</tr>
+<tr>
+<td><code>05-reload-keeps-view.png</code></td>
+<td>刷新后仍停留在上次视图（仪表盘）</td>
+</tr>
+<tr>
+<td><code>06-customize.png</code></td>
+<td>编辑模式（隐藏 batch、固定 audit、排序后的卡片控制条）</td>
+</tr>
+<tr>
+<td><code>07-after-reload-custom.png</code></td>
+<td>刷新后自定义配置保留（batch 隐藏、audit 固定在常用、顺序保留）</td>
+</tr>
+<tr>
+<td><code>08-reset.png</code></td>
+<td>恢复默认后的 Hub</td>
+</tr>
+<tr>
+<td><code>09-sidebar-state.png</code></td>
+<td>侧栏分组折叠持久化</td>
+</tr>
+<tr>
+<td><code>10-mobile-hub.png</code></td>
+<td>窄屏 390×844 Hub（2 列）</td>
+</tr>
+</tbody>
+</table>
+<p>（另有 H2 的 <code>tabs-*.png</code> 同目录）。</p>
+<hr />
+<h2 id="7">7. 已知边界与后续<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li>卡片与旧导航 testid 唯一性：顶栏快捷项 + 「更多」菜单项 + Hub 卡片三者不会同时渲染同名 <code>nav-*</code>（卡片只用 <code>data-nav-testid</code>）。</li>
+<li>拖拽排序仅在编辑模式下生效且限制在同一分类内；跨分类顺序以全局 <code>order</code> 记录但 UI 按分类分区展示。</li>
+<li><code>settings.ui</code> 上限 16KB（后端限制）：目前字段很小；若插件面板极多可考虑精简。</li>
+<li><code>verify-plugins-ui.mjs</code> 中「卸载后剩 3 个插件」为基线中已过期的计数断言（基线 <code>3454a86</code> 即为 <code>=== 3</code>，但当时已合并 9 个内置插件），本次按「非内置 = 2 + 内置 ≥ 9」修正并在上表记录。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

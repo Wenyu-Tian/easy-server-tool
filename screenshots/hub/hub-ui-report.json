@@ -1,0 +1,115 @@
+{
+  "passed": 18,
+  "failed": 0,
+  "total": 18,
+  "results": [
+    {
+      "name": "默认首页为仪表盘（data-view=dashboard、view-dashboard 可见，无 lastView 时）",
+      "status": "passed",
+      "detail": "默认首页 dashboard · view-dashboard 可见"
+    },
+    {
+      "name": "功能大全 Hub（view-hub / hub-root / 顶栏快捷项 / 常用 / 分类）",
+      "status": "passed",
+      "detail": "卡片 21 张 · 快捷项 5 个 + 更多下拉 · 常用 常用（可固定 / 拖拽排序） 仪表盘 终端 文件管理 软件中心 Nginx"
+    },
+    {
+      "name": "分类 chips 切换：hub-category-web 仅显示 Web 服务分区",
+      "status": "passed",
+      "detail": "web 分区 6 张卡片（建站向导/SSL/访问统计/应用管理/计划任务/Docker）"
+    },
+    {
+      "name": "搜索过滤：input-hub-search 输入 docker 仅匹配 Docker 卡片；无结果空状态",
+      "status": "passed",
+      "detail": "匹配 1 张（Docker）· 空状态可见"
+    },
+    {
+      "name": "点击卡片进入 Nginx 面板；顶栏显示占位 chip；更多下拉保留旧 nav-* testid",
+      "status": "passed",
+      "detail": "data-view=plugin-panel:nginx:nginx · chip=Nginx · 更多菜单含 6 内置 + 9 插件项"
+    },
+    {
+      "name": "点击顶栏占位 chip 返回功能大全 Hub；快捷项 nav-dashboard 进入仪表盘",
+      "status": "passed",
+      "detail": "chip → hub；nav-dashboard → view-dashboard"
+    },
+    {
+      "name": "刷新页面仍停留在刚才视图（仪表盘，lastView 持久化到 settings.ui）",
+      "status": "passed",
+      "detail": "刷新后仍为 dashboard（从 settings.ui.lastView 恢复）"
+    },
+    {
+      "name": "刷新保持插件面板视图（plugin-panel:nginx:nginx，等待插件面板列表校验）",
+      "status": "passed",
+      "detail": "刷新后仍为 plugin-panel:nginx:nginx"
+    },
+    {
+      "name": "非法 lastView（已下线插件面板）回退到默认首页 dashboard",
+      "status": "passed",
+      "detail": "插件面板不存在 → 回退 dashboard"
+    },
+    {
+      "name": "自定义布局：隐藏卡片、固定卡片、按钮+拖拽排序 → 刷新后配置保留",
+      "status": "passed",
+      "detail": "隐藏 batch · 固定 audit · core 顺序 5→5 · hosts 拖拽 snippets 1→0"
+    },
+    {
+      "name": "刷新后自定义配置保留（隐藏 batch、固定 audit、排序生效）",
+      "status": "passed",
+      "detail": "hidden 含 batch · pinned 含 audit · order 保留"
+    },
+    {
+      "name": "恢复默认：清空隐藏/固定/排序个性化并回到默认常用",
+      "status": "passed",
+      "detail": "hidden=[] order=[] pinned=默认 5 项"
+    },
+    {
+      "name": "侧栏分组折叠后刷新保留（settings.ui.sidebar.collapsedGroups）",
+      "status": "passed",
+      "detail": "分组折叠从 settings.ui.sidebar.collapsedGroups 恢复；展开后主机可见"
+    },
+    {
+      "name": "命令面板 Ctrl+K：页面导航包含功能大全与插件面板，可跳转",
+      "status": "passed",
+      "detail": "页面导航 22 条 · Docker 面板经命令面板跳转成功"
+    },
+    {
+      "name": "窄屏 390×844：Hub 2 列网格、无横向溢出",
+      "status": "passed",
+      "detail": "2 列 5 张 / 3 行 · overflow=0px"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 个"
+    },
+    {
+      "name": "无非预期失败请求",
+      "status": "passed",
+      "detail": "0 个"
+    }
+  ],
+  "screenshots": [
+    "01-hub.png",
+    "02-category-web.png",
+    "03-search.png",
+    "03b-search-empty.png",
+    "04-navigated-more.png",
+    "04-navigated.png",
+    "05-reload-keeps-view.png",
+    "06-customize.png",
+    "07-after-reload-custom.png",
+    "08-reset.png",
+    "09-sidebar-state.png",
+    "10-mobile-hub.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "finishedAt": "2026-12-21T17:25:41.309Z"
+}

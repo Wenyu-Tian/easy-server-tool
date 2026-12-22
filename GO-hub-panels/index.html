@@ -1,0 +1,1485 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-hub-panels/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>H2 — 插件面板元数据（描述/分类）+ 面板内 Tab 持久化 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#h2-tab" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              H2 — 插件面板元数据（描述/分类）+ 面板内 Tab 持久化
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 面板元数据字段（后端 + 前端类型）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 面板元数据字段（后端 + 前端类型）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 新字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-validatemanifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 校验规则（ValidateManifest 中面板循环）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 内置插件面板分类映射表
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 单元测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 面板 Tab 持久化（前端）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 面板 Tab 持久化（前端）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 改造模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 持久化 key 清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 测试与验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 测试与验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 新增脚本
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 截图（Read 核对）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 回归结果
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-h2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 共享文件改动点（H2 所有）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="h2-tab">H2 — 插件面板元数据（描述/分类）+ 面板内 Tab 持久化<a class="headerlink" href="#h2-tab" title="Permanent link">&para;</a></h1>
+<p>本文件记录 H2 的接口/校验规则、内置插件分类映射、面板 Tab 持久化 key 清单、测试与回归结果、截图以及共享文件改动点。</p>
+<p>提交：
+- <code>3cde3a4</code> feat(plugins): panel metadata description/category（schema、校验、内置面板、单测）
+- <code>263eb52</code> feat(panels): persist top-level panel tabs via useUiPref；新增 <code>verify-hub-meta.mjs</code> / <code>verify-hub-tabs-ui.mjs</code></p>
+<h2 id="1">1. 面板元数据字段（后端 + 前端类型）<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 新字段<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>结构体 / 类型</th>
+<th>文件</th>
+<th>新增字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>builtin.Panel</code></td>
+<td><code>internal/plugins/builtin/builtin.go</code></td>
+<td><code>Description string \</code>json:"description,omitempty"`<code>、</code>Category string `json:"category,omitempty"``</td>
+</tr>
+<tr>
+<td><code>manifest.PanelSpec</code></td>
+<td><code>internal/plugins/manifest.go</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>PluginPanelSpec</code></td>
+<td><code>components/plugins/types.ts</code></td>
+<td><code>description?: string; category?: string;</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>PanelContribution</code>（<code>internal/plugins/manager_install.go</code>）内嵌 <code>PanelSpec</code>，因此 <code>GET /api/plugins/contributions</code> 的 <code>panels[]</code> 自动带出 <code>description</code>、<code>category</code>、<code>icon</code>、<code>color</code>（来自所在插件 <code>man.Color</code>）、<code>order</code>、<code>title</code>、<code>type</code>、<code>entry</code>、<code>pluginId</code>、<code>pluginName</code>、<code>builtin</code>。</li>
+<li>前端 <code>PanelContribution extends PluginPanelSpec</code> 同样自动带出，无需改动 <code>nativePanels.tsx</code> / 业务逻辑。</li>
+<li><code>cloneDefinition</code>（<code>builtin.go</code>）按值拷贝 <code>Panel</code> 切片，string 字段天然被复制，无需特殊处理。</li>
+<li>内置插件 <code>Definition</code> → <code>Manifest</code> 经 JSON 往返（<code>builtinToManifest</code>），再走 <code>ValidateManifest(&amp;m, true)</code>，因此内置面板也经过同一套校验与缺省归一化。</li>
+</ul>
+<h3 id="12-validatemanifest">1.2 校验规则（<code>ValidateManifest</code> 中面板循环）<a class="headerlink" href="#12-validatemanifest" title="Permanent link">&para;</a></h3>
+<p><code>ParseManifest</code> 使用 <code>json.Decoder.DisallowUnknownFields()</code>，因 <code>PanelSpec</code> 已有对应 json tag，新字段被自动接受，未知字段仍被拒绝。</p>
+<ul>
+<li><code>description</code>：先 <code>strings.TrimSpace</code>，按 <strong>rune 数</strong>（中文按字符计）校验 <code>≤ 120</code>；超长 → <code>400</code> 中文错误：<code>面板「&lt;id&gt;」的 description 不能超过 120 个字符</code>。</li>
+<li><code>category</code>：先 <code>TrimSpace</code>；为空允许 → 归一化为 <code>extension</code>；给出时必须在白名单 <code>core | hosts | web | data | monitor | extension</code> 内，否则 → <code>400</code> 中文错误：<code>面板「&lt;id&gt;」的 category「&lt;v&gt;」不受支持（可用：core/hosts/web/data/monitor/extension）</code>。</li>
+<li>新增常量/白名单：<code>PanelCategoryLabels</code>、<code>panelCategoryOrder</code>、<code>PanelDescriptionMaxRunes = 120</code>（<code>internal/plugins/manifest.go</code>）。</li>
+<li>旧 manifest（面板无 <code>description</code>/<code>category</code>）完全兼容：<code>description=""</code>、<code>category="extension"</code>。</li>
+<li>已有校验不变：<code>id</code> 正则/去重、<code>title</code> 必填、<code>icon</code> 缺省 <code>Puzzle</code>、<code>order</code> 缺省 <code>50</code>、<code>type</code> 仅 <code>iframe</code>（第三方）/<code>native</code>（内置）。</li>
+</ul>
+<h3 id="13">1.3 内置插件面板分类映射表<a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>插件 id / 面板 id</th>
+<th>标题</th>
+<th>Category</th>
+<th>Description</th>
+<th>Icon</th>
+<th>Color</th>
+<th>Order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nginx</code></td>
+<td>Nginx</td>
+<td><code>hosts</code></td>
+<td>站点 / 主配置 / 日志 / 上游负载均衡</td>
+<td><code>Globe</code></td>
+<td><code>#34d399</code></td>
+<td>60</td>
+</tr>
+<tr>
+<td><code>nginx-wizard</code></td>
+<td>建站向导</td>
+<td><code>web</code></td>
+<td>静态 / PHP / Node / Java / Go 一键建站</td>
+<td><code>Wand2</code></td>
+<td><code>#a78bfa</code></td>
+<td>62</td>
+</tr>
+<tr>
+<td><code>nginx-ssl</code></td>
+<td>SSL 证书</td>
+<td><code>web</code></td>
+<td>Let's Encrypt / 自签 / 上传 · 到期提醒</td>
+<td><code>ShieldCheck</code></td>
+<td><code>#22d3ee</code></td>
+<td>63</td>
+</tr>
+<tr>
+<td><code>nginx-stats</code></td>
+<td>访问统计</td>
+<td><code>web</code></td>
+<td>PV/UV · 状态码 · Top 路径 · 趋势图</td>
+<td><code>BarChart3</code></td>
+<td><code>#22d3ee</code></td>
+<td>64</td>
+</tr>
+<tr>
+<td><code>apps-manager</code></td>
+<td>应用管理</td>
+<td><code>web</code></td>
+<td>Node / Java / Go / Python 应用托管</td>
+<td><code>Boxes</code></td>
+<td><code>#38bdf8</code></td>
+<td>65</td>
+</tr>
+<tr>
+<td><code>cron-manager</code></td>
+<td>计划任务</td>
+<td><code>web</code></td>
+<td>systemd timer · Cron 表达式 · 立即执行</td>
+<td><code>CalendarClock</code></td>
+<td><code>#f59e0b</code></td>
+<td>66</td>
+</tr>
+<tr>
+<td><code>docker-manager</code></td>
+<td>Docker</td>
+<td><code>web</code></td>
+<td>容器 / 镜像 / 网络 / 卷 可视化管理</td>
+<td><code>Container</code></td>
+<td><code>#2496ed</code></td>
+<td>67</td>
+</tr>
+<tr>
+<td><code>monitor-center</code></td>
+<td>监控告警</td>
+<td><code>monitor</code></td>
+<td>指标趋势 · 阈值规则 · Webhook 通知</td>
+<td><code>Activity</code></td>
+<td><code>#f43f5e</code></td>
+<td>68</td>
+</tr>
+<tr>
+<td><code>database-manager</code></td>
+<td>数据库</td>
+<td><code>data</code></td>
+<td>PostgreSQL / MySQL · SQL 控制台 · 备份</td>
+<td><code>Database</code></td>
+<td><code>#22d3ee</code></td>
+<td>70</td>
+</tr>
+<tr>
+<td><code>wenyu-bots</code></td>
+<td>Bots</td>
+<td><code>extension</code></td>
+<td>多 bot 会话 · 项目工作区 · 任务编排 · Needs you</td>
+<td><code>Bot</code></td>
+<td><code>#22d3ee</code></td>
+<td>72</td>
+</tr>
+</tbody>
+</table>
+<p>分布：<code>hosts×1</code>（nginx）、<code>web×6</code>、<code>monitor×1</code>、<code>data×1</code>、<code>core×0</code>、<code>extension×1</code>（<code>wenyu-bots</code>；其余内置面板均有明确分类；外部插件缺省 <code>extension</code>）。</p>
+<blockquote>
+<p>更新（wenyu-bots）：内置插件面板由 9 个增至 <strong>10 个</strong>。第 10 个 <code>wenyu-bots</code>（包 <code>internal/wenyubots</code>，标题「Bots」，<code>category: extension</code>，<code>order: 72</code>，<code>icon: Bot</code>，<code>color: #22d3ee</code>，<code>FullBleed: true</code>）由 <code>internal/plugins/panelmeta/panelmeta_test.go</code>（blank import 增至 10 个）与 <code>scripts/verify-hub-meta.mjs</code>（<code>BUILTIN_PANELS</code> 增 <code>wenyu-bots</code> 行、「9 个」文案改「10 个」）在 W11 中同步断言；下文「9 个内置」为 H2 当时的历史记录。</p>
+</blockquote>
+<h3 id="14">1.4 单元测试<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>internal/plugins/plugins_test.go</code> → <code>TestPanelMetadataValidation</code>：旧 manifest 兼容、合法 <code>description/category</code> 通过、全部 6 个 category 枚举通过、非法 category 400 中文、<code>description</code> 121 字符 400 中文且 120 字符（含首尾空白去除后）通过、首尾空白去除。</li>
+<li><code>internal/plugins/plugins_panels_meta_test.go</code> → <code>TestInstalledPanelMetadataPassthrough</code>（与主测试同包）：外部 zip 插件携带 <code>description/category/icon/order</code> 安装后透传到 <code>Contributions()</code>；非法 category 的 zip 安装返回 400 中文。</li>
+<li><code>internal/plugins/panelmeta/panelmeta_test.go</code> → <code>TestBuiltinPanelsMetadata</code>（独立测试包，blank-import 10 个内置插件注册 init()，避免污染 <code>internal/plugins</code> 的隔离单测）：内置面板 <code>description/category/title/icon/color/order/builtin</code> 与映射表逐项一致；<code>EnabledPanels()</code> 按 <code>order</code> 升序；自定义内置插件的 <code>description/category</code> 透传；缺省 category 归一化为 <code>extension</code>。</li>
+</ul>
+<h2 id="2-tab">2. 面板 Tab 持久化（前端）<a class="headerlink" href="#2-tab" title="Permanent link">&para;</a></h2>
+<p>依赖 H1 提交的 <code>lib/ui-prefs.ts</code>（<code>7445853</code>）：<code>useUiPref&lt;T&gt;(path, fallback) =&gt; [value, setValue]</code>，写入 <code>settings.ui</code> 点分路径（防抖 300ms 整体 <code>PATCH /api/settings { ui: fullObj }</code>）+ localStorage 备份 <code>nebula:ui-prefs:v1</code>，服务端加载由 H1 在 <code>ConsoleShell</code> 启动时 <code>ensureUiPrefsLoaded()</code> 完成。</p>
+<h3 id="21">2.1 改造模式<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p>各面板顶层 Tab 统一替换为：</p>
+<pre><code class="language-tsx">import { useUiPref } from &quot;@/lib/ui-prefs&quot;;
+...
+const [tabPref, setTabPref] = useUiPref&lt;string&gt;(&quot;panelTabs.&lt;key&gt;&quot;, &quot;&lt;default&gt;&quot;);
+const tab: TabKey = [&quot;a&quot;, &quot;b&quot;, ...].includes(tabPref) ? (tabPref as TabKey) : &quot;&lt;default&gt;&quot;;
+const setTab = React.useCallback((next: TabKey) =&gt; setTabPref(next), [setTabPref]);
+</code></pre>
+<ul>
+<li>只持久化字符串枚举；读到非法值/缺失值回退默认值（不把非法值写回）。</li>
+<li>既有 <code>setTab(...)</code> 调用点、<code>data-testid</code>、默认 Tab 均不变；<code>useCallback</code> 保持 setter 引用稳定。</li>
+<li>仅「顶层导航性 Tab」持久化，弹窗/对话框内临时 Tab（如 <code>PluginsPanel</code> 安装对话框 <code>InstallTab</code> = <code>sample/upload/url</code>）不持久化。</li>
+<li>两处「切换主机时强制重置 Tab」被移除，以免覆盖用户记忆的 Tab（切换主机仍会重置数据并重新加载）：</li>
+<li><code>NginxStatsPanel</code> 的 <code>useEffect([activeHostId])</code> 不再 <code>setTab("overview")</code>；</li>
+<li><code>AppManagerPanel</code> 的 <code>useEffect([activeHostId])</code> 不再 <code>setTab("apps")</code>。</li>
+</ul>
+<h3 id="22-key">2.2 持久化 key 清单<a class="headerlink" href="#22-key" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>面板组件</th>
+<th>文件</th>
+<th>key（<code>settings.ui.panelTabs.&lt;key&gt;</code>）</th>
+<th>合法值</th>
+<th>默认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NginxPanel</td>
+<td><code>components/panels/nginx/NginxPanel.tsx</code></td>
+<td><code>nginx</code></td>
+<td><code>sites \| config \| logs \| upstreams</code></td>
+<td><code>sites</code></td>
+</tr>
+<tr>
+<td>NginxStatsPanel</td>
+<td><code>components/panels/ngstats/NginxStatsPanel.tsx</code></td>
+<td><code>nginx-stats</code></td>
+<td><code>overview \| errors</code></td>
+<td><code>overview</code></td>
+</tr>
+<tr>
+<td>NginxWizardPanel</td>
+<td><code>components/panels/nginxwiz/NginxWizardPanel.tsx</code></td>
+<td><code>nginx-wizard</code></td>
+<td><code>wizard \| batch \| backups</code></td>
+<td><code>wizard</code></td>
+</tr>
+<tr>
+<td>AppManagerPanel</td>
+<td><code>components/panels/apphost/AppManagerPanel.tsx</code></td>
+<td><code>apps-manager</code></td>
+<td><code>apps \| ports</code></td>
+<td><code>apps</code></td>
+</tr>
+<tr>
+<td>CronManagerPanel</td>
+<td><code>components/panels/cronmgr/CronManagerPanel.tsx</code></td>
+<td><code>cron-manager</code></td>
+<td><code>tasks \| system</code></td>
+<td><code>tasks</code></td>
+</tr>
+<tr>
+<td>DockerManagerPanel</td>
+<td><code>components/panels/dockermgr/DockerManagerPanel.tsx</code></td>
+<td><code>docker-manager</code></td>
+<td><code>containers \| images \| networks \| volumes</code></td>
+<td><code>containers</code></td>
+</tr>
+<tr>
+<td>DatabaseManagerPanel</td>
+<td><code>components/panels/dbmgr/DatabaseManagerPanel.tsx</code></td>
+<td><code>database-manager</code></td>
+<td><code>databases \| query \| users \| backups</code></td>
+<td><code>databases</code></td>
+</tr>
+<tr>
+<td>MonitorCenterPanel</td>
+<td><code>components/panels/monitor/MonitorCenterPanel.tsx</code></td>
+<td><code>monitor-center</code></td>
+<td><code>overview \| rules \| channels \| alerts \| f2b</code></td>
+<td><code>overview</code></td>
+</tr>
+<tr>
+<td>StoragePanel</td>
+<td><code>components/panels/storage/StoragePanel.tsx</code></td>
+<td><code>storage</code></td>
+<td><code>browse \| transfer \| backups \| connections</code></td>
+<td><code>browse</code></td>
+</tr>
+</tbody>
+</table>
+<p>盘点后确认<strong>没有顶层 Tab</strong>、因此跳过的面板（未改动）：
+- <code>NginxSslPanel</code>（<code>components/panels/ngssl/NginxSslPanel.tsx</code>）：无顶层 Tab 状态（仅对话框开关与筛选 query）。
+- <code>PluginsPanel</code>（<code>plugins/PluginsPanel.tsx</code>）：仅安装对话框内 <code>InstallTab</code>（按要求不持久化）。
+- <code>Snippets</code> / <code>AuditLog</code> / <code>FileManager</code>：仅有分类/来源筛选或纯列表，无顶层 Tab。</p>
+<h2 id="3">3. 测试与验证<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 新增脚本<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>scripts/verify-hub-meta.mjs</code>（端口默认 3209，临时 DATA_DIR，<code>NEBULA_AUTH_DISABLED=1</code>，<code>--skip-build</code>/<code>--keep-data</code>/<code>--port</code>）：</li>
+<li><code>GET /api/plugins/contributions</code> 的 <code>panels</code> 每项含非空 <code>description</code>（≤120）、合法 <code>category</code>、<code>icon/color/title/builtin</code>；</li>
+<li>10 个内置插件面板与映射表完全一致（含 <code>order/icon/color/title/type/builtin</code>）并按 <code>order</code> 升序；</li>
+<li>上传含自定义 <code>description/category=monitor</code> 的外部 iframe 插件 → 安装视图与 contributions 透传字段（<code>pluginId/color/order/icon</code>）；</li>
+<li>旧格式 manifest（无新字段）安装成功，<code>category</code> 归一化为 <code>extension</code>、<code>icon</code> 缺省 <code>Puzzle</code>；</li>
+<li>非法 <code>category=bogus</code> 安装 → HTTP 400 中文错误且不残留；</li>
+<li><code>description</code> 121 字符 → 400 中文，120 字符通过。
+  结果：<strong>6/6 PASS</strong>。</li>
+<li><code>scripts/verify-hub-tabs-ui.mjs</code>（Playwright + Chromium，端口默认 3421，临时 DATA_DIR，<code>NEBULA_AUTH_DISABLED=1</code>；自建 127.0.0.1 测试主机 + 独立端口的本地 s3rver 对象存储连接；<code>--skip-build</code>/<code>--headed</code>）：</li>
+<li>打开 Nginx 面板（优先 Hub 卡片 <code>hub-card-plugin-panel:&lt;pluginId&gt;:&lt;panelId&gt;</code> / <code>hub-card-&lt;panelId&gt;</code>，经 <code>nav-hub</code> 回 Hub 后点击；若 Hub 尚未落地则回退旧 <code>nav-plugin-*</code> / <code>nav-&lt;key&gt;</code> / <code>nav-more</code> 菜单）→ 切到「日志」→ 断言 <code>nginx-tab-logs data-active=true</code>、<code>nginx-log-lines</code> 可见、<code>settings.ui.panelTabs.nginx === "logs"</code> → 截图 <code>docs/screenshots/hub/tabs-01-nginx-logs.png</code> → <code>page.reload()</code> → 等待加载（若视图自动恢复则保持，若尚未启用视图记忆则重新进入同一视图）→ 断言仍在「日志」Tab → 截图 <code>tabs-02-nginx-logs-after-reload.png</code>；</li>
+<li>Storage 面板切到「定时备份」→ 刷新 → <code>storage-tab-backups data-active=true</code> 且 <code>backups-panel</code> 可见；</li>
+<li>Docker 面板切到「镜像」→ 刷新 → <code>docker-tab-images data-active=true</code> 且 <code>docker-images-tab</code> 可见（等待镜像列表/空态加载后截图）→ 截图 <code>tabs-03-docker-images-after-reload.png</code>；</li>
+<li>侧栏不受影响（<code>sidebar-hosts</code> 可见且含测试主机）；</li>
+<li>非法存储值回退：写入 <code>settings.ui.panelTabs.nginx="bogus"</code>、清空本地缓存后刷新 → 回到默认 <code>sites</code>（<code>nginx-tab-sites data-active=true</code>，日志内容不可见）；</li>
+<li>console error 0 / pageerror 0 / 非预期失败请求 0；结束时清理主机、存储连接、临时服务/s3rver/数据目录。
+  结果：<strong>7/7 PASS</strong>。</li>
+</ul>
+<h3 id="32-read">3.2 截图（Read 核对）<a class="headerlink" href="#32-read" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>docs/screenshots/hub/tabs-01-nginx-logs.png</code>：Nginx 面板「日志」Tab 激活（绿色高亮 + access.log 内容）。</li>
+<li><code>docs/screenshots/hub/tabs-02-nginx-logs-after-reload.png</code>：<code>page.reload()</code> 后仍停留在「日志」Tab，内容一致。</li>
+<li><code>docs/screenshots/hub/tabs-03-docker-images-after-reload.png</code>：Docker 面板刷新后仍停留在「镜像」Tab（镜像数徽标与搜索/拉取区可见）。</li>
+</ul>
+<h3 id="33">3.3 回归结果<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go build ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go vet ./...</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>go test ./internal/...</code></td>
+<td>PASS（含 <code>internal/plugins</code>、<code>internal/plugins/panelmeta</code> 等全部包）</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>PASS（0 error）</td>
+</tr>
+<tr>
+<td><code>npm run build:web</code></td>
+<td>PASS（由 <code>verify-hub-tabs-ui.mjs</code> / 构建步骤验证）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-hub-meta.mjs</code></td>
+<td>6/6 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-hub-tabs-ui.mjs</code></td>
+<td>7/7 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-plugins.mjs</code></td>
+<td>22/22 PASS（新增 panels 均带 description/category 断言）</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-nginx-ui.mjs</code></td>
+<td>12/12 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-settings-ui.mjs</code></td>
+<td>18/18 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-ngstats-ui.mjs</code></td>
+<td>8/8 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-apphost-ui.mjs</code></td>
+<td>9/9 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-dockermgr-ui.mjs</code></td>
+<td>14/14 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-nginxwiz-ui.mjs</code></td>
+<td>8/8 PASS</td>
+</tr>
+<tr>
+<td><code>node scripts/verify-plugins-ui.mjs</code></td>
+<td>17/18 PASS，1 项失败为<strong>既有断言过期</strong>（与本次改动无关）：<code>确认卸载 hello-panel</code> 期望剩余卡片 <code>cards === 3</code>（nginx + theme-neon + sysinfo-sidecar），但随后合并的 8 个内置插件（计划任务/数据库/Docker/监控告警/SSL 证书/访问统计/建站向导/应用管理）也渲染 <code>plugin-card-*</code>，实际为 11。已确认提交 <code>3454a86</code> 中该断言即为 <code>=== 3</code>，本次未修改该脚本业务断言。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注：运行既有 UI 脚本会重写其 <code>docs/screenshots/&lt;module&gt;/</code> 下截图与 <code>report.json</code>；这些产物已还原为提交前状态，未纳入 H2 提交。H2 仅提交 <code>docs/screenshots/hub/tabs-*.png</code>。
+运行 <code>verify-hub-tabs-ui.mjs</code> 时 H1 的 Hub 尚未合入（主 worktree 中 <code>ConsoleShell</code> 仍为旧导航）；脚本已内置 <code>hub-card-*</code> → <code>nav-hub</code>+卡片 → <code>nav-*</code> → <code>nav-more</code> 的逐级回退，H1 合入后可直接走 Hub 卡片路径。视图自动恢复同样为「有则验证恢复、无则重新进入同视图后验证 Tab 记忆」的兼容策略。</p>
+</blockquote>
+<h2 id="4-h2">4. 共享文件改动点（H2 所有）<a class="headerlink" href="#4-h2" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>internal/plugins/builtin/builtin.go</code>：<code>Panel</code> 新增 <code>Description</code>/<code>Category</code>。</li>
+<li><code>internal/plugins/manifest.go</code>：<code>PanelSpec</code> 新增字段；<code>PanelCategoryLabels</code>、<code>panelCategoryOrder</code>、<code>PanelDescriptionMaxRunes</code>；<code>ValidateManifest</code> 面板循环校验/归一化。</li>
+<li><code>internal/plugins/plugins_test.go</code>、<code>internal/plugins/plugins_panels_meta_test.go</code>、<code>internal/plugins/panelmeta/panelmeta_test.go</code>：新增单测。</li>
+<li><code>internal/{nginx,nginxwiz,ngssl,ngstats,apphost,cronmgr,dockermgr,dbmgr,monitor}/builtin.go</code>：各 1 行 Panels 定义补充 <code>Description</code>/<code>Category</code>。</li>
+<li><code>components/plugins/types.ts</code>：<code>PluginPanelSpec</code> 新增 <code>description?</code>/<code>category?</code>。</li>
+<li><code>components/panels/{nginx/NginxPanel,ngstats/NginxStatsPanel,nginxwiz/NginxWizardPanel,apphost/AppManagerPanel,cronmgr/CronManagerPanel,dockermgr/DockerManagerPanel,dbmgr/DatabaseManagerPanel,monitor/MonitorCenterPanel,storage/StoragePanel}.tsx</code>：import + Tab 状态（<code>useState</code> → <code>useUiPref</code> + 枚举校验）；<code>NginxStatsPanel</code> / <code>AppManagerPanel</code> 移除切主机强制重置 Tab 的 2 行。</li>
+<li><code>scripts/verify-plugins.mjs</code>：contributions 步骤补充面板 <code>description/category</code> 断言。</li>
+<li><code>scripts/verify-hub-meta.mjs</code>、<code>scripts/verify-hub-tabs-ui.mjs</code>：新增。</li>
+<li><code>docs/GO-hub-panels.md</code>、<code>docs/screenshots/hub/tabs-*.png</code>：新增。</li>
+</ul>
+<p>未修改（按要求留给 H1 或未动）：<code>components/layout/ConsoleShell.tsx</code>、<code>TopBar.tsx</code>、<code>Sidebar.tsx</code>、<code>components/hub/**</code>、<code>lib/ui-prefs.ts</code>、<code>components/CommandPalette.tsx</code>、<code>scripts/ui-verify.mjs</code>、<code>scripts/verify-hub-ui.mjs</code>、<code>internal/api/plugins.go</code>（<code>handlePluginContributions</code> 直接输出 <code>s.plugins.Contributions()</code>，无需改动）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

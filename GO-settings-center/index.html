@@ -1,0 +1,1609 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-settings-center/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Console · 系统设置配置中心（Settings Center） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-console-settings-center" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Console · 系统设置配置中心（Settings Center）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概览
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 功能概览">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 常用设置 / 面板设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 安全设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 界面设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 告警通知
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 备份还原
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 后端 API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 数据结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 安全说明与风险提示
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#go-internalapisettings_center_testgo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go 单测覆盖（internal/api/settings_center_test.go）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-docsscreenshotssettings-center" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 截图清单（docs/screenshots/settings-center/）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 主要改动文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-console-settings-center">NEBULA Console · 系统设置配置中心（Settings Center）<a class="headerlink" href="#nebula-console-settings-center" title="Permanent link">&para;</a></h1>
+<p>本文件记录「系统设置」配置中心的功能、后端 API、数据结构、安全设计与风险提示、验证结果与截图清单。</p>
+<ul>
+<li>分支：<code>ubuntu/settings-center</code></li>
+<li>入口：主导航「更多」/ Hub 卡片「系统设置」（<code>nav-settings</code> / <code>hub-card-settings</code>）/ 顶栏齿轮 <code>btn-open-settings-center</code> / 账户菜单「系统设置」（<code>account-menu-settings</code>）/ <code>?view=settings</code></li>
+<li>分区：常用设置（<code>general</code>）· 安全设置（<code>security</code>）· 界面设置（<code>ui</code>）· 告警通知（<code>alerts</code>）· 备份还原（<code>backup</code>）</li>
+</ul>
+<h2 id="1">1. 功能概览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 常用设置 / 面板设置<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>真实生效方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>面板别名、左侧菜单标题</td>
+<td>持久化到 <code>kv.systemSettings.general</code>，<code>/api/settings/center/public</code> 公开；前端 <code>lib/system-settings.ts</code> 在启动最早阶段应用（<code>document.title</code>、顶栏、登录页品牌）并缓存到 localStorage 避免闪烁</td>
+</tr>
+<tr>
+<td>面板端口</td>
+<td>保存到 <code>general.port</code>（1024–65535）；<code>cmd/nebula/main.go</code> 在未显式传入 <code>-port</code> / <code>PORT</code> 时读取该值覆盖默认端口；「保存并重启」通过 <code>s.RestartCh()</code> 触发同进程优雅关闭并重新监听新端口（<code>restart: true</code>）</td>
+</tr>
+<tr>
+<td>安全入口路径</td>
+<td><code>/api/settings/center/general.safeEntry</code>（如 <code>/hcnjadmin</code>）；<code>authWrap</code> 中 <code>enforceSafeEntry</code> 对非 <code>/api</code>、非 <code>/ws</code>、非静态资源的页面请求校验路径前缀，不匹配返回通用 404，不泄露 SPA 内容</td>
+</tr>
+<tr>
+<td>绑定域名</td>
+<td><code>general.bindDomain</code> + <code>allowIPAccess</code>；<code>panelHostAllowed</code> 校验 Host（受信代理的 <code>X-Forwarded-Host</code>），不匹配返回 403；开启 IP 调试访问时 <code>localhost</code> / IP 直连 / 服务器 IP 放行</td>
+</tr>
+<tr>
+<td>开发者模式</td>
+<td>仅持久化并在设置页展示调试信息与 <code>data-testid</code> 调试提示</td>
+</tr>
+<tr>
+<td>API 接口开关</td>
+<td>关闭后 <code>apiInterfaceBlocked</code> 仅拦截携带 Bearer / <code>X-API-Token</code> 的 <code>/api/*</code> 请求（<code>/api/auth/*</code>、<code>/api/health</code> 除外）返回 403「API 接口已关闭」；Cookie 会话的 Web 控制台不受影响（页面已注明）</td>
+</tr>
+<tr>
+<td>面板 SSL</td>
+<td>标记配置（不自动改监听协议，需反向代理提供 HTTPS）</td>
+</tr>
+<tr>
+<td>登录归属地提示</td>
+<td>开关控制登录响应中的 <code>loginHint</code>（记录登录 IP；GeoIP 归属地库未内置，页面与提示中已注明）</td>
+</tr>
+<tr>
+<td>面板菜单栏隐藏</td>
+<td><code>general.hiddenMenu</code> 白名单校验；前端从顶栏快捷项与「更多」菜单中隐藏对应视图</td>
+</tr>
+<tr>
+<td>超时时间（会话空闲超时）</td>
+<td><code>general.sessionTimeoutMinutes</code>（1–43200）；下发到 <code>auth.PasswordPolicy.IdleTimeout</code>，<code>AuthenticateSession</code> 按空闲时间失效会话（绝对过期时间仍为会话 TTL）</td>
+</tr>
+<tr>
+<td>默认建站目录 / 默认备份目录</td>
+<td>校验为绝对路径且不含 <code>..</code>；默认备份目录与 <code>backup.dir</code> 双向同步，<code>store.backupDir()</code> 读取 <code>kv.systemSettings.backup.dir</code> 覆盖 <code>&lt;DataDir&gt;/backups</code></td>
+</tr>
+<tr>
+<td>服务器 IP</td>
+<td>持久化（<code>bindDomain</code> 的 IP 调试白名单使用）</td>
+</tr>
+<tr>
+<td>服务器时间 / 时区</td>
+<td><code>GET /api/settings/center/time</code> 只读展示；<code>POST /api/settings/center/time/sync</code> 通过 <code>exec.CommandContext</code> 参数数组调用 <code>timedatectl set-timezone</code>（Linux）或 <code>tzutil /s</code>（Windows），失败返回中文提示（无权限时仅展示，不伪造成功）</td>
+</tr>
+</tbody>
+</table>
+<p>参考产品中的绑定云账号、在线客服、云端请求方式、免端口访问、整机迁移依赖云端/跨机能力，本离线版本未实现，页面中以「不适用 / 后续支持」说明，不做假功能。</p>
+<h3 id="12">1.2 安全设置<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><code>NEBULA_AUTH_DISABLED=1</code>（未启用登录鉴权）时：所有安全项<strong>可保存但不生效</strong>，<code>GET /api/settings/center</code> 的 <code>effective.degraded</code> 与页面横幅明确标注；<code>NEBULA_AUTH_PASSWORD</code> 开启鉴权后完整生效。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>面板安全告警</td>
+<td><code>security.securityAlerts</code> + <code>alertMethods</code>（<code>inbox</code> 站内信 / <code>webhook</code>）；修改密码、开启/关闭 API、日志清空、API 令牌变更、面板配置变更等事件写审计并触发告警（写 <code>sys_alert_logs</code>，可选 Webhook）</td>
+</tr>
+<tr>
+<td>BasicAuth 认证</td>
+<td><code>security.basicAuthEnabled/basicAuthUser</code> + <code>basicAuthPassword</code>（AES-256-GCM 加密存储，接口只返回 <code>hasBasicAuthPassword</code>）；<code>checkBasicAuth</code> 在页面请求上叠加 HTTP Basic（无/错凭据 401 + <code>WWW-Authenticate</code>）；关闭不影响</td>
+</tr>
+<tr>
+<td>动态口令认证（TOTP）</td>
+<td>RFC 6238，HMAC-SHA1，30s 步长，6 位，±1 窗口，记录 <code>lastUsedStep</code> 防重放；<code>POST /api/auth/totp/setup</code> 生成 secret + <code>otpauth://</code> URI，<code>POST /api/auth/totp/enable {code}</code>，<code>POST /api/auth/totp/disable {password}</code>；secret 使用 <code>internal/crypto.EncryptSecret</code> 加密存 <code>kv</code>；登录接口支持 <code>{username,password,totp}</code>，<code>GET /api/auth/me</code> 返回 <code>totpEnabled</code>；前端登录页自动/手动展开验证码输入框</td>
+</tr>
+<tr>
+<td>密码复杂度验证</td>
+<td><code>security.passwordComplexity/passwordMinLength/passwordMinClasses</code>（默认关闭，避免破坏现有测试与默认密码）；开启后 <code>auth.ValidatePasswordWithPolicy</code> 校验长度与字符类别（大写/小写/数字/特殊字符至少 K 类），作用于改密接口与 <code>Manager.ChangePassword</code></td>
+</tr>
+<tr>
+<td>密码过期时间</td>
+<td><code>security.passwordExpireDays</code>（天，0=不过期）；记录 <code>auth.password_changed_at</code>；<code>Manager.PasswordExpired()</code> 为真时 <code>GET /api/auth/me</code> 返回 <code>passwordExpired</code>，受保护接口返回 403 <code>code=password_expired</code>（仅放行改密/登出/me），登录响应、前端 <code>App</code> 弹出不可关闭的强制改密对话框</td>
+</tr>
+<tr>
+<td>授权 IP</td>
+<td><code>security.allowedIPs</code> 支持单个 IP、CIDR、区间（<code>2.2.2.1-2.2.2.2</code>）；开启鉴权时 <code>panelAccessAllowed</code> 校验客户端 IP（<code>X-Forwarded-For</code> 仅在来自 127.0.0.1/受信代理时采信），不在列表返回 403「当前 IP 不允许访问面板」并触发安全告警；<code>127.0.0.1</code> 始终放行避免锁死；保存时页面提示风险</td>
+</tr>
+<tr>
+<td>未认证响应状态</td>
+<td><code>security.unauthenticatedStatus</code> ∈ {401, 404, 403}；未登录访问 API/WS 返回配置的状态（404 时 JSON 为 <code>{error:"页面不存在", authRequired:true}</code>，并对 <code>/api/*</code> 隐藏面板特征）；页面根路径仍返回 SPA 以显示登录页（页面中已说明设计）</td>
+</tr>
+<tr>
+<td>面板端口 / 安全入口 / 绑定域名</td>
+<td>安全设置页展示当前生效值并提供跳转到常用设置修改</td>
+</tr>
+<tr>
+<td>User-Agent 限制</td>
+<td><code>security.userAgentMode</code>（off/blacklist/whitelist）+ <code>userAgentList</code> 子串规则；命中（黑名单）或不匹配（白名单）返回 403；关闭或空列表不生效</td>
+</tr>
+<tr>
+<td>临时访问授权</td>
+<td><code>POST /api/auth/temp-tokens</code> 生成一次性明文令牌（仅存 SHA-256 哈希）与过期时间/使用次数；<code>GET/POST /api/auth/temp/{token}</code>（或 <code>/api/auth/temp/redeem</code>）兑换独立会话 Cookie；超出次数/过期/撤销后返回 401；设置页可列表刷新与撤销</td>
+</tr>
+<tr>
+<td>访问设备验证（客户端证书双向认证）</td>
+<td>本版不做，UI 禁用状态标注「后续支持」</td>
+</tr>
+<tr>
+<td>地区登录限制</td>
+<td>本版不做（需内置 GeoIP 库），UI 禁用状态标注「后续支持 · 需 GeoIP 库」</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13">1.3 界面设置<a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>预设主题</strong>：<code>auto | light | dark</code>（默认深色霓虹）；通过 <code>&lt;html data-theme&gt;</code> 与 <code>globals.css</code> 中 <code>html[data-theme="light"]</code> 变量/表面覆盖实现可读浅色主题。</li>
+<li><strong>颜色主题</strong>：预设 星云青 / 极光紫 / 翡翠绿 / 樱花粉 / 天空蓝 / 琥珀橙 + 自定义 <code>#RRGGBB</code> + 恢复默认；写入 <code>data-accent</code>、内联 <code>--accent</code> / <code>--accent-2</code> / <code>--accent-rgb</code>。</li>
+<li><strong>Logo 设置</strong>：上传 SVG/PNG/JPEG/WebP（≤256KB，Data URL 存储于 <code>ui.logo</code>），显示在侧栏/顶栏品牌与登录页；可恢复默认。</li>
+<li><strong>网站图标</strong>：上传 ICO/PNG/SVG（≤128KB，<code>ui.favicon</code>），动态替换 <code>&lt;link rel="icon"&gt;</code>，刷新后保持（localStorage 缓存 + 启动最早应用）。</li>
+<li><strong>侧边栏设置</strong>：<code>ui.sidebarEnabled</code> 开关；配色预设（深灰蓝/纯白色/宝塔绿/蔚蓝/森林绿/樱花粉/天空蓝/紫罗兰）+ 自定义 + 恢复默认；写入 <code>data-sidebar-*</code> 与 <code>--nebula-sidebar-bg</code>。</li>
+<li>外观配置通过免登录接口 <code>GET /api/settings/center/public</code> 获取，登录页亦生效；与既有 <code>settings.ui</code>（<code>lib/ui-prefs.ts</code> 的 lastView / hub / sidebar 折叠等）完全分离、互不破坏。</li>
+</ul>
+<h3 id="14">1.4 告警通知<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<ul>
+<li>数据表：<code>sys_alerts</code>（任务：id、title、enabled、methods、events、created_at、updated_at）与 <code>sys_alert_logs</code>（触发日志：seq、id、ts、task_id、task_title、event、message、result、ok）。</li>
+<li>子页签：告警列表 / 告警设置 / 告警日志。</li>
+<li>告警列表：标题、状态（运行中/已停止）、告警方式（站内信/Webhook）、告警条件（事件类型标签）、操作（编辑/启停/立即测试/删除）；筛选（全部/运行中/已停止）+ 搜索；批量启动/停止/删除；空状态文案「告警列表为空」。</li>
+<li>事件类型：<code>login_failed</code>、<code>login_success</code>、<code>config_change</code>、<code>api_toggle</code>、<code>audit_clear</code>、<code>password_change</code>、<code>token_change</code>、<code>security_alert</code>。</li>
+<li>告警设置：Webhook URL + Secret（加密存储，请求头 <code>X-Nebula-Secret</code>）+ 测试发送。</li>
+<li>告警日志：时间、任务、事件、内容、结果（成功/失败）；支持刷新与清空。</li>
+<li>与「监控告警」插件（<code>internal/monitor</code>）相互独立，不冲突。</li>
+</ul>
+<h3 id="15">1.5 备份还原<a class="headerlink" href="#15" title="Permanent link">&para;</a></h3>
+<ul>
+<li>复用 <code>/api/system/backups</code>（列表/创建/删除/下载）与 <code>/api/system/restore</code>；新增 <code>POST /api/settings/center/backup/upload</code>（原始二进制 + <code>X-Backup-Name</code> 或 multipart；校验 SQLite 文件头与 <code>integrity_check</code>；<code>tar.gz</code> 明确返回 400 说明暂不支持）。</li>
+<li>备份列表：备份名称、状态、备份文件（大小 + 时间）、下载 / 恢复（二次确认对话框）/ 删除；批量下载 / 批量恢复 / 批量删除；空状态「您的列表为空」；说明文字。</li>
+<li>默认备份目录：<code>backup.dir</code>（与 <code>general.defaultBackupDir</code> 同步），为空回退 <code>&lt;DataDir&gt;/backups</code>。</li>
+</ul>
+<h2 id="2-api">2. 后端 API<a class="headerlink" href="#2-api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/settings/center</code></td>
+<td>完整设置（脱敏）+ <code>effective</code>（生效状态/降级项）+ <code>server</code>（时间）</td>
+</tr>
+<tr>
+<td>PATCH/PUT</td>
+<td><code>/api/settings/center</code></td>
+<td>全量/分区补丁；支持 <code>restart: true</code>、<code>basicAuthPassword</code>、<code>webhookSecret</code>、<code>clearBasicAuthPassword</code>、<code>clearWebhookSecret</code>；返回 <code>settings/effective/server/warnings/restartRequired/restartRequested</code></td>
+</tr>
+<tr>
+<td>PATCH/PUT</td>
+<td><code>/api/settings/center/{section}</code></td>
+<td>section ∈ <code>general|security|ui|alerts|backup</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/settings/center/public</code></td>
+<td>免登录：面板别名、菜单标题、主题/强调色/Logo/图标/侧边栏</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/settings/center/time</code></td>
+<td>服务器时间（只读）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/time/sync</code></td>
+<td>同步时区/时间（timedatectl / tzutil，参数数组不经 shell）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/restart</code></td>
+<td>请求重启面板服务（同进程重新监听）</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/settings/center/alerts/tasks</code></td>
+<td>告警任务列表 / 创建</td>
+</tr>
+<tr>
+<td>PATCH/DELETE</td>
+<td><code>/api/settings/center/alerts/tasks/{id}</code></td>
+<td>更新 / 删除</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/alerts/tasks/{id}/toggle</code></td>
+<td>启停</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/alerts/tasks/{id}/test</code></td>
+<td>立即测试</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/alerts/tasks/batch</code></td>
+<td>批量 <code>enable|disable|delete</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/alerts/test</code></td>
+<td>测试 Webhook</td>
+</tr>
+<tr>
+<td>GET/DELETE</td>
+<td><code>/api/settings/center/alerts/logs</code></td>
+<td>告警日志列表 / 清空</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/backup/upload</code></td>
+<td>上传 <code>.db</code> 备份</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/settings/center/backup/restore</code></td>
+<td>复用恢复流程（需 <code>confirm: true</code>）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/auth/totp/status</code></td>
+<td>TOTP 状态（<code>enabled</code>, <code>authEnabled</code>, <code>pending</code>）</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/auth/totp/setup</code></td>
+<td>生成 pending secret + otpauth URI</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/totp/enable</code></td>
+<td><code>{code}</code> 验证并启用</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/totp/disable</code></td>
+<td><code>{password}</code> 关闭</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/auth/temp-tokens</code></td>
+<td>临时访问授权列表 / 创建</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/auth/temp-tokens/{id}</code></td>
+<td>撤销临时授权</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/auth/temp/{token}</code>、<code>/api/auth/temp/redeem</code></td>
+<td>兑换会话（GET 带 <code>Accept: text/html</code> 时 302 到 <code>/</code>）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/login</code></td>
+<td>新增可选 <code>totp</code> 字段；响应含 <code>passwordExpired</code>、<code>loginHint</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/auth/me</code></td>
+<td>新增 <code>totpEnabled</code>、<code>passwordExpired</code>、<code>passwordChangedAt</code></td>
+</tr>
+</tbody>
+</table>
+<p>所有写操作均调用 <code>s.audit(...)</code> 写审计事件；敏感响应不回显明文密码/密钥/密文。</p>
+<h2 id="3">3. 数据结构<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>存储位置：SQLite <code>kv</code> 表，key = <code>systemSettings</code>，JSON 文档分节 <code>general / security / ui / alerts / backup</code>；<code>security.basicAuthPasswordEnc</code> 与 <code>alerts.webhookSecretEnc</code> 为 <code>enc:v1:</code> AES-256-GCM 密文，GET 响应剥离。</li>
+<li>读取时以默认值 map 深合并持久化文档后解码到强类型结构，保证新增字段有默认值且显式 <code>false</code>/空值不被默认值覆盖。</li>
+<li>新表（<code>internal/store/store.go</code> schema）：</li>
+<li><code>sys_alerts(id TEXT PK, title, enabled INTEGER, methods TEXT, events TEXT, created_at, updated_at)</code></li>
+<li><code>sys_alert_logs(seq INTEGER PK AUTOINCREMENT, id TEXT UNIQUE, ts, task_id, task_title, event, message, result, ok INTEGER)</code> + 索引 <code>idx_sys_alert_logs_ts</code></li>
+<li>新增 meta / kv 键：<code>auth.password_changed_at</code>（meta）、<code>auth.totp</code>（kv，<code>{enabled, secret(enc), lastUsedStep, enabledAt}</code>）、<code>auth.totp_pending</code>（kv）、<code>auth.temp_tokens</code>（kv）。</li>
+<li>旧接口 <code>GET/PATCH/PUT /api/settings</code>（<code>settings.ui</code> / <code>settings.terminal</code>）完全保持兼容，中心设置独立存放。</li>
+</ul>
+<h2 id="4">4. 安全说明与风险提示<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>降级策略</strong>：<code>NEBULA_AUTH_DISABLED=1</code> 时安全项只保存不生效，<code>effective.degraded</code> 列出降级项，页面横幅提示；<code>/api/settings/center</code> 在鉴权启用时受 401/配置状态码保护。</li>
+<li><strong>未认证响应状态 404</strong> 仅作用于 <code>/api/*</code> 与 WebSocket；页面根路径仍加载 SPA 登录页（避免浏览器白屏，同时前端登录页不泄露业务数据）。如需彻底隐藏页面入口，请配合「安全入口路径」。</li>
+<li><strong>授权 IP</strong>：<code>X-Forwarded-For</code> 仅在直连来源为回环地址（受信代理）时采信；<code>127.0.0.1</code> 永远放行以防配置错误锁死面板，生产环境请通过防火墙/安全组限制来源。保存时前端提示风险。</li>
+<li><strong>BasicAuth</strong>：与 Cookie 会话叠加，仅作用于页面路径（API 不变），用于防御扫描器；密码不可回显，启用前必须设置至少 8 位密码。</li>
+<li><strong>TOTP</strong>：secret AES-GCM 加密存储（<code>CONSOLE_ENCRYPTION_KEY</code>/meta 密钥），<code>lastUsedStep</code> 防重放；登录失败计数沿用登录限速（5 次失败锁定 60s）。未内置 QR 码图片，页面展示 Secret 与 <code>otpauth://</code> 链接供验证器添加（不引入新 npm/Go 依赖）。</li>
+<li><strong>密码策略</strong>：复杂度默认关闭以保持既有部署/测试兼容，开启后改密与 <code>ChangePassword</code> 统一校验；默认初始密码不会因开启策略被追溯拒绝登录，仅影响后续改密。</li>
+<li><strong>密码过期</strong>：过期后除改密/登出/<code>me</code>/公开外观接口外的受保护 API 返回 403 <code>password_expired</code>，前端弹强制改密框。</li>
+<li><strong>API 接口开关</strong>：仅针对 API Token 调用（Bearer / <code>X-API-Token</code>）生效，Web 控制台 Cookie 会话不受影响，页面已明确说明。</li>
+<li><strong>面板端口重启</strong>：<code>-port</code> 显式参数与 <code>PORT</code> 环境变量优先于持久化端口；「保存并重启」通过 <code>RestartCh</code> 让 <code>main.go</code> 优雅 <code>Shutdown</code> 后用新端口重新监听（<code>httpSrv.Shutdown</code> 超时 5s，DB 先 checkpoint），同一进程内生效；测试环境建议用独立数据目录。</li>
+<li><strong>上传备份</strong>：限制 64MB，仅接受 <code>.db</code> 并校验 <code>SQLite format 3</code> 文件头 + <code>PRAGMA integrity_check</code>，拒绝路径穿越；<code>tar.gz</code> 不做假支持，明确提示。</li>
+<li><strong>系统命令</strong>：时区同步使用 <code>exec.CommandContext(ctx, "timedatectl", ...)</code> / <code>tzutil</code>，参数数组不经 shell，8s 超时；无权限/失败返回中文提示，不影响其余功能。</li>
+<li><strong>保留字段</strong>：<code>regionRestriction</code> / <code>deviceVerification</code> 恒为 false，不接受客户端开启。</li>
+<li><strong>审计/告警</strong>：登录成功/失败、改密、令牌创建/撤销、API 开关、日志清空、系统设置修改均写审计（日志清空本身为保持审计表为空，通过告警事件与告警日志记录，不重新写回审计表）；告警日志上限 1000 条自动裁剪；Webhook 超时 3s，不阻塞主请求路径以外逻辑。</li>
+<li><strong>未完成 / 后续</strong>：地区登录限制（需 GeoIP 库）、访问设备验证（客户端证书双向认证）、<code>.tar.gz</code> 备份上传还原、TOTP 二维码图形渲染（当前提供 Secret + otpauth 链接）、面板 SSL 证书自动配置（仅保存开关/标记）。</li>
+</ul>
+<h2 id="5">5. 验证结果<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>命令</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TypeScript</td>
+<td><code>npx tsc --noEmit</code></td>
+<td>通过</td>
+</tr>
+<tr>
+<td>前端构建</td>
+<td><code>npm run build:web</code></td>
+<td>通过（同步至 <code>cmd/nebula/webui_dist/</code>）</td>
+</tr>
+<tr>
+<td>Go 构建</td>
+<td><code>go build ./...</code></td>
+<td>通过</td>
+</tr>
+<tr>
+<td>Go 单测（全部）</td>
+<td><code>go test ./internal/... -count=1</code></td>
+<td>全部通过（含 <code>internal/api/settings_center_test.go</code> 新增 15 个测试、<code>internal/auth</code>）</td>
+</tr>
+<tr>
+<td>系统设置中心 UI</td>
+<td><code>node scripts/verify-settings-center-ui.mjs --skip-build</code></td>
+<td>26/26 通过 · 23 张截图 · console error 0 / pageerror 0 / 失败请求 0</td>
+</tr>
+<tr>
+<td>现有回归：终端外观</td>
+<td><code>node scripts/verify-settings-ui.mjs --skip-build</code></td>
+<td>18/18 通过</td>
+</tr>
+<tr>
+<td>现有回归：稳定性/备份</td>
+<td><code>node scripts/verify-stability-ui.mjs --skip-build</code></td>
+<td>6/6 通过</td>
+</tr>
+<tr>
+<td>现有回归：Hub</td>
+<td><code>node scripts/verify-hub-ui.mjs --skip-build</code></td>
+<td>18/18 通过</td>
+</tr>
+<tr>
+<td>现有回归：鉴权 UI</td>
+<td><code>node scripts/verify-auth-ui.mjs</code></td>
+<td>13/14（唯一失败「正确密码登录进入功能大全首页(view-hub)」在未改动的 HEAD 基线上同样失败：当前基线默认首页为仪表盘 dashboard，与本次改动无关）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="go-internalapisettings_center_testgo">Go 单测覆盖（<code>internal/api/settings_center_test.go</code>）<a class="headerlink" href="#go-internalapisettings_center_testgo" title="Permanent link">&para;</a></h3>
+<ul>
+<li>设置默认值/校验/合并/持久化/重载/审计、公开接口脱敏</li>
+<li>安全入口（404 隐藏 / 带前缀放行 / API 与静态资源不受影响 / 清除恢复）</li>
+<li>授权 IP（CIDR、区间、匹配语义、非授权 IP 403、X-Forwarded-For、清空）与 User-Agent 黑/白名单</li>
+<li>BasicAuth（启用校验、加密不回显、401+WWW-Authenticate、正确凭据、关闭）</li>
+<li>未认证响应状态 401/404/403、绑定域名（Host 校验 + IP 调试开关）、API 接口开关（Token 403 / Cookie 可用 / <code>/api/auth/*</code>、<code>/api/health</code> 豁免）</li>
+<li>TOTP：生成/URI/启用/错误码/登录需口令/防重放/加密存储/关闭；RFC 6238 SHA1 测试向量</li>
+<li>密码复杂度（少类别/短长度拒绝、强密码通过）、密码过期（<code>me.passwordExpired</code>、403 <code>password_expired</code>、改密恢复）</li>
+<li>会话空闲超时下发与失效；面板端口持久化与 <code>RestartCh</code> 重启请求；面板别名/公开配置</li>
+<li>服务器时间/时区同步（非法时区 400；合法时区 200 中文结果）</li>
+<li>备份：创建、上传 <code>.db</code>、伪造/<code>.tar.gz</code> 拒绝、自定义备份目录、恢复 confirm 校验</li>
+<li>告警任务：校验、创建/列表/编辑/启停/测试/批量/删除、Webhook 发送与 Secret 头、告警日志与事件触发、清空日志</li>
+<li>临时访问授权：参数校验、生成、兑换会话、超次 401、GET 链接兑换、列表与撤销</li>
+<li>界面外观：主题/自定义色/Logo/favicon/侧边栏保存与公开接口、超大 Logo 拒绝；与旧 <code>settings.ui</code> 兼容隔离</li>
+</ul>
+<h2 id="6-docsscreenshotssettings-center">6. 截图清单（<code>docs/screenshots/settings-center/</code>）<a class="headerlink" href="#6-docsscreenshotssettings-center" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-general.png</code></td>
+<td>系统设置中心 · 常用设置（默认）</td>
+</tr>
+<tr>
+<td><code>02-general-alias.png</code></td>
+<td>面板别名 / 菜单标题保存后顶栏与标题更新</td>
+</tr>
+<tr>
+<td><code>03-general-panel.png</code></td>
+<td>面板设置：超时/目录/服务器 IP/时间时区/开发者模式等</td>
+</tr>
+<tr>
+<td><code>04-security.png</code></td>
+<td>安全设置（免登录降级提示 + 各安全项 + 禁用项标注）</td>
+</tr>
+<tr>
+<td><code>05-ui-light.png</code></td>
+<td>界面设置：浅色主题 + 颜色主题</td>
+</tr>
+<tr>
+<td><code>06-ui-logo-favicon.png</code></td>
+<td>Logo / 网站图标上传预览</td>
+</tr>
+<tr>
+<td><code>07-ui-sidebar.png</code></td>
+<td>自定义侧边栏配色</td>
+</tr>
+<tr>
+<td><code>08-alerts-empty.png</code></td>
+<td>告警通知 · 空状态</td>
+</tr>
+<tr>
+<td><code>09-alerts-list.png</code></td>
+<td>告警通知 · 告警列表（标题/状态/方式/条件/操作）</td>
+</tr>
+<tr>
+<td><code>10-alerts-settings.png</code></td>
+<td>告警设置（Webhook URL/Secret/测试）</td>
+</tr>
+<tr>
+<td><code>11-alerts-logs.png</code></td>
+<td>告警日志（时间/任务/事件/结果）</td>
+</tr>
+<tr>
+<td><code>12-backup-list.png</code></td>
+<td>备份还原 · 备份列表（含上传）</td>
+</tr>
+<tr>
+<td><code>13-backup-restore-dialog.png</code></td>
+<td>备份还原 · 恢复二次确认对话框</td>
+</tr>
+<tr>
+<td><code>14-desktop-1440.png</code></td>
+<td>1440×900 视口</td>
+</tr>
+<tr>
+<td><code>15-laptop-1024.png</code></td>
+<td>1024×768 视口</td>
+</tr>
+<tr>
+<td><code>16-tablet-768.png</code></td>
+<td>768×1024 视口（界面设置）</td>
+</tr>
+<tr>
+<td><code>17-mobile-390.png</code></td>
+<td>390×844 视口（无横向溢出）</td>
+</tr>
+<tr>
+<td><code>18-auth-login.png</code></td>
+<td>鉴权模式登录页</td>
+</tr>
+<tr>
+<td><code>19-auth-settings-security.png</code></td>
+<td>鉴权模式系统设置 · 安全设置（无降级提示）</td>
+</tr>
+<tr>
+<td><code>20-auth-totp-setup.png</code></td>
+<td>TOTP 动态口令配置（Secret + otpauth 链接 + 验证码）</td>
+</tr>
+<tr>
+<td><code>21-auth-totp-login.png</code></td>
+<td>开启 TOTP 后的登录页验证码输入</td>
+</tr>
+<tr>
+<td><code>22-auth-security-temp.png</code></td>
+<td>临时访问授权管理列表</td>
+</tr>
+<tr>
+<td><code>23-auth-login-branding.png</code></td>
+<td>登录页显示面板别名 / 菜单标题</td>
+</tr>
+</tbody>
+</table>
+<p><code>report.json</code>：逐项结果、截图列表、console error / pageerror / 失败请求统计。</p>
+<h2 id="7">7. 主要改动文件<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li>后端：<code>internal/api/settings_center.go</code>、<code>settings_center_types.go</code>、<code>settings_center_mw.go</code>、<code>settings_center_test.go</code>、<code>auth.go</code>、<code>auth_middleware.go</code>、<code>handlers_core.go</code>、<code>server.go</code>；<code>internal/auth/auth.go</code>、<code>sessions.go</code>、<code>policy.go</code>、<code>totp.go</code>、<code>temptoken.go</code>；<code>internal/store/store.go</code>、<code>backup.go</code>、<code>system_settings.go</code>；<code>cmd/nebula/main.go</code></li>
+<li>前端：<code>components/settings/SettingsCenter.tsx</code>、<code>centerShared.tsx</code>、<code>GeneralSettings.tsx</code>、<code>SecuritySettings.tsx</code>、<code>AppearanceSettings.tsx</code>、<code>AlertSettings.tsx</code>、<code>BackupSettings.tsx</code>；<code>lib/system-settings.ts</code>；<code>components/layout/ConsoleShell.tsx</code>、<code>TopBar.tsx</code>；<code>components/auth/LoginScreen.tsx</code>、<code>AccountMenu.tsx</code>、<code>AccountDialogs.tsx</code>；<code>components/hub/HubView.tsx</code>；<code>components/CommandPalette.tsx</code>；<code>lib/nebula-events.ts</code>；<code>src/App.tsx</code>；<code>src/styles/globals.css</code></li>
+<li>验证与文档：<code>scripts/verify-settings-center-ui.mjs</code>、<code>docs/GO-settings-center.md</code>、<code>docs/screenshots/settings-center/</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

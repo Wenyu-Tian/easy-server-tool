@@ -1,0 +1,1571 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nginx-ssl/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>内置插件 nginx-ssl — Nginx SSL 证书管理（Let's Encrypt / 自定义上传 / 强制 HTTPS / 到期提醒） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nginx-ssl-nginx-ssl-lets-encrypt-https" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              内置插件 nginx-ssl — Nginx SSL 证书管理（Let's Encrypt / 自定义上传 / 强制 HTTPS / 到期提醒）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 文件清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-apiapipluginsnginx-sslapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 后端 API（/api/plugins/nginx-ssl/api + 路径）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 后端 API（/api/plugins/nginx-ssl/api + 路径）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-overviewsite-sitesslinfo-certsummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 OverviewSite / SiteSSLInfo / CertSummary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-listen-80-vs-80" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 listen 规则（非 80 端口 vs 80 端口）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 签发 / 上传 / 续期流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 安全措施
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-nginxsslpanelcomponentspanelsngssl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 前端面板 NginxSslPanel（components/panels/ngssl/）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 前端面板 NginxSslPanel（components/panels/ngssl/）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 data-testid 清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Go 单测
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-scriptsverify-ngsslmjs-3202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 scripts/verify-ngssl.mjs（端口 3202）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-scriptsverify-ngssl-uimjsplaywright-3412" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 scripts/verify-ngssl-ui.mjs（Playwright，端口 3412）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-docsscreenshotsnginx-ssl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 截图清单（docs/screenshots/nginx-ssl/）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nginx-ssl-nginx-ssl-lets-encrypt-https">内置插件 <code>nginx-ssl</code> — Nginx SSL 证书管理（Let's Encrypt / 自定义上传 / 强制 HTTPS / 到期提醒）<a class="headerlink" href="#nginx-ssl-nginx-ssl-lets-encrypt-https" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>通过内置 native 插件机制注册（<code>builtin.Register</code> + <code>builtin.RegisterNative</code>）的 <strong><code>nginx-ssl</code></strong> 插件：
+- native 导航面板：<code>{ID:"nginx-ssl", Title:"SSL 证书", Icon:"ShieldCheck", Type:"native", Entry:"NginxSslPanel", Order:63}</code>（导航 <code>nav-plugin-nginx-ssl</code> / 视图 <code>view-plugin-nginx-ssl</code>）
+- native HTTP API：<code>/api/plugins/nginx-ssl/api/*</code>（宿主插件分发去掉前缀后交给 <code>internal/ngssl</code> 的 handler）
+- 不修改 <code>internal/nginx/**</code>；与现有 nginx 面板的站点目录结构兼容（<code>sites-available</code> / <code>sites-enabled</code> / <code>conf.d</code> / <code>nginx.conf</code>）。</p>
+</blockquote>
+<p>所有远程操作都通过 SSH（<code>internal/sshpkg</code>）在目标主机执行；非 root 时命令前加 <code>sudo -n</code>，无免密 sudo 时返回清晰中文错误「需要免密 sudo 权限（sudo -n）」。任何配置改动都会：<strong>备份到 <code>/etc/nginx/.nebula-backups/&lt;UTC时间戳&gt;-&lt;站点名&gt;</code> → <code>nginx -t</code> 校验 → 失败自动回滚 → 成功后 <code>systemctl reload nginx</code></strong>。</p>
+<hr />
+<h2 id="1">1. 文件清单<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/ngssl/validate.go</code></td>
+<td>站点名/作用域、域名、邮箱、webroot、证书路径校验；<code>ShellQuote</code>；保留/内网域名判定 <code>IsReservedDomain</code>；<code>SafeCertName</code></td>
+</tr>
+<tr>
+<td><code>internal/ngssl/parser.go</code></td>
+<td>nginx 配置词法/语法解析（带字节偏移的 directive AST）：<code>server{}</code> 的 listen（端口/<code>ssl</code> 标志）、server_name、ssl_certificate(_key)、root、return、<code>if ($scheme != https)</code>、<code>error_page 497</code>、<code>location</code> 等</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/openssl.go</code></td>
+<td><code>openssl x509</code> 输出解析（subject/issuer/notBefore/notAfter/serial/SHA-256 指纹/SAN）、时间解析为 RFC3339、<code>daysLeft</code> 与状态判定（valid/expiring≤30 天/expired/error）、PEM 基础与证书/私钥/链校验、fullchain 拼接</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/rewrite.go</code></td>
+<td>站点配置改写：<code>EnableSSLConfig</code>（添加/替换证书指令、TLS 参数、listen 规则）、<code>SetForceHTTPSConfig</code>（强制 HTTPS 开/关）、<code>RemoveSSLConfig</code>（移除 SSL 配置）、<code>AnalyzeSite</code>（站点 SSL 快照）</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/scripts.go</code></td>
+<td>全部远程 shell 脚本生成（overview 扫描 + 证书检查 + nginx -t + certbot/timer 探测、自签生成、上传证书、应用配置、certbot 安装/webroot/renew、timer 启停）；内容一律通过 SSH stdin 的 base64 传输，命令参数用 <code>ShellQuote</code></td>
+</tr>
+<tr>
+<td><code>internal/ngssl/store.go</code></td>
+<td>元数据存储 <code>&lt;DataDir&gt;/nginx-ssl.json</code>（原子写：临时文件 + fsync + rename，0600，目录 0700）；<code>CertMeta</code> 仅保存公开信息与附加标志（<strong>不含私钥/PEM</strong>）</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/operations.go</code></td>
+<td>业务操作：<code>GetOverview</code>、<code>IssueCertificate</code>（self-signed / webroot）、<code>UploadCert</code>、<code>SetForceHTTPS</code>、<code>RemoveSSL</code>、<code>RenewCertificates</code>、<code>SetAutoRenew</code>、<code>InstallCertbot</code>、<code>ProbeCertbot</code>；<code>Runner</code> 抽象便于单测注入</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/handler.go</code></td>
+<td>HTTP handler（Go 1.22 <code>ServeMux</code> 方法+路径）；读取 <code>builtin.GetDeps()</code>；错误统一 <code>{error:"中文"}</code>，校验失败附 <code>details</code>；所有响应 <code>Cache-Control: no-store</code> + <code>X-Content-Type-Options: nosniff</code>；审计</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/builtin.go</code></td>
+<td><code>init()</code> 注册插件 manifest（无 Tools 贡献）与 native handler 工厂</td>
+</tr>
+<tr>
+<td><code>internal/ngssl/ngssl_test.go</code></td>
+<td>Go 单测：openssl 解析、daysLeft/状态、校验、配置改写（非 80 端口 / 80 端口 / 显式 IP / 强制 HTTPS / 移除还原）、PEM 校验、元数据存储 0600、fake Runner 下的签发/上传/回滚/移除/续期/自动续期/审计与私钥不泄露</td>
+</tr>
+<tr>
+<td><code>internal/api/ngssl_builtin.go</code></td>
+<td>唯一一行 blank import <code>_ "github.com/nebula-console/nebula/internal/ngssl"</code></td>
+</tr>
+<tr>
+<td><code>components/panels/ngssl/types.ts</code></td>
+<td>API 类型、<code>sslApi</code> fetch 封装（保留 <code>details</code>）、时间与证书类型格式化</td>
+</tr>
+<tr>
+<td><code>components/panels/ngssl/NginxSslPanel.tsx</code></td>
+<td>面板主组件（导出 <code>NginxSslPanel</code> 命名 + default）：主机选择器、汇总卡片、certbot 工具条、到期提醒横幅、站点证书卡片列表（强制 HTTPS / 自动续期 Switch、全部操作按钮）</td>
+</tr>
+<tr>
+<td><code>components/panels/ngssl/Dialogs.tsx</code></td>
+<td>签发对话框 <code>IssueDialog</code>、上传自定义证书对话框 <code>UploadDialog</code>、详情对话框 <code>DetailDialog</code>、移除确认框 <code>RemoveDialog</code></td>
+</tr>
+<tr>
+<td><code>components/plugins/nativePanels.tsx</code></td>
+<td><strong>共享文件</strong>：<code>NATIVE_PANELS</code> 追加一项 <code>NginxSslPanel</code>（仅追加，未改动其它内容）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngssl.mjs</code></td>
+<td>后端真实端到端验证（端口 3202；真实 SSH + nginx + openssl）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-ngssl-ui.mjs</code></td>
+<td>Playwright 真实浏览器 UI 验收（端口 3412）与截图</td>
+</tr>
+<tr>
+<td><code>docs/screenshots/nginx-ssl/*</code></td>
+<td>UI 验收截图（<code>01-overview.png</code> … <code>08-mobile.png</code>）+ <code>report.json</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>未修改</strong>：<code>internal/nginx/**</code>、<code>internal/plugins/**</code>、<code>internal/api/server.go</code>、<code>components/layout/ConsoleShell.tsx</code>、<code>package.json</code>（未新增 npm 依赖）。</p>
+<hr />
+<h2 id="2-apiapipluginsnginx-sslapi">2. 后端 API（<code>/api/plugins/nginx-ssl/api</code> + 路径）<a class="headerlink" href="#2-apiapipluginsnginx-sslapi" title="Permanent link">&para;</a></h2>
+<p>错误统一为 <code>{"error":"中文"}</code>；校验/校验失败可附 <code>details</code>（<code>nginx -t</code> 或 certbot 输出）。全部响应 <code>Cache-Control: no-store</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>请求</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/overview?hostId=</code></td>
+<td>—</td>
+<td><code>{hostId, sites: OverviewSite[], summary:{total, httpsSites, expiringSoon, expired, noSsl, errors}, certbot:{installed, version?, autoRenewTimer, timerEnabled?, timerActive?}, acmeAvailable, nginxTestOk?, nginxTestOut?, checkedAt}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/certbot/install</code></td>
+<td><code>{hostId}</code></td>
+<td><code>{ok, installed:true, version:"certbot 1.21.0", alreadyInstalled, output?, message}</code>；失败 <code>400</code> + <code>details</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/issue</code></td>
+<td><code>{hostId, name, scope, domains[], email?, method:"self-signed"\|"webroot", webroot?, staging?, agreeTos?, forceHttps?}</code></td>
+<td><code>{ok, site, cert, type, tested, reloaded, backup, message}</code>；<code>webroot</code> 额外返回 <code>output</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/cert</code></td>
+<td><code>{hostId, name, scope, certPem, keyPem, chainPem?}</code></td>
+<td><code>{ok, site, cert, type:"custom", tested, reloaded, backup, message}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/force-https</code></td>
+<td><code>{hostId, name, scope, enabled: bool}</code></td>
+<td><code>{ok, site, forceHttps, tested, reloaded, backup, message}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/enable</code> / <code>/disable</code></td>
+<td><code>{hostId, name, scope}</code></td>
+<td>同上（强制 HTTPS 开/关别名）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/renew</code></td>
+<td><code>{hostId, name?, scope?, all?}</code></td>
+<td><code>{ok, type?, renewed[], output?, message}</code>；非 letsencrypt → <code>400</code>「自签/自定义证书不支持自动续期，请重新签发或上传」；<code>all:true</code> 无 LE 站点时返回 <code>200</code> 空结果（certbot 未装 → <code>400</code>）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auto-renew</code></td>
+<td><code>{hostId, name, scope, enabled: bool}</code></td>
+<td><code>{ok, enabled, timerEnabled?, timerActive?, output?, message, site}</code>；无 certbot → <code>400</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/remove</code></td>
+<td><code>{hostId, name, scope, deleteFiles?}</code></td>
+<td><code>{ok, removed, filesDir, dirRemoved, tested, reloaded, backup, site, message}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/</code></td>
+<td>—</td>
+<td>插件 API 索引</td>
+</tr>
+<tr>
+<td>其它</td>
+<td>—</td>
+<td>—</td>
+<td><code>404 {"error":"接口不存在：..."}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-overviewsite-sitesslinfo-certsummary">2.1 <code>OverviewSite</code> / <code>SiteSSLInfo</code> / <code>CertSummary</code><a class="headerlink" href="#21-overviewsite-sitesslinfo-certsummary" title="Permanent link">&para;</a></h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;ssl-test1&quot;, &quot;scope&quot;: &quot;sites-available&quot;, &quot;enabled&quot;: true,
+  &quot;path&quot;: &quot;/etc/nginx/sites-available/ssl-test1&quot;,
+  &quot;domains&quot;: [&quot;ssl-test1.local&quot;],
+  &quot;listenPorts&quot;: [18094], &quot;webroot&quot;: &quot;/var/www/example&quot;,
+  &quot;ssl&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;certPath&quot;: &quot;/etc/nginx/ssl/ssl-test1/cert.pem&quot;,
+    &quot;keyPath&quot;: &quot;/etc/nginx/ssl/ssl-test1/privkey.pem&quot;,
+    &quot;forceHttps&quot;: false,
+    &quot;type&quot;: &quot;self-signed&quot;,            // letsencrypt | custom | self-signed | unknown
+    &quot;autoRenew&quot;: false,
+    &quot;lastIssueAt&quot;: &quot;2026-12-21T05:02:14Z&quot;, &quot;lastCheckAt&quot;: &quot;...&quot;,
+    &quot;status&quot;: &quot;valid&quot;,                // valid | expiring | expired | error（或 no-ssl）
+    &quot;error&quot;: &quot;&quot;,
+    &quot;cert&quot;: {
+      &quot;subject&quot;: &quot;CN=ssl-test1.local&quot;, &quot;issuer&quot;: &quot;CN=ssl-test1.local&quot;,
+      &quot;notBefore&quot;: &quot;2026-12-21T05:02:14Z&quot;, &quot;notAfter&quot;: &quot;2027-12-21T05:02:14Z&quot;,
+      &quot;daysLeft&quot;: 364, &quot;serial&quot;: &quot;04D4...&quot;, &quot;sans&quot;: [&quot;ssl-test1.local&quot;],
+      &quot;fingerprint&quot;: &quot;E7:56:...&quot;, &quot;status&quot;: &quot;valid&quot;,
+      &quot;pemSummary&quot;: &quot;SHA-256 指纹 E7:56:... · 序列号 04D4...&quot;
+    }
+  }
+}
+</code></pre>
+<ul>
+<li>扫描范围：<code>/etc/nginx/sites-available/*</code>、<code>/etc/nginx/conf.d/*.conf(.disabled)</code>、<code>/etc/nginx/nginx.conf</code>（用于提取 ssl_certificate 供检查）；每个站点文件 ≤256KB，最多 200 个文件 / 总 4MB。</li>
+<li>证书信息：<code>openssl x509 -in &lt;certPath&gt; -noout -subject -issuer -dates -serial -fingerprint -sha256 -ext subjectAltName 2&gt;/dev/null</code>；解析日期为 RFC3339 UTC；<code>daysLeft = floor(notAfter - now)</code>（已过期时为 <code>&lt;=0</code>）。</li>
+<li>状态判定：<code>notAfter &lt;= now</code> → <code>expired</code>；<code>daysLeft &lt;= 30</code> → <code>expiring</code>；否则 <code>valid</code>。证书文件不存在/不可读/无法解析 → <code>status:"error"</code>，<code>cert.error</code> 给出中文原因，<code>summary.errors</code> 计数。</li>
+<li><code>forceHttps</code> 检测：80 server 块内存在 <code>return 301 https://...</code> 或 <code>if ($scheme != https) { return 301 https://...; }</code>，或 SSL 端口块内存在 <code>error_page 497 =301 https://...</code>。</li>
+<li><strong>每次 <code>GET /overview</code> 均以远端实际配置与证书文件为准</strong>；元数据仅提供 <code>autoRenew</code>、<code>type</code>、<code>lastIssueAt</code>、<code>lastCheckAt</code> 等附加信息。</li>
+<li>元数据文件 <code>&lt;DataDir&gt;/nginx-ssl.json</code>（0600，原子写）：按 <code>hostId -&gt; "scope:name"</code> 存储 <code>domains/issuer/subject/notBefore/notAfter/type/autoRenew/certName/lastIssueAt/lastCheckAt/lastRenewAt/lastRenewResult/status/error/certPath/keyPath/fingerprint</code>。<strong>不保存私钥或 PEM 内容。</strong></li>
+</ul>
+<h3 id="22-listen-80-vs-80">2.2 listen 规则（非 80 端口 vs 80 端口）<a class="headerlink" href="#22-listen-80-vs-80" title="Permanent link">&para;</a></h3>
+<p>nginx 无法在同一端口同时无歧义地处理明文 HTTP 与 HTTPS，因此改写规则为：</p>
+<ol>
+<li><strong>原站点 listen 为非 80 端口</strong>（如 <code>listen 127.0.0.1:18094;</code>）：</li>
+<li>改为 <code>listen 127.0.0.1:18094 ssl;</code>（不新增 443）。</li>
+<li>启用强制 HTTPS 时添加 <code>error_page 497 =301 https://$host:$server_port$request_uri;</code>（nginx 对向 SSL 端口发起的明文 HTTP 请求返回 497，再被重写为 301，<code>Location</code> 保留原路径与查询串）；关闭时替换为 <code>error_page 497 =200 $uri;</code>，使同一端口上的明文 HTTP 仍可返回 200。</li>
+<li><strong>原站点 listen 为 <code>80</code> / <code>[::]:80</code></strong>：保留 80 监听，新增 <code>listen 443 ssl;</code>（若原块有 <code>listen 80;</code> 则同时加 <code>listen [::]:443 ssl;</code>；显式 IP 如 <code>listen 127.0.0.1:80;</code> 则派生 <code>listen 127.0.0.1:443 ssl;</code>）。</li>
+<li>启用强制 HTTPS 时在块内添加 <code>if ($scheme != https) { return 301 https://$host$request_uri; }</code>；关闭时移除该 <code>if</code>（443 仍保留可用）。</li>
+<li>已有 SSL 块（重签/上传替换证书）：仅替换 <code>ssl_certificate</code> / <code>ssl_certificate_key</code> 路径并去重，不重复添加 listen。</li>
+<li>插入的 TLS 参数：<code>ssl_protocols TLSv1.2 TLSv1.3; ssl_ciphers HIGH:!aNULL:!MD5; ssl_session_cache shared:NebulaSSL:10m; ssl_session_timeout 10m;</code>。</li>
+<li><code>POST /remove</code>：移除 <code>ssl_certificate*</code>、TLS 参数、<code>if ($scheme...)</code>、<code>error_page 497</code>；非 80 端口去掉 <code>ssl</code> 标志；80 站点移除新增的 443 监听。</li>
+</ol>
+<h3 id="23">2.3 签发 / 上传 / 续期流程<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>self-signed</code>（已实现并真实端到端验证）</strong>：在目标主机执行
+  <code>openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 365 -subj "/CN=&lt;domains[0]&gt;" -addext "subjectAltName=DNS:d1,DNS:d2" -keyout /etc/nginx/ssl/&lt;name&gt;/privkey.pem -out /etc/nginx/ssl/&lt;name&gt;/cert.pem</code>；
+  目录 <code>0700</code>、私钥 <code>0600</code>、证书 <code>0644</code>；随后备份站点配置 → 写入改写后的配置 → <code>nginx -t</code> → 失败恢复备份/旧证书/删除新建目录并返回 <code>400 {"error":"配置校验失败，已回滚（nginx -t 未通过）","details":"&lt;nginx -t 输出&gt;"}</code> → 成功 reload → 更新元数据（<code>type:"self-signed", autoRenew:false</code>）。</li>
+<li><strong><code>webroot</code>（Let's Encrypt，代码路径完整实现）</strong>：</li>
+<li>校验：<code>agreeTos:true</code>、邮箱格式、webroot 绝对路径、域名必须为<strong>公网可解析域名</strong>（<code>.local</code>/<code>.internal</code>/<code>.test</code>/<code>example.com|.net|.org</code>/IP/localhost 等直接 <code>400</code>，提示改用自签或上传自定义证书）；</li>
+<li>探测 certbot，未安装 → <code>400 {"error":"未安装 certbot，请先点击「一键安装 certbot」"}</code>；</li>
+<li>执行 <code>certbot certonly --non-interactive --agree-tos -m &lt;email&gt; --webroot -w &lt;webroot&gt; --cert-name &lt;domains[0]&gt; -d d1 -d d2 [--staging]</code>；</li>
+<li>失败按 stderr 归类为友好中文（速率限制 / DNS 解析或 HTTP-01 失败 / 80 端口不可达 / 邮箱无效 等），原文放在 <code>details</code>；</li>
+<li>成功读取 <code>/etc/letsencrypt/live/&lt;lineage&gt;/fullchain.pem</code> 与 <code>privkey.pem</code>，改写站点配置启用 SSL（同备份+校验+回滚+reload 流程），记录 <code>type:"letsencrypt", autoRenew:true, certName:&lt;lineage&gt;</code>。</li>
+<li><strong>⚠️ 需公网域名 + 80 端口可从公网访问的环境才能成功；本机/内网不可达，自动化测试仅验证错误提示、未安装提示与校验拦截（不发起真实 ACME 请求）</strong>。</li>
+<li><strong><code>dns-manual</code></strong>：不实现，返回 <code>400</code>「dns-manual 方式暂未实现：请使用 webroot（需公网域名 + 80 端口可达）或上传自定义证书」。</li>
+<li><strong>上传自定义证书 <code>POST /cert</code></strong>：</li>
+<li>本服务侧：PEM 尺寸 ≤64KB（证书链合计 ≤128KB）、<code>-----BEGIN CERTIFICATE-----</code> / <code>PRIVATE KEY</code> 结构校验（拒绝加密私钥）；</li>
+<li>远端脚本（经 stdin 传入 base64 三元组，不经命令行）：<code>openssl x509 -noout -subject</code> 解析证书、<code>openssl pkey -noout -passin pass:</code> 解析私钥、<code>openssl x509 -pubkey -noout | sha256sum</code> 与 <code>openssl pkey -pubout | sha256sum</code> 比对公钥 → 必须匹配；不匹配返回 <code>400 "证书与私钥不匹配：请确认上传的私钥对应此证书"</code>；非法 PEM 返回 <code>400</code> 中文；</li>
+<li>写入 <code>/etc/nginx/ssl/&lt;name&gt;/fullchain.pem</code>（certPem + chainPem）与 <code>privkey.pem</code>（0600，目录 0700）；备份配置 → <code>nginx -t</code> → 回滚/重载；记录 <code>type:"custom"</code>。</li>
+<li><strong>私钥不落本服务磁盘、不回显、不写日志、不写审计</strong>（请求对象在指纹计算后立即清空 <code>KeyPEM</code> 字段；审计 meta 仅含站点/作用域/类型/域名/颁发者/序列号/有效期/证书指纹）。</li>
+<li><strong><code>POST /renew</code></strong>：仅 <code>type=letsencrypt</code> 站点可续期：<code>certbot renew --non-interactive --cert-name &lt;name&gt;</code>（<code>all:true</code> 时 <code>certbot renew --non-interactive</code>）；self-signed/custom 返回 <code>400</code> 中文；更新 <code>lastRenewAt/lastRenewResult</code>。真实 LE 续期同样需公网环境，自动化仅验证中文提示与空结果/未安装提示。</li>
+<li><strong><code>POST /auto-renew</code></strong>：记录站点 <code>autoRenew</code> 标志到元数据，并在目标主机 <code>systemctl enable --now certbot.timer</code>（关闭时 <code>disable --now</code>）返回 <code>timerEnabled/timerActive</code>；无 certbot → <code>400</code>。</li>
+<li><strong><code>POST /certbot/install</code></strong>：已安装直接返回版本；未安装执行 <code>sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y certbot</code>（失败时 <code>apt-get update -qq</code> 重试一次），返回 <code>{ok, version}</code>，审计。</li>
+</ul>
+<h3 id="24">2.4 安全措施<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>威胁</th>
+<th>措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shell 注入</td>
+<td>站点名/作用域/域名/邮箱/webroot/证书路径全部白名单校验 + <code>ShellQuote</code>；配置与 PEM 内容仅经 SSH stdin base64 传输</td>
+</tr>
+<tr>
+<td>配置写坏</td>
+<td>每次改写先 <code>cp -a</code> 备份到 <code>/etc/nginx/.nebula-backups/&lt;UTC&gt;-&lt;name&gt;</code>；<code>nginx -t</code> 失败自动恢复配置文件与旧证书（或删除新建 ssl 目录）并返回 <code>400</code> + 原文</td>
+</tr>
+<tr>
+<td>私钥泄露</td>
+<td>私钥仅在 SSH stdin 中传输一次；不落本服务磁盘、不写日志/审计/响应；上传对话框关闭即清空状态；页面输入默认 <code>-webkit-text-security: disc</code></td>
+</tr>
+<tr>
+<td>目录穿越</td>
+<td>证书目录名 <code>SafeCertName</code>；<code>remove</code> 仅允许删除 <code>/etc/nginx/ssl/*</code> 下的目录，绝不触碰 <code>/etc/letsencrypt</code>（脚本内 <code>case "$REMOVE_DIR" in /etc/nginx/ssl/*)</code> 双重保护）</td>
+</tr>
+<tr>
+<td>覆盖 LE 证书</td>
+<td>当前使用 <code>/etc/letsencrypt/live/...</code> 的站点拒绝自签/上传覆盖（需先移除现有 SSL 配置）</td>
+</tr>
+<tr>
+<td>权限不足</td>
+<td>非 root 使用 <code>sudo -n</code>；<code>sudo -n true</code> 失败返回 <code>400</code> 中文提示</td>
+</tr>
+<tr>
+<td>输入大小</td>
+<td>请求体 4MB 上限；PEM 64KB 上限；站点配置 256KB 解析上限</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>签发/上传/强制 HTTPS/移除/续期/自动续期/certbot 安装成功与失败均调用 <code>deps.Audit("plugin", "SSL: ...", hostID, hostName, meta)</code>（panic recover）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-nginxsslpanelcomponentspanelsngssl">3. 前端面板 <code>NginxSslPanel</code>（<code>components/panels/ngssl/</code>）<a class="headerlink" href="#3-nginxsslpanelcomponentspanelsngssl" title="Permanent link">&para;</a></h2>
+<ul>
+<li>导出 <code>NginxSslPanel</code>（命名 + default）；props <code>{ hosts?, hostId?, onNotify? }</code>。未传 <code>hosts</code> 时自取 <code>/api/hosts</code>，默认选中第一台主机。</li>
+<li>视觉：深色玻璃拟态 <code>glass-panel</code> + emerald/cyan 强调；lucide 图标（ShieldCheck/ShieldAlert/ShieldOff/Lock/KeyRound/Upload/Clock/RefreshCw 等）；toast 使用 <code>sonner</code> 或 <code>onNotify</code>。</li>
+<li>结构：顶栏（图标 ShieldCheck + 标题「SSL 证书」+ 说明「Let's Encrypt 申请 / 自定义上传 / 强制 HTTPS / 到期提醒」+ 主机选择器 + 刷新 + 最近刷新时间）→ 汇总卡片 5 张 → 工具条（certbot 状态徽标 + 一键安装 + 自动续期 timer 徽标 + nginx -t 状态 + 搜索 + 「为新站点签发」/「上传证书」）→ 到期提醒横幅（站点 chips 点击跳转卡片）→ 操作错误面板（可展开 <code>details</code>）→ 站点证书卡片列表 → 底部路径与扫描时间。</li>
+<li>站点卡片：站点名、scope 徽标、启用状态、SSL 状态徽章（有效 绿色 / 即将到期 黄色 <code>即将到期 · 剩余 N 天</code> / 已过期 红色 / 证书错误 红色 / 未启用 SSL 灰色）、证书类型徽标、强制 HTTPS 徽章、域名 chips、颁发者、有效期起止 + 剩余天数、证书路径（title tooltip 含私钥路径）、错误信息；右侧强制 HTTPS Switch（<code>switch-ssl-force-https-&lt;name&gt;</code>）、自动续期 Switch（仅 letsencrypt，<code>switch-ssl-auto-renew-&lt;name&gt;</code>）、操作按钮：签发/重签（<code>btn-ssl-issue-&lt;name&gt;</code>）、上传证书（<code>btn-ssl-upload-&lt;name&gt;</code>）、详情（<code>btn-ssl-detail-&lt;name&gt;</code>）、续期（letsencrypt，<code>btn-ssl-renew-&lt;name&gt;</code>）、移除（<code>btn-ssl-remove-&lt;name&gt;</code>）。</li>
+<li>对话框：</li>
+<li>签发 <code>ssl-issue-dialog</code>：站点选择（预选当前卡片或任意站点）、方式卡片（自签 / Let's Encrypt webroot）、域名输入（默认取 server_name，可编辑，chips 预览）、邮箱 / webroot / staging Switch / 同意条款（webroot 模式）、同时启用强制 HTTPS Switch；提交 <code>btn-ssl-issue-submit</code>，loading、错误框 <code>ssl-issue-error</code>（details 可展开），成功 toast 并静默刷新。</li>
+<li>上传 <code>ssl-upload-dialog</code>：站点选择、证书 PEM <code>input-ssl-cert-pem</code>、中间证书链 <code>input-ssl-chain-pem</code>、私钥 PEM <code>input-ssl-key-pem</code>（遮蔽显示 + <code>btn-ssl-toggle-key</code> 显示切换）、本地格式校验中文错误 <code>ssl-upload-error</code>、提交 <code>btn-ssl-upload-submit</code>（成功后清空私钥状态；对话框关闭即清空）。</li>
+<li>详情 <code>ssl-detail-dialog</code>：状态徽标、主题、颁发者、序列号、有效期起止、剩余天数、SAN chips、站点域名、证书/私钥路径、SHA-256 指纹、PEM 摘要、上次签发/检查时间、错误信息。</li>
+<li>移除确认 <code>ssl-remove-dialog</code>：站点名提示、删除证书文件目录勾选（<code>ssl-remove-delete-files</code>）、确认按钮 <code>btn-ssl-remove-confirm</code>、错误框 <code>ssl-remove-error</code>。</li>
+<li>状态：主机列表/概览加载中骨架、加载失败重试、无主机、无站点空状态、搜索无匹配。</li>
+</ul>
+<h3 id="31-data-testid">3.1 data-testid 清单<a class="headerlink" href="#31-data-testid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>data-testid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>根/顶栏</td>
+<td><code>ssl-root</code>、<code>ssl-host-select</code>（<code>ssl-host-select-wrap</code>、<code>ssl-host-options</code>、<code>ssl-host-option-&lt;id&gt;</code>）、<code>btn-ssl-refresh</code>、<code>ssl-last-refreshed</code></td>
+</tr>
+<tr>
+<td>汇总</td>
+<td><code>ssl-summary</code>、<code>ssl-stat-total</code>、<code>ssl-stat-https</code>、<code>ssl-stat-expiring</code>、<code>ssl-stat-expired</code>、<code>ssl-stat-nossl</code></td>
+</tr>
+<tr>
+<td>工具条</td>
+<td><code>ssl-toolbar</code>、<code>ssl-certbot-badge</code>（<code>data-installed</code>）、<code>ssl-certbot-timer</code>、<code>btn-ssl-install-certbot</code>、<code>input-ssl-search</code>、<code>btn-ssl-new-issue</code>、<code>btn-ssl-new-upload</code></td>
+</tr>
+<tr>
+<td>状态</td>
+<td><code>ssl-loading</code>、<code>ssl-error</code>、<code>ssl-no-hosts</code>、<code>ssl-empty</code>、<code>ssl-no-match</code>、<code>ssl-action-error</code>、<code>ssl-checked-at</code></td>
+</tr>
+<tr>
+<td>提醒</td>
+<td><code>ssl-expiry-banner</code>、<code>ssl-alert-jump-&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>站点卡片</td>
+<td><code>ssl-site-list</code>、<code>ssl-site-card-&lt;name&gt;</code>（<code>data-ssl-enabled</code>、<code>data-status</code>）、<code>ssl-status-&lt;name&gt;</code>（<code>data-status</code>=valid/expiring/expired/error/no-ssl）、<code>ssl-force-badge-&lt;name&gt;</code>、<code>switch-ssl-force-https-&lt;name&gt;</code>、<code>switch-ssl-auto-renew-&lt;name&gt;</code>、<code>btn-ssl-issue-&lt;name&gt;</code>、<code>btn-ssl-upload-&lt;name&gt;</code>、<code>btn-ssl-detail-&lt;name&gt;</code>、<code>btn-ssl-renew-&lt;name&gt;</code>、<code>btn-ssl-remove-&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>签发对话框</td>
+<td><code>ssl-issue-dialog</code>、<code>ssl-issue-site</code>、<code>ssl-issue-method-selfsigned</code>、<code>ssl-issue-method-webroot</code>、<code>input-ssl-domains</code>、<code>input-ssl-email</code>、<code>input-ssl-webroot</code>、<code>switch-ssl-staging</code>、<code>ssl-issue-agree-tos</code>、<code>switch-ssl-issue-force-https</code>、<code>ssl-issue-error</code>、<code>btn-ssl-issue-submit</code></td>
+</tr>
+<tr>
+<td>上传对话框</td>
+<td><code>ssl-upload-dialog</code>、<code>ssl-upload-site</code>、<code>input-ssl-cert-pem</code>、<code>input-ssl-chain-pem</code>、<code>input-ssl-key-pem</code>、<code>btn-ssl-toggle-key</code>、<code>ssl-upload-error</code>、<code>btn-ssl-upload-submit</code></td>
+</tr>
+<tr>
+<td>详情/移除</td>
+<td><code>ssl-detail-dialog</code>、<code>ssl-remove-dialog</code>、<code>ssl-remove-delete-files</code>、<code>ssl-remove-error</code>、<code>btn-ssl-remove-confirm</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4">4. 验证<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-go">4.1 Go 单测<a class="headerlink" href="#41-go" title="Permanent link">&para;</a></h3>
+<p><code>go test ./internal/ngssl/</code> —— 覆盖：
+- <code>openssl x509</code> 输出解析（subject/issuer/notBefore/notAfter/serial/SAN/指纹；无扩展证书；非法输入）、时间解析、<code>daysLeft</code> 与状态边界（30 天 expiring、31 天 valid、已过期）；
+- 站点名/域名/邮箱/webroot/证书路径校验、保留域名判定、<code>ShellQuote</code>；
+- PEM 校验（证书/私钥/RSA 私钥/加密私钥/链/超大/错误类型）、fullchain 拼接；
+- 配置改写：非 80 端口（<code>listen &lt;addr&gt; ssl</code> + 证书指令 + TLS 参数；重新应用幂等）、80 端口（<code>listen 443 ssl</code> + <code>[::]:443 ssl</code> + <code>if ($scheme != https)</code>）、显式 IP 80、强制 HTTPS 开关（含 <code>error_page 497 =301/200</code> 幂等）、移除 SSL 还原、<code>AnalyzeSite</code> 检测变体；
+- 元数据存储：原子写、0600 权限、无临时文件残留、删除；
+- fake Runner：自签签发流程与脚本关键字（<code>chmod 700/600</code>、备份、<code>nginx -t</code>、回滚）、<code>nginx -t</code> 失败回滚返回 400 + <code>details</code>、webroot 错误路径（未同意条款/内网域名/未装 certbot/非法邮箱/certbot 失败友好中文）、上传证书密钥不匹配 400 与成功流程、私钥不出现在响应/审计、续期 self-signed 400 中文、自动续期无 certbot 400、自动续期成功、overview 汇总计数/缺失证书错误、移除 SSL 流程与 <code>REMOVE_DIR</code> 脚本、force-https 失败回滚、handler 参数校验与索引。</p>
+<h3 id="42-scriptsverify-ngsslmjs-3202">4.2 <code>scripts/verify-ngssl.mjs</code>（端口 3202）<a class="headerlink" href="#42-scriptsverify-ngsslmjs-3202" title="Permanent link">&para;</a></h3>
+<p>启动临时 DATA_DIR 服务（<code>NEBULA_AUTH_DISABLED=1</code>），创建 127.0.0.1 测试主机，写入 <code>sites-available/ssl-test1</code>（监听 <code>127.0.0.1:18094</code>）与 <code>ssl-test2</code>（监听 <code>127.0.0.1:18095</code>）并 reload。结果：<strong>PASS 14 / FAIL 0</strong>，覆盖：
+1. 插件注册：<code>/api/plugins</code> 含内置 <code>nginx-ssl</code>，<code>/api/plugins/contributions</code> 含 <code>nginx-ssl</code> native 面板（entry <code>NginxSslPanel</code>，title「SSL 证书」，order 63），API 索引；
+2. <code>/overview</code> 列出站点且 <code>ssl.enabled=false</code>，summary 正确；
+3. <strong>自签签发</strong>：<code>type=self-signed</code>、issuer 含 <code>ssl-test1.local</code>、<code>notAfter</code> 未来、status <code>valid</code>、SAN、<code>certPath/keyPath</code>、权限 <code>700 600 644</code>、<code>curl -k https://127.0.0.1:18094/</code> 返回内容、HTTP 仍 200、<code>nginx -t</code> OK、备份存在；
+4. <strong>强制 HTTPS</strong>：<code>POST /force-https enabled:true</code> → <code>curl -si http://127.0.0.1:18094/abc?x=1</code> 返回 <code>301</code> 且 <code>Location: https://ssl-test1.local:18094/abc?x=1</code>；<code>enabled:false</code> → 200；<code>/enable</code> <code>/disable</code> 别名端点同样生效；
+5. <strong>上传自定义证书</strong>（现场 openssl 生成 10 天证书 → <code>ssl-test2</code>）：<code>type=custom</code>、<code>daysLeft=9</code>、<code>status=expiring</code>、SAN、<code>summary.expiringSoon≥1</code>、HTTPS 握手证书为 custom-test.local、私钥 0600/fullchain 0644；
+6. 上传校验：不匹配私钥 400「证书与私钥不匹配…」；非法 PEM/私钥 400；缺 hostId 400；失败不影响已有证书；
+7. <strong>私钥不泄露</strong>：overview/审计/<code>nginx-ssl.json</code>/服务日志均不含私钥；<code>nginx-ssl.json</code> 权限 600；审计含 <code>SSL:</code> 事件；
+8. <strong>移除 SSL（deleteFiles=true）</strong>：<code>enabled=false</code>、<code>/etc/nginx/ssl/ssl-test1</code> 目录 GONE、HTTP 200、元数据记录删除、重复移除 400；
+9. <strong>续期/自动续期</strong>：self-signed/custom <code>POST /renew</code> 返回 400「自签/自定义证书不支持自动续期，请重新签发或上传」；<code>all:true</code> 返回 200 空结果；
+10. webroot 错误路径：内网域名 400（提示自签/公网）、未同意条款 400、reserved 域名 400（未发起真实 ACME 请求）；
+11. <code>POST /certbot/install</code>：返回 <code>ok:true, installed:true, version:"certbot 1.21.0"</code>（本机测试时已由 apt 安装 certbot 1.21.0-1build1；首次调用前未安装时脚本会真实执行 <code>apt-get install -y certbot</code>）；<code>POST /auto-renew enabled:true</code> 启用 <code>certbot.timer</code> 并返回 <code>enabled/active</code>，overview <code>autoRenewTimer:true</code>；<code>enabled:false</code> 停用；
+12. 错误场景：缺 hostId 400、不存在主机 404、不存在站点 404、非法站点名（<code>../etc/passwd</code>）400、IP 域名 400、未知接口 404；
+13. 清理确认：测试站点/证书目录/备份均无残留，<code>nginx -t</code> OK，nginx active。</p>
+<blockquote>
+<p><strong>校验失败回滚</strong>：真实环境难以在不破坏配置的情况下构造 <code>nginx -t</code> 失败（改写器生成的配置总是合法），因此回滚路径由 Go 单测 <code>TestIssueSelfSignedRollbackOnNginxTestFail</code>、<code>TestForceHTTPSEndpointAndRollback</code>、<code>TestRemoveSSLCallsApplyAndDeletesDirFlag</code>（fake Runner 返回 <code>NEBULA_TEST_FAIL</code> 并断言 400 + details + 失败审计）覆盖；脚本本身自带 <code>rollback()</code> 恢复配置备份、旧证书并在新建目录时删除目录（<code>TestIssueSelfSignedFlowAndAudit</code> 校验脚本包含 <code>rollback</code>/<code>cp -a --</code>/<code>nginx -t</code>）。</p>
+</blockquote>
+<h3 id="43-scriptsverify-ngssl-uimjsplaywright-3412">4.3 <code>scripts/verify-ngssl-ui.mjs</code>（Playwright，端口 3412）<a class="headerlink" href="#43-scriptsverify-ngssl-uimjsplaywright-3412" title="Permanent link">&para;</a></h3>
+<p>结果：<strong>PASS 10 / FAIL 0</strong>，console error 0 / pageerror 0 / 失败请求 0。流程：导航 <code>nav-plugin-nginx-ssl</code> → <code>01-overview.png</code>（测试站点 <code>ssl-ui-site</code> 无 SSL）→ 签发对话框自签提交成功（有效徽章 + 剩余 364 天）→ <code>02-issued.png</code> → 强制 HTTPS 开关（远端 curl 验证 301）→ <code>03-force-https.png</code> → 上传自定义证书对话框（先验证非法 PEM 中文错误、私钥遮蔽显示与切换、填 10 天有效期证书提交）→ <code>04-upload-custom.png</code>（自定义上传 + 即将到期 + 剩余 9 天，DOM 无私钥）→ 详情对话框 → <code>05-cert-detail.png</code> → 到期提醒横幅与跳转 → <code>06-expiring-warning.png</code> → 移除确认框（取消）→ <code>07-remove-confirm.png</code> → 窄屏 390×844 → <code>08-mobile.png</code> → 确认移除（卡片 no-ssl、远端目录 GONE、HTTP 200）。</p>
+<h3 id="44">4.4 回归<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code>：全部通过（含 <code>internal/api</code>、<code>internal/nginx</code>、<code>internal/ngssl</code>、<code>internal/plugins</code> 等）。</li>
+<li><code>tsc --noEmit</code>（<code>npm run typecheck</code>）、<code>npm run build:web</code>：通过。</li>
+<li><code>node scripts/verify-nginx.mjs</code>：PASS 24 / FAIL 0（未影响现有 nginx 插件）。</li>
+</ul>
+<hr />
+<h2 id="5-docsscreenshotsnginx-ssl">5. 截图清单（<code>docs/screenshots/nginx-ssl/</code>）<a class="headerlink" href="#5-docsscreenshotsnginx-ssl" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-overview.png</code></td>
+<td>SSL 证书面板概览：汇总卡片、certbot 状态（已安装 certbot 1.21.0 + timer）、测试站点无 SSL 状态</td>
+</tr>
+<tr>
+<td><code>02-issued.png</code></td>
+<td>自签签发后：有效徽章、剩余天数、自签证书类型、证书路径</td>
+</tr>
+<tr>
+<td><code>03-force-https.png</code></td>
+<td>开启强制 HTTPS 开关：开关 checked、强制 HTTPS 徽章、toast</td>
+</tr>
+<tr>
+<td><code>04-upload-custom.png</code></td>
+<td>上传 10 天自定义证书后：自定义上传类型、即将到期（剩余 9 天）、到期提醒横幅</td>
+</tr>
+<tr>
+<td><code>05-cert-detail.png</code></td>
+<td>证书详情对话框：主题/颁发者/序列号/有效期/剩余天数/SAN/域名/路径/SHA-256 指纹/PEM 摘要</td>
+</tr>
+<tr>
+<td><code>06-expiring-warning.png</code></td>
+<td>到期提醒横幅（1 个将在 30 天内到期）与预警站点卡片</td>
+</tr>
+<tr>
+<td><code>07-remove-confirm.png</code></td>
+<td>移除 SSL 配置确认框（含删除证书文件目录勾选）</td>
+</tr>
+<tr>
+<td><code>08-mobile.png</code></td>
+<td>窄屏 390×844 自适应布局（无横向溢出）</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>UI 验证结果明细</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 已知限制<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Let's Encrypt（webroot）真实签发/续期</strong>需要公网可解析域名且目标主机 80 端口可从公网访问；本机/内网环境无法通过 ACME HTTP-01 校验，自动化测试仅验证错误提示、校验拦截与未安装提示，不发起真实 ACME 请求。<code>dns-manual</code> 未实现。</li>
+<li><strong>非 80 端口的强制 HTTPS</strong> 依赖 <code>error_page 497 =301</code>（明文 HTTP 请求进入 SSL 端口时触发）；nginx 在 SSL-only 端口上无法在同一端口同时提供真正的明文 HTTP 与 HTTPS 内容服务，关闭强制 HTTPS 时使用 <code>error_page 497 =200 $uri</code> 让明文 HTTP 仍可得到 200 响应（实际响应由 SSL 上下文处理）。80 端口站点使用标准 <code>listen 443 ssl</code> + <code>if ($scheme != https)</code>。</li>
+<li>上传自定义证书时若站点当前使用 Let's Encrypt 证书（<code>/etc/letsencrypt/live/...</code>），会拒绝覆盖，需先移除 SSL 配置（避免破坏 certbot 管理的目录）。</li>
+<li>移除 SSL 且 <code>deleteFiles:true</code> 时仅删除 <code>/etc/nginx/ssl/&lt;dir&gt;/</code>；<code>/etc/letsencrypt</code> 下的 LE 证书由 certbot 管理，不会被删除。</li>
+<li>汇总中「即将到期」阈值为固定 30 天。</li>
+<li><code>POST /certbot/install</code> 依赖目标主机 apt 源与网络（Ubuntu 22.04 提供 certbot 1.21）；安装失败会返回 apt 输出详情。</li>
+<li>本机测试期间通过 <code>POST /certbot/install</code> 安装了 certbot 1.21.0（保留在系统中，<code>certbot.timer</code> 已按测试恢复为 disabled/inactive）。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

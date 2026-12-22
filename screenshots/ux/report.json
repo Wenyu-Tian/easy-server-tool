@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-21T14:56:09.349Z",
+  "base": "http://127.0.0.1:3177",
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "name": "文本预览对话框：CodeMirror 只读渲染、行号、换行开关、复制/下载/编辑按钮",
+      "status": "passed",
+      "detail": "28 行 · lang=shell · tokens=48"
+    },
+    {
+      "name": "预览中点击「编辑」跳转到编辑器对话框",
+      "status": "passed",
+      "detail": "已打开编辑器"
+    },
+    {
+      "name": "CodeMirror 编辑器：语言高亮、状态栏、查找替换面板（Ctrl+F）",
+      "status": "passed",
+      "detail": "lang=Shell · tokens=48 · matches=3"
+    },
+    {
+      "name": "修改脚本内容并 Ctrl+S 保存：toast 成功、脏标记清除、列表权限保留",
+      "status": "passed",
+      "detail": "size=472 · permissions=-rw-r--r--"
+    },
+    {
+      "name": "未保存关闭确认：继续编辑 / 放弃修改；重新加载确认",
+      "status": "passed",
+      "detail": "关闭确认 + 重新加载确认流程通过"
+    },
+    {
+      "name": "JSON 编辑：语法诊断对非法 JSON 显示错误标记，修复后清除",
+      "status": "passed",
+      "detail": "lintMarks=1"
+    },
+    {
+      "name": "右键菜单：预览 / 编辑 / 权限 / 压缩 / 复制到 / 删除",
+      "status": "passed",
+      "detail": "右键菜单入口齐全"
+    },
+    {
+      "name": "图片预览（<img> inline）+ 二进制文件信息卡片",
+      "status": "passed",
+      "detail": "image 120x72 inline; binary read-only"
+    },
+    {
+      "name": "权限 chmod 对话框：rwx 复选框联动、预设 755、八进制输入、确认后列表权限更新",
+      "status": "passed",
+      "detail": "755 → -rwxr-xr-x"
+    },
+    {
+      "name": "多选压缩为 .tar.gz → 解压确认 → 内容一致；压缩包行操作出现「解压」",
+      "status": "passed",
+      "detail": "bundle.tar.gz → bundle/（deploy-web.sh + app.config.json）"
+    },
+    {
+      "name": "导入 SSH 配置对话框：粘贴 → 解析预览（通配符警告/多别名/ProxyJump 警告）→ 统一私钥 → 确认导入",
+      "status": "passed",
+      "detail": "4 台主机导入成功 · local test ok"
+    },
+    {
+      "name": "导出主机对话框：开启含密钥 → 设置口令 → 下载加密备份 JSON",
+      "status": "passed",
+      "detail": "nebula-hosts-backup-20261221-2255.nebula.json (1857B, count=2)"
+    },
+    {
+      "name": "导入备份对话框：选择加密备份 → 错误口令中文报错 → 正确口令恢复（skip 已存在）→ 摘要",
+      "status": "passed",
+      "detail": "restored 1 · summary=新增 1 台 更新 0 台 跳过 1 台 失败 0 台"
+    },
+    {
+      "name": "终端广播输入：两个已连接标签 → 开启广播 → 输入 echo broadcast-ok → 两标签均输出",
+      "status": "passed",
+      "detail": "2 tabs · broadcast-ok 出现次数=[2,2]"
+    },
+    {
+      "name": "窄屏 390×844：文件管理预览/编辑/权限对话框不溢出可操作",
+      "status": "passed",
+      "detail": "390×844 下预览/编辑/chmod 均无溢出"
+    },
+    {
+      "name": "console error 0 / pageerror 0 / 失败请求 0",
+      "status": "passed",
+      "detail": "0 / 0 / 0"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "screenshots": [
+    "01-file-preview-text.png",
+    "02-file-editor.png",
+    "03-file-preview-image.png",
+    "04-file-chmod.png",
+    "05a-file-compress-dialog.png",
+    "05-file-compress-extract.png",
+    "05b-file-compress-result.png",
+    "06-import-sshconfig.png",
+    "07-import-result.png",
+    "08-export-hosts.png",
+    "09-import-backup.png",
+    "10-broadcast.png",
+    "11-mobile-files.png"
+  ]
+}

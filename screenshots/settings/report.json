@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-12-21T17:30:04.234Z",
+  "baseUrl": "http://127.0.0.1:3319",
+  "browser": "/home/ubuntu/.cache/ms-playwright/chromium-1187/chrome-linux/chrome",
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "screenshots": 10,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0
+  },
+  "results": [
+    {
+      "name": "顶栏全局入口 btn-open-terminal-settings 可见且带 aria-label/title",
+      "status": "passed",
+      "detail": "aria-label=终端外观设置 · title=终端外观设置（字体 / 主题 / 光标）"
+    },
+    {
+      "name": "打开终端并输出彩色文本（printf / ls --color）",
+      "status": "passed",
+      "detail": "终端已连接并输出彩色文本"
+    },
+    {
+      "name": "点击 btn-term-appearance 打开设置面板",
+      "status": "passed",
+      "detail": "面板分区与全部 data-testid 齐备，默认选中 nebula"
+    },
+    {
+      "name": "切换主题为 matrix（终端背景变绿黑）",
+      "status": "passed",
+      "detail": "容器背景 rgb(5, 9, 20) → rgb(2, 10, 4) · xterm theme=#020a04"
+    },
+    {
+      "name": "切换主题为 light（浅色终端）并截图",
+      "status": "passed",
+      "detail": "容器背景 rgb(247, 248, 250) · xterm theme=#f7f8fa"
+    },
+    {
+      "name": "字号 14 → 20：终端实时放大并重新 fit",
+      "status": "passed",
+      "detail": "fontSize 14 → 20 · screenH 528 → 512 · rows 24 → 16"
+    },
+    {
+      "name": "切换字体为 Fira Code（fontFamily 实时变化）",
+      "status": "passed",
+      "detail": "fontFamily 已更新为 \"Fira Code\", \"JetBrains Mono Variable\", ui-monos…"
+    },
+    {
+      "name": "光标样式切换为 block 并关闭闪烁",
+      "status": "passed",
+      "detail": "cursorStyle=block · cursorBlink=false"
+    },
+    {
+      "name": "自定义背景色 #102030：自动切到自定义主题并生效",
+      "status": "passed",
+      "detail": "theme=custom · shellBg=rgb(16, 32, 48) · xterm theme=#102030"
+    },
+    {
+      "name": "关闭面板后自动保存到服务器（GET /api/settings 验证）",
+      "status": "passed",
+      "detail": "theme=custom fontSize=20 font=fira-code cursor=block/false bg=#102030"
+    },
+    {
+      "name": "刷新页面并重新打开终端：设置从服务器读回并生效",
+      "status": "passed",
+      "detail": "theme=custom fontSize=20 bg=#102030 cursor=block/false"
+    },
+    {
+      "name": "终端内 Ctrl+= / Ctrl+- / Ctrl+0 快捷键缩放字号并保存",
+      "status": "passed",
+      "detail": "Ctrl+= 20→21 · Ctrl+- →20 · Ctrl+0 →14（已保存）"
+    },
+    {
+      "name": "恢复默认：重置为 nebula / 14px / bar 光标闪烁并保存",
+      "status": "passed",
+      "detail": "theme=nebula fontSize=14 cursor=bar/true bg=#050914"
+    },
+    {
+      "name": "Esc 关闭面板；顶栏全局入口 btn-open-terminal-settings 可重新打开",
+      "status": "passed",
+      "detail": "Esc 可关闭；顶栏按钮可打开；焦点进入面板"
+    },
+    {
+      "name": "窄屏 390×844：面板自适应且无横向溢出",
+      "status": "passed",
+      "detail": "面板 390×844 @ (0,0) · 内容可纵向滚动"
+    },
+    {
+      "name": "无 console error",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无 pageerror",
+      "status": "passed",
+      "detail": "0 条"
+    },
+    {
+      "name": "无失败/4xx/5xx 请求",
+      "status": "passed",
+      "detail": "0 条"
+    }
+  ],
+  "screenshots": [
+    "01-panel-open.png",
+    "02-theme-matrix.png",
+    "02b-theme-light.png",
+    "03-font-size-20.png",
+    "04-font-changed.png",
+    "05-cursor.png",
+    "06-custom-color.png",
+    "07-after-reload.png",
+    "08-reset.png",
+    "09-mobile.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

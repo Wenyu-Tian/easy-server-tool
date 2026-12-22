@@ -1,0 +1,1914 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-nebula-deploy/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NEBULA Deploy（nebula-deploy）— 给 AI 用的服务器发布层 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nebula-deploynebula-deploy-ai" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NEBULA Deploy（nebula-deploy）— 给 AI 用的服务器发布层
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 核心原则
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 服务器目录布局
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 身份令牌与风险分级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 发布流程
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 数据库变量名探测与注入
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 托管数据库
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 域名与 HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 运行时双模式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 对外接口摘要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 安装与小白体验
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 安全与审计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 验证
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-mvp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. MVP 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="nebula-deploynebula-deploy-ai">NEBULA Deploy（<code>nebula-deploy</code>）— 给 AI 用的服务器发布层<a class="headerlink" href="#nebula-deploynebula-deploy-ai" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>内置 native 插件 <code>nebula-deploy</code>（面板「NEBULA Deploy」）：小白用户通过 WorkBuddy / Claude Code / Codex 等 AI 工具在本地开发，AI <strong>不直接 SSH / shell 操作服务器</strong>，只通过 <code>nebula</code> CLI、本地 MCP、服务端 MCP 与 Web 状态页发布与管理应用。</p>
+<p>完整设计与验收契约：<a href="../designs/ai-deploy-plugin/CONTRACT/"><code>docs/designs/ai-deploy-plugin/CONTRACT.md</code></a>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插件 ID / 名称</td>
+<td><code>nebula-deploy</code> / 「NEBULA Deploy」</td>
+</tr>
+<tr>
+<td>面板</td>
+<td><code>DeployPanel</code>（<code>components/panels/deploy/DeployPanel.tsx</code>），<code>Order:76</code>，<code>Category:"extension"</code>，图标 <code>Rocket</code>，颜色 <code>#f97316</code></td>
+</tr>
+<tr>
+<td>Go 包</td>
+<td><code>internal/nebulaedeploy</code>（插件）+ <code>internal/nebulaedeploy/bundlefmt</code>（共享 bundle 格式/哈希）+ <code>internal/nebulaedeploy/cli</code>（<code>nebula</code> 子命令）</td>
+</tr>
+<tr>
+<td>宿主挂载</td>
+<td><code>internal/api/deploy_builtin.go</code> 空白 import；<code>cmd/nebula/main.go</code> 在 <code>pack/deploy/status/...</code> 子命令时调用 <code>cli.Run</code></td>
+</tr>
+<tr>
+<td>数据表</td>
+<td>主库 <code>nebula.db</code> 的 <code>nd_*</code> 表（schema 版本 <code>nd_schema_meta</code> / <code>kv["deploy.schemaVersion"]</code>）</td>
+</tr>
+<tr>
+<td>API 前缀</td>
+<td>控制台 <code>/api/plugins/nebula-deploy/api/console/*</code>（登录态+CSRF）；Agent <code>/api/plugins/nebula-deploy/api/agent/*</code>（部署令牌 <code>ndt_</code>，经 <code>builtin.RegisterPublicAPI</code> 放行）</td>
+</tr>
+<tr>
+<td>服务端 MCP</td>
+<td><code>POST /api/plugins/nebula-deploy/api/agent/mcp</code>（JSON-RPC 2.0，2024-11-05）</td>
+</tr>
+<tr>
+<td>本地工具</td>
+<td><code>nebula pack/deploy/status/logs/rollback/recover/list_apps/link/login/doctor/install-ai/bind_domain/check_domain/db_*</code>；本地 stdio MCP <code>packaging/deploy/mcp/nebula-deploy-mcp.mjs</code>；Skill <code>packaging/deploy/skill/nebula-deploy/SKILL.md</code>；<code>scripts/install-deploy-ai.sh</code></td>
+</tr>
+<tr>
+<td>权限声明</td>
+<td><code>hosts:read</code>、<code>api:proxy</code>、<code>notifications</code>、<code>deploy:apps</code>、<code>deploy:databases</code>、<code>deploy:domains</code>、<code>deploy:tokens</code></td>
+</tr>
+<tr>
+<td>验证脚本</td>
+<td><code>verify-deploy.mjs</code>（3220）、<code>verify-deploy-cli.mjs</code>（3221）、<code>verify-deploy-e2e.mjs</code>（3222）、<code>verify-deploy-ui.mjs</code>（3422）</td>
+</tr>
+<tr>
+<td>截图目录</td>
+<td><code>docs/screenshots/deploy/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1">1. 核心原则<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>本地构建与本地验证为主</strong>：<code>nebula pack</code> 在本地构建、启动产物做健康检查（数据库用本地临时库，绝不连线上库），通过才生成可发布 bundle；服务器校验 <code>localVerify.ok === true</code> 且 24 小时内有效。</li>
+<li><strong>声明式、版本化、不可变产物</strong>：<code>bundle.json</code> 声明运行方式与环境变量名；每次发布写入只读 <code>releases/vN</code>，<code>current</code> 原子切换，<code>previous</code> 保留上一稳定版本。</li>
+<li><strong>数据与应用生命周期分离</strong>：<code>releases/</code> 只读可丢弃；<code>data/</code> 与托管数据库独立保留；删除应用不删数据库。</li>
+<li><strong>风险分级</strong>：只读/发布类自动放行；破坏性操作需小白天在 Web 确认（<code>recover</code>、<code>db_restore</code>、<code>delete_app</code>、<code>db_delete</code> 需二次确认）；任意命令/写 SQL/读密钥永不开放。</li>
+</ol>
+<h2 id="2">2. 服务器目录布局<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<pre><code>/var/lib/nebula/users/&lt;user&gt;/apps/&lt;app&gt;/
+  manifest.yaml        # 当前期望态（声明式）
+  releases/v1,v2...    # 只读不可变（目录 0555、文件 0444/0555）
+  current -&gt; releases/vN
+  previous -&gt; releases/vM
+  data/                # 持久化数据卷
+  backups/pre-deploy/  # 发布前自动快照：snp_*/{data.tar.gz, dbs/*.sql.gz, meta.json}
+  backups/pre-recover/ # 恢复前自动保存的当前数据
+  logs/                # deploy.log、runtime-vN.log
+/var/lib/nebula/users/&lt;user&gt;/databases/&lt;db&gt;/
+  data/                # 托管数据库数据卷
+  dumps/               # 手动/每日/发布前备份：&lt;db&gt;-&lt;YYYYMMDD-HHMMSS&gt;.sql.gz
+/etc/nebula/deploy/    # systemd 模式的 unit 环境文件、自签/证书目录（certs/）
+</code></pre>
+<p>隔离：Docker 模式每应用独立容器 + 私网 + 只读根文件系统 + 资源限制；systemd 模式每应用独立无登录系统用户 <code>nd-&lt;user&gt;-&lt;app&gt;</code> + <code>ProtectSystem=strict</code> + 只读 releases + 内存/CPU/任务数限制；端口从池 <code>20000–29999</code> 分配（<code>NEBULA_DEPLOY_PORT_MIN/MAX</code> 可调）。</p>
+<h2 id="3">3. 身份令牌与风险分级<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>部署令牌 <code>ndt_...</code>：作用域 <code>{applications:["*"|appId]}</code>、权限档 <code>reader | deployer | admin</code>、默认 90 天有效；DB 仅存 SHA-256。Console「令牌」页签创建（明文仅显示一次）或 <code>POST /console/tokens</code>。</li>
+<li>自动放行：<code>list_apps</code>、<code>resolve_app</code>、<code>deploy</code>（含首次创建）、<code>rollback</code>、<code>app_status</code>、<code>app_logs</code>、<code>check_domain</code>、<code>db_overview</code>、<code>db_query</code>、<code>db_backup</code>、<code>db_list_backups</code>、<code>confirm_status</code>、<code>list_deployments</code>。</li>
+<li>需确认：<code>bind_domain</code>、<code>unbind_domain</code>、<code>db_restore</code>、<code>delete_app</code>、<code>db_delete</code>、<code>recover</code>（其中 <code>recover</code>/<code>db_restore</code>/<code>delete_app</code>/<code>db_delete</code> 需二次确认 <code>secondConfirm:true</code>）。待确认返回 <code>{status:"pending", confirmation:{id,title,summary,confirmUrl,expiresAt,requiresSecond}}</code>；仅绑定用户在 Console 确认，默认 30 分钟过期（<code>NEBULA_DEPLOY_CONFIRM_TTL_MIN</code> 可调）。</li>
+<li>永不开放：任意 shell/SSH/exec、写 SQL/DDL、读取密码/连接串明文。</li>
+</ul>
+<h2 id="4">4. 发布流程<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p><code>校验 bundle（bundleId / hashes / 文件哈希 / localVerify） → 变更检测（code/deps/config） → 发布前快照（data/ + 所有托管库 dump） → 绑定数据库并注入变量 → 迁移（migrations/*.sql，按顺序） → 新端口/新容器启动 → 健康检查 → 原子切换 current 与反代 → 停止旧实例并释放端口</code>。</p>
+<ul>
+<li>相同 bundle 再发返回 <code>status:"noop"</code>；<code>force:true</code> 可强制。</li>
+<li>健康检查失败 → 自动回滚：停止新实例、<code>current</code> 保持旧版本、返回 <code>status:"rolled_back"</code>、<code>error.code=ND_E_HEALTH_FAILED</code>（疑为环境变量错配时 <code>ND_E_HEALTH_CONFIG</code> + <code>details.missingEnv/hint</code>）。</li>
+<li>迁移失败 → 不启动新版本、返回 <code>ND_E_MIGRATION_FAILED</code> + <code>details.failedMigration</code> + <code>dataRecoveryAvailable:true</code> + <code>recoverHint</code>；数据恢复必须由用户确认 <code>recover</code>。</li>
+<li><code>rollback</code>：切到已有版本（默认 <code>previous</code>），不恢复数据。</li>
+<li><code>recover</code>：一键把<strong>代码</strong>回滚到发布前版本并<strong>恢复 data/ 与托管数据库</strong>到发布前快照（恢复前自动保存 <code>pre-recover</code> 快照）；需二次确认，执行后返回恢复结果。</li>
+</ul>
+<h2 id="5">5. 数据库变量名探测与注入<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p><code>nebula pack</code> 依次从 <code>.env.example/.env*</code>、<code>docker-compose*.yml</code>、Prisma <code>schema.prisma</code>、Spring <code>application.*</code>、.NET <code>appsettings*.json</code> 以及源码中的 <code>process.env/import.meta.env/os.Getenv/env(...)</code> 引用探测数据库环境变量名，写入 <code>bundle.json.databases[].env</code>（URL 形态 <code>{"url":"DATABASE_URL"}</code> 或分项形态 <code>{"host":"DB_HOST","port":"DB_PORT","database":"DB_NAME","username":"DB_USER","password":"DB_PASSWORD"}</code>）；找不到时默认 <code>DATABASE_URL</code>（或分项标准名）。也可在项目根 <code>nebula.config.json</code> 显式声明。服务器<strong>严格只注入清单列出的变量名</strong>；托管库密码随机生成、AES-256-GCM 加密存储、仅注入进程环境，不出现在任何 API/日志/审计中。</p>
+<h2 id="6">6. 托管数据库<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ul>
+<li>托管 PostgreSQL / MySQL：Docker 容器 <code>nebula-db-&lt;user&gt;-&lt;name&gt;</code>（127.0.0.1 端口、数据卷 <code>databases/&lt;db&gt;/data</code>、内存/CPU 限制、非 root 运行）或 fake 模式 sqlite 驱动（测试用）；每日 03:00 自动备份（保留 <code>backupRetentionDays</code> 天，默认 7）。</li>
+<li><code>db_overview</code>：名称/引擎/状态/绑定应用/环境变量名/端口/备份摘要（无密码）。</li>
+<li><code>db_query</code>：仅单条 <code>SELECT/WITH/SHOW/DESCRIBE/EXPLAIN</code>（剥离注释与字面量后校验，拒绝写关键字、多语句、psql/mysql 元命令、<code>EXPLAIN ANALYZE</code>）；自动外层 <code>LIMIT</code>（默认 100，最大 500）；<code>timeoutMs</code> 默认 3000 最大 10000；结果按列名/值模式脱敏（<code>password/passwd/pwd/secret/token/api_key/...</code>、<code>$2a$</code>、<code>argon2</code>、<code>enc:v1:</code>）并返回 <code>redactedColumns</code>；长单元格截断。</li>
+<li><code>db_backup</code> / <code>db_list_backups</code> / <code>db_restore</code>（二次确认，恢复前自动 <code>pre-restore</code> 备份）。</li>
+<li>外部数据库：仅 Console 保存加密连接串，Agent 通过 <code>mode:"external"</code> 引用，不自动备份/迁移（<code>allowExternalMigrations</code> 默认关）。</li>
+</ul>
+<h2 id="7-https">7. 域名与 HTTPS<a class="headerlink" href="#7-https" title="Permanent link">&para;</a></h2>
+<p>状态机 <code>pending_dns → verifying → (dns_error) → issuing → active → (renewing) → active / issue_error</code>，解绑 → <code>unbound</code>。<code>bind_domain</code>/<code>unbind_domain</code> 需确认；<code>bind_domain {www:true}</code> 让主域与 <code>www.&lt;domain&gt;</code> 共用一张证书（SAN 含两个名字、DNS 校验要求两者都指向服务器 IP）；<code>check_domain</code> 校验 DNS 并重新读取证书文件到期/序列号后推进状态。<code>CertProvider</code>：真实模式调用 certbot（默认 webroot，<code>NEBULA_DEPLOY_CERTBOT_MODE=standalone</code> 可切换；<code>NEBULA_DEPLOY_CERTBOT_TEST=1</code> 加 <code>--test-cert</code>；<code>NEBULA_DEPLOY_CERTBOT_CONFIG_DIR/WORK_DIR/LOGS_DIR/BIN</code> 可配；<code>NEBULA_DEPLOY_CERT_REAL=0/1</code> 强制回退/启用），fake 模式生成自签证书（<code>NEBULA_DEPLOY_CERT_FAKE_FAIL=renew|issue</code> 为测试注入钩子）。<code>Proxy</code> 真实模式生成 nginx 站点配置写 <code>/etc/nginx/conf.d/nebula-deploy-*.conf</code>（<code>NEBULA_DEPLOY_NGINX_CONF_DIR</code> 可配；<code>NEBULA_DEPLOY_NGINX_MAIN_CONF/PREFIX/HTTP_PORT/HTTPS_PORT/LISTEN_IP</code>、<code>NEBULA_DEPLOY_ACME_ROOT</code> 用于自定义/临时 prefix）：<code>nebula-deploy-00-common.conf</code>（WebSocket/SSE <code>map</code>）、<code>nebula-deploy-00-temp.conf</code>（共享临时网关 <code>/__nd/&lt;app&gt;/</code>，静态站 alias 到 <code>releases/vN/artifacts/dist</code>、进程类反代到应用端口并剥离前缀、gzip、Upgrade/Connection、X-Forwarded-*、<code>proxy_buffering off</code>）、<code>nebula-deploy-&lt;app&gt;.conf</code>（每个域名 HTTP ACME challenge + 80→443 跳转、HTTPS <code>ssl_certificate</code>/<code>server_name</code>，多域名同文件、主域+www 同 server_name）、无证书签发前仅 HTTP ACME + 503。每次变更先 <code>nginx -t</code> 校验，失败或 reload/首次启动失败自动回滚磁盘旧配置并返回结构化 <code>ND_E_NGINX_TEST</code>/<code>ND_E_NGINX_RELOAD</code>（<code>details:{stage,path,exitCode,stderr,rolledBack}</code>）；nginx 未运行则首次启动，运行中则 reload；解绑域名仅移除该域名 server block，删除应用清理其站点与临时路由。fake 模式维护内存路由表（<code>GET /console/proxy/routes</code> 可查询），<code>GET /console/proxy/preview?appId=</code> 返回将生成的 nginx 配置。DNS：真实模式系统解析器（<code>NEBULA_DEPLOY_DNS_SERVERS</code> 可指定上游，<code>NEBULA_DEPLOY_DNS_TIMEOUT_MS</code> 超时），<code>dnsCheckMode</code> 设置可在 <code>real|fake</code> 间切换；<code>serverIp</code> 未设置时自动探测本机出口/网卡 IP（<code>NEBULA_DEPLOY_SERVER_IP</code> 优先，<code>PATCH /console/settings {serverIp:"auto"|autoDetectServerIp:true}</code> 重新探测）。每日维护任务（及手动 <code>POST /console/domains/renew</code>）对 30 天内到期证书续期并 reload nginx，失败标记 <code>issue_error</code> 并发送 <code>deploy.cert.renew_failed</code> 告警事件 + 失败审计；续期成功发 <code>deploy.cert.renewed</code>。未绑域名时始终有临时访问地址 <code>http(s)://&lt;serverIp&gt;:&lt;proxyPort&gt;/__nd/&lt;app&gt;/</code>。</p>
+<h2 id="8">8. 运行时双模式<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>选择</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker（优先）</td>
+<td><code>auto</code> 且 <code>docker info</code> 可用，或 <code>NEBULA_DEPLOY_RUNTIME=docker</code></td>
+<td>每应用独立容器（<code>--read-only</code>、<code>--cap-drop ALL</code>、<code>--security-opt no-new-privileges</code>、<code>--memory/--cpus/--pids-limit</code>、私网 <code>nebula-deploy-&lt;user&gt;</code>、releases 只读挂载 + data 读写、<code>127.0.0.1:&lt;port&gt;</code> 暴露）；静态站点由代理直接服务 releases 目录</td>
+</tr>
+<tr>
+<td>systemd + 独立 UID</td>
+<td>无 Docker 时 <code>auto</code>，或 <code>NEBULA_DEPLOY_RUNTIME=systemd</code>（需 root/免密 sudo）</td>
+<td><code>useradd --system</code> 创建 <code>nd-&lt;user&gt;-&lt;app&gt;</code>，写 <code>/etc/systemd/system/nebula-deploy-&lt;user&gt;-&lt;app&gt;-vN.service</code> 与 <code>/etc/nebula/deploy/apps/&lt;user&gt;/&lt;app&gt;/vN.env</code>（0600），<code>ProtectSystem=strict</code>、只读 releases、<code>MemoryMax/CPUQuota/TasksMax</code></td>
+</tr>
+<tr>
+<td>fake（测试/演示）</td>
+<td><code>NEBULA_DEPLOY_RUNTIME=fake</code> 或 <code>NEBULA_DEPLOY_FAKE=1</code></td>
+<td>以当前用户直接执行 <code>startCommand</code>，仍走完整文件布局、健康检查、蓝绿与回滚；<code>NEBULA_DEPLOY_ROOT</code> 可重定向宿主根前缀</td>
+</tr>
+</tbody>
+</table>
+<p>镜像：node/next <code>node:24-alpine</code>、java <code>eclipse-temurin:21-jre</code>、dotnet <code>mcr.microsoft.com/dotnet/aspnet:8.0</code>、go <code>debian:bookworm-slim</code>（可用 <code>NEBULA_DEPLOY_IMAGE_&lt;STACK&gt;</code> 覆盖）。</p>
+<h2 id="9">9. 对外接口摘要<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p><strong>Agent API</strong>（<code>Authorization: Bearer ndt_...</code>）：<code>GET /me</code>、<code>POST /apps/resolve</code>、<code>GET /apps</code>、<code>POST /apps/{appId}/deploy</code>（multipart：<code>bundle</code> + <code>package</code>；<code>?force=1&amp;snapshot=1</code>）、<code>POST /apps/{appId}/rollback</code>、<code>POST /apps/{appId}/recover</code>、<code>GET /apps/{appId}/status|logs|deployments</code>、<code>POST /apps/{appId}/delete</code>、<code>GET /confirmations/{id}</code>、<code>POST /domains/bind</code>、<code>GET /domains/check</code>、<code>POST /domains/unbind</code>、<code>GET /databases</code>、<code>POST /databases/{dbId}/query|backup|restore</code>、<code>GET /databases/{dbId}/backups</code>、<code>POST /mcp</code>。</p>
+<p><strong>Console API</strong>：<code>GET /overview</code>、<code>GET/POST/DELETE /apps[...]</code>、<code>POST /apps/{id}/start|stop|restart|rollback|snapshots</code>、<code>GET/POST /confirmations[...]/approve|reject</code>、<code>GET/POST/DELETE /tokens[...]</code>、<code>GET/POST/DELETE /databases[...]</code>、<code>GET/POST /domains[...]</code>、<code>GET/PATCH /settings</code>、<code>GET /audit</code>、<code>GET /health</code>。</p>
+<p><strong>MCP 工具（18 个）</strong>：<code>list_apps</code>、<code>resolve_app</code>、<code>deploy</code>、<code>rollback</code>、<code>recover</code>、<code>app_status</code>、<code>app_logs</code>、<code>confirm_status</code>、<code>bind_domain</code>、<code>check_domain</code>、<code>unbind_domain</code>、<code>db_overview</code>、<code>db_query</code>、<code>db_backup</code>、<code>db_list_backups</code>、<code>db_restore</code>、<code>delete_app</code>、<code>list_deployments</code>。</p>
+<p><strong>CLI</strong>：<code>nebula doctor|pack|login|link|install-ai|project|deploy|status|logs|rollback|recover|list_apps|bind_domain|check_domain|unbind_domain|db_overview|db_query|db_backup|db_list_backups|db_restore|deployments|confirm</code>（<code>--json</code> 机器可读）。本地配置 <code>~/.nebula/deploy.json</code>（<code>serverUrl</code>/<code>token</code>，0600）与项目绑定 <code>.nebula/project.json</code>（<code>appId</code> 为主键，首次发布自动创建并写回；<code>list_apps</code> + <code>link</code> 找回不重复；换服务器提示重新绑定）。</p>
+<p>错误码表见契约 §12（<code>ND_E_*</code>）。</p>
+<h2 id="10">10. 安装与小白体验<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64</code>：默认安装完成后（<code>--with-deploy-ai</code>，可用 <code>--no-deploy-ai</code> 关闭）尽力把本地 MCP 脚本与 Skill 复制到 <code>/opt/nebula/deploy/</code>；鉴权关闭时自动生成部署令牌（<code>install-&lt;hostname&gt;</code>，90 天）并运行 <code>nebula install-ai</code> 写入当前用户的 Claude Code / Codex / WorkBuddy 配置；鉴权开启时打印手动指引（Console → NEBULA Deploy → 令牌）。</li>
+<li>单独配置：<code>scripts/install-deploy-ai.sh --server URL --token ndt_... [--targets claude,codex,workbuddy] [--dry-run]</code> 或 <code>nebula install-ai</code>。</li>
+<li>Skill 文件写入：<code>~/.claude/skills/nebula-deploy/SKILL.md</code>、<code>~/.codex/skills/nebula-deploy/SKILL.md</code>、<code>~/.workbuddy/skills/nebula-deploy/SKILL.md</code>；MCP 配置合并进 <code>~/.claude.json</code>（<code>mcpServers.nebula-deploy</code>）、<code>~/.codex/config.toml</code>（<code>[mcp_servers.nebula-deploy]</code>）、<code>~/.workbuddy/mcp.json</code>。</li>
+<li>典型对话：用户说“帮我把这个项目发布上线” → AI 运行 <code>nebula doctor</code> → <code>nebula pack</code>（本地构建+验证+探测数据库变量名）→ <code>nebula deploy</code>（首次自动创建并写回 <code>.nebula/project.json</code>）→ 返回访问地址；域名/恢复等破坏性操作由 AI 发起并在 Console 确认页由小白确认。</li>
+</ul>
+<h2 id="11">11. 安全与审计<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Agent API 白名单 + 令牌哈希查找 + 过期/撤销/作用域/权限档校验 + 令牌级限流；Console API 走宿主登录态与 CSRF。</li>
+<li>解包安全：拒绝绝对路径/<code>..</code>/反斜杠/NUL/符号链接/设备文件/重复文件/未声明产物/超限（默认 60MB、20000 条目、单文件 20MB）。</li>
+<li><code>startCommand</code> 白名单首命令（node/dotnet/java 或 artifacts 内可执行文件）；迁移仅 <code>.sql</code> 通过数据库客户端 stdin 执行。</li>
+<li>机密：数据库密码与外部连接串 <code>enc:v1:</code> 加密；审计/日志/错误统一脱敏（<code>ndt_*</code>、<code>enc:v1:*</code>、带凭据 URL、<code>password=...</code>）。</li>
+<li>审计：<code>deps.Audit("deploy", ...)</code> 写入宿主审计 + <code>nd_audit</code>（保留最近 5000 条）。</li>
+<li>发布前快照保留：<code>pre-deploy</code> 默认最近 5 个或 14 天；<code>pre-recover</code> 最近 3 个；每日备份默认 7 天（设置可调）。</li>
+</ul>
+<h2 id="12">12. 验证<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash">go build ./cmd/nebula
+go test ./internal/nebulaedeploy/... ./internal/plugins/...
+node scripts/verify-deploy.mjs        # 15 项：插件注册/令牌/风险分级/发布引擎/回滚恢复/数据库/域名/审计/重启
+node scripts/verify-deploy-cli.mjs    # 13 项：doctor/pack(static,node,go,变量探测)/project.json/CLI 命令/install-ai/MCP stdio
+node scripts/verify-deploy-e2e.mjs    # Node/Go/静态 端到端 + 迁移/检索/失败回滚/recover/MCP deploy
+NEBULA_DEPLOY_PROXY_REAL=1 node scripts/verify-deploy-proxy.mjs  # 真实 nginx 临时 prefix：配置校验、首次启动/reload、本地代理转发、HTTPS/ACME/WS/SSE、nginx -t 失败回滚（默认 fake 模式 13 项）
+node scripts/verify-deploy-ui.mjs     # Playwright：Hub 卡片、6 页签、二次确认确认页、数据库只读查询、令牌
+</code></pre>
+<p>临时目录与进程在脚本结束时清理；<code>NEBULA_DEPLOY_RUNTIME=fake</code> 用于无 Docker/无 root 环境；真实 Docker/证书签发在契约中列为 v1。</p>
+<h2 id="13-mvp">13. MVP 已知限制<a class="headerlink" href="#13-mvp" title="Permanent link">&para;</a></h2>
+<ul>
+<li>真实 Docker/systemd 运行路径已实现但未在本机以端到端脚本强制覆盖（默认用 fake 运行时验证引擎逻辑；Docker 需本机存在对应镜像，systemd 需 root/免密 sudo）。</li>
+<li>真实 Let's Encrypt 签发需公网 80 端口与已解析到本机的域名（本机宿主 nginx 占用 80 且无公网域名，v1 仅以 fake certbot 可执行文件单测真实命令拼接与文件读取；<code>NEBULA_DEPLOY_CERTBOT_TEST=1</code> 可切 staging）。</li>
+<li><code>next</code>/<code>dotnet</code>/<code>java</code> 的 <code>pack</code> 已实现（standalone 校验、<code>dotnet publish</code>、Maven/Gradle 构建可执行 jar；war 无 <code>Main-Class</code> 返回明确错误），自动化验证只覆盖识别与 bundle 生成逻辑（本机无 Maven/Next 依赖缓存时不会真实构建）。</li>
+<li>静态站点走代理直接 root（Docker 模式不额外起 nginx 容器）；真实 nginx 已用临时 prefix 实测（<code>verify-deploy-proxy.mjs</code> REAL 模式），未在宿主机 <code>/etc/nginx</code> 默认配置下改动测试。</li>
+<li>上传为单次 multipart（上限 60MB，受宿主 64MB 限制）；分段上传、SSE 实时日志、外部数据库完整管理、每日备份 UI 列为 v1。</li>
+</ul>
+<hr />
+<h1 id="v1-1420">v1 新能力（§14–§20）<a class="headerlink" href="#v1-1420" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>以下章节描述 CONTRACT §14 v1 清单落地后的能力、运维说明、环境变量与故障排查。
+实现分布在 <code>internal/nebulaedeploy/</code> 的增量文件（<code>runtime_docker.go</code>/<code>runtime_systemd.go</code>/<code>runtime_images.go</code>/<code>api_images.go</code>、<code>proxy_nginx.go</code>/<code>certs.go</code>/<code>dns.go</code>/<code>api_proxy.go</code>、<code>db_api.go</code>/<code>db_ext.go</code>/<code>db_policy.go</code>/<code>db_stats.go</code>/<code>db_sqlite.go</code>/<code>db_manifest.go</code>、<code>upload.go</code>、<code>migrate.go</code>/<code>migrate_db.go</code>/<code>api_migrate.go</code>/<code>deploy_plan.go</code>/<code>snapshot.go</code>/<code>recovery.go</code>、<code>ops_*.go</code>、<code>events.go</code>/<code>versions.go</code>/<code>token_v2.go</code>/<code>realtime_routes.go</code>）以及前端 <code>components/panels/deploy/</code> 与 CLI <code>internal/nebulaedeploy/cli/</code>。
+与 MVP 契约的增量接口清单见 <a href="../designs/ai-deploy-plugin/CONTRACT/"><code>docs/designs/ai-deploy-plugin/CONTRACT.md</code></a> 末尾「v1 实现状态与增量接口清单」；并行包合并顺序与冲突消解见 <a href="../designs/ai-deploy-plugin/V1-INTEGRATION/"><code>docs/designs/ai-deploy-plugin/V1-INTEGRATION.md</code></a>。</p>
+</blockquote>
+<h2 id="14-docker-systemd">14. 真实运行时：Docker / systemd 与镜像缓存<a class="headerlink" href="#14-docker-systemd" title="Permanent link">&para;</a></h2>
+<h3 id="141">14.1 运行镜像表与缓存<a class="headerlink" href="#141" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>stack</th>
+<th>默认运行镜像</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static</code></td>
+<td><code>nginx:alpine</code>（只读根 + 只读挂载 release 的静态根目录，宿主侧 HTTP 健康探测）</td>
+</tr>
+<tr>
+<td><code>node</code> / <code>next</code></td>
+<td><code>node:24-alpine</code></td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td><code>debian:bookworm-slim</code></td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td><code>eclipse-temurin:21-jre</code></td>
+</tr>
+<tr>
+<td><code>dotnet</code></td>
+<td><code>mcr.microsoft.com/dotnet/aspnet:8.0</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>优先级：<code>NEBULA_DEPLOY_IMAGE_&lt;STACK&gt;</code> 环境变量 &gt; Console 设置 <code>images</code>（<code>PATCH /console/settings {"images":{"node":"node:22-alpine"}}</code>）&gt; 默认表。</li>
+<li>每次启动先 <code>docker image inspect</code>，命中本地缓存则跳过拉取；缺失时按 <code>NEBULA_DEPLOY_IMAGE_PULL</code>（默认允许，拉取超时 <code>NEBULA_DEPLOY_IMAGE_PULL_TIMEOUT</code> 默认 300s）自动 <code>docker pull</code>。拉取失败返回结构化 <code>ND_E_IMAGE_PULL</code>（<code>details:{image,stack,pullEnabled,reason,hint}</code>，提示用 <code>docker load</code> 离线导入或改配置镜像名）。</li>
+<li>镜像管理接口与 CLI：<code>GET /console/images</code>、<code>POST /console/images/warm</code>（<code>{stacks?:[]}</code>，已存在则跳过拉取）、<code>POST /console/images/load</code>（<code>{path}</code> → <code>docker load -i &lt;tar&gt;</code>）；Agent 侧 <code>GET /agent/images</code>（reader）、<code>POST /agent/images/warm|load</code>（admin）；CLI <code>nebula images [--stacks ...] [--warm] [--load ARCHIVE.tar] [--json]</code>。</li>
+</ul>
+<h3 id="142-docker">14.2 Docker 隔离与日志<a class="headerlink" href="#142-docker" title="Permanent link">&para;</a></h3>
+<ul>
+<li>每版本独立容器 <code>nebula-deploy-&lt;user&gt;-&lt;app&gt;-v&lt;N&gt;</code>，私网 <code>nebula-deploy-&lt;user&gt;</code>，<code>--read-only</code> + <code>--tmpfs /tmp:rw,nosuid,nodev,size=64m</code>、<code>--cap-drop ALL</code>、<code>--security-opt no-new-privileges</code>、<code>--memory/--cpus/--pids-limit</code>（应用配额上限内，bundle 只能调小）、非 root <code>--user &lt;uid&gt;:&lt;gid&gt;</code>（root 服务器固定 1000:1000，可用 <code>NEBULA_DEPLOY_APP_UID/GID</code> 覆盖）、<code>-v releases:/app:ro -v data:/data:rw</code>、仅发布 <code>127.0.0.1:&lt;port&gt;</code>；不挂载 docker socket 或任意外部路径。</li>
+<li>机密经 0600 临时 <code>--env-file</code> 传入，启动后立即删除；容器内 <code>DATA_DIR=/data</code>、<code>HOME=/tmp</code>，不透出宿主路径。</li>
+<li>日志：<code>--log-driver json-file</code> 并后台 <code>docker logs -f</code> 采集写入 <code>logs/runtime-v&lt;N&gt;.log</code>（<code>/agent/apps/{id}/logs</code> 可读）；健康检查在宿主侧探测 <code>127.0.0.1:&lt;port&gt;</code>；<code>docker stop -t &lt;NEBULA_DEPLOY_DOCKER_STOP_TIMEOUT|10&gt;</code> 优雅退出，切换后 <code>rm</code> 旧容器。</li>
+</ul>
+<h3 id="143-systemd">14.3 systemd 真实路径<a class="headerlink" href="#143-systemd" title="Permanent link">&para;</a></h3>
+<ul>
+<li>纯函数 <code>RenderSystemdUnit</code> / <code>RenderSystemdEnvFile</code> / <code>SystemdUserAddArgs</code>（无 root 可单测）：独立无登录用户 <code>nd-&lt;user&gt;-&lt;slug&gt;</code>（<code>useradd --system --no-create-home --shell /usr/sbin/nologin --user-group</code>）、<code>ProtectSystem=strict</code>、<code>ProtectHome=yes</code>、<code>PrivateTmp/PrivateDevices</code>、<code>ReadOnlyPaths=&lt;releases&gt;</code>、<code>ReadWritePaths=&lt;data&gt; &lt;logs&gt;</code>、<code>CapabilityBoundingSet=</code>、<code>NoNewPrivileges=yes</code>、<code>MemoryMax/CPUQuota/TasksMax</code>、<code>Restart=on-failure</code>、<code>EnvironmentFile</code> 以 root:root 0600 安装（由 systemd 读取，服务用户不可读）；日志优先读 <code>logs/runtime-vN.log</code>，回退 <code>journalctl -u</code>。</li>
+</ul>
+<h2 id="15-nginx-certbot-dns">15. 真实 nginx 反代与 certbot / DNS<a class="headerlink" href="#15-nginx-certbot-dns" title="Permanent link">&para;</a></h2>
+<h3 id="151-nginx">15.1 nginx 配置与临时网关<a class="headerlink" href="#151-nginx" title="Permanent link">&para;</a></h3>
+<ul>
+<li>真实模式生成配置写入 <code>/etc/nginx/conf.d/nebula-deploy-*.conf</code>（<code>NEBULA_DEPLOY_NGINX_CONF_DIR</code> 可配；<code>NEBULA_DEPLOY_NGINX_MAIN_CONF/PREFIX/HTTP_PORT/HTTPS_PORT/LISTEN_IP</code> 与 <code>NEBULA_DEPLOY_ACME_ROOT</code> 用于自定义或临时 prefix 测试）：</li>
+<li><code>nebula-deploy-00-common.conf</code>：WebSocket/SSE 共享 <code>map</code>；</li>
+<li><code>nebula-deploy-00-temp.conf</code>：共享临时网关 <code>/__nd/&lt;app&gt;/</code>（静态站 <code>alias</code> 到 <code>releases/vN/artifacts/dist</code>；进程类 <code>proxy_pass</code> 到应用端口并剥离前缀；gzip；<code>Upgrade/Connection</code>；<code>X-Forwarded-*</code>；<code>proxy_buffering off</code> 以支持 SSE）；</li>
+<li><code>nebula-deploy-&lt;app&gt;.conf</code>：每个域名的 HTTP ACME challenge（<code>/.well-known/acme-challenge/</code>）+ 80→443 跳转、HTTPS <code>ssl_certificate</code>/<code>server_name</code>；多域名同文件，主域 + <code>www</code> 同 <code>server_name</code>（同一张 SAN 证书）；证书签发前仅 HTTP ACME + 503。</li>
+<li>每次变更先 <code>nginx -t</code> 校验，失败或 reload/首次启动失败自动回滚磁盘旧配置并返回结构化 <code>ND_E_NGINX_TEST</code> / <code>ND_E_NGINX_RELOAD</code>（<code>details:{stage,path,exitCode,stderr,rolledBack}</code>）；nginx 未运行则首次启动，运行中则 reload；解绑域名仅移除该域名 server block，删除应用清理其站点与临时路由。</li>
+<li>fake 模式维护内存路由表：<code>GET /console/proxy/routes</code> 查询路由，<code>GET /console/proxy/preview?appId=</code> 预览将生成的 nginx 配置。</li>
+</ul>
+<h3 id="152-dns">15.2 证书与 DNS<a class="headerlink" href="#152-dns" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>CertProvider</code>：真实模式调用 certbot（默认 webroot，<code>NEBULA_DEPLOY_CERTBOT_MODE=standalone</code> 可切换；<code>NEBULA_DEPLOY_CERTBOT_TEST=1</code> 加 <code>--test-cert</code> 使用 staging；<code>NEBULA_DEPLOY_CERTBOT_CONFIG_DIR/WORK_DIR/LOGS_DIR/BIN</code> 可配；<code>NEBULA_DEPLOY_CERT_REAL=0/1</code> 强制回退/启用）；fake 模式生成自签多 SAN 证书（<code>NEBULA_DEPLOY_CERT_FAKE_FAIL=issue|renew</code> 为测试注入失败钩子）。</li>
+<li>域名状态机：<code>pending_dns → verifying → (dns_error) → issuing → active → (renewing) → active / issue_error</code>，解绑 → <code>unbound</code>。<code>bind_domain {www:true}</code> 绑定主域与 <code>www.&lt;domain&gt;</code> 共用一张 SAN 证书（DNS 校验要求两者都指向服务器 IP）；<code>check_domain</code> 校验 DNS 并重新读取证书到期/序列号后推进状态。</li>
+<li>DNS：真实模式使用系统解析器（<code>NEBULA_DEPLOY_DNS_SERVERS</code> 指定上游、<code>NEBULA_DEPLOY_DNS_TIMEOUT_MS</code> 超时）；<code>dnsCheckMode</code> 设置可在 <code>real|fake</code> 间切换；<code>serverIp</code> 未设置时自动探测本机出口/网卡 IP（<code>NEBULA_DEPLOY_SERVER_IP</code> 优先，<code>PATCH /console/settings {serverIp:"auto"|autoDetectServerIp:true}</code> 重新探测）。</li>
+<li>续期：统一维护任务 <code>cert_renew</code>（默认每日 03:00，可配）与手动 <code>POST /console/domains/renew</code> 对 30 天内到期证书续期并 reload nginx；续期失败标记 <code>issue_error</code> 并发送 <code>deploy.cert.renew_failed</code> 告警事件与失败审计；成功发送 <code>deploy.cert.renewed</code> / <code>domain.active(renewed:true)</code>。<code>POST /console/domains/recheck</code>（别名 <code>/console/domain/recheck</code>）重新驱动全部（或指定应用）非解绑域名的状态机。</li>
+</ul>
+<h2 id="16-v1">16. 数据库 v1：托管库、外部库、备份与保留策略<a class="headerlink" href="#16-v1" title="Permanent link">&para;</a></h2>
+<h3 id="161-docker">16.1 托管库（Docker 真实驱动）<a class="headerlink" href="#161-docker" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>postgres:16</code> / <code>mysql:8</code> 容器（<code>nebula-db-&lt;user&gt;-&lt;name&gt;</code>），数据目录 <code>databases/&lt;db&gt;/data</code>，127.0.0.1 池端口，随机强密码（AES-GCM <code>enc:v1:</code> 存储），<code>--memory/--cpus/--pids-limit</code>、<code>--security-opt no-new-privileges</code>、非 root uid；镜像名可经设置 <code>postgresImage</code>/<code>mysqlImage</code> 或 <code>NEBULA_DEPLOY_DB_IMAGE_POSTGRES/MYSQL</code> 覆盖；镜像缺失时按配置拉取/本地 <code>inspect</code>，失败返回 <code>ND_E_DB_UNAVAILABLE</code>（结构化 <code>details.reason/image/hint</code>）。</li>
+<li>Console API：<code>POST /console/databases</code>（<code>{name,engine,version?,appId?,quotaMb?}</code>）、<code>GET /console/databases</code>、<code>GET /console/databases/{id}/overview</code>（表数/行数/大小，统一 managed+external 模型）、<code>PATCH /console/databases/{id}</code>（配额/保留策略；外部库可改连接串 <code>url</code>）、<code>POST /console/databases/{id}/start|stop|restart</code>（外部库不支持）、<code>POST /console/databases/test</code> 与 <code>POST /console/databases/{id}/test</code>（连通性测试，不回显凭据）、<code>DELETE /console/databases/{id}</code>（<code>{confirm:true, force?:bool, purge?:bool}</code>；被应用绑定时 409 <code>ND_E_DB_IN_USE</code>；默认保留数据到 <code>deleted-&lt;ts&gt;/</code>，<code>purge:true</code> 才删除）。</li>
+<li>删除应用不删库；删库需 confirm + second（Agent <code>POST /agent/databases/{dbId}/delete</code>）。</li>
+</ul>
+<h3 id="162">16.2 外部数据库<a class="headerlink" href="#162" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>POST /console/databases/external {name, engine, url, appId?, test?}</code>：校验 <code>postgres://|postgresql://|mysql://</code> 与引擎一致、必含库名；连接串仅以 AES-GCM <code>enc:v1:</code> 加密存 <code>external_url_enc</code>（<code>password_enc</code> 为空、不建 <code>data/</code> 卷、不占端口）；响应/审计/概览/日志永不回显连接串或密码。</li>
+<li>bundle 以 <code>databases[].mode:"external"</code> + <code>externalRef:"&lt;库名&gt;"</code> 引用，服务器解密整串注入 <code>databases[].env.url</code>（或分项）变量名；外部库默认不参与迁移（<code>allowExternalMigrations</code> 默认关，<code>PATCH /console/settings {"allowExternalMigrations":true}</code> 可开）与自动恢复（快照 <code>dbs[]</code> 标记 <code>external:true</code> 并提示）。</li>
+<li>外部库支持只读 <code>db_query</code>（同托管库校验/LIMIT/超时/脱敏）、手动备份/恢复（按驱动能力，fake 模式为内存 sqlite 桩；真实模式调用本机 <code>pg_dump</code>/<code>psql</code>/<code>mysqldump</code>/<code>mysql</code> 或 <code>NEBULA_DEPLOY_PG_BIN_DIR</code>/<code>NEBULA_DEPLOY_MYSQL_BIN_DIR</code> 指定客户端）、概览统计；不执行每日自动备份（除非开启 <code>externalDailyBackups</code>）。</li>
+</ul>
+<h3 id="163">16.3 备份、保留策略与告警<a class="headerlink" href="#163" title="Permanent link">&para;</a></h3>
+<ul>
+<li>备份文件：<code>databases/&lt;db&gt;/dumps/&lt;db&gt;-&lt;YYYYMMDD-HHMMSS&gt;.sql.gz</code>（0600）+ <code>manifest.json</code>（保留期/校验和/label）；<code>nd_backups</code> 记录 <code>kind</code>（<code>manual|pre-restore|pre-deploy|daily</code>）、<code>label</code>、<code>sha256</code>、<code>status</code>（<code>done|failed</code>）。</li>
+<li>Console：<code>GET /console/databases/{id}/backups</code>、<code>GET /console/backups?dbId=</code>（全库汇总 + 策略 + 过期标记）、<code>GET /console/backups</code> 别名、<code>GET /console/databases/{id}/dumps/{backupId}/download</code>（管理员下载）、<code>POST /console/databases/{id}/backup</code>、<code>POST /console/databases/{id}/restore {backupId, confirm:true}</code>（恢复前自动 <code>pre-restore</code> 安全备份）；Agent <code>db_backup</code> / <code>db_list_backups</code> / <code>db_restore</code>（confirm + second）。</li>
+<li>保留策略：<code>GET/PATCH /console/backup-policy</code>（或 <code>PATCH /console/settings</code>）<code>{backupSchedule:"03:00", backupRetentionDays:7, externalDailyBackups:false, postgresImage?, mysqlImage?}</code>；每日备份由统一维护任务 <code>daily_backup</code> 触发（同日幂等），<code>backup_cleanup</code> 按保留天数清理过期备份与按 <code>snapshotRetentionCount</code> 清理 <code>pre-deploy</code>/<code>pre-recover</code> 快照。</li>
+<li>告警：<code>GET /console/alerts?unacked=1</code>、<code>POST /console/alerts/{id}/ack</code>、<code>POST /console/alerts/ack-all</code>；备份失败/过期触发 <code>db.backup.failed</code> / <code>db.backup.expired</code> 告警与事件。</li>
+</ul>
+<h2 id="17">17. 分段/断点上传与产物去重<a class="headerlink" href="#17" title="Permanent link">&para;</a></h2>
+<ul>
+<li>流程（Agent API，<code>Authorization: Bearer ndt_...</code>）：</li>
+<li><code>POST /agent/uploads/init {appId?, fileName?, size, sha256, chunkSize?, bundleId?, forceUpload?}</code> → <code>{uploadId:"upl_...", chunkSize, totalChunks, expiresAt}</code>；<code>chunkSize</code> 默认 4MB（64KB–16MB），总分块 ≤ 20000；若同 <code>sha256</code> 产物已存在于产物仓库且未 <code>forceUpload</code> → 返回 <code>{alreadyExists:true, dedupe:true, artifactId, bundleId}</code> 客户端可跳过上传；若同内容有未过期的 <code>open</code> 会话 → 返回 <code>{resumed:true, uploadId, receivedChunks, ...}</code> 实现断点续传。</li>
+<li><code>PUT|POST /agent/uploads/{uploadId}/chunks/{index}</code>：请求体为分块二进制（<code>application/octet-stream</code>），可选 <code>X-Chunk-Sha256</code> 头校验分块哈希；幂等（重复写入同内容返回 <code>deduplicated:true</code>）；校验分块序号/大小；返回 <code>{receivedChunks, totalChunks}</code>。</li>
+<li><code>GET /agent/uploads/{uploadId}</code>：会话状态 <code>{status:"open|completed|aborted|expired|failed", receivedChunks, missing:[...], received:[...], ...}</code>。</li>
+<li><code>POST /agent/uploads/{uploadId}/complete</code>：合并分块 → 整体 SHA-256 校验（不符 422 <code>ND_E_BUNDLE_HASH_MISMATCH</code>）→ 解包校验 bundleId/文件哈希/localVerify → 写入内容寻址产物仓库 <code>/var/lib/nebula/artifacts/sha256/&lt;xx&gt;/&lt;sha&gt;.ndpack</code>（只读 0444）→ 返回 <code>{artifactId:&lt;sha&gt;, bundleId, verified:true, deduplicated}</code>；重复 complete 幂等（<code>idempotent:true</code>）。</li>
+<li><code>POST /agent/uploads/{uploadId}/abort</code> → <code>status:"aborted"</code>（之后写入分块 409 <code>ND_E_UPLOAD_ABORTED</code>）。</li>
+<li>发布已上传产物：<code>POST /agent/apps/{appId}/deploy</code> 支持 JSON <code>{uploadId}</code> 或 <code>{artifactId|sha256}</code>（替代 multipart），执行同一发布流水线；<code>GET /agent/artifacts/{sha256}</code> 查询产物是否存在；Console <code>GET /console/artifacts</code>、<code>GET /console/uploads</code>、<code>POST /console/uploads/cleanup</code>。</li>
+<li>限制与清理：<code>NEBULA_DEPLOY_MAX_UPLOAD_MB</code>（默认同 <code>NEBULA_DEPLOY_MAX_BUNDLE_MB</code>，上限 4096）、<code>NEBULA_DEPLOY_ARTIFACT_QUOTA_MB</code>（默认 4096）、<code>NEBULA_DEPLOY_UPLOAD_TTL_MIN</code>（会话过期）、<code>NEBULA_DEPLOY_ARTIFACT_RETENTION_DAYS</code>；超限返回 <code>ND_E_QUOTA</code>/<code>ND_E_TOO_LARGE</code>，磁盘不足返回 <code>ND_E_QUOTA</code>。会话过期由维护任务/惰性检查清理。</li>
+<li>CLI：<code>nebula deploy</code> / <code>nebula upload</code> 对大产物自动分段上传、断线重试、显示进度、可续传；小包仍走单请求 multipart。</li>
+</ul>
+<h2 id="18-dry-run">18. 迁移事务、dry-run 与快照/恢复<a class="headerlink" href="#18-dry-run" title="Permanent link">&para;</a></h2>
+<ul>
+<li>迁移 runner：每个迁移单独事务包装（PostgreSQL <code>psql -1</code> + <code>ON_ERROR_STOP=1</code>，MySQL <code>START TRANSACTION … COMMIT</code>（DDL 隐式提交仅 DML 可回滚），fake/sqlite <code>database/sql</code> 事务）；按 <code>order</code> 升序执行；已应用（同 <code>name + sha256 + db_key</code>）跳过（<code>skipped</code>），同名但 <code>sha256</code> 变化 → <code>conflict</code>（<code>checksum_changed</code>）拒绝；失败时回滚当前事务、<strong>后续迁移不执行</strong>（<code>not_run</code>）、结构化错误含 <code>failedMigration:{name,dbKey,line,code,reason,error,engine,rolledBack,transactionalDdl,dryRun}</code>，返回 <code>ND_E_MIGRATION_FAILED</code>（外部库默认 <code>ND_E_MIGRATION_UNSUPPORTED</code>）；历史记录 <code>nd_migrations</code>（含 <code>line_no/duration_ms/statements/detail_json</code>）并镜像 <code>&lt;app&gt;/migrations-manifest.json</code>。</li>
+<li>dry-run / plan：</li>
+<li><code>POST /agent/apps/{appId}/migrations/plan {version?}</code>（Console 同名 <code>/console/...</code>）返回逐条计划 <code>{items:[{name,dbKey,engine,external,order,state,lines,statements,hasDdl,impact:[{kind,table,line,summary}],...}], summary, warnings}</code>（只读分析，不执行）；</li>
+<li><code>POST /agent/apps/{appId}/migrations/dry-run {version?}</code>（Console 同名）在事务中执行每条待执行迁移后 <strong>ROLLBACK</strong>，返回 <code>{ok, status:"dry_run_ok|dry_run_failed", dryRun:true, rolledBack:true, plan, results, error?}</code>；不写应用历史、不改变数据（MySQL 含 DDL 的迁移会标记 <code>dry_run_skipped</code> 并给出 warning）；</li>
+<li><code>POST /agent/apps/{appId}/deploy?dryRun=1</code>（或 <code>?plan=1</code>）对上传的新 bundle 做完整校验 + 迁移 dry-run：不创建 <code>releases/vN</code>/快照/部署记录/数据库，返回 <code>status:"dry_run"</code>、<code>targetVersion</code>、<code>plan</code>、<code>migrations</code>、<code>warnings</code>；</li>
+<li><code>GET /agent/apps/{appId}/migrations</code>（<code>?includePlan=1</code>）迁移历史；<code>GET /agent/apps/{appId}/snapshots</code> / <code>GET /console/apps/{appId}/snapshots</code> 快照列表；<code>POST /console/snapshots/cleanup</code> 手动清理；<code>GET /console/recovery</code> 崩溃收敛摘要；CLI <code>nebula migrate --plan|--dry-run|--history</code>、<code>nebula snapshots</code>。</li>
+<li>发布前快照：<code>data.tar.gz</code> + 各托管库 <code>dbs/&lt;name&gt;.sql.gz</code> + <code>meta.json</code>（版本/bundleId/时间/校验和/迁移清单）；外部库在 <code>dbs[]</code> 标记 <code>external:true</code> 并提示不参与自动恢复；保留窗口 <code>pre-deploy</code> 默认最近 5 个或 14 天、<code>pre-recover</code> 最近 3 个（<code>snapshotRetentionCount</code> 可调）。</li>
+<li>recover：<code>POST /agent/apps/{appId}/recover {toVersion?, snapshotId?, reason?}</code> → pending <code>requiresSecond:true</code>；Console 二次确认（<code>secondConfirm:true</code>）后：停止当前版本 → 保存 <code>pre-recover</code> 快照 → 恢复快照内数据库与 <code>data/</code>（原子目录替换）→ 启动目标版本健康检查 → 原子切换 <code>current</code> 与代理 → 回滚记录 <code>kind:"recover"</code>。恢复前自动保存当前数据，被回滚版本的 <code>nd_deployments.status</code> 标记 <code>rolled_back</code>。</li>
+<li>崩溃收敛：服务启动/设计内恢复时 <code>reconcileInterrupted</code> 把未完成的部署/确认/迁移标记失败（<code>ND_E_INTERRUPTED</code> 等）、清理 <code>releases/.tmp-*</code>/<code>deploy/tmp/*</code> 残留并修复 <code>current</code> 符号链接与状态，摘要见 <code>GET /console/recovery</code>。</li>
+</ul>
+<h2 id="19-webhook">19. 配额、项目批量、Webhook 与维护任务<a class="headerlink" href="#19-webhook" title="Permanent link">&para;</a></h2>
+<h3 id="191">19.1 应用配额与磁盘监控<a class="headerlink" href="#191" title="Permanent link">&para;</a></h3>
+<ul>
+<li>每个应用配额 <code>nd_apps.quota_json</code>：<code>{memoryMb(512), cpu(1.0), diskMb(2048), pids(128)}</code>；Console <code>GET/PUT|PATCH /console/apps/{appId}/quota</code>（<code>{diskMb?, memoryMb?, cpu?, pids?}</code>；Agent 仅读 <code>GET /agent/apps/{appId}/quota|usage</code>、<code>GET /agent/usage</code>）。</li>
+<li>用量统计：<code>GET /console/usage</code>（应用分项 <code>releasesBytes/dataBytes/backupsBytes/logsBytes/dbBytes/totalBytes</code>、<code>quota</code>、<code>limitBytes</code>、<code>usagePercent</code>、<code>overQuota</code>、<code>over</code>；宿主磁盘 <code>server{}</code>）、<code>GET /console/apps/{appId}/usage</code>、<code>GET /console/usage/history</code>（<code>nd_usage_samples</code> 采样，由 <code>metrics_sample</code> 任务写入）；发布时 <code>app_status</code> 顶层含 <code>usage</code>。</li>
+<li>发布前拦截（解包校验后、写入 <code>releases/vN</code> 前）：产物 <code>runtime.resources</code> 超过配额（<code>memory|cpu|pids</code>）、应用磁盘预估超 <code>diskMb</code>、系统磁盘剩余低于 <code>minFreeDiskMb</code> → HTTP 422 <code>ND_E_QUOTA</code>（<code>details.resource</code> + <code>usage*/limit*</code> + <code>hint</code>），审计 <code>quota_exceeded</code> 并发出 <code>quota.exceeded</code> 事件；旧版本不受影响继续服务。调低已有用量之上的配额会立即触发 <code>quota.exceeded</code>。</li>
+<li>运维设置 <code>GET/PATCH /console/ops-settings</code>：<code>diskWarnPercent(90)</code>、<code>minFreeDiskMb(512)</code>、<code>metricsIntervalSec(60)</code>、<code>defaultDiskMb(2048)</code>、<code>defaultMemoryMb(512)</code>、<code>defaultCpu(1)</code>、<code>defaultPids(128)</code>、<code>webhookAllowPrivate(false)</code>、<code>webhookTimeoutMs(5000)</code>、<code>webhookMaxAttempts(4)</code>、<code>webhookRetryBaseMs(500)</code>、<code>tmpMaxAgeHours(24)</code>、<code>dailyBackupHour(3)</code>、<code>certRenewHour(3)</code>、<code>certRenewDays(30)</code>。磁盘达阈值 → <code>disk.low</code> 事件 + <code>disk_low</code> 审计。</li>
+</ul>
+<h3 id="192">19.2 项目与批量<a class="headerlink" href="#192" title="Permanent link">&para;</a></h3>
+<ul>
+<li>项目 <code>nd_projects</code>（<code>prj_...</code>）：<code>GET/POST /console/projects</code>、<code>GET/PATCH/DELETE /console/projects/{projectId}</code>（仅空项目可删）、<code>GET /console/projects/{projectId}/apps</code>；旧应用按 <code>project_id</code> 自动物化默认项目；<code>POST /console/apps</code> 支持 <code>projectId</code>/<code>projectName</code>；<code>GET /console/apps?projectId=</code> 与 <code>GET /agent/apps?projectId=</code> 按项目筛选。</li>
+<li>批量发布 <code>POST /console/projects/{projectId}/deploy</code>：JSON <code>{items:[{appId, bundle, packageBase64, force?, snapshot?}]}</code> 或 multipart（字段 <code>apps</code>/<code>manifest</code> JSON + 文件字段 <code>package:&lt;appId&gt;</code> 或 <code>&lt;appId&gt;</code>）；返回逐项 <code>{appId,name,ok,status,version,deployId,url,tempUrl,error?,...}</code>（HTTP 200，<code>ok = failed==0</code>，单项失败不影响其余项）；<code>GET/POST /console/projects/{projectId}/status</code>、<code>POST /console/projects/{projectId}/rollback {toVersion?, reason?, appIds?}</code>。</li>
+</ul>
+<h3 id="193-webhook">19.3 Webhook 事件<a class="headerlink" href="#193-webhook" title="Permanent link">&para;</a></h3>
+<ul>
+<li>订阅：<code>GET/POST /console/webhooks</code>、<code>GET/PATCH/DELETE /console/webhooks/{id}</code>、<code>POST /console/webhooks/{id}/test</code>、<code>GET /console/webhooks/{id}/deliveries</code>（或 <code>GET /console/webhooks/deliveries?webhookId=&amp;status=&amp;limit=</code>）；事件日志 <code>GET /console/events?type=&amp;limit=</code>（注：realtime 包在同一路径提供 SSE 事件流，见 §20.1 与 V1-INTEGRATION §3.5 的消解说明）。</li>
+<li>事件类型：<code>deploy.succeeded</code>、<code>deploy.failed</code>、<code>deploy.rolled_back</code>、<code>rolled_back</code>、<code>recover</code>、<code>db.backup.failed</code>、<code>domain.active</code>、<code>quota.exceeded</code>、<code>confirmation.pending</code>、<code>disk.low</code>、<code>app.created</code>、<code>maintenance.failed</code>、<code>webhook.test</code>（<code>"*"</code> 订阅全部）。</li>
+<li>投递：<code>POST &lt;url&gt;</code>，<code>Content-Type: application/json</code>，body 为信封 <code>{"id":"evt_...","type":"...","createdAt":"...","serverId":"srv_...","data":{...脱敏}}</code>；请求头 <code>X-Nebula-Event</code>、<code>X-Nebula-Delivery</code>、<code>X-Nebula-Event-Id</code>、<code>X-Nebula-Timestamp</code>（unix 秒）、<code>X-Nebula-Signature: sha256=&lt;hex(HMAC-SHA256(secret, rawBody))&gt;</code>。2xx 判成功；失败指数退避 <code>delay = retryBaseMs * 2^(attempts-1)</code>（上限 5 分钟）至 <code>maxAttempts</code>；每次投递/重试落 <code>nd_webhook_deliveries</code>（状态 <code>pending/retrying/success/failed</code>、<code>attempts</code>、<code>lastStatusCode</code>、<code>lastError</code>、<code>nextAttemptAt</code>）。</li>
+<li>secret：创建时明文仅返回一次（未传则生成 <code>whsec_...</code>），DB 仅存 <code>enc:v1:</code> 密文与末 4 位提示；<code>PATCH {rotateSecret:true|secret:"..."}</code> 重置并只返回一次新明文。</li>
+<li>SSRF 防护：仅 http/https、禁止 URL 内嵌凭据；创建与投递时解析并拒绝环回/私网/CGNAT/link-local/云元数据/未指定/组播/IPv6 ULA 等，连接时 <code>DialContext</code> 重新校验实际 IP（防 DNS rebinding）、不读代理环境变量；放行内网回环需订阅 <code>allowPrivate:true</code> 或全局 <code>webhookAllowPrivate:true</code>（仍禁元数据地址）。</li>
+</ul>
+<h3 id="194">19.4 统一维护任务调度器<a class="headerlink" href="#194" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>App.maintenanceLoop</code> 委托 <code>MaintenanceScheduler</code>（每 tick 串行检查到期任务）与 webhook 投递 worker。注册任务：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调度</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confirm_expiry</code></td>
+<td>每 60s</td>
+<td>过期待确认归档为 <code>expired</code></td>
+</tr>
+<tr>
+<td><code>metrics_sample</code></td>
+<td>每 <code>metricsIntervalSec</code>（默认 60s）</td>
+<td>采样宿主磁盘 + 每应用用量写 <code>nd_usage_samples</code>，触发 <code>quota.exceeded</code>/<code>disk.low</code></td>
+</tr>
+<tr>
+<td><code>upload_tmp_cleanup</code></td>
+<td>启动时 + 每 3600s</td>
+<td>清理 <code>deploy/tmp</code> 过期临时文件</td>
+</tr>
+<tr>
+<td><code>backup_cleanup</code></td>
+<td>启动时 + 每 3600s</td>
+<td>按保留策略清理快照与过期数据库备份</td>
+</tr>
+<tr>
+<td><code>daily_backup</code></td>
+<td>每日 <code>dailyBackupHour</code>（默认 03:00 本地）</td>
+<td>托管库每日备份（同日幂等）</td>
+</tr>
+<tr>
+<td><code>cert_renew</code></td>
+<td>每日 <code>certRenewHour</code>（默认 03:00）</td>
+<td>30 天内到期证书续期</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>并发保护：进程内占用 + DB 租约 <code>nd_settings["maint.lock.&lt;task&gt;"]</code>（<code>NEBULA_DEPLOY_MAINT_LEASE_SEC</code> 默认 900s），已占用时本次 <code>skipped(reason:"already_running")</code>。</li>
+<li>API：<code>GET /console/maintenance</code>（调度器状态 + 任务注册表/下次运行时间/最近状态/计数）、<code>POST /console/maintenance/run</code>（body <code>{tasks?:[name...], force?}</code>，空=全部；未知任务 400 <code>ND_E_VALIDATION</code>；返回逐项 <code>{task,status:"ok|failed|skipped",ok,durationMs,result,error?}</code>，<code>ok=failed==0</code>）、<code>GET /console/maintenance/runs?task=&amp;limit=</code> 运行历史（<code>nd_maintenance_runs</code>）；每次运行写审计 <code>maintenance_run</code>。</li>
+</ul>
+<h2 id="20-v1">20. 实时推送、版本管理与令牌 v1<a class="headerlink" href="#20-v1" title="Permanent link">&para;</a></h2>
+<h3 id="201-sse">20.1 SSE 实时部署日志与待确认推送<a class="headerlink" href="#201-sse" title="Permanent link">&para;</a></h3>
+<ul>
+<li>事件持久化于 <code>nd_realtime_events</code>（全局自增 <code>seq</code> 作为 SSE <code>id</code>，用于 <code>Last-Event-ID</code> 续传），并有进程内环形缓冲与订阅中心；心跳间隔 <code>NEBULA_DEPLOY_SSE_HEARTBEAT_MS</code>（默认 15000ms），事件保留上限 <code>NEBULA_DEPLOY_EVENTS_LIMIT</code>。</li>
+<li>部署事件流：<code>GET /console/deployments/{deployId}/events</code>（Console 登录态，GET 不走 CSRF）与 <code>GET /agent/deployments/{deployId}/events</code>（Bearer 令牌），默认 <code>text/event-stream</code>，<code>Last-Event-ID</code>（或 <code>?lastEventId=</code>）从游标续传，回放 <code>step_start</code>/<code>step_end</code>/<code>log</code>/<code>status</code>/<code>done</code> 事件；终态部署回放后立即发送 <code>done</code> 并关闭。</li>
+<li>应用级事件流：<code>GET /console/apps/{appId}/events?types=deploy&amp;timeoutSec=</code>；Console 全局事件：<code>GET /console/events?types=deploy,confirmation,domain,db&amp;appId=&amp;timeoutSec=</code>（SSE，按用户过滤）与长轮询 <code>GET /console/events/poll?types=&amp;since=&amp;timeoutSec=</code>（返回 <code>{events:[{seq,type,kind,appId,deployId,stage,message,data,ts}], lastEventId, timedOut}</code>）。</li>
+<li>待确认事件：创建待确认（<code>confirmation.pending</code>）→ SSE/轮询推送 <code>type:"confirmation", kind:"pending"</code>；确认/执行/失败/拒绝/过期分别推送 <code>approved/executed/failed/rejected/expired</code>；同时保留 <code>deploy.confirm.pending</code> 宿主事件与 Webhook。</li>
+<li>部署步骤/日志查询：<code>GET /console/deployments/{deployId}</code>（<code>{deployment, steps, stages, stepSummary, logs, events}</code>）、<code>GET /console/deployments/{deployId}/log</code>、<code>GET /agent/deployments/{deployId}</code>；<code>app_status</code> / 部署历史增加 <code>stepSummary</code>。</li>
+</ul>
+<h3 id="202">20.2 版本列表、多版本并存预热与指定版本回滚<a class="headerlink" href="#202" title="Permanent link">&para;</a></h3>
+<ul>
+<li>版本列表：<code>GET /console/apps/{appId}/versions</code>（同旧路径，返回增强字段）与 <code>GET /agent/apps/{appId}/versions</code> → <code>{items:[{version,versionLabel,bundleId,stack,createdAt,status,path,current,isCurrent,previous,isPrevious,rollbackable,summary:{stack,environment,artifactCount,migrationCount,databaseKeys,hashes,changedFromPrev,createdAt,status},preview?}], currentVersion, previousVersion}</code>。</li>
+<li>预热（start-preview）：<code>POST /console/apps/{appId}/preheat</code> / <code>POST /agent/apps/{appId}/preheat {version, ttlSec?}</code>（<code>NEBULA_DEPLOY_PREVIEW_TTL_SEC</code> 默认 TTL）→ 在隔离端口/隔离数据目录（<code>previews/&lt;id&gt;/</code>）启动指定版本但不切流量，返回 <code>{ok, previewId:"prv_...", version, port, previewUrl:"http://.../__nd/&lt;app&gt;/__preview/&lt;previewId&gt;/", proxyPath, directUrl:"http://127.0.0.1:&lt;port&gt;/", health, currentVersion, preview}</code>；线上 <code>current</code> 与端口不变。列表 <code>GET /console|agent/apps/{appId}/previews?status=running</code>；停止 <code>POST .../previews/{previewId}/stop</code> 释放端口；过期由 <code>gcExpiredPreviews</code> 清理。</li>
+<li>回滚：<code>POST /agent/apps/{appId}/rollback {toVersion?, reason?}</code> 支持任意已有版本（缺省 <code>previous</code>）；回滚后停止运行中的预热实例并按 <code>versionRetentionCount</code>（默认 10，<code>PATCH /console/settings {"versionRetentionCount":N}</code>，0=仅保留 current/previous）剪枝非 current/previous 版本（<code>DeployResult.cleanup:{previewsStopped, prunedVersions, retentionKeep}</code>）；未知版本 404 <code>ND_E_VERSION_NOT_FOUND</code>、当前版本 400。</li>
+<li>并发互斥：同一应用发布/回滚/恢复进行中时再次请求返回 <code>409 ND_E_DEPLOY_BUSY</code>（<code>details.appId</code>）；<code>?wait=1</code> 可排队等待。</li>
+<li>注意：CLI <code>nebula versions|preheat|rollback --to N</code> 由 cli-mcp 包提供；<code>/console/events/poll</code> 与 <code>/console/events</code>（SSE）由 realtime 包提供，<code>/console/events</code> 与 ops 事件日志的路由消解见 V1-INTEGRATION §3.5。</li>
+</ul>
+<h3 id="203">20.3 令牌作用域细化与轮换<a class="headerlink" href="#203" title="Permanent link">&para;</a></h3>
+<ul>
+<li>作用域 <code>{applications, actions}</code>：<code>POST /console/tokens {name, tier, apps?, actions?, expiresInDays?, noExpiry?}</code>；<code>actions</code> 取 <code>read|deploy|db|domain|admin|upload|migrate|usage|images</code> 子集或 <code>["*"]</code>（省略=不限，向后兼容 MVP；显式窄 actions 才限制）；非法 action 400 <code>ND_E_VALIDATION</code>。集中路由动作映射（<code>agentRouteActions</code>，未知 Agent 路由对显式 tokens 默认拒绝）：</li>
+<li><code>read</code>→列表/状态/日志/版本/部署详情/确认状态/域名检查/数据库概览与只读查询/备份列表/迁移历史/快照列表/用量查询/镜像列表；</li>
+<li><code>deploy</code>→resolve/deploy/rollback/recover/preheat/停止预热，并兼容上传与迁移 dry-run；</li>
+<li><code>upload</code>→<code>/agent/uploads/*</code>（init/chunk/status/complete/abort）与 <code>/agent/artifacts/{sha256}</code>（产物查询也允许 <code>read</code>/<code>deploy</code>）；</li>
+<li><code>migrate</code>→<code>/agent/apps/{appId}/migrations|migrations/plan|migrations/dry-run|snapshots</code>（只读查询也允许 <code>read</code>；dry-run/plan 允许 <code>deploy</code>）；</li>
+<li><code>db</code>→db_overview/query/backup/restore/list/delete；</li>
+<li><code>domain</code>→bind/check/unbind；</li>
+<li><code>usage</code>→<code>/agent/apps/{appId}/usage|quota</code> 与 <code>/agent/usage</code>（查询也允许 <code>read</code>）；</li>
+<li><code>images</code>→<code>/agent/images</code> 列表与 warm/load（列表也允许 <code>read</code>；warm/load 还允许 <code>admin</code>）；</li>
+<li><code>admin</code>→delete_app/rotate_token/images_load 等管理操作。</li>
+<li>越权 403 <code>ND_E_TOKEN_SCOPE</code>（REST 与 MCP 工具策略一致；<code>tier</code> 档位校验仍生效）；未声明 actions 的旧令牌行为不变。</li>
+<li>说明：<code>/agent/mcp</code> 网关本身不按单一 action 拒绝，但每个 MCP 工具在 <code>tools/call</code> 时按上述同一动作表校验。</li>
+<li>令牌列表 <code>GET /console/tokens[?includeRevoked=1]</code> 返回 <code>applications/actions/revoked/revokedAt/expired/active</code> 等字段，永不返回明文或哈希。</li>
+<li>轮换：</li>
+<li>Console：<code>POST /console/tokens/{id}/rotate {expiresInDays?, graceSeconds?, revokeOld?, name?, actions?, apps?, tier?}</code> → 200 <code>{ok, token:&lt;新明文&gt;, id:&lt;新id&gt;, info, oldToken:{id,revokedAt,expiresAt}}</code>；默认立即吊销旧令牌，<code>graceSeconds&gt;0</code> 时改为设置旧令牌过期时间（宽限期内仍可用）。</li>
+<li>Agent 自查：<code>POST /agent/me/token/rotate</code>（别名 <code>/agent/me/rotate</code>、<code>/agent/token/rotate</code>）<code>{expiresInDays?, graceSeconds?}</code>，不能提权（传不同 <code>tier</code> 返回 403 <code>ND_E_FORBIDDEN</code>），默认立即吊销旧令牌。</li>
+<li>清理：<code>POST /console/tokens/cleanup {olderThanDays?}</code> 删除过期/已撤销令牌行（维护循环亦定期清理 30 天前的）；轮换/清理均写审计 <code>rotate_token</code>（不含明文）。</li>
+<li>令牌轮换后旧令牌立即使用返回 401 <code>ND_E_UNAUTHORIZED</code>；新令牌继承原作用域（tier/scopes）。</li>
+</ul>
+<h2 id="21">21. 运维说明<a class="headerlink" href="#21" title="Permanent link">&para;</a></h2>
+<h3 id="211">21.1 推荐部署形态<a class="headerlink" href="#211" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>有 Docker 的服务器（推荐）</strong>：NEBULA Console 以 root 安装（<code>scripts/install-linux.sh</code>），<code>NEBULA_DEPLOY_RUNTIME=auto</code>（默认）自动选择 Docker；应用运行在隔离容器，静态站由 <code>nginx:alpine</code> 容器或宿主机 nginx（<code>NEBULA_DEPLOY_PROXY_REAL=1</code>）承接。首次部署前可预热镜像：<code>POST /console/images/warm {"stacks":["static","node","go"]}</code> 或 <code>nebula images --warm --stacks static,node</code>；离线环境用 <code>docker load -i app.tar &amp;&amp; curl -X POST .../console/images/load -d '{"path":"/path/app.tar"}'</code>。</li>
+<li><strong>无 Docker 但有 systemd + root</strong>：<code>NEBULA_DEPLOY_RUNTIME=systemd</code>（或 <code>auto</code> 在无 Docker 时回退）；每版本独立无登录用户与 unit，<code>/etc/nebula/deploy/apps/&lt;user&gt;/&lt;app&gt;/vN.env</code> 0600。</li>
+<li><strong>演示/CI</strong>：<code>NEBULA_DEPLOY_FAKE=1 NEBULA_DEPLOY_RUNTIME=fake</code>（验证脚本均用此模式，无需特权）。fake 模式下 Runtime 以当前用户直接启动 <code>startCommand</code>、DB 用 sqlite 桩、Proxy 用内存路由表、Cert 用自签证书、DNS 用内存映射。</li>
+</ul>
+<h3 id="212">21.2 真实模式开关摘要<a class="headerlink" href="#212" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>真实模式启用方式</th>
+<th>需要的宿主条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker 运行时</td>
+<td><code>NEBULA_DEPLOY_RUNTIME=auto|docker</code> 且 <code>docker info</code> 可用</td>
+<td>docker/podman；本机已有或可拉取运行镜像</td>
+</tr>
+<tr>
+<td>systemd 运行时</td>
+<td>无 Docker 时 <code>auto</code>，或 <code>NEBULA_DEPLOY_RUNTIME=systemd</code></td>
+<td>root 或免密 sudo；systemd 运行</td>
+</tr>
+<tr>
+<td>托管 PostgreSQL/MySQL</td>
+<td>非 fake 模式，或 <code>NEBULA_DEPLOY_DB_REAL=1</code></td>
+<td>docker + <code>postgres:16</code>/<code>mysql:8</code> 镜像（或用设置/环境变量指定镜像）</td>
+</tr>
+<tr>
+<td>外部数据库真实查询/备份</td>
+<td>非 fake 模式</td>
+<td>本机 <code>psql</code>/<code>pg_dump</code>/<code>mysql</code>/<code>mysqldump</code> 或 <code>NEBULA_DEPLOY_PG_BIN_DIR</code>/<code>NEBULA_DEPLOY_MYSQL_BIN_DIR</code></td>
+</tr>
+<tr>
+<td>nginx 真实反代</td>
+<td>非 fake 模式且 nginx 可用，或 <code>NEBULA_DEPLOY_PROXY_REAL=1</code></td>
+<td><code>nginx</code> 可执行 + 写配置权限（root/免密 sudo）；<code>NEBULA_DEPLOY_NGINX_CONF_DIR</code> 可改输出目录</td>
+</tr>
+<tr>
+<td>certbot 签发</td>
+<td>非 fake 模式，或 <code>NEBULA_DEPLOY_CERT_REAL=1</code></td>
+<td><code>certbot</code>；webroot 模式需 80 端口可达与 <code>NEBULA_DEPLOY_ACME_ROOT</code>；standalone 模式需 80 空闲；<code>NEBULA_DEPLOY_CERTBOT_TEST=1</code> 用 staging</td>
+</tr>
+<tr>
+<td>DNS 真实校验</td>
+<td>非 fake 模式，或 <code>dnsCheckMode=real</code></td>
+<td>系统 DNS 可解析域名（或 <code>NEBULA_DEPLOY_DNS_SERVERS</code> 指定上游）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="213">21.3 日常操作速查<a class="headerlink" href="#213" title="Permanent link">&para;</a></h3>
+<pre><code class="language-bash"># 视图：Console → NEBULA Deploy（应用 / 数据库 / 域名 / 待确认 / 令牌 / 设置 / 运维）
+# CLI（本机）
+nebula doctor
+nebula pack &amp;&amp; nebula deploy
+nebula status | logs | logs --follow
+nebula versions &amp;&amp; nebula preheat --app app_xxx --version 2
+nebula rollback --app app_xxx --to 2
+nebula recover --app app_xxx --to 2        # 需 Console 二次确认
+nebula migrate --plan | --dry-run | --history
+nebula snapshots
+nebula db_overview | db_query | db_backup | db_list_backups | db_restore
+nebula token list | create | rotate | revoke
+nebula webhook list | create | test | deliveries
+nebula batch --project prj_xxx ... | nebula images --warm
+nebula domain check | bind | unbind
+</code></pre>
+<h3 id="214">21.4 备份与恢复建议<a class="headerlink" href="#214" title="Permanent link">&para;</a></h3>
+<ul>
+<li>宿主数据：<code>&lt;DATA_DIR&gt;/nebula.db</code>（含全部 <code>nd_*</code> 表、令牌哈希、加密凭据）；按 Console「系统设置 → 备份还原」或停机拷贝备份，并妥善保存 <code>CONSOLE_ENCRYPTION_KEY</code>（丢失后已存数据库口令/外部连接串无法解密）。</li>
+<li>应用层：发布前快照（<code>&lt;app&gt;/backups/pre-deploy/</code>）与 <code>recover</code> 已有自动保留窗口；托管库每日备份（<code>databases/&lt;db&gt;/dumps/</code>，保留 7 天可调）；外部库请在其自身系统备份。</li>
+<li>迁移到新服务器：在新机安装后用同一 <code>CONSOLE_ENCRYPTION_KEY</code> 恢复 <code>nebula.db</code>，并复制 <code>/var/lib/nebula/users/</code>、<code>/var/lib/nebula/artifacts/</code>；<code>serverId</code> 随库迁移，本地 <code>.nebula/project.json</code> 仍可匹配（若不同则按提示 <code>nebula list_apps</code> + <code>nebula link</code>）。</li>
+</ul>
+<h3 id="215">21.5 安全边界复核<a class="headerlink" href="#215" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Agent API 仅暴露白名单（MCP/CLI 工具名不变：18 个；增量 REST 见 CONTRACT 末尾）；<code>/console/*</code> 不被 <code>ndt_</code> 访问；任意 shell/exec/写 SQL/读密钥永不开放。</li>
+<li><code>recover</code>/<code>db_restore</code>/<code>delete_app</code>/<code>db_delete</code> 二次确认（<code>secondConfirm:true</code>）；<code>bind_domain</code>/<code>unbind_domain</code>/<code>db_restore</code> 等需 Console 确认；AI 不可 approve/reject。</li>
+<li>机密（DB 密码、外部连接串、webhook secret、令牌明文）仅以 <code>enc:v1:</code> 存储或在创建响应中返回一次；审计/日志/响应统一脱敏。上传解包拒绝绝对路径/<code>..</code>/符号链接/设备文件/未声明产物/超限条目。</li>
+</ul>
+<h2 id="22-nebula-deploy">22. 环境变量表（NEBULA Deploy）<a class="headerlink" href="#22-nebula-deploy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEBULA_DEPLOY_ROOT</code></td>
+<td>空（真实 <code>/</code>）</td>
+<td>宿主根前缀（测试用临时目录重定向）；所有 <code>/var/lib/nebula</code>、<code>/etc/nebula/deploy</code> 等路径加此前缀</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_RUNTIME</code></td>
+<td><code>auto</code></td>
+<td>运行时选择：<code>auto|docker|systemd|fake</code></td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_FAKE</code></td>
+<td>未设</td>
+<td><code>1</code> 时 Runtime/Proxy/Cert/DNS/DB 全部走 fake（测试/演示）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DB_FAKE</code></td>
+<td>未设</td>
+<td><code>1</code> 强制托管库用 sqlite 桩；<code>NEBULA_DEPLOY_DB_REAL=1</code> 强制 Docker 驱动；<code>NEBULA_DEPLOY_DB_DRIVER</code> 可覆盖驱动名</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_SERVER_IP</code></td>
+<td>自动探测</td>
+<td>服务器公网/对外 IP（DNS 期望值、<code>tempUrl</code> 主机）；设置 <code>serverIp</code> 优先于环境变量以外来源；<code>auto</code> 时自动探测</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_PORT_MIN</code> / <code>NEBULA_DEPLOY_PORT_MAX</code></td>
+<td><code>20000</code> / <code>29999</code></td>
+<td>应用与数据库端口池范围</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_PROXY_PORT</code></td>
+<td><code>30080</code></td>
+<td>临时访问地址端口（<code>/__nd/&lt;app&gt;/</code>）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_MAX_BUNDLE_MB</code></td>
+<td><code>60</code></td>
+<td>单次 multipart 上传/产物包上限（上限 60）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_MAX_UPLOAD_MB</code></td>
+<td>同 <code>MAX_BUNDLE_MB</code></td>
+<td>分段上传整体大小上限（≤4096）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_UPLOAD_TTL_MIN</code></td>
+<td><code>60</code></td>
+<td>分段上传会话过期分钟</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_ARTIFACT_QUOTA_MB</code></td>
+<td><code>4096</code></td>
+<td>产物仓库配额</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_ARTIFACT_RETENTION_DAYS</code></td>
+<td><code>30</code></td>
+<td>未使用产物保留天数</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_CONFIRM_TTL_MIN</code></td>
+<td><code>30</code></td>
+<td>待确认请求有效期（分钟）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DEPLOY_TIMEOUT</code></td>
+<td><code>120</code></td>
+<td>部署同步等待超时秒</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_IMAGE_&lt;STACK&gt;</code></td>
+<td>见 §14.1</td>
+<td>覆盖某技术栈运行镜像（<code>STATIC/NODE/NEXT/GO/JAVA/DOTNET</code>）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_IMAGE_PULL</code> / <code>NEBULA_DEPLOY_IMAGE_PULL_TIMEOUT</code></td>
+<td>允许 / <code>300</code>（秒）</td>
+<td>缺失镜像是否自动拉取及超时</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_APP_UID</code> / <code>NEBULA_DEPLOY_APP_GID</code></td>
+<td><code>1000</code> / <code>1000</code></td>
+<td>Docker 模式容器运行 uid/gid（root 服务器）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DOCKER_STOP_TIMEOUT</code></td>
+<td><code>10</code></td>
+<td><code>docker stop -t</code> 秒数</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DB_IMAGE_POSTGRES</code> / <code>NEBULA_DEPLOY_DB_IMAGE_MYSQL</code></td>
+<td><code>postgres:16</code> / <code>mysql:8</code></td>
+<td>托管库镜像（设置 <code>postgresImage/mysqlImage</code> 亦可）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DB_NO_PULL</code> / <code>NEBULA_DEPLOY_DB_PULL_TIMEOUT_SEC</code> / <code>NEBULA_DEPLOY_DB_WAIT_SEC</code></td>
+<td>— / — / <code>40</code></td>
+<td>托管库镜像拉取与就绪等待</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_PG_BIN_DIR</code> / <code>NEBULA_DEPLOY_MYSQL_BIN_DIR</code></td>
+<td>系统 PATH</td>
+<td>外部库/真实迁移使用的 <code>psql/pg_dump</code>、<code>mysql/mysqldump</code> 所在目录</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_NGINX_BIN</code> / <code>NEBULA_DEPLOY_NGINX_CONF_DIR</code></td>
+<td><code>nginx</code> / <code>/etc/nginx/conf.d</code></td>
+<td>nginx 可执行与站点配置目录</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_NGINX_PREFIX</code> / <code>NEBULA_DEPLOY_NGINX_MAIN_CONF</code> / <code>NEBULA_DEPLOY_NGINX_HTTP_PORT</code> / <code>NEBULA_DEPLOY_NGINX_HTTPS_PORT</code> / <code>NEBULA_DEPLOY_NGINX_LISTEN_IP</code></td>
+<td>—</td>
+<td>自定义/临时 prefix nginx 测试用</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_ACME_ROOT</code> / <code>NEBULA_DEPLOY_ACME_EMAIL</code></td>
+<td><code>/var/www/nebula-deploy-acme</code> / 设置</td>
+<td>ACME webroot 目录与邮箱</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_PROXY_REAL</code></td>
+<td>未设</td>
+<td><code>1</code> 强制使用真实 nginx 代理（即使 fake 运行时）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_CERT_REAL</code></td>
+<td>未设</td>
+<td><code>1</code> 强制 certbot；<code>0</code> 强制 fake 自签</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_CERTBOT_MODE</code> / <code>NEBULA_DEPLOY_CERTBOT_TEST</code> / <code>NEBULA_DEPLOY_CERTBOT_BIN</code> / <code>NEBULA_DEPLOY_CERTBOT_CONFIG_DIR</code> / <code>NEBULA_DEPLOY_CERTBOT_WORK_DIR</code> / <code>NEBULA_DEPLOY_CERTBOT_LOGS_DIR</code> / <code>NEBULA_DEPLOY_CERTBOT_HTTP_PORT</code></td>
+<td><code>webroot</code> / 未设 / <code>certbot</code> / 系统默认</td>
+<td>certbot 模式、staging、路径与端口</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_CERT_FAKE_FAIL</code> / <code>NEBULA_DEPLOY_CERT_FAKE_FAIL_DOMAIN</code></td>
+<td>—</td>
+<td>测试注入：<code>issue|renew</code> 失败（可限定域名）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DNS_FAKE</code> / <code>NEBULA_DEPLOY_DNS_MODE</code> / <code>NEBULA_DEPLOY_DNS_SERVERS</code> / <code>NEBULA_DEPLOY_DNS_TIMEOUT_MS</code></td>
+<td>未设 / 自动 / 系统 / 5000</td>
+<td>DNS 解析器选择与上游/超时</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_SSE_HEARTBEAT_MS</code></td>
+<td><code>15000</code></td>
+<td>SSE 心跳间隔（最小 20）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_EVENTS_LIMIT</code></td>
+<td><code>2000</code></td>
+<td>事件回放/保留条数上限</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_PREVIEW_TTL_SEC</code></td>
+<td><code>1800</code></td>
+<td>预热预览实例默认 TTL</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_VERSION_RETENTION</code></td>
+<td>设置 <code>versionRetentionCount</code>（默认 10）</td>
+<td>回滚时保留的版本数（0=仅 current/previous）</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_MAINT_TICK_MS</code> / <code>NEBULA_DEPLOY_MAINT_LEASE_SEC</code></td>
+<td><code>1000</code> / <code>900</code></td>
+<td>维护调度 tik 与 DB 租约</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_DISK_WARN_PERCENT</code> / <code>NEBULA_DEPLOY_MIN_FREE_DISK_MB</code> / <code>NEBULA_DEPLOY_METRICS_INTERVAL_SEC</code></td>
+<td>见 ops 设置</td>
+<td>覆盖磁盘/采样阈值</td>
+</tr>
+<tr>
+<td><code>NEBULA_DEPLOY_CONFIG</code> / <code>NEBULA_DEPLOY_PROJECT_DIR</code> / <code>NEBULA_DEPLOY_SERVER</code> / <code>NEBULA_DEPLOY_TOKEN</code> / <code>NEBULA_DEPLOY_SKILL_PATH</code> / <code>NEBULA_DEPLOY_MCP_PATH</code></td>
+<td>—</td>
+<td>CLI 本地配置：<code>~/.nebula/deploy.json</code> 覆盖路径、项目目录、默认服务器/令牌、Skill/MCP 路径</td>
+</tr>
+</tbody>
+</table>
+<h2 id="23">23. 故障排查<a class="headerlink" href="#23" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>排查与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发布返回 <code>503 ND_E_RUNTIME_UNAVAILABLE</code></td>
+<td>无 Docker 且无 systemd/root；或镜像不可用</td>
+<td><code>docker info</code>；<code>GET /console/health</code> 看 <code>runtimeBackend</code>；检查 <code>NEBULA_DEPLOY_RUNTIME</code>；安装 docker 或用 systemd；测试环境设 <code>NEBULA_DEPLOY_RUNTIME=fake</code></td>
+</tr>
+<tr>
+<td>发布返回 <code>ND_E_IMAGE_PULL</code> / <code>ND_E_RUNTIME_UNAVAILABLE</code>（image）</td>
+<td>镜像不存在且拉取失败/被禁</td>
+<td>查看 <code>details.image/reason/hint</code>；<code>POST /console/images/warm</code>；离线 <code>docker load</code> 后 <code>POST /console/images/load</code>；或 <code>NEBULA_DEPLOY_IMAGE_&lt;STACK&gt;</code> 指定本地已有镜像</td>
+</tr>
+<tr>
+<td>Docker 容器启动后立即退出</td>
+<td>入口路径/工作目录/端口不匹配；只读根文件系统写入</td>
+<td><code>GET /agent/apps/{id}/logs?lines=200</code> 看 <code>runtime-vN.log</code>；确认 <code>startCommand</code> 相对 <code>artifacts/</code>、监听 <code>$PORT</code>/<code>0.0.0.0</code>；运行期临时文件写 <code>DATA_DIR</code> 或 <code>/tmp</code></td>
+</tr>
+<tr>
+<td>健康检查失败 <code>ND_E_HEALTH_FAILED</code></td>
+<td>应用未监听 <code>127.0.0.1:&lt;port&gt;</code> / 绑定 <code>localhost</code>；健康路径非 2xx</td>
+<td>日志尾部见 <code>error.details.logTail</code>；把应用监听地址改为 <code>0.0.0.0</code>；调整 <code>nebula.config.json</code> <code>health.path</code>/<code>timeoutSec</code>；旧版本自动保持服务</td>
+</tr>
+<tr>
+<td><code>ND_E_HEALTH_CONFIG</code>（缺少环境变量）</td>
+<td>bundle <code>databases[].env</code> 变量名与应用读取不一致</td>
+<td>按 <code>details.missingEnv</code>/<code>hint</code> 修改 <code>nebula.config.json</code> 的 <code>databases[].env</code> 后重新 <code>nebula pack</code>；用 <code>.env.example</code> 或源码 <code>process.env</code>/<code>os.Getenv</code> 让 pack 自动探测</td>
+</tr>
+<tr>
+<td>迁移失败 <code>ND_E_MIGRATION_FAILED</code></td>
+<td>SQL 语法/表不存在/约束冲突；已应用迁移被改写（<code>checksum_changed</code>）</td>
+<td>看 <code>error.details.failedMigration.{name,line,error,rolledBack}</code>；先 <code>nebula migrate --dry-run</code> 验证；不要修改已应用的迁移文件（新增迁移代替）；如需回滚数据用 <code>recover</code>（二次确认）</td>
+</tr>
+<tr>
+<td>迁移 dry-run 全部 <code>dry_run_skipped</code></td>
+<td>MySQL 真实库含 DDL（隐式提交无法回滚）或外部库</td>
+<td>属预期行为，见 <code>warnings</code>；在 staging 验证或手工备份后发布</td>
+</tr>
+<tr>
+<td><code>ND_E_QUOTA</code> 发布被拦截</td>
+<td>内存/CPU/pids/磁盘配额不足或系统磁盘低于阈值</td>
+<td>看 <code>details.resource</code> 与 <code>details.hint</code>；<code>GET /console/apps/{id}/usage</code>；<code>PUT /console/apps/{id}/quota</code> 调大配额或清理 <code>data/backups</code>；<code>GET /console/ops-settings</code> 调整 <code>minFreeDiskMb</code></td>
+</tr>
+<tr>
+<td><code>409 ND_E_DEPLOY_BUSY</code></td>
+<td>同一应用正在发布/回滚/恢复</td>
+<td>等待完成（<code>app_status</code> 的 <code>health.history</code>/部署列表），或带 <code>?wait=1</code> 排队重试</td>
+</tr>
+<tr>
+<td><code>403 ND_E_TOKEN_SCOPE</code></td>
+<td>令牌 <code>applications</code> 不含该应用，或 <code>actions</code> 不含所需类别</td>
+<td><code>GET /console/tokens</code> 查看作用域；<code>POST /console/tokens/{id}/rotate</code> 带新 <code>actions</code>/<code>apps</code> 或新建令牌</td>
+</tr>
+<tr>
+<td>上传 <code>ND_E_UPLOAD_*</code>（EXPIRED/ABORTED/INCOMPLETE/CHUNK_HASH/CORRUPT）</td>
+<td>会话过期/已中止/缺分块/分块或整体哈希不符</td>
+<td><code>GET /agent/uploads/{id}</code> 查看 <code>missing</code>，重传缺失分块或重新 <code>init</code>（同 sha 可断点续传）；确认 <code>X-Chunk-Sha256</code> 与文件一致；过期后重新 <code>init</code></td>
+</tr>
+<tr>
+<td>上传 <code>ND_E_TOO_LARGE</code> / <code>ND_E_QUOTA</code>（artifacts）</td>
+<td>超过 <code>MAX_UPLOAD_MB</code>/<code>MAX_BUNDLE_MB</code> 或产物仓库/磁盘配额</td>
+<td>增大 <code>NEBULA_DEPLOY_ARTIFACT_QUOTA_MB</code>、<code>POST /console/uploads/cleanup</code> 清理过期会话；或调大 <code>NEBULA_DEPLOY_MAX_UPLOAD_MB</code>（≤4096）</td>
+</tr>
+<tr>
+<td>Webhook 投递失败 / <code>ND_E_VALIDATION ssrf_blocked</code></td>
+<td>目标为内网/环回/元数据地址被 SSRF 拦截；或对端非 2xx</td>
+<td>本地测试订阅设 <code>allowPrivate:true</code>（或全局 <code>webhookAllowPrivate</code>）；<code>GET /console/webhooks/{id}/deliveries</code> 看 <code>attempts/lastStatusCode/lastError</code>；核对接收端使用原始 body 做 HMAC-SHA256 校验 <code>X-Nebula-Signature</code></td>
+</tr>
+<tr>
+<td>Webhook 重试次数过多/太慢</td>
+<td><code>maxAttempts</code>/<code>retryBaseMs</code> 配置</td>
+<td><code>PATCH /console/webhooks/{id} {maxAttempts,retryBaseMs,timeoutMs}</code>；当前退避 <code>retryBaseMs * 2^(n-1)</code> 上限 5 分钟</td>
+</tr>
+<tr>
+<td>域名一直 <code>pending_dns</code> / <code>dns_error</code></td>
+<td>DNS A/AAAA 未指向 <code>serverIp</code>；<code>www:true</code> 时主域或 www 之一未解析；fake 模式需 <code>POST /console/domains/fake-dns</code></td>
+<td><code>check_domain</code> 返回 <code>resolvedIps</code>/<code>hint</code>/<code>lastError</code>；核对 <code>GET /console/settings</code> 的 <code>serverIp</code>（可 <code>PATCH {"serverIp":"auto"}</code> 自动探测）；<code>dnsCheckMode</code> 设置；<code>POST /console/domains/recheck</code></td>
+</tr>
+<tr>
+<td>域名 <code>issue_error</code></td>
+<td>certbot 失败（80 不可达/域名未解析/webroot 权限/限流）或 <code>nginx -t</code> 失败</td>
+<td><code>lastError</code> 查看 certbot/nginx stderr；<code>NEBULA_DEPLOY_CERTBOT_TEST=1</code> 先 staging 验证；<code>GET /console/proxy/preview?appId=</code> 检查生成的 nginx 配置；确认 <code>NEBULA_DEPLOY_ACME_ROOT</code> 可写与 80 端口可达；修正后 <code>check_domain</code> 重试</td>
+</tr>
+<tr>
+<td>临时地址 <code>/__nd/&lt;app&gt;/</code> 404/502</td>
+<td>nginx 未 reload/配置未写入；应用未运行；静态根目录缺 <code>index.html</code></td>
+<td><code>GET /console/proxy/routes</code>（fake）或 <code>nginx -t</code> 查看真实配置；检查 <code>nginx -s reload</code> 权限；<code>app_status</code> 确认 <code>status=running</code>；查看 <code>logs/deploy.log</code></td>
+</tr>
+<tr>
+<td>预热实例启动失败或端口未释放</td>
+<td>版本不存在/为 failed；端口池耗尽；预览 TTL 到期已被 GC</td>
+<td>查看 <code>POST .../preheat</code> 返回 <code>ND_E_VERSION_NOT_FOUND</code>/<code>ND_E_START_FAILED</code>/<code>ND_E_HEALTH_FAILED</code>；<code>GET .../previews?status=running</code>；<code>POST .../previews/{id}/stop</code>；检查 <code>nd_ports</code> 是否有残留行</td>
+</tr>
+<tr>
+<td>服务重启后出现 <code>ND_E_INTERRUPTED</code> 部署</td>
+<td>发布/恢复中途进程被杀</td>
+<td>属崩溃收敛（<code>GET /console/recovery</code> 摘要）；确认旧版本正常服务后重试发布；如需恢复数据 <code>recover</code>（二次确认）</td>
+</tr>
+<tr>
+<td>SSE 一直无事件/断开</td>
+<td>代理缓冲/超时；游标已过期（事件超过保留上限）</td>
+<td>确认反代对 <code>text/event-stream</code> 关闭缓冲（本插件生成配置已含 <code>proxy_buffering off</code>）；用 <code>Last-Event-ID</code> 或 <code>/console/events/poll</code> 轮询兜底；<code>NEBULA_DEPLOY_EVENTS_LIMIT</code></td>
+</tr>
+<tr>
+<td>真实数据库查询/迁移报找不到 <code>psql</code>/<code>mysql</code></td>
+<td>本机未安装客户端或不在 PATH</td>
+<td>安装 <code>postgresql-client</code>/<code>default-mysql-client</code> 或设置 <code>NEBULA_DEPLOY_PG_BIN_DIR</code>/<code>NEBULA_DEPLOY_MYSQL_BIN_DIR</code>；fake 模式（<code>NEBULA_DEPLOY_FAKE=1</code>）使用 sqlite 桩无需客户端</td>
+</tr>
+<tr>
+<td>轮换令牌后旧令牌 401</td>
+<td>预期：默认立即吊销</td>
+<td>需要平滑过渡用 <code>graceSeconds</code>（旧令牌在宽限期内仍可用，到期自动失效）；新令牌明文只在轮换响应中返回一次</td>
+</tr>
+<tr>
+<td>审计/日志想确认是否泄露机密</td>
+<td>—</td>
+<td><code>GET /console/audit?limit=200</code> 搜索 <code>ndt_</code>/<code>enc:v1:</code>/<code>postgres://</code>/<code>mysql://</code>；任何应返回 401/403 的入口可用 <code>verify-deploy-v1.mjs</code> 的脱敏断言复核</td>
+</tr>
+<tr>
+<td>验证脚本某用例 SKIP</td>
+<td>对应 v1 包尚未合并/接口 404</td>
+<td>看脚本输出「SKIP 清单」原因；合并对应分支后重跑；<code>V1-INTEGRATION.md</code> §3 有路由冲突消解说明</td>
+</tr>
+</tbody>
+</table>
+<h2 id="24-v1">24. v1 验证脚本<a class="headerlink" href="#24-v1" title="Permanent link">&para;</a></h2>
+<pre><code class="language-bash">go build ./cmd/nebula
+go test ./internal/nebulaedeploy/... ./internal/plugins/...
+node scripts/verify-deploy-v1.mjs                 # v1 总集成验收（fake 模式，端口 3240，24 项：PASS/FAIL/SKIP 汇总表 + SKIP 清单，退出码 0/1）
+node scripts/verify-deploy-v1.mjs --skip-build --bin /tmp/nebula --port 3245 --port-min 25400 --port-max 25599
+# 各包专项脚本（合并后）
+node scripts/verify-deploy-docker.mjs             # 默认 fake；NEBULA_DEPLOY_DOCKER_REAL=1 真实 Docker
+node scripts/verify-deploy-proxy.mjs              # 默认 fake；NEBULA_DEPLOY_PROXY_REAL=1 真实 nginx 临时 prefix
+node scripts/verify-deploy-db.mjs                 # 默认 fake；NEBULA_DEPLOY_DB_REAL=1 真实容器
+node scripts/verify-deploy-upload.mjs             # 分段/断点/去重/大文件
+node scripts/verify-deploy-migrate.mjs            # 迁移事务/dry-run/历史/快照/recover/崩溃收敛
+node scripts/verify-deploy-ops.mjs                # 配额/用量/项目批量/webhook/维护任务
+node scripts/verify-deploy-realtime.mjs           # SSE/预热/版本/令牌作用域与轮换
+node scripts/verify-deploy-ui-v1.mjs              # Playwright：DeployPanel v1
+node scripts/verify-deploy-cli-v1.mjs             # CLI/MCP/Skill/安装脚本 v1
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

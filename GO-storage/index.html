@@ -1,0 +1,1144 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-storage/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>网盘 / 对象存储（Storage）— Go 后端实现 - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#storage-go" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              网盘 / 对象存储（Storage）— Go 后端实现
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        连接
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apistorageconnectionsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对象浏览与操作（/api/storage/connections/{id}/...）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        远程主机 ↔ 对象存储
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        定时备份与调度器
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与旧实现的差异 / 注意
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        验证
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="storage-go">网盘 / 对象存储（Storage）— Go 后端实现<a class="headerlink" href="#storage-go" title="Permanent link">&para;</a></h1>
+<p>对齐旧 Node 实现（<code>lib/storage/{common,store,s3,remote,transfer,scheduler}.mjs</code>、<code>app/api/storage/**/route.ts</code>）与前端契约 <code>lib/storage/types.ts</code>、<code>components/panels/storage/*</code>（前端未改动）。已删除 <code>internal/api/stub_storage.go</code>。</p>
+<h2 id="_1">文件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal/store/storage.go</code></td>
+<td>SQLite 持久化：<code>storage_connections</code>（secret 使用 <code>internal/crypto</code> AES-256-GCM 加密，<code>enc:v1:</code> 前缀）、<code>storage_backups</code>、<code>storage_jobs</code>（JSON payload，最多保留 100 条）</td>
+</tr>
+<tr>
+<td><code>internal/storage/common.go</code></td>
+<td>错误类型与中文翻译（<code>DescribeError</code> / <code>DescribeRemoteError</code>）、前缀/文件名/远程路径规范化、MIME、Content-Disposition（RFC 5987，中文安全）</td>
+</tr>
+<tr>
+<td><code>internal/storage/s3.go</code></td>
+<td><code>minio-go/v7</code> 封装：连接测试、Bucket 列表、Delimited 浏览（continuation token 分页）、对象列举、流式上传（≤8MB 单次 PUT，大对象/未知长度自动分片 multipart，可取消并中止上传）、下载流、删除（递归展开目录前缀）、重命名（单对象/目录前缀 Copy+Delete）、预签名 GET</td>
+</tr>
+<tr>
+<td><code>internal/storage/remote.go</code></td>
+<td>SFTP 远程目录列举（<code>/remote/list</code>）与 <code>mkdir -p</code> 辅助</td>
+</tr>
+<tr>
+<td><code>internal/storage/engine.go</code></td>
+<td>传输/备份任务引擎（后台 goroutine、进度节流持久化、取消、日志 ≤160 条）与定时备份调度器（每 <code>STORAGE_SCHEDULER_INTERVAL_MS</code> 检查到期任务，串行启动）</td>
+</tr>
+<tr>
+<td><code>internal/api/storage.go</code></td>
+<td><code>storageState</code> / <code>newStorageState</code> 及全部 <code>/api/storage/**</code> HTTP 处理器（流式 multipart 上传使用 <code>r.MultipartReader()</code>，不整读入内存）</td>
+</tr>
+<tr>
+<td><code>scripts/verify-storage.mjs</code></td>
+<td>端到端验证脚本（真实 s3rver + 本机 SSH/SFTP）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="_2">连接<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /api/storage/connections</code> → <code>{ connections: StorageConnectionPublic[] }</code>（按 name 排序，<code>hasSecret</code>，<strong>绝不返回 secretAccessKey</strong>）</li>
+<li><code>POST /api/storage/connections</code> → <code>201 { connection }</code>；校验失败 <code>400 { error, errors }</code></li>
+<li><code>GET /api/storage/connections/{id}</code> → <code>{ connection }</code>；<code>PATCH|PUT</code> 支持 <code>keepSecret</code>、切换 provider（重置 <code>lastStatus</code> 为 unknown）；<code>DELETE</code> → <code>{ ok, id }</code>（不级联删除备份，与旧实现一致）</li>
+<li><code>POST /api/storage/connections/test</code>（草稿，可带 <code>id</code> 复用已保存密钥）→ <code>{ ok, latencyMs, buckets?, error? }</code></li>
+<li><code>POST /api/storage/connections/{id}/test</code> → <code>{ ok, latencyMs, buckets?, connection }</code> 并更新 <code>lastStatus/lastCheckedAt/lastError</code>；审计 <code>test</code></li>
+</ul>
+<p>模型/默认值：<code>provider: aws|r2|minio|aliyun|tencent|custom</code>；默认 region（aws/minio/custom=<code>us-east-1</code>，r2=<code>auto</code>，aliyun=<code>oss-cn-hangzhou</code>，tencent=<code>ap-guangzhou</code>）与默认色沿用旧 store；endpoint 无协议自动补 <code>https://</code>，AWS 空 endpoint 推导 <code>https://s3.&lt;region&gt;.amazonaws.com</code>；<code>forcePathStyle</code> 未显式给出时 minio/custom 默认 <code>true</code>；bucket 去首尾 <code>/</code>，prefix 规范化并拒绝 <code>..</code>。审计 <code>storage</code>。</p>
+<h3 id="apistorageconnectionsid">对象浏览与操作（<code>/api/storage/connections/{id}/...</code>）<a class="headerlink" href="#apistorageconnectionsid" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /browse?prefix=&amp;continuationToken=&amp;delimiter=/&amp;bucket=&amp;maxKeys=</code> → <code>{ connectionId, bucket, prefix, folders:[{prefix,name}], objects:[{key,name,size,lastModified,etag,storageClass}], nextToken?, truncated }</code></li>
+<li><code>GET /buckets</code> → <code>{ buckets, canList, bucket? }</code>（不允许 ListBuckets 时降级为默认 Bucket）</li>
+<li><code>POST /upload?prefix=&amp;bucket=</code>（multipart <code>file</code> 字段，支持多文件/中文名/空文件/大文件分片）→ <code>{ ok, count, uploaded:[{name,key,size,etag}], failed:[{name,key?,error}] }</code>；全部失败返回 400；审计 <code>file-upload</code></li>
+<li><code>GET /download?key=&amp;bucket=</code> → 流式响应 + <code>Content-Disposition: attachment; filename=...; filename*=UTF-8''...</code>；审计 <code>file-download</code></li>
+<li><code>POST /mkdir</code> <code>{ prefix, name, bucket? }</code>（或 <code>{ key }</code>，key 以 <code>/</code> 结尾）→ <code>201 { ok, key }</code>；审计 <code>mkdir</code></li>
+<li><code>POST /rename</code> <code>{ fromKey, toKey, bucket? }</code> → <code>{ ok, fromKey, toKey, copied }</code>（单对象 Copy+Delete；目录前缀并发 4 拷贝 + 批量删除）；审计 <code>rename</code></li>
+<li><code>POST /delete</code> <code>{ keys[], recursive?, bucket? }</code> → <code>{ ok, deleted, expandedKeys, keys }</code>（<code>recursive=true</code> 时展开 <code>/</code> 结尾的目录前缀）；审计 <code>delete</code></li>
+<li><code>POST /presign</code> <code>{ key, expiresSec?, download?, bucket? }</code> → <code>{ url, expiresAt, expiresSec, key, bucket }</code>（expiresSec 夹紧 60–604800，默认 3600）；审计 <code>storage</code></li>
+</ul>
+<h3 id="_3">远程主机 ↔ 对象存储<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /api/storage/remote/list?hostId=&amp;path=</code> → <code>{ hostId, hostName, path, parent, home?, entries:[{name,path,type,size,mtime}] }</code>（SFTP，目录优先排序）</li>
+<li><code>POST /api/storage/transfer</code> <code>{ direction:"to-cloud"|"to-host", connectionId, hostId, remotePath, prefix?, key?, bucket? }</code> → <code>202 { job }</code></li>
+<li><code>GET /api/storage/transfer?limit=20</code> → <code>{ jobs }</code>；<code>GET /api/storage/transfer/{jobId}</code> → <code>{ job }</code>；<code>POST .../cancel</code> → <code>{ job }</code></li>
+</ul>
+<p><code>TransferJob</code> 字段与 <code>lib/storage/types.ts</code> 完全一致：<code>id("job_&lt;16hex&gt;")</code>、<code>status: queued|running|success|failed|canceled</code>、<code>type: transfer|backup</code>、<code>direction</code>、<code>connectionId/connectionName</code>、<code>hostId/hostName</code>、<code>remotePath</code>、<code>prefix</code>、<code>bucket</code>、<code>totalBytes</code>、<code>transferredBytes</code>、<code>totalFiles</code>、<code>completedFiles</code>、<code>currentItem</code>（null 或字符串）、<code>message</code>、<code>error?</code>、<code>stats:{filesOk,filesFailed,bytesOk}</code>、<code>logs:[{ts,level,message}]</code>、<code>startedAt?</code>、<code>endedAt?</code>、<code>createdAt</code>、<code>backupId?</code>。</p>
+<p>行为要点：
+- <code>to-cloud</code>：SFTP 递归扫描（不跟随符号链接，根路径为链接时跟随一次，跳过数量记 warn 日志；上限 10000 文件/32 层），逐文件 <code>sftp.Open</code> → <code>PutStream</code>（0 字节对象用 <code>PutObject</code> 空对象；按扩展名推断 Content-Type）；单文件失败累加 <code>filesFailed</code> 并继续，全部结束后若有失败则 job <code>failed</code>（<code>"N 个文件传输失败（成功 M 个）"</code>）。
+- <code>to-host</code>：先尝试按单个文件 key <code>StatObject</code>，否则按前缀列出对象（跳过 <code>..</code>/<code>.</code> 不安全相对路径，保留目录标记），逐个 <code>GetObject</code> 流式写入远程目标（自动 <code>mkdir -p</code> 上级，写入失败/取消时清理半成品文件）。
+- 取消：context 取消 + 关闭 SSH 连接与当前 sftp/对象流；运行中任务 <code>status="canceled"</code>，排队中任务可直接取消。
+- 进度每 250ms 节流持久化到 <code>storage_jobs</code>（<code>payload</code> 为完整 job JSON，最多 100 条）；<code>storage_jobs</code> 中遗留的 <code>running/queued</code> 任务在加载时标记为 <code>failed</code>（<code>服务已重启，任务中断</code>）。
+- 结束时写审计 <code>storage</code>（<code>kind: transfer|backup</code>，含 direction/jobId/connectionId/bucket/prefix/remotePath/files/failed/bytes/status）。</p>
+<h3 id="_4">定时备份与调度器<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /api/storage/backups</code> → <code>{ backups: BackupTask[], scheduler: SchedulerStatus }</code></li>
+<li><code>POST /api/storage/backups</code> → <code>201 { backup }</code>；<code>GET/PATCH|PUT/DELETE /api/storage/backups/{id}</code>；<code>POST .../run</code> → <code>202 { backup, job }</code>（已在运行 → <code>409 { error, backup }</code>；连接/主机/bucket 缺失时标记 <code>lastStatus=failed</code> 并返回 400/404 <code>{ error, backup }</code>）</li>
+</ul>
+<p><code>BackupTask</code> 字段：<code>id("bkp_&lt;16hex&gt;")</code>、<code>name</code>、<code>enabled</code>、<code>connectionId</code>、<code>hostId</code>、<code>remotePath</code>（规范化为绝对 POSIX 路径）、<code>prefix</code>、<code>intervalMinutes</code>、<code>lastRunAt?</code>、<code>lastStatus: idle|running|success|failed</code>、<code>lastMessage</code>、<code>nextRunAt?</code>（停用时为 <code>null</code>）、<code>createdAt</code>、<code>updatedAt</code>。<code>intervalMinutes</code> 最小 5，<code>NEBULA_STORAGE_TEST_MODE=1</code> 时最小 1，最大 43200；创建或启用/改间隔时 <code>nextRunAt = now + intervalMinutes</code>。</p>
+<p>调度器：<code>newStorageState</code> 时启动后台 goroutine，首次检查在 <code>min(1500ms, interval)</code> 后，之后每 <code>STORAGE_SCHEDULER_INTERVAL_MS</code>（默认 30000，夹紧 300–3600000）检查 <code>enabled &amp;&amp; nextRunAt &lt;= now &amp;&amp; lastStatus != "running"</code> 的任务；同一时刻只运行一个 backup（其余到期任务在下一个 tick 继续）；完成后更新 <code>lastRunAt/lastStatus/lastMessage/nextRunAt</code>（<code>nextRunAt = 开始时间 + intervalMinutes</code>，停用时为 null）并写审计 <code>storage</code>。
+<code>SchedulerStatus</code>：<code>{ intervalMs, startedAt?, lastTickAt, activeBackups, testMode, minIntervalMinutes }</code>。</p>
+<h2 id="_5">与旧实现的差异 / 注意<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<ul>
+<li>旧 Node 的 AWS SDK 使用 <code>requestChecksumCalculation: WHEN_REQUIRED</code>；Go 侧统一使用普通 SigV4（<code>X-Amz-Content-Sha256: UNSAFE/UNSIGNED-PAYLOAD</code>，由 minio-go 自动处理），大文件分片手动按 8MB 分片（<code>Core.PutObjectPart</code>）上传，避免 s3rver（不支持 <code>aws-chunked</code> 流式签名）等兼容端点的问题。</li>
+<li>multipart 上传的 Content-Length 由 Go <code>r.MultipartReader()</code> 流式解析：≤8MB 的文件在内存中缓冲后单次 PUT；更大的文件先缓冲首片再走分片上传（首片 ≤8MB 内存占用）。</li>
+<li><code>Shutdown</code> 位于 <code>stub_misc.go</code>（非本 worker 所有权），未添加 <code>storeS.stop()</code>；进程退出时调度器 goroutine 随之结束。<code>Engine.StopScheduler()</code> 已提供，供后续需要在 <code>Shutdown</code> 中调用时使用。</li>
+<li>验证脚本启动 s3rver 时带 <code>NODE_OPTIONS=--openssl-legacy-provider</code>：Node 24 默认 OpenSSL 3 移除了 DES，而 s3rver 3.7.1 的分页 continuation token 使用 DES 加密，否则带 <code>max-keys</code> 截断的 listing 会返回 500。</li>
+</ul>
+<h2 id="_6">验证<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<pre><code class="language-sh">node scripts/verify-storage.mjs            # 自动 go build -o /tmp/nebula-s 并启动 s3rver + 服务
+node scripts/verify-storage.mjs --no-build # 复用现有 /tmp/nebula-s
+</code></pre>
+<p>实测结果：<strong>61 PASS / 0 FAIL</strong>。覆盖：</p>
+<ol>
+<li>连接创建（custom/http://127.0.0.1:4568，S3RVER 凭据）→ 列表不泄露 secret 且 DB 内为 <code>enc:v1:</code> 密文 → PATCH keepSecret → 草稿测试与已保存连接测试（<code>lastStatus=online</code>）→ <code>/buckets</code>。</li>
+<li>多文件/中文名 multipart 上传 → browse 可见 → download 内容与 Content-Disposition 校验 → presign URL 直接 GET 成功。</li>
+<li>mkdir → 子目录上传 → 单对象 rename → 目录前缀 rename → browse 分页（truncated + nextToken 重组）→ 递归 delete。</li>
+<li><code>/remote/list</code> 列表与不存在路径 404 → <code>to-cloud</code>（3 文件+子目录，符号链接跳过并记 warn）→ 桶内对象核对 → <code>to-host</code> 下载到 <code>/tmp/nebula-s-dst</code> 逐字节一致 → 失败任务（路径不存在）→ 活动任务取消（canceled）。</li>
+<li>备份 intervalMinutes 校验（测试模式最小 1）→ 创建（<code>nextRunAt</code>）→ <code>GET /backups</code> 含 scheduler（intervalMs=500, testMode）→ <code>POST /run</code> 立即运行并轮询 job success → 备份对象存在 → backup 状态/lastMessage/nextRunAt 更新 → PATCH 停用/启用 → 直接改写测试库 <code>next_run_at</code> 验证调度器自动触发并完成。</li>
+<li>审计含 <code>storage</code>、<code>file-upload</code>、<code>file-download</code>、<code>mkdir</code>、<code>rename</code>、<code>delete</code>、<code>test</code> 事件；最后清理备份/连接/主机、桶数据、临时目录并杀掉 s3rver 与服务进程。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

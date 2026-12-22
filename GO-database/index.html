@@ -1,0 +1,1496 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示">
+      
+      
+      
+        <link rel="canonical" href="https://wenyu-tian.github.io/easy-server-tool/GO-database/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GO-database：数据库管理（宝塔第三批） - NEBULA Console 软件使用手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#go-database" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-header__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NEBULA Console 软件使用手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GO-database：数据库管理（宝塔第三批）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="cyan" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NEBULA Console 软件使用手册" class="md-nav__button md-logo" aria-label="NEBULA Console 软件使用手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    NEBULA Console 软件使用手册
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Wenyu-Tian/easy-server-tool" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Wenyu-Tian/easy-server-tool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/01-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/02-dashboard-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与功能大全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/03-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/04-terminal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互式终端
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/05-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/06-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    软件中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/07-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网盘 / 对象存储
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/08-forwards-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    端口转发与批量执行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/09-snippets-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快捷命令与会话记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/10-nginx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nginx 运维 / 建站 / SSL / 统计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/11-apps-cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    应用管理与计划任务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/12-docker-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker 与数据库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/13-monitor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控告警与 fail2ban
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/14-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    登录鉴权与主机密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/15-settings-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统设置配置中心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/16-shield/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安全卫士（宿主机安全）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/17-wenyu-bots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bots 智能体工作台
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/18-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/19-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    桌面端与 Windows 版
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/20-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署与 Linux 一键安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual/21-nebula-deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NEBULA Deploy 使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 功能概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 连接模式与密码安全处理
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 连接模式与密码安全处理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本机模式（local）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        自定义模式（custom）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        凭据与转义规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 只读保护与禁止的高危语句
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-api-apipluginsdatabase-managerapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. API 列表（/api/plugins/database-manager/api）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. API 列表（/api/plugins/database-manager/api）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        备份实现说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-data-testid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 前端面板与 data-testid 清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 验证结果
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 验证结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-go-go-test-internaldbmgr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Go 单测 go test ./internal/dbmgr/
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-api-node-scriptsverify-dbmgrmjs-3207" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 API 端到端 node scripts/verify-dbmgr.mjs（端口 3207）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-ui-node-scriptsverify-dbmgr-uimjs-3417" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 UI 真实浏览器 node scripts/verify-dbmgr-ui.mjs（端口 3417）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 回归
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-docsscreenshotsdatabase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 截图清单（docs/screenshots/database/）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="go-database">GO-database：数据库管理（宝塔第三批）<a class="headerlink" href="#go-database" title="Permanent link">&para;</a></h1>
+<p>内置 native 插件 <code>database-manager</code>，面板标题「数据库」，提供 <strong>PostgreSQL / MySQL / MariaDB</strong> 的实例检测、数据库与用户管理、表结构浏览、数据分页、SQL 查询控制台（只读保护）、备份/恢复与慢查询/状态查看。</p>
+<ul>
+<li>插件 id：<code>database-manager</code></li>
+<li>面板 entry：<code>DatabaseManagerPanel</code>（<code>components/panels/dbmgr/DatabaseManagerPanel.tsx</code>，注册于 <code>components/plugins/nativePanels.tsx</code>）</li>
+<li>主导航：<code>nav-plugin-database-manager</code> → 视图 <code>view-plugin-database-manager</code></li>
+<li>API 前缀：<code>/api/plugins/database-manager/api/...</code></li>
+<li>后端包：<code>internal/dbmgr/**</code>；blank import：<code>internal/api/dbmgr_builtin.go</code></li>
+<li>验证脚本：<code>scripts/verify-dbmgr.mjs</code>（API，端口 <code>3207</code>）、<code>scripts/verify-dbmgr-ui.mjs</code>（UI，端口 <code>3417</code>）</li>
+<li>截图目录：<code>docs/screenshots/database/</code></li>
+</ul>
+<h2 id="1">1. 功能概览<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引擎检测</td>
+<td><code>GET /status</code> 一次 SSH 往返检测本机 PostgreSQL（<code>psql</code>、<code>/etc/postgresql/*/main/postgresql.conf</code>、<code>pg_lsclusters</code>、<code>systemctl is-active postgresql*</code>）与 MySQL/MariaDB（<code>mysql</code>、<code>mysqld.cnf</code>/<code>my.cnf</code>、<code>systemctl is-active mysql|mariadb</code>、<code>mysql --version</code>）；返回 installed/active/version/port/socket/dataDir/sudoAvailable/canConnect/connectError/databases 与主机名、磁盘占用</td>
+</tr>
+<tr>
+<td>连接模式</td>
+<td><strong>本机模式（local，默认）</strong>：SSH 到目标主机后通过 <code>sudo -n -u postgres -- psql</code>（peer/socket）或 <code>sudo -n mysql</code>（root auth_socket）免密操作；<strong>自定义模式（custom）</strong>：<code>POST /sessions</code> 校验连通性后生成随机 <code>sessionId</code>（30 分钟 TTL，仅内存存储），后续请求携带 <code>sid</code>，适用于远程/容器/非默认端口实例（包括测试用的 <code>postgres:16</code> 容器）</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>列表（大小/编码/所有者/系统库标记/表数量）、新建（编码/所有者/排序规则）、删除（需 <code>confirm:true</code>，禁止系统库）</td>
+</tr>
+<tr>
+<td>用户</td>
+<td>列表（管理员/可登录/已设密码/系统用户标记）、新建（<code>all</code>/<code>readonly</code>/<code>custom</code> 权限 + 指定数据库 + MySQL 主机 <code>%</code>/<code>localhost</code>）、修改密码、删除（需 <code>confirm:true</code>，禁止系统用户与当前连接用户）</td>
+</tr>
+<tr>
+<td>表</td>
+<td>表/视图/物化视图/序列列表（行数估算、大小、注释、列数）；结构（列/类型/可空/默认值/主键/唯一/自增/备注、索引、外键、DDL）；数据（分页、点表头排序、字符串列 LIKE 搜索、NULL 灰色显示、长文本 512 字符截断、复制当前页 JSON）</td>
+</tr>
+<tr>
+<td>SQL 控制台</td>
+<td>数据库选择、只读模式开关（默认开启）、等宽 textarea、<code>Ctrl+Enter</code> 执行、写操作确认框（SQL 预览）、结果表格（NULL/截断提示/耗时/影响行数/command tag）、错误面板（中文摘要 + 引擎原始输出 details）、本会话最近 20 条查询历史</td>
+</tr>
+<tr>
+<td>备份/恢复</td>
+<td>备份到 <code>/var/backups/nebula-db/</code>（目录 0700、文件 0600、<code>nebula-db-&lt;db&gt;-&lt;YYYYMMDD-HHMMSS&gt;.sql[.gz]</code>）、列表、下载（流式 <code>Content-Disposition: attachment</code>）、恢复（<code>confirm:true</code>，恢复到现有数据库）、删除</td>
+</tr>
+<tr>
+<td>加分项</td>
+<td>收藏查询 <code>GET/POST/DELETE /saved-queries</code>（<code>&lt;DataDir&gt;/dbmgr.json</code>，0600 原子写）；<code>GET /slow-queries</code>（PG：<code>pg_stat_statements</code> 可用时启用，否则降级 <code>pg_stat_activity</code> + <code>pg_stat_database</code>；MySQL：<code>performance_schema</code> digest + <code>PROCESSLIST</code>，无权限降级）；<code>DELETE /sessions/{sid}</code> 销毁会话</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>所有 SQL 为 <code>deps.Audit("command", "SQL(&lt;engine&gt;/&lt;db&gt;): &lt;脱敏摘要&gt;", hostID, hostName, meta)</code>；管理操作（建/删库、建/改密/删用户、备份/恢复/删除备份、建立自定义连接）为 <code>type:"plugin"</code>，消息以 <code>数据库管理:</code> 开头；密码绝不进入审计、响应或磁盘</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2">2. 连接模式与密码安全处理<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="local">本机模式（local）<a class="headerlink" href="#local" title="Permanent link">&para;</a></h3>
+<ul>
+<li>PostgreSQL：<code>sudo -n -u postgres -- env PGOPTIONS=... psql -X ... -f -</code>（本地 socket / peer 认证，无需密码）。需要 SSH 用户具备免密 sudo（<code>sudo -n true</code>）且本机存在 <code>postgres</code> 系统用户。</li>
+<li>MySQL/MariaDB：<code>sudo -n mysql ...</code>（Debian/Ubuntu 默认 root 使用 <code>auth_socket</code> 插件；root SSH 用户则直接 <code>mysql</code>）。</li>
+<li>无 sudo / 无 postgres 用户 / 未装客户端 / 服务未启动时返回清晰中文错误（如「需要免密 sudo 权限（sudo -n）…」「未检测到 MySQL/MariaDB 服务（mysql 客户端）…」）。</li>
+</ul>
+<h3 id="custom">自定义模式（custom）<a class="headerlink" href="#custom" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>POST /sessions {hostId, engine, mode:"custom", host, port, user, password, database?}</code> 在目标主机上通过 SSH 执行一次 <code>SELECT current_setting('server_version')</code> / <code>SELECT VERSION()</code> 验证连通性；成功后返回随机 <code>sessionId</code>（24 字节随机数 hex），有效期 30 分钟。</li>
+<li>密码仅保存在服务端进程内存的 <code>SessionStore</code>（mutex map）中；销毁/过期时原地清零字节并移除引用。<strong>不落盘、不写日志、不写审计、不出现在 API 响应或错误信息中</strong>。</li>
+<li>密码传递：自定义连接时密码经 <strong>base64 编码后放在 SSH 会话的 stdin 第一行</strong>；远端脚本 <code>read_pw_b64</code> 读取并 <code>base64 -d</code> 到 <code>PGPASSWORD</code> / <code>MYSQL_PWD</code> 环境变量，再 <code>unset</code> 临时变量。密码不会出现在远程命令行参数中，也不会以明文写入 stdin（stdin 中是 base64）。SQL 同样只通过 stdin 传入（自定义模式为「base64 密码行 + 换行 + SQL」）。</li>
+<li>会话与主机绑定；请求中的 <code>hostId</code>/<code>engine</code> 与会话不一致返回 400。<code>DELETE /sessions/{sid}</code> 销毁会话；过期/不存在返回 400「连接会话不存在或已过期，请重新配置连接」。</li>
+<li>面板中的连接配置保存在浏览器内存状态（切换主机/刷新后需重新配置），密码不会保存到 localStorage 等服务端以外的位置。</li>
+</ul>
+<h3 id="_1">凭据与转义规则<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>标识符（数据库名/表名/Schema/列名/排序字段）：<code>^[A-Za-z0-9_][A-Za-z0-9_$-]{0,62}$</code>；PostgreSQL 新建库名更严格：<code>^[a-z_][a-z0-9_]{0,62}$</code>；MySQL 允许 <code>^[A-Za-z0-9_$-]{1,64}$</code>。</li>
+<li>用户名：<code>^[A-Za-z_][A-Za-z0-9_-]{0,62}$</code>；密码：长度 8–256，拒绝 NUL/换行/回车/反斜杠/控制字符。</li>
+<li>SQL 引用：PostgreSQL 标识符 <code>"</code> → <code>""</code>，字符串 <code>'</code> → <code>''</code>；MySQL 标识符 <code>`</code> → <code>``</code>，字符串 <code>\</code> → <code>\\</code>、<code>'</code> → <code>''</code>。Shell 参数统一单引号转义（<code>ShellQuote</code>）。</li>
+<li>备份文件名严格校验：<code>^nebula-db-[A-Za-z0-9_$-]+-[0-9]{8}-[0-9]{6}(-[0-9]+)?\.sql(\.gz)?$</code>，拒绝 <code>/</code>、<code>..</code>，服务端始终拼接 <code>/var/backups/nebula-db/&lt;file&gt;</code>。</li>
+</ul>
+<h2 id="3">3. 只读保护与禁止的高危语句<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<p>SQL 控制台默认 <code>readonly: true</code>（后端字段 <code>readonly</code> 缺省为 <code>true</code>，UI 开关默认开启）。</p>
+<ul>
+<li><strong>只读模式关键字校验</strong>：先剥离字符串字面量、双引号/反引号标识符、<code>$tag$...$tag$</code>、<code>--</code>/<code>#</code>/<code>/* */</code> 注释（引号内关键字不会被误判），再检查：</li>
+<li>首个关键字必须是 <code>SELECT / WITH / EXPLAIN / SHOW / DESCRIBE / DESC / VALUES / TABLE</code>；</li>
+<li>语句体中不得出现 <code>INSERT / UPDATE / DELETE / DROP / ALTER / CREATE / TRUNCATE / GRANT / REVOKE / COPY / CALL / DO / SET / LOCK / MERGE / VACUUM / ANALYZE / REINDEX / CLUSTER / REFRESH / COMMENT / LOAD / REPLACE / RENAME / IMPORT / ...</code> 等写关键字（<code>WITH ... DELETE</code>、<code>EXPLAIN ANALYZE INSERT</code> 也会被拒绝）。</li>
+<li>违反时返回 400「只读模式仅允许查询语句…」。</li>
+<li><strong>引擎层兜底</strong>：</li>
+<li>PostgreSQL：通过 <code>PGOPTIONS='-c default_transaction_read_only=on'</code> 强制会话只读，即使绕过关键字校验也会被引擎拒绝；</li>
+<li>MySQL：只读请求包裹 <code>SET SESSION max_execution_time=...; START TRANSACTION READ ONLY; &lt;sql&gt;; ROLLBACK;</code>（DML 被引擎拒绝），DDL 由关键字校验拦截（MySQL 的 DDL 会隐式提交并绕过只读事务）。</li>
+<li><strong>单语句限制</strong>：检测字符串/引用标识符/注释之外的分号；允许末尾分号后仅空白或注释，出现第二条语句返回 400「一次仅支持执行一条 SQL 语句」（只读与非只读模式均适用）。</li>
+<li><strong>始终禁止（无论只读/读写）</strong> 返回 400「出于安全原因被禁止：…」：</li>
+<li>所有 psql/mysql 客户端元命令（以 <code>\</code> 开头的行，如 <code>\!</code>、<code>\copy</code>、<code>\i</code>、<code>\o</code>、<code>\.</code>）；</li>
+<li>MySQL 客户端命令 <code>system</code>、<code>source</code>、<code>tee</code>、<code>pager</code>、<code>shell</code>、<code>connect</code>、<code>edit</code>；</li>
+<li>PostgreSQL：<code>COPY ... PROGRAM</code>（可执行系统命令）；高危函数 <code>lo_import</code>、<code>lo_export</code>、<code>pg_read_file</code>、<code>pg_read_binary_file</code>、<code>pg_write_file</code>、<code>pg_write_binary_file</code>、<code>pg_ls_dir</code>、<code>pg_stat_file</code>、<code>pg_rotate_logfile</code>、<code>dblink</code>、<code>dblink_exec</code>；</li>
+<li>MySQL：<code>INTO OUTFILE</code>、<code>INTO DUMPFILE</code>、<code>LOAD_FILE(...)</code>、<code>sys_exec(...)</code>、<code>sys_eval(...)</code>、<code>LOAD DATA ...</code>。</li>
+<li><strong>执行限制</strong>：SQL 长度 ≤ 200KB；<code>maxRows</code> 默认 200、上限 1000（超出截断并返回 <code>truncated: true</code>）；<code>timeoutSec</code> 默认 10、上限 60。PostgreSQL 通过 <code>-c statement_timeout=&lt;ms&gt;</code>，MySQL 通过 <code>SET SESSION max_execution_time=&lt;ms&gt;</code>，并在 SSH 命令层超时兜底（超时返回 400 中文「SQL 执行超时（超过 N 秒）」）。</li>
+<li><strong>写操作</strong>：非只读模式允许 DDL/DML；UI 在检测到非查询语句时弹出 <code>db-write-confirm-dialog</code>（展示 SQL 预览）需用户确认；后端不要求额外 confirm 字段，但全部写入审计。</li>
+<li><strong>审计脱敏</strong>：审计消息中的 SQL 截断为 120 字符，并将 <code>PASSWORD '...'</code> / <code>IDENTIFIED BY '...'</code> 后的字面量替换为 <code>***</code>；密码修改/创建用户操作本身通过专用接口完成，SQL 和控制台均不返回密码。</li>
+</ul>
+<h2 id="4-api-apipluginsdatabase-managerapi">4. API 列表（<code>/api/plugins/database-manager/api</code>）<a class="headerlink" href="#4-api-apipluginsdatabase-managerapi" title="Permanent link">&para;</a></h2>
+<p>所有查询参数需带 <code>hostId</code> 与 <code>engine</code>（<code>postgresql</code> | <code>mysql</code> | <code>mariadb</code>）；自定义连接额外带 <code>sid</code>（POST 请求也可放在 JSON 体 <code>sid</code> 字段，<code>mode:"custom"</code> 时无 <code>sid</code> 返回 400）。POST 体通用字段 <code>{hostId, engine, sid?, mode?}</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法 &amp; 路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code></td>
+<td>插件 API 自描述</td>
+</tr>
+<tr>
+<td><code>GET /status?hostId=&amp;sid?</code></td>
+<td>引擎检测与服务器信息；带 <code>sid</code> 时把对应引擎覆写为 custom 模式（<code>installed/active/canConnect=true</code>、<code>mode:"custom"</code>、<code>customHost/customPort/customUser</code>、<code>serverVersion</code>、<code>databases</code> 计数）</td>
+</tr>
+<tr>
+<td><code>POST /sessions</code></td>
+<td><code>{hostId, engine, mode:"custom", host, port, user, password, database?}</code> → <code>{ok, sessionId, engine, host, port, user, database?, serverVersion, expiresAt, session}</code>；连接失败 400 中文</td>
+</tr>
+<tr>
+<td><code>DELETE /sessions/{sid}</code></td>
+<td>销毁会话（404 不存在/已过期）</td>
+</tr>
+<tr>
+<td><code>GET /databases</code></td>
+<td><code>{engine, databases:[{name, owner?, encoding?, collation?, sizeBytes, sizeHuman, tables?, description?, isSystem}]}</code></td>
+</tr>
+<tr>
+<td><code>POST /databases/create</code></td>
+<td><code>{name, encoding?, owner?, collate?}</code> → <code>{ok, name, engine}</code>；已存在 409；非法名 400</td>
+</tr>
+<tr>
+<td><code>POST /databases/drop</code></td>
+<td><code>{name, confirm:true}</code> → 缺 confirm 400；系统库（pg：postgres/template0/template1；mysql：mysql/information_schema/performance_schema/sys）400；不存在 404</td>
+</tr>
+<tr>
+<td><code>GET /users</code></td>
+<td><code>{engine, users:[{name, host?, isAdmin, canLogin, passwordSet, privilegesCount, canCreateDb?, system}]}</code></td>
+</tr>
+<tr>
+<td><code>POST /users/create</code></td>
+<td><code>{username, password, privileges?: "all"|"readonly"|"custom", database?, host? (mysql), grantAll?}</code> → <code>{ok, username, engine, privileges, database, host?}</code>；已存在 409；弱密码/非法名 400</td>
+</tr>
+<tr>
+<td><code>POST /users/password</code></td>
+<td><code>{username, password, host?}</code> → <code>{ok, username}</code>；禁止改系统用户密码 400</td>
+</tr>
+<tr>
+<td><code>POST /users/drop</code></td>
+<td><code>{username, host?, confirm:true}</code> → 禁止系统用户 / 当前连接用户 400；不存在 404</td>
+</tr>
+<tr>
+<td><code>GET /tables?database=</code></td>
+<td><code>{engine, database, tables:[{schema, name, type: table|view|materialized_view|sequence|foreign_table, rows, sizeBytes, sizeHuman, comment?, columns?}]}</code></td>
+</tr>
+<tr>
+<td><code>GET /table/schema?database=&amp;table=&amp;schema?</code></td>
+<td><code>{engine, database, schema, table, type?, columns:[{name, type, nullable, defaultValue?, primaryKey, unique, comment?, maxLength?, autoIncrement}], indexes:[{name, columns, unique, primary, type?, definition?}], foreignKeys:[{name, columns, refSchema?, refTable, refColumns, onDelete?}], ddl, ddlGenerated?}</code>；不存在 404</td>
+</tr>
+<tr>
+<td><code>GET /table/data?database=&amp;table=&amp;schema?=&amp;page=1&amp;pageSize=50&amp;orderBy?=&amp;orderDir?=&amp;search?=</code></td>
+<td><code>{columns, columnTypes, rows: [[string|null]], total, page, pageSize, totalPages, orderBy?, orderDir, search?}</code>；<code>orderBy</code> 必须为已知列名（否则 400）；<code>search</code> 仅对字符串类列做 LIKE 安全转义；<code>orderDir</code> 仅 asc/desc；单元格超 512 字符截断加 <code>…</code>；默认按主键排序</td>
+</tr>
+<tr>
+<td><code>POST /query</code></td>
+<td><code>{database, sql, readonly?: true, maxRows?: 200, timeoutSec?: 10}</code> → <code>{ok, columns, rows, rowCount, affectedRows?, durationMs, truncated, message?, readonly, engine, database}</code>；校验失败 400 <code>{error, details?}</code></td>
+</tr>
+<tr>
+<td><code>GET /saved-queries?hostId=&amp;engine=</code> / <code>POST /saved-queries</code> / <code>DELETE /saved-queries/{id}</code></td>
+<td>收藏查询（<code>{name, engine, sql, hostId?, database?}</code>），持久化 <code>&lt;DataDir&gt;/dbmgr.json</code>（0600）</td>
+</tr>
+<tr>
+<td><code>GET /slow-queries?engine=&amp;database?=&amp;limit=20</code></td>
+<td><code>{engine, source, available, slowQueries:[{query, calls, totalMs, meanMs, rows}], activity:[{pid, user, database, state, duration, waitEvent?, query}], databaseStats:[...], note?}</code></td>
+</tr>
+<tr>
+<td><code>POST /backup</code></td>
+<td><code>{database, compress?: true}</code> → <code>{ok, file, database, sizeBytes, sizeHuman, durationMs}</code></td>
+</tr>
+<tr>
+<td><code>GET /backups?engine=&amp;database?=</code></td>
+<td><code>{engine, backups:[{file, database, sizeBytes, sizeHuman, mtime, createdAt, compressed}]}</code></td>
+</tr>
+<tr>
+<td><code>GET /backup/download?hostId=&amp;engine=&amp;sid?=&amp;file=</code></td>
+<td>流式下载（<code>Content-Disposition: attachment</code>、<code>Content-Type: application/gzip</code> 或 <code>application/sql</code>、<code>Content-Length</code>）；非法文件名 400，不存在 404</td>
+</tr>
+<tr>
+<td><code>POST /restore</code></td>
+<td><code>{database, file, confirm:true}</code> → 缺 confirm 400；非法文件名 400；不存在 404；失败 400 中文 + details；成功 <code>{ok, file, database, durationMs}</code></td>
+</tr>
+<tr>
+<td><code>POST /backup/delete</code></td>
+<td><code>{file}</code> → <code>{ok, file}</code>；非法名 400；不存在 404</td>
+</tr>
+</tbody>
+</table>
+<p>错误格式：<code>{ "error": "中文摘要", "details": "引擎原始 stderr（可选）" }</code>；状态码 400（参数/校验/引擎执行失败）、404（对象不存在）、409（已存在）、502（SSH/解析异常）。</p>
+<h3 id="_2">备份实现说明<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>备份目录 <code>/var/backups/nebula-db/</code> 由 <code>sudo install -d -m 0700 -o &lt;ssh用户&gt;</code> 创建，文件 <code>umask 077</code> 写入并 <code>chmod 600</code>；先写入 <code>/tmp/nebula-db-backup.XXXXXX</code> 临时文件（失败时保留 stderr 供错误摘要），成功后 gzip 或直接复制到备份目录并删除临时文件。</li>
+<li>PostgreSQL：<code>pg_dump --clean --if-exists --inserts --no-owner --no-privileges</code>（自动选择本机已安装的最高版本 <code>pg_dump</code> 以匹配服务端版本）；恢复：解压到临时文件后 <code>psql -X -q -v ON_ERROR_STOP=1 --dbname=&lt;db&gt; &lt; tmp</code>，恢复到现有数据库（<code>--clean --if-exists</code> 会先 DROP 同名对象再重建）。</li>
+<li>MySQL：<code>mysqldump --single-transaction --routines --triggers --no-tablespaces --default-character-set=utf8mb4 &lt;db&gt;</code>；恢复：<code>mysql --default-character-set=utf8mb4 --database=&lt;db&gt; &lt; tmp</code>。</li>
+<li>建议数据库名与备份目录不包含跨引擎歧义；恢复时不校验备份文件的引擎来源（文件名不携带引擎信息，列表接口按数据库名过滤）。</li>
+</ul>
+<h2 id="5-data-testid">5. 前端面板与 data-testid 清单<a class="headerlink" href="#5-data-testid" title="Permanent link">&para;</a></h2>
+<p>主组件：<code>components/panels/dbmgr/DatabaseManagerPanel.tsx</code>；子组件：<code>types.ts</code>、<code>DatabasesTab.tsx</code>、<code>QueryTab.tsx</code>、<code>UsersTab.tsx</code>、<code>BackupsTab.tsx</code>。</p>
+<p><strong>顶栏 / 引擎 / 连接</strong>
+- <code>db-root</code>、<code>db-host-select</code>（<code>db-host-select-wrap</code>、<code>db-host-option-&lt;hostId&gt;</code>）、<code>btn-db-refresh</code>、<code>db-last-refreshed</code>
+- <code>db-engine-postgresql</code>、<code>db-engine-mysql</code>（<code>data-state=loading|running|ready|stopped|not-installed|custom</code>）；<code>db-engine-state-&lt;engine&gt;</code>
+- <code>btn-db-connection-settings</code>、<code>db-conn-dialog</code>、<code>select-db-conn-engine</code>、<code>select-db-conn-mode</code>、<code>input-db-conn-host</code>、<code>input-db-conn-port</code>、<code>input-db-conn-user</code>、<code>input-db-conn-password</code>、<code>btn-db-conn-toggle-password</code>、<code>input-db-conn-database</code>、<code>btn-db-conn-save</code>、<code>btn-db-conn-cancel</code>、<code>db-conn-error</code>
+- <code>db-connection-status</code>（<code>data-mode=local|custom</code>）、<code>btn-db-conn-disconnect</code>
+- <code>db-loading</code>、<code>db-status-error</code>、<code>btn-db-status-retry</code>、<code>db-status-warning</code>、<code>db-no-hosts</code>
+- <code>db-engine-unavailable</code>（<code>data-engine</code>、<code>data-reason=not-installed|connect</code>）、<code>db-engine-unavailable-title</code>、<code>db-engine-unavailable-desc</code>、<code>btn-db-unavailable-open-settings</code>、<code>btn-db-switch-engine</code></p>
+<p><strong>Tabs</strong>：<code>db-tabs</code>、<code>db-tab-databases</code>、<code>db-tab-query</code>、<code>db-tab-users</code>、<code>db-tab-backups</code></p>
+<p><strong>数据库 Tab</strong>
+- <code>db-databases-panel</code>、<code>db-database-grid</code>、<code>db-database-card-&lt;name&gt;</code>（<code>data-system</code>）、<code>db-system-badge-&lt;name&gt;</code>、<code>btn-db-open-db-&lt;name&gt;</code>、<code>btn-db-enter-db-&lt;name&gt;</code>、<code>btn-db-db-drop-&lt;name&gt;</code>、<code>btn-db-databases-refresh</code>、<code>btn-db-databases-retry</code>、<code>db-databases-loading</code>、<code>db-databases-error</code>、<code>db-databases-empty</code>、<code>db-open-favorite-db</code>
+- 新建库：<code>btn-db-create-database</code>、<code>db-create-db-dialog</code>、<code>input-db-name</code>、<code>input-db-encoding</code>、<code>input-db-collate</code>、<code>input-db-owner</code>、<code>db-create-db-error</code>、<code>btn-db-create-cancel</code>、<code>btn-db-create-submit</code>
+- 删除库：<code>db-drop-db-dialog</code>、<code>db-drop-db-error</code>、<code>btn-db-drop-cancel</code>、<code>btn-db-drop-confirm</code>
+- 表列表：<code>db-tables-view</code>、<code>db-breadcrumb</code>、<code>btn-db-breadcrumb-root</code>、<code>db-breadcrumb-db</code>、<code>input-db-table-filter</code>、<code>btn-db-tables-refresh</code>、<code>db-tables-list</code>、<code>db-tables-loading</code>、<code>db-tables-empty</code>、<code>db-tables-error</code>、<code>db-tables-count</code>、<code>db-table-row-&lt;name&gt;</code>（<code>data-type</code>）、<code>btn-db-table-schema-&lt;name&gt;</code>、<code>btn-db-table-data-&lt;name&gt;</code>
+- 表详情：<code>db-table-detail</code>、<code>db-breadcrumb-table</code>、<code>btn-db-table-back</code>、<code>db-table-tab-schema</code>、<code>db-table-tab-data</code>；结构：<code>db-schema-panel</code>、<code>db-schema-table</code>、<code>db-schema-row-&lt;col&gt;</code>、<code>db-index-table</code>、<code>db-index-row-&lt;name&gt;</code>、<code>db-fk-table</code>、<code>db-fk-empty</code>、<code>db-ddl-section</code>、<code>db-ddl-block</code>、<code>db-schema-loading</code>、<code>db-schema-error</code>、<code>btn-db-schema-refresh</code>；数据：<code>db-data-panel</code>、<code>input-db-data-search</code>、<code>btn-db-data-search</code>、<code>btn-db-data-search-clear</code>、<code>btn-db-data-clear-filter</code>、<code>select-db-data-pagesize</code>（10/25/50/100）、<code>btn-db-data-refresh</code>、<code>btn-db-data-copy</code>、<code>db-data-grid</code>、<code>db-data-col-&lt;col&gt;</code>（<code>data-sort=asc|desc|none</code>）、<code>db-data-row-&lt;i&gt;</code>、<code>db-cell-null</code>、<code>db-cell-value</code>、<code>db-data-empty</code>、<code>db-data-total</code>（<code>共 N 行 · 第 X / Y 页</code>）、<code>btn-db-data-prev</code>、<code>btn-db-data-next</code>、<code>db-data-loading</code>、<code>db-data-error</code></p>
+<p><strong>SQL 控制台 Tab</strong>
+- <code>db-query-panel</code>、<code>select-db-query-database</code>、<code>switch-db-readonly</code>（默认 checked）、<code>input-db-query-sql</code>、<code>btn-db-query-run</code>（支持 Ctrl+Enter）
+- 结果：<code>db-query-result</code>、<code>db-query-message</code>、<code>db-query-duration</code>、<code>db-query-truncated</code>、<code>db-query-result-grid</code>、<code>db-query-col-&lt;col&gt;</code>、<code>db-query-row-&lt;i&gt;</code>、<code>db-query-cell-null</code>、<code>db-query-empty</code>、<code>db-query-write-result</code>
+- 错误：<code>db-query-error</code>、<code>db-query-error-message</code>、<code>db-query-error-details</code>（可折叠/展开 <code>&lt;details&gt;</code> 显示引擎 stderr）
+- 历史：<code>db-query-history</code>、<code>db-query-history-item-&lt;i&gt;</code>、<code>btn-db-query-history-clear</code>、<code>db-query-history-empty</code>
+- 写确认：<code>db-write-confirm-dialog</code>、<code>db-write-confirm-sql</code>、<code>btn-db-write-cancel</code>、<code>btn-db-write-confirm</code></p>
+<p><strong>用户 Tab</strong>
+- <code>db-users-panel</code>、<code>btn-db-users-refresh</code>、<code>db-users-loading</code>、<code>db-users-error</code>、<code>db-users-empty</code>、<code>db-user-row-&lt;name&gt;</code>（<code>data-host</code>、<code>data-system</code>）、<code>btn-db-user-password-&lt;name&gt;</code>、<code>btn-db-user-drop-&lt;name&gt;</code>
+- 新建：<code>btn-db-create-user</code>、<code>db-create-user-dialog</code>、<code>input-db-username</code>、<code>input-db-user-password</code>、<code>btn-db-toggle-password</code>、<code>db-password-strength</code>、<code>select-db-user-privileges</code>、<code>select-db-user-database</code>、<code>select-db-user-host</code>（MySQL）、<code>db-create-user-error</code>、<code>btn-db-create-user-cancel</code>、<code>btn-db-create-user-submit</code>
+- 改密：<code>db-user-password-dialog</code>、<code>input-db-new-password</code>、<code>db-user-password-error</code>、<code>btn-db-user-password-cancel</code>、<code>btn-db-user-password-submit</code>
+- 删除：<code>db-user-drop-dialog</code>、<code>db-user-drop-error</code>、<code>btn-db-user-drop-cancel</code>、<code>btn-db-user-drop-confirm</code></p>
+<p><strong>备份 Tab</strong>
+- <code>db-backups-panel</code>、<code>btn-db-backups-refresh</code>、<code>btn-db-backup-create</code>（空状态 <code>btn-db-backup-create-empty</code>）、<code>db-backup-last-result</code>、<code>db-backups-loading</code>、<code>db-backups-error</code>、<code>db-backups-empty</code>
+- <code>db-backup-row-&lt;file&gt;</code>（<code>data-database</code>）、<code>btn-db-backup-download-&lt;file&gt;</code>（<code>&lt;a download&gt;</code>）、<code>btn-db-backup-restore-&lt;file&gt;</code>、<code>btn-db-backup-delete-&lt;file&gt;</code>
+- 创建：<code>db-backup-create-dialog</code>、<code>select-db-backup-database</code>、<code>switch-db-backup-compress</code>、<code>db-backup-create-error</code>、<code>btn-db-backup-cancel</code>、<code>btn-db-backup-submit</code>
+- 恢复：<code>db-backup-restore-dialog</code>、<code>select-db-restore-database</code>、<code>db-backup-restore-error</code>、<code>btn-db-backup-restore-cancel</code>、<code>btn-db-backup-restore-confirm</code>
+- 删除：<code>db-backup-delete-dialog</code>、<code>db-backup-delete-error</code>、<code>btn-db-backup-delete-cancel</code>、<code>btn-db-backup-delete-confirm</code></p>
+<h2 id="6">6. 验证结果<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61-go-go-test-internaldbmgr">6.1 Go 单测 <code>go test ./internal/dbmgr/</code><a class="headerlink" href="#61-go-go-test-internaldbmgr" title="Permanent link">&para;</a></h3>
+<p>覆盖：库名/标识符/用户名/密码校验、SQL 引用转义（PG <code>"</code>/<code>'</code>、MySQL 反引号/<code>'</code>/<code>\</code>、ShellQuote）、只读关键字检查（允许 SELECT/WITH/EXPLAIN/SHOW，拒绝 INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE/GRANT/CREATE/COPY/DO/SET 等；引号/注释/$$ 内关键字不误判）、高危语句检查（COPY PROGRAM、<code>\!</code>、<code>\copy</code>、lo_import/lo_export/pg_read_file/pg_ls_dir/pg_write_file/dblink；MySQL INTO OUTFILE/DUMPFILE/LOAD_FILE/sys_exec/sys_eval/LOAD DATA/system/source）、多语句检测、psql <code>--csv</code> 解析器（引号/逗号/嵌入换行/NULL 标记/空字符串）、CSV 分段解析器、MySQL TSV 解析器（<code>\t</code> <code>\n</code> <code>\\</code> 转义、NULL）、MySQL XML 解析器（<code>xsi:nil</code>、实体、多结果集/空结果集）、备份文件名校验与数据库名提取、系统库/系统用户判断、SessionStore（创建/随机 id/过期/销毁/密码不进入 Public/不落盘）、MetaStore（0600、原子写、CRUD）、命令构造（SQL 与密码均不出现在命令行、自定义模式密码 base64 经 stdin、只读 PGOPTIONS/MySQL 事务包装、超时参数）、备份/恢复脚本（路径引用、gzip、临时文件、不泄露密码）、RedactSQL/SQLSnippet、错误摘要与辅助函数。<strong>全部 PASS</strong>。</p>
+<h3 id="62-api-node-scriptsverify-dbmgrmjs-3207">6.2 API 端到端 <code>node scripts/verify-dbmgr.mjs</code>（端口 3207）<a class="headerlink" href="#62-api-node-scriptsverify-dbmgrmjs-3207" title="Permanent link">&para;</a></h3>
+<p>脚本自建并清理专用容器 <code>nebula-dbtest-pg</code>（<code>postgres:16</code>，127.0.0.1:18110→5432）；<strong>不触碰 <code>ai-oss-postgres</code> 与 5432/5433</strong>。本机同时真实测试 PostgreSQL 14（local 模式只读检测）与 MySQL 8.0.46（本机 apt 安装并已启动，详见已知限制）。
+结果：<strong>PASS 11 / FAIL 0</strong>：
+1. 插件注册（<code>database-manager</code> builtin enabled，native 面板 <code>DatabaseManagerPanel</code>）
+2. <code>/status</code>（PG installed/active/port/version、MySQL installed/active、server hostname/disk）、<code>POST /sessions</code> 自定义 PG16 连接（错误密码 400 中文、无效 sid 400、缺 hostId 400、带 sid status 覆写 custom）
+3. 数据库列表/创建/重复 409/非法名 400（含 <code>"</code>、<code>;</code>、大写等）
+4. 用户创建/列表/重复 409/改密码/弱密码与非法名 400/系统用户改密 400
+5. SQL 控制台：CREATE/INSERT(3 行)/只读拒绝（INSERT、DROP、默认 readonly DELETE）/SELECT（列头、中文、NULL、durationMs、maxRows 截断）/WITH/SHOW/错误 SQL（中文 + details）/多语句 400/COPY PROGRAM 400（只读与读写均拒）/<code>\!</code> 400/pg_read_file 400/引号内关键字不误判
+6. 表：<code>/tables</code>（table/view/sequence）、<code>/table/schema</code>（列/类型/主键/可空/自增/索引/DDL，不存在 404）、<code>/table/data</code>（pageSize=2 分页 2+1、totalPages=2、price desc 首行中文、asc 首行 banana、搜索 apple/中文、非法 orderBy/orderDir/table 400）
+7. 备份/恢复：备份文件 0600、目录 0700、大小一致；列表；下载 gzip 可解且含 <code>CREATE TABLE</code>/<code>INSERT INTO</code>/中文；删数据→恢复→3 行；无 confirm 400；非法文件名 400；不存在 404；未压缩备份与删除备份；非法删除文件名 400
+8. 删除库/用户：confirm 校验、系统库 <code>postgres</code>/<code>template1</code> 400、系统用户 <code>postgres</code> 400、删除成功、重复删除 404
+9. 加分项：saved-queries CRUD + <code>&lt;DataDir&gt;/dbmgr.json</code> 0600 且不含密码；<code>/slow-queries</code> 结构（PG source=<code>pg_stat_activity</code>）；会话销毁 200 / 重复销毁 404 / 销毁后使用 400
+10. 本机 MySQL 8 真实路径：建库/建用户/重复 409/改密/只读拒绝/INSERT/中文+NULL+tab 转义/INTO OUTFILE 400/错误 SQL 含 1146/多语句 400/表结构+DDL/分页排序搜索/备份内容含 INSERT/删除→恢复 3 行/慢查询 source=<code>performance_schema</code>/删备份/删用户/删库/系统库保护
+11. 审计：68 条（SQL=33、管理=33），SQL 审计 type=<code>command</code> 且 meta 含 engine/database/readonly；无 <code>TestPass#123</code>/<code>NewPass#456</code>/<code>NebulaTest#2026</code>/<code>MyTestPass#2026</code> 明文</p>
+<h3 id="63-ui-node-scriptsverify-dbmgr-uimjs-3417">6.3 UI 真实浏览器 <code>node scripts/verify-dbmgr-ui.mjs</code>（端口 3417）<a class="headerlink" href="#63-ui-node-scriptsverify-dbmgr-uimjs-3417" title="Permanent link">&para;</a></h3>
+<p>脚本自建/清理 <code>nebula-dbtest-pg</code> 容器；结果：<strong>PASS 12 / FAIL 0</strong>，console error 0 / pageerror 0 / 非预期失败请求 0：
+1. 导航 <code>nav-plugin-database-manager</code> → 连接设置对话框填写自定义 PG 连接 → 数据库列表（postgres 系统库/删除禁用）→ <code>01-db-overview.png</code>
+2. 新建数据库对话框 <code>nebula_ui_db</code> → 卡片出现 → <code>02-db-create.png</code>
+3. 造数（items 表/视图/orders 外键表/3 行含中文与 NULL）→ 进入库表列表 → <code>03-db-tables.png</code>
+4. 表结构视图（orders 外键 CASCADE；items 4 列/NOT NULL/PK/AUTO/索引/DDL）→ <code>04-table-schema.png</code>
+5. 数据视图（NULL 灰色、price 升/降序、搜索 apple、临时 13 行每页 10 行真实翻页 1→2→1 与按钮禁用态）→ <code>05-table-data.png</code>
+6. SQL 控制台只读 SELECT 结果表格 + 历史 → <code>06-sql-console-result.png</code>
+7. 只读模式 INSERT 被拒 + 错误面板/详情 + 行数仍 3 → <code>07-sql-readonly-error.png</code>
+8. 关闭只读执行 INSERT → 写确认框（SQL 预览）→ 确认 → 影响 1 行（<code>INSERT 0 1</code>）→ 行数 3→4 → <code>08-sql-write-confirm.png</code>
+9. 用户 Tab 新建 <code>nebula_ui_user</code>（强度提示/权限/数据库）→ 列表（postgres 管理员/系统/删除禁用）→ <code>09-users.png</code>
+10. 备份 Tab 创建 gzip 备份 → 列表/结果提示 → 恢复确认框（覆盖警告）→ <code>10-backups.png</code>、<code>10b-backups-restore-confirm.png</code>
+11. 窄屏 390×844：无横向溢出、卡片与连接对话框均在视口内 → <code>11-mobile.png</code></p>
+<h3 id="64">6.4 回归<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>go build ./...</code>、<code>go vet ./...</code>、<code>go test ./internal/...</code> 全部通过</li>
+<li><code>npx tsc --noEmit</code>、<code>npm run build:web</code> 通过</li>
+<li><code>node scripts/verify-nginx.mjs --skip-build</code>：PASS 24 / FAIL 0（nginx 面板无回归）</li>
+</ul>
+<h2 id="7">7. 已知限制<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>MySQL 环境</strong>：本机最初未安装 MySQL；测试期间通过 <code>apt-get install -y mysql-server</code> 安装了 MySQL 8.0.46（8.0.46-0ubuntu0.22.04.6）并启动，因此 <code>verify-dbmgr.mjs</code> 对 MySQL 路径做了真实全链路验证（<code>/status</code> 中 <code>mysql</code> 现为 <code>installed=true, active=true</code>）。若部署环境中未安装 MySQL/MariaDB，<code>/status</code> 返回 <code>installed:false</code> 与中文 <code>connectError</code>「未检测到 MySQL/MariaDB 服务（mysql 客户端）」，前端显示 <code>db-engine-unavailable</code>（未检测到 MySQL/MariaDB 服务）并引导切换 PostgreSQL 或配置自定义连接；相关本机调用返回 400 中文错误（该分支由代码与单测覆盖）。MariaDB 按 <code>mysql</code> 引擎处理，检测到版本含 MariaDB 时名称显示为 MariaDB。</li>
+<li><strong>PostgreSQL 客户端版本</strong>：<code>pg_dump</code> 要求客户端版本 ≥ 服务端版本。为测试 PG16 容器，本机通过 PGDG 源安装了 <code>postgresql-client-16</code>（<code>/usr/lib/postgresql/16/bin/psql</code>、<code>pg_dump</code>），备份/恢复/查询脚本会自动选择本机已安装的最高版本 psql/pg_dump。若目标主机仅有低版本客户端而服务端版本更高，<code>pg_dump</code> 会报版本不匹配（返回中文「备份失败：…」并附原始 stderr）。</li>
+<li><strong>PostgreSQL 元数据查询走本机默认实例</strong>：local 模式下所有管理查询（<code>/databases</code>、<code>/users</code>、建/删库、建/删用户）连接本机默认 socket 的 PostgreSQL 集群（<code>/run/postgresql/.s.PGSQL.5432</code>）；若目标主机有多个 PG 集群或非 5432 端口，请使用自定义连接并指定 <code>port</code>。PostgreSQL 用户列表中 <code>privilegesCount</code> 字段目前恒为 0（未统计授权数量），创建时间不可用故省略。</li>
+<li><strong>DDL 生成</strong>：PostgreSQL 无 <code>SHOW CREATE TABLE</code>，结构接口按 <code>information_schema</code> 元数据合成 <code>CREATE TABLE</code>（标记 <code>ddlGenerated: true</code>，不包含注释/权限/触发器/分区等）；MySQL 使用 <code>SHOW CREATE TABLE</code> 原文。</li>
+<li><strong>备份恢复语义</strong>：恢复到现有数据库（不自动建库、不删库）；PostgreSQL 备份包含 <code>--clean --if-exists</code>，恢复时会 DROP 同名对象后重建；MySQL 备份默认不带 <code>CREATE DATABASE</code>/<code>USE</code>，恢复到选定数据库。备份文件名不包含引擎信息，跨引擎恢复未做内容校验（请使用对应引擎恢复）。</li>
+<li><strong>慢查询</strong>：<code>pg_stat_statements</code> 未启用时 PostgreSQL 降级为 <code>pg_stat_activity</code> 当前活动 + <code>pg_stat_database</code> 统计；MySQL 无 <code>performance_schema</code> 权限时降级为 <code>PROCESSLIST</code>。<code>/slow-queries</code> 仅 API 提供，面板未单独展示（可在后续版本加入）。</li>
+<li><strong>MySQL 只读/执行细节</strong>：MySQL 的 DDL 在 <code>START TRANSACTION READ ONLY</code> 中仍会隐式提交执行，因此只读模式对 MySQL 的 DDL 依赖关键字校验拦截；MySQL 查询结果使用 <code>mysql --xml</code> 解析（可区分 NULL 与字符串 <code>"NULL"</code>、正确还原制表符/换行），因此 <strong>0 行结果集不返回列名</strong>（<code>columns: []</code>，界面显示「查询成功，无返回行」），TSV 解析器作为单元测试覆盖。</li>
+<li><strong>SQL 控制台</strong>：一次仅允许单条语句（<code>WITH ... INSERT ... RETURNING</code> 会按查询解析为 CSV，属于边缘情况）；psql 元命令（<code>\d</code> 等）出于安全全部禁止；<code>COPY</code> 仅允许非 PROGRAM 的常规形式；不支持在控制台切换连接/数据库之外的会话参数持久化；查询历史仅保存在当前浏览器会话内存（最近 20 条），收藏查询持久化到 <code>&lt;DataDir&gt;/dbmgr.json</code>。</li>
+<li><strong>标识符限制</strong>：为避免 SQL 注入，所有表/列/Schema/库名需匹配 <code>^[A-Za-z0-9_][A-Za-z0-9_$-]{0,62}$</code>；包含空格、点号、中文或其他特殊字符的既有对象无法在面板中浏览/操作（控制台 SQL 仍可直接查询）。</li>
+<li><strong>系统用户保护</strong>：<code>postgres</code>、<code>root</code>、<code>pg_*</code>、<code>mysql.*</code>、<code>debian-sys-maint</code> 禁止通过面板删除或修改密码；PostgreSQL 删除仍被授权/对象依赖的用户会返回中文提示，需先删库或撤销授权。</li>
+<li><strong>密码字符限制</strong>：密码拒绝反斜杠、换行、回车、NUL 与控制字符；自定义连接密码可为任意非 NUL ≤1024 字节字符（base64 经 stdin 传递）。会话固定 TTL 30 分钟（不滑动续期）；面板刷新后自定义连接配置不保留（需重新填写）。</li>
+<li><strong>本机测试容器</strong>：测试仅使用自建临时容器 <code>nebula-dbtest-pg</code>（<code>postgres:16</code>，127.0.0.1:18110），脚本结束自动删除；未触碰 <code>ai-oss-postgres</code>（5433）与本机 5432 服务数据（测试期间本机 PG 曾因 UI 脚本早期失败用例残留 <code>nebula_ui_db</code>/<code>nebula_ui_user</code>，已手动清理）。</li>
+</ul>
+<h2 id="8-docsscreenshotsdatabase">8. 截图清单（<code>docs/screenshots/database/</code>）<a class="headerlink" href="#8-docsscreenshotsdatabase" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-db-overview.png</code></td>
+<td>导航进入数据库面板，自定义连接 PostgreSQL 16（127.0.0.1:18110），数据库列表（postgres 系统库）</td>
+</tr>
+<tr>
+<td><code>02-db-create.png</code></td>
+<td>新建数据库对话框（名称/编码/排序规则/所有者）</td>
+</tr>
+<tr>
+<td><code>03-db-tables.png</code></td>
+<td>数据库 <code>nebula_ui_db</code> 表列表（items/cheap_items/orders 及序列，类型/行数/大小徽标）</td>
+</tr>
+<tr>
+<td><code>04-table-schema.png</code></td>
+<td>items 表结构（4 列/类型/NOT NULL/PK/AUTO/索引/外键/DDL）</td>
+</tr>
+<tr>
+<td><code>05-table-data.png</code></td>
+<td>items 数据视图（按 price 降序、中文行、NULL 灰色斜体、分页工具栏）</td>
+</tr>
+<tr>
+<td><code>06-sql-console-result.png</code></td>
+<td>SQL 控制台只读 SELECT 结果表格（4 列 3 行、耗时、历史）</td>
+</tr>
+<tr>
+<td><code>07-sql-readonly-error.png</code></td>
+<td>只读模式执行 INSERT 被拒绝的红色错误面板</td>
+</tr>
+<tr>
+<td><code>08-sql-write-confirm.png</code></td>
+<td>关闭只读后的写操作确认框（SQL 预览、警告）</td>
+</tr>
+<tr>
+<td><code>09-users.png</code></td>
+<td>用户 Tab（nebula_ui_user 普通用户 + postgres 管理员/系统，按钮禁用态）</td>
+</tr>
+<tr>
+<td><code>10-backups.png</code></td>
+<td>备份 Tab（创建备份完成提示、备份文件行含 gzip/大小/时间/操作按钮）</td>
+</tr>
+<tr>
+<td><code>10b-backups-restore-confirm.png</code></td>
+<td>恢复备份确认框（覆盖警告、目标数据库选择）</td>
+</tr>
+<tr>
+<td><code>11-mobile.png</code></td>
+<td>390×844 窄屏面板（数据库卡片列表，无横向溢出）</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>UI 验证结果报告（PASS/FAIL、截图清单、console/page 错误统计）</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 Wenyu-Tian · MIT License
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.expand", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
