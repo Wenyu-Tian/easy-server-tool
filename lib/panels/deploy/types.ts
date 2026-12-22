@@ -35,6 +35,26 @@ export interface DeployServerInfo {
   systemdAvailable?: boolean;
   serverIp?: string;
   proxyPort?: number;
+  /** 可选能力标记：后端 realtime 包提供 SSE 时设为 true（或通过 overview.features.sse）。 */
+  sse?: boolean;
+  features?: DeployFeatures | string[] | null;
+}
+
+/**
+ * 前端可选 v1 能力标记（向后兼容 MVP 后端）。
+ * TODO(v1-frontend): 与 realtime / ops / db-real 后端包合入后统一由 overview.features 提供；
+ * 缺失时：交互型能力按默认实现并在 404 时优雅提示；SSE 仅在后端声明后启用（否则轮询兜底）。
+ */
+export interface DeployFeatures {
+  sse?: boolean;
+  preheat?: boolean;
+  projects?: boolean;
+  batch?: boolean;
+  usage?: boolean;
+  webhooks?: boolean;
+  tokenRotate?: boolean;
+  externalDbTest?: boolean;
+  domainRenew?: boolean;
 }
 
 export interface DeployOverview {
@@ -45,6 +65,45 @@ export interface DeployOverview {
   pendingConfirmations?: number | null;
   snapshots?: number | null;
   audit?: AuditRow[] | null;
+  /** 可选：后端 v1 能力标记（对象或字符串数组，如 ["sse","preheat"]）。 */
+  features?: DeployFeatures | string[] | null;
+}
+
+/** 把后端返回的 features（对象 / 字符串数组 / 缺失）归一化为对象形式。 */
+export function normalizeFeatures(
+  raw: DeployFeatures | string[] | null | undefined,
+  server?: DeployServerInfo | null,
+): DeployFeatures {
+  const out: DeployFeatures = {};
+  const merge = (v: DeployFeatures | string[] | null | undefined) => {
+    if (!v) return;
+    if (Array.isArray(v)) {
+      for (const k of v) {
+        if (typeof k === "string" && k.trim()) {
+          const key = k.trim();
+          if (key === "sse" || key === "events" || key === "realtime") out.sse = true;
+          else if (key === "preheat" || key === "versions") out.preheat = true;
+          else if (key === "projects" || key === "batch") out.projects = true;
+          else if (key === "usage" || key === "quota" || key === "metrics") out.usage = true;
+          else if (key === "webhooks") out.webhooks = true;
+          else if (key === "tokenRotate" || key === "token.rotate" || key === "tokens") out.tokenRotate = true;
+          else if (key === "externalDbTest" || key === "externalDb") out.externalDbTest = true;
+          else if (key === "domainRenew" || key === "renew") out.domainRenew = true;
+          else if (key === "batch") out.batch = true;
+        }
+      }
+      return;
+    }
+    if (typeof v === "object") {
+      for (const k of Object.keys(v) as (keyof DeployFeatures)[]) {
+        if (v[k]) out[k] = true;
+      }
+    }
+  };
+  merge(raw);
+  merge(server?.features);
+  if (server?.sse) out.sse = true;
+  return out;
 }
 
 /* ------------------------------ 应用 ------------------------------ */
@@ -186,6 +245,16 @@ export interface AppDetailResponse {
   databases?: AppDbBinding[] | null;
   quota?: AppQuota | null;
   runtimeInfo?: AppRuntimeInfo | null;
+  /** 可选：后端若直接返回预热实例列表，前端启动时回填。 */
+  preheats?: PreheatInstance[] | null;
+}
+
+/** ReleaseVersion 的可选 v1 扩展字段（后端 versions 接口或前端按 current/previous 推导）。 */
+export interface VersionHistoryItem extends ReleaseVersion {
+  current?: boolean;
+  previous?: boolean;
+  rollbackable?: boolean;
+  summary?: string;
 }
 
 export interface DeployResult {
@@ -200,6 +269,39 @@ export interface DeployResult {
   url?: string;
   tempUrl?: string;
   rollback?: RollbackInfo | null;
+  stages?: StageInfo[] | null;
+  dataRecoveryAvailable?: boolean;
+  recoverHint?: string;
+}
+
+/** 版本预热（preheat）实例。字段按 CONTRACT 命名风格，后端返回 previewUrl/url/port 任一即可。 */
+export interface PreheatInstance {
+  id?: string;
+  instanceId?: string;
+  version: number;
+  status?: string;
+  port?: number;
+  previewUrl?: string;
+  url?: string;
+  tempUrl?: string;
+  startedAt?: string;
+  expiresAt?: string;
+  error?: string;
+}
+
+export interface PreheatResponse {
+  ok?: boolean;
+  preheat?: PreheatInstance | null;
+  version?: number;
+  port?: number;
+  previewUrl?: string;
+  url?: string;
+  message?: string;
+}
+
+export interface PreheatListResponse {
+  items?: PreheatInstance[] | null;
+  total?: number;
 }
 
 export interface AppLogsResponse {
@@ -274,9 +376,20 @@ export interface RejectConfirmationResponse {
 
 export interface TokenScopes {
   applications?: string[] | null;
+  /** 细化为动作子集：deploy / read / db / domain / admin 等（v1 realtime 包）。 */
+  actions?: string[] | null;
   permissions?: unknown;
   domains?: unknown;
 }
+
+/** 令牌作用域动作选项（与 CONTRACT 工具分组对应）。 */
+export const TOKEN_ACTION_OPTIONS: { key: string; label: string; desc: string }[] = [
+  { key: "read", label: "只读 read", desc: "查看应用、日志、状态、域名检查、数据库概览与只读查询" },
+  { key: "deploy", label: "发布 deploy", desc: "发布、回滚普通版本、预热版本" },
+  { key: "db", label: "数据库 db", desc: "数据库备份、恢复请求、只读查询" },
+  { key: "domain", label: "域名 domain", desc: "绑定/检查/解绑域名（提交待确认）" },
+  { key: "admin", label: "管理 admin", desc: "创建令牌、删除应用等管理操作（仍受确认约束）" },
+];
 
 export interface TokenInfo {
   id: string;
@@ -291,6 +404,9 @@ export interface TokenInfo {
   lastUsedAt?: string;
   createdAt?: string;
   expired?: boolean;
+  /** v1：令牌被轮换后的替代令牌 ID / 来源令牌 ID（后端可选返回）。 */
+  rotatedFrom?: string;
+  rotatedTo?: string;
 }
 
 export interface TokensResponse {
@@ -304,6 +420,11 @@ export interface CreateTokenResponse {
   token?: string;
   id?: string;
   info?: TokenInfo | null;
+}
+
+export interface RotateTokenResponse extends CreateTokenResponse {
+  rotatedFrom?: string;
+  oldTokenId?: string;
 }
 
 /* ------------------------------ 数据库 ------------------------------ */
@@ -332,6 +453,12 @@ export interface DbSummary {
   dumps?: DbDumpInfo | null;
   createdAt?: string;
   updatedAt?: string;
+  /** v1（db-real 包，可选）：外部库连接状态/最近测试时间/只读统计。 */
+  connected?: boolean;
+  lastCheckedAt?: string;
+  lastError?: string;
+  tableCount?: number;
+  rowCount?: number;
 }
 
 export interface DatabasesResponse {
@@ -343,6 +470,16 @@ export interface DatabasesResponse {
 export interface DatabaseMutationResponse {
   ok?: boolean;
   database?: DbSummary | null;
+}
+
+/** 外部数据库连接测试结果（v1 db-real 包：POST /databases/external/test 或 /databases/{id}/test）。 */
+export interface ExternalDbTestResponse {
+  ok?: boolean;
+  reachable?: boolean;
+  latencyMs?: number;
+  version?: string;
+  message?: string;
+  error?: string;
 }
 
 export interface BackupInfo {
@@ -359,6 +496,18 @@ export interface BackupInfo {
 export interface BackupsResponse {
   items?: BackupInfo[] | null;
   total?: number;
+  /** 可选：后端返回的备份保留策略。 */
+  retention?: BackupRetention | null;
+}
+
+/** 备份保留策略（设置项 backupRetentionDays / 每日备份开关等）。 */
+export interface BackupRetention {
+  retentionDays?: number;
+  backupRetentionDays?: number;
+  dailyBackupEnabled?: boolean;
+  dailyBackupTime?: string;
+  lastRunAt?: string;
+  nextRunAt?: string;
 }
 
 export interface BackupCreateResponse {
@@ -391,6 +540,11 @@ export interface DomainCertInfo {
   issued?: boolean;
   expiresAt?: string;
   issuer?: string;
+  daysLeft?: number;
+  status?: string;
+  renewing?: boolean;
+  lastRenewedAt?: string;
+  lastError?: string;
 }
 
 export interface DomainInfo {
@@ -406,6 +560,18 @@ export interface DomainInfo {
   lastError?: string;
   lastCheckAt?: string;
   hint?: string;
+  /** 后端若直接返回的证书到期字段（与 cert.expiresAt 等价）。 */
+  certExpiresAt?: string;
+  /** 可选：DNS 期望配置（指导小白配置解析）。 */
+  dns?: DomainDnsGuide | null;
+}
+
+export interface DomainDnsGuide {
+  expected?: string;
+  recordType?: string;
+  recordName?: string;
+  recordValue?: string;
+  check?: string;
 }
 
 export interface DomainsResponse {
@@ -417,6 +583,7 @@ export interface DomainMutationResponse {
   ok?: boolean;
   domain?: DomainInfo | null;
   status?: string;
+  message?: string;
 }
 
 /* ------------------------------ 设置 / 审计 ------------------------------ */
@@ -467,6 +634,218 @@ export interface AuditRow {
 export interface AuditResponse {
   items?: AuditRow[] | null;
   total?: number;
+}
+
+/* ------------------------------ 运维：用量 / 项目 / 批量 / Webhook ------------------------------ */
+
+export interface ResourceMetric {
+  used?: number;
+  limit?: number;
+  unit?: string;
+  percent?: number;
+}
+
+export interface AppUsage {
+  appId: string;
+  name?: string;
+  projectId?: string;
+  projectName?: string;
+  status?: string;
+  /** 内存（MB；used 为实时采样，缺失时只显示配额） */
+  memoryMb?: ResourceMetric | number;
+  cpu?: ResourceMetric | number;
+  /** 磁盘（MB 或字节；沿用后端返回单位，做自适应换算） */
+  diskMb?: ResourceMetric | number;
+  disk?: ResourceMetric | number;
+  dataSizeBytes?: number;
+  releaseSizeBytes?: number;
+  backupSizeBytes?: number;
+  logSizeBytes?: number;
+  dbSizeBytes?: number;
+  totalSizeBytes?: number;
+  quota?: AppQuota | null;
+  /** 是否已超配额（后端标记） */
+  exceeded?: boolean;
+  quotaExceeded?: boolean;
+  overQuota?: boolean;
+  warnings?: string[] | null;
+  updatedAt?: string;
+}
+
+export interface UsageResponse {
+  ok?: boolean;
+  /** 系统级磁盘 */
+  disk?: {
+    totalBytes?: number;
+    usedBytes?: number;
+    freeBytes?: number;
+    percent?: number;
+    path?: string;
+    low?: boolean;
+  } | null;
+  server?: {
+    cpuPercent?: number;
+    memoryPercent?: number;
+    memoryTotalBytes?: number;
+    memoryUsedBytes?: number;
+    diskPercent?: number;
+    diskTotalBytes?: number;
+    diskFreeBytes?: number;
+  } | null;
+  thresholdPercent?: number;
+  items?: AppUsage[] | null;
+  apps?: AppUsage[] | null;
+  total?: number;
+  totalSizeBytes?: number;
+}
+
+export interface ProjectInfo {
+  id: string;
+  name?: string;
+  appCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  description?: string;
+}
+
+export interface ProjectsResponse {
+  items?: ProjectInfo[] | null;
+  total?: number;
+}
+
+export interface BatchAppResult {
+  appId: string;
+  name?: string;
+  ok?: boolean;
+  status?: string;
+  version?: number;
+  message?: string;
+  error?: { code?: string; message?: string } | string | null;
+}
+
+export interface BatchActionResponse {
+  ok?: boolean;
+  action?: string;
+  results?: BatchAppResult[] | null;
+  items?: BatchAppResult[] | null;
+  succeeded?: number;
+  failed?: number;
+  total?: number;
+  message?: string;
+}
+
+export type WebhookEventType =
+  | "deploy.succeeded"
+  | "deploy.failed"
+  | "deploy.rolled_back"
+  | "rollback"
+  | "recover"
+  | "db.backup.failed"
+  | "db.backup.succeeded"
+  | "domain.active"
+  | "domain.error"
+  | "quota.exceeded"
+  | "confirmation.pending"
+  | "token.rotated"
+  | "app.created";
+
+export const WEBHOOK_EVENT_OPTIONS: { key: WebhookEventType; label: string; desc: string }[] = [
+  { key: "deploy.succeeded", label: "deploy.succeeded", desc: "发布成功" },
+  { key: "deploy.failed", label: "deploy.failed", desc: "发布失败" },
+  { key: "deploy.rolled_back", label: "deploy.rolled_back", desc: "自动/人工回滚" },
+  { key: "recover", label: "recover", desc: "恢复代码与数据" },
+  { key: "db.backup.failed", label: "db.backup.failed", desc: "数据库备份失败" },
+  { key: "domain.active", label: "domain.active", desc: "域名 HTTPS 启用" },
+  { key: "quota.exceeded", label: "quota.exceeded", desc: "配额超限" },
+  { key: "confirmation.pending", label: "confirmation.pending", desc: "有新的待确认请求" },
+];
+
+export interface WebhookSubscription {
+  id: string;
+  name?: string;
+  url: string;
+  events?: string[] | null;
+  enabled?: boolean;
+  hasSecret?: boolean;
+  secret?: string;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  lastStatus?: string;
+  lastDeliveryAt?: string;
+  lastStatusCode?: number;
+  failureCount?: number;
+}
+
+export interface WebhooksResponse {
+  items?: WebhookSubscription[] | null;
+  total?: number;
+}
+
+export interface WebhookMutationResponse {
+  ok?: boolean;
+  webhook?: WebhookSubscription | null;
+  id?: string;
+}
+
+export interface WebhookDelivery {
+  id: string;
+  webhookId?: string;
+  event?: string;
+  eventType?: string;
+  status?: string;
+  statusCode?: number;
+  attempt?: number;
+  durationMs?: number;
+  error?: string;
+  requestBody?: string;
+  responseBody?: string;
+  createdAt?: string;
+  deliveredAt?: string;
+  nextRetryAt?: string;
+}
+
+export interface WebhookDeliveriesResponse {
+  items?: WebhookDelivery[] | null;
+  total?: number;
+}
+
+export interface WebhookTestResponse {
+  ok?: boolean;
+  status?: string;
+  statusCode?: number;
+  delivery?: WebhookDelivery | null;
+  message?: string;
+  error?: string;
+}
+
+/* ------------------------------ 实时事件（SSE / 兜底轮询） ------------------------------ */
+
+export interface DeployEvent {
+  id?: string | number;
+  seq?: number;
+  ts?: string;
+  kind?: string;
+  type?: string;
+  appId?: string;
+  deployId?: string;
+  version?: number;
+  status?: string;
+  step?: string;
+  level?: string;
+  message?: string;
+  line?: string;
+  payload?: Record<string, unknown> | null;
+}
+
+export interface DeployStepLogEvent {
+  seq: number;
+  ts: string;
+  kind: string;
+  step?: string;
+  status?: string;
+  level?: string;
+  message: string;
 }
 
 /* ------------------------------ 状态文案 ------------------------------ */
@@ -560,9 +939,84 @@ const ACTION_LABELS: Record<string, string> = {
   db_query: "只读查询",
   create_token: "创建部署令牌",
   revoke_token: "撤销部署令牌",
+  rotate_token: "轮换部署令牌",
   update_settings: "更新设置",
   reject: "拒绝确认",
+  preheat: "预热版本",
+  batch_deploy: "批量发布",
+  batch_rollback: "批量回滚",
+  batch_start: "批量启动",
+  batch_stop: "批量停止",
+  webhook_create: "创建 Webhook",
+  webhook_update: "更新 Webhook",
+  webhook_delete: "删除 Webhook",
+  webhook_test: "测试 Webhook",
+  test_external_db: "测试外部数据库连接",
+  create_project: "创建项目",
+  update_quota: "更新配额",
 };
+
+/** 步骤名中文标签（部署/回滚/恢复/预热阶段）。 */
+const STAGE_LABELS: Record<string, string> = {
+  validate: "校验产物",
+  validating: "校验产物",
+  extract: "解包校验",
+  snapshot: "创建快照",
+  snapshotting: "创建快照",
+  bind_db: "绑定数据库",
+  migrate: "执行迁移",
+  migrating: "执行迁移",
+  start: "启动新版本",
+  starting: "启动新版本",
+  health: "健康检查",
+  health_checking: "健康检查",
+  switch: "切换流量",
+  switching: "切换流量",
+  stop: "停止旧版本",
+  cleanup: "清理旧实例",
+  finish: "完成",
+  done: "完成",
+  preheat: "预热版本",
+  preheat_start: "预热启动",
+  preheat_health: "预热健康检查",
+  rollback: "回滚",
+  switch_version: "切换代码版本",
+  restore_data: "恢复数据目录",
+  restore_db: "恢复数据库",
+  queued: "排队中",
+  pending: "等待中",
+};
+
+export function stageLabel(name?: string | null): string {
+  const key = (name || "").trim();
+  if (!key) return "步骤";
+  return STAGE_LABELS[key] || STAGE_LABELS[key.toLowerCase()] || key;
+}
+
+export function eventLabel(kind?: string | null): string {
+  const k = (kind || "").trim();
+  const map: Record<string, string> = {
+    step: "步骤",
+    log: "日志",
+    line: "日志",
+    stdout: "日志",
+    stderr: "错误输出",
+    status: "状态",
+    deploy: "部署",
+    rollback: "回滚",
+    recover: "恢复",
+    done: "结束",
+    end: "结束",
+    error: "错误",
+    confirmation: "待确认",
+    confirmation_pending: "新待确认",
+    domain: "域名",
+    db: "数据库",
+    heartbeat: "心跳",
+    hello: "已连接",
+  };
+  return map[k.toLowerCase()] || k || "事件";
+}
 
 export function appStatusMeta(status?: string | null): StatusMeta {
   return metaFor(APP_STATUS, status);

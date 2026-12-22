@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  BellRing,
   Database,
   Globe,
   KeyRound,
@@ -11,23 +12,33 @@ import {
   Settings2,
   ShieldAlert,
   Boxes,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/api";
-import { getOverview } from "@/lib/panels/deploy/api";
-import type { DeployOverview, DeployPanelProps, NotifyType } from "@/lib/panels/deploy/types";
+import { CONSOLE_EVENTS_URL, getOverview, listConfirmations } from "@/lib/panels/deploy/api";
+import {
+  normalizeFeatures,
+  type DeployEvent,
+  type DeployFeatures,
+  type DeployOverview,
+  type DeployPanelProps,
+  type NotifyType,
+} from "@/lib/panels/deploy/types";
+import { dispatchDeployEvent, useDeployEventStream } from "@/lib/panels/deploy/realtime";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AppsTab } from "./AppsTab";
 import { DatabasesTab } from "./DatabasesTab";
 import { DomainsTab } from "./DomainsTab";
-import { ConfirmationsTab } from "./ConfirmationsTab";
+import { ConfirmationsTab, type IncomingConfirmNotice } from "./ConfirmationsTab";
+import { OpsTab } from "./OpsTab";
 import { TokensTab } from "./TokensTab";
 import { SettingsTab } from "./SettingsTab";
 
 export type { DeployPanelProps };
 
-type TabKey = "apps" | "databases" | "domains" | "confirmations" | "tokens" | "settings";
+type TabKey = "apps" | "databases" | "domains" | "confirmations" | "ops" | "tokens" | "settings";
 
 const TABS: {
   key: TabKey;
@@ -39,6 +50,7 @@ const TABS: {
   { key: "databases", label: "数据库", icon: Database, testId: "deploy-tab-databases" },
   { key: "domains", label: "域名", icon: Globe, testId: "deploy-tab-domains" },
   { key: "confirmations", label: "待确认", icon: ShieldAlert, testId: "deploy-tab-confirmations" },
+  { key: "ops", label: "运维", icon: Wrench, testId: "deploy-tab-ops" },
   { key: "tokens", label: "令牌", icon: KeyRound, testId: "deploy-tab-tokens" },
   { key: "settings", label: "设置", icon: Settings2, testId: "deploy-tab-settings" },
 ];
@@ -67,6 +79,7 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
   void pluginId;
   void panelId;
 
+  const notifyRef = React.useRef<(msg: string, type?: NotifyType) => void>(() => {});
   const notify = React.useCallback(
     (msg: string, type: NotifyType = "info") => {
       if (onNotify) onNotify(msg, type);
@@ -76,6 +89,7 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
     },
     [onNotify],
   );
+  notifyRef.current = notify;
 
   const initialDeepLink = React.useMemo(() => readDeepLink(), []);
   const [tab, setTab] = React.useState<TabKey>(initialDeepLink.tab || "apps");
@@ -85,6 +99,13 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
   const [overviewLoading, setOverviewLoading] = React.useState(true);
   const [overviewError, setOverviewError] = React.useState("");
   const [refreshTick, setRefreshTick] = React.useState(0);
+
+  // v1：全局待确认实时到达提示（SSE / 轮询兜底）。用 ref 保存上次已知的 pending 集合。
+  const [incoming, setIncoming] = React.useState<IncomingConfirmNotice | null>(null);
+  const knownPendingRef = React.useRef<Set<string> | null>(null);
+  const lastPendingCountRef = React.useRef<number | null>(null);
+  const seenConfirmIdsRef = React.useRef<Set<string>>(new Set());
+  const incomingTimerRef = React.useRef<number | null>(null);
 
   const loadOverview = React.useCallback(async (silent = false) => {
     if (!silent) setOverviewLoading(true);
@@ -102,6 +123,109 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
   React.useEffect(() => {
     void loadOverview();
   }, [loadOverview]);
+
+  const features: DeployFeatures = React.useMemo(
+    () => normalizeFeatures(overview?.features, overview?.server),
+    [overview?.features, overview?.server],
+  );
+
+  const sseAvailable = Boolean(features.sse);
+
+  const announceIncoming = React.useCallback(
+    (c: { id: string; title?: string; summary?: string; action?: string }) => {
+      if (seenConfirmIdsRef.current.has(c.id)) return;
+      seenConfirmIdsRef.current.add(c.id);
+      setIncoming((cur) => ({
+        id: c.id,
+        title: c.title,
+        summary: c.summary,
+        action: c.action,
+        count: (cur?.count || 0) + 1,
+        ts: new Date().toISOString(),
+      }));
+      notifyRef.current?.(`收到新的待确认请求：${c.title || "请在「待确认」页签查看"}`, "info");
+      if (typeof window !== "undefined") {
+        if (incomingTimerRef.current !== null) window.clearTimeout(incomingTimerRef.current);
+        incomingTimerRef.current = window.setTimeout(() => {
+          setIncoming(null);
+        }, 12000);
+      }
+    },
+    [],
+  );
+
+  const checkPending = React.useCallback(async () => {
+    try {
+      const res = await listConfirmations("pending");
+      const list = Array.isArray(res.items) ? res.items : [];
+      const ids = new Set(list.filter((c) => c.status === "pending").map((c) => c.id));
+      if (knownPendingRef.current !== null) {
+        for (const c of list) {
+          if (c.status === "pending" && !knownPendingRef.current.has(c.id)) {
+            // 首次加载已存在的 pending 不应提示为“新到达”；排除 on-mount 初始化时的列表。
+            announceIncoming(c);
+          }
+        }
+      }
+      knownPendingRef.current = ids;
+      const count = ids.size;
+      if (lastPendingCountRef.current !== null && count > lastPendingCountRef.current) {
+        void loadOverview(true);
+      }
+      lastPendingCountRef.current = count;
+    } catch {
+      /* 轮询失败静默，不打断面板操作 */
+    }
+  }, [announceIncoming, loadOverview]);
+
+  // 全局事件流（SSE）：后端声明 features.sse 时订阅 /console/events。
+  useDeployEventStream(sseAvailable ? CONSOLE_EVENTS_URL : null, {
+    enabled: sseAvailable,
+    onEvent: (ev: DeployEvent) => {
+      dispatchDeployEvent(ev);
+      const kind = `${ev.kind || ""} ${ev.type || ""}`.toLowerCase();
+      if (kind.includes("confirm")) {
+        const status = (ev.status || "").toLowerCase();
+        if (!status || status === "pending" || status === "created") {
+          const payload = ev.payload || {};
+          const id = (typeof payload.id === "string" && payload.id) || (typeof payload.confirmationId === "string" && payload.confirmationId) || "";
+          if (id) {
+            announceIncoming({
+              id,
+              title: typeof payload.title === "string" ? payload.title : ev.message,
+              summary: typeof payload.summary === "string" ? payload.summary : undefined,
+              action: typeof payload.action === "string" ? payload.action : undefined,
+            });
+          }
+          void loadOverview(true);
+          void checkPending();
+        } else {
+          void loadOverview(true);
+          void checkPending();
+        }
+      } else if (kind.includes("deploy") || kind.includes("domain") || kind.includes("db")) {
+        void loadOverview(true);
+      }
+    },
+  });
+
+  // 待确认轮询兜底：SSE 不可用（或未声明）时每 5 秒检查一次 pending 数量与新增；页面隐藏时暂停。
+  React.useEffect(() => {
+    void checkPending();
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      void checkPending();
+      void loadOverview(true);
+    }, sseAvailable ? 15000 : 5000);
+    return () => window.clearInterval(timer);
+  }, [checkPending, loadOverview, sseAvailable, refreshTick]);
+
+  // 首次真正打开面板后的刷新会重置“已知待确认”，避免把面板内新建的确认当作旧数据；此处仅在列表加载完成后设置初始基线。
+  React.useEffect(() => {
+    return () => {
+      if (incomingTimerRef.current !== null) window.clearTimeout(incomingTimerRef.current);
+    };
+  }, []);
 
   // 监听 URL 变化（宿主可能在不刷新整页的情况下更新 query），保持深链可用。
   React.useEffect(() => {
@@ -292,7 +416,14 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
 
         <div role="tabpanel" aria-label="NEBULA Deploy 内容">
           {tab === "apps" ? (
-            <AppsTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} />
+            <AppsTab
+              notify={notify}
+              onChanged={triggerRefresh}
+              refreshTick={refreshTick}
+              features={features}
+              onGoTokens={() => selectTab("tokens")}
+              onGoSettings={() => selectTab("settings")}
+            />
           ) : tab === "databases" ? (
             <DatabasesTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} />
           ) : tab === "domains" ? (
@@ -304,9 +435,14 @@ export function DeployPanel({ pluginId, panelId, onNotify, onOpenPluginPanel }: 
               refreshTick={refreshTick}
               focusId={focusConfirmId}
               onFocusHandled={handleFocusHandled}
+              features={features}
+              incoming={incoming}
+              onIncomingDismiss={() => setIncoming(null)}
             />
+          ) : tab === "ops" ? (
+            <OpsTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} />
           ) : tab === "tokens" ? (
-            <TokensTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} />
+            <TokensTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} features={features} />
           ) : (
             <SettingsTab notify={notify} onChanged={triggerRefresh} refreshTick={refreshTick} />
           )}

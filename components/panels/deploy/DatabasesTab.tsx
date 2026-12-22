@@ -3,17 +3,23 @@
 import * as React from "react";
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Clock,
   Database,
   HardDriveDownload,
   Loader2,
   Play,
+  PlugZap,
   Plus,
   RefreshCw,
   RotateCcw,
+  Save,
+  ShieldQuestion,
   TerminalSquare,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import { errorMessage } from "@/lib/api";
 import {
@@ -21,10 +27,15 @@ import {
   createDatabase,
   createExternalDatabase,
   deleteDatabase,
+  getSettings,
+  isUnsupportedError,
   listBackups,
   listDatabases,
+  patchSettings,
   queryDatabase,
   restoreBackup,
+  testExternalDatabase,
+  testSavedDatabase,
 } from "@/lib/panels/deploy/api";
 import {
   asArray,
@@ -34,6 +45,8 @@ import {
   fmtTime,
   type BackupInfo,
   type DbSummary,
+  type DeploySettings,
+  type ExternalDbTestResponse,
   type NotifyType,
   type QueryResult,
 } from "@/lib/panels/deploy/types";
@@ -66,6 +79,16 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
   const [eUrl, setEUrl] = React.useState("");
   const [eBusy, setEBusy] = React.useState(false);
   const [eError, setEError] = React.useState("");
+  const [eTesting, setETesting] = React.useState(false);
+  const [eTestResult, setETestResult] = React.useState<ExternalDbTestResponse | null>(null);
+  const [modeFilter, setModeFilter] = React.useState<"all" | "managed" | "external">("all");
+
+  // v1：每日备份保留策略（读取/保存设置项 backupRetentionDays，附带每日备份说明）。
+  const [retentionDays, setRetentionDays] = React.useState("");
+  const [retentionSaved, setRetentionSaved] = React.useState<number | null>(null);
+  const [retentionBusy, setRetentionBusy] = React.useState(false);
+  const [retentionError, setRetentionError] = React.useState("");
+  const [retentionNotice, setRetentionNotice] = React.useState("");
 
   const load = React.useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -80,9 +103,86 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
     }
   }, []);
 
+  const loadRetention = React.useCallback(async () => {
+    try {
+      const res = await getSettings();
+      const s: DeploySettings | null = res.settings || null;
+      const days = s?.backupRetentionDays;
+      if (typeof days === "number" && days > 0) {
+        setRetentionDays(String(days));
+        setRetentionSaved(days);
+      } else {
+        setRetentionDays("");
+        setRetentionSaved(null);
+      }
+    } catch {
+      /* 设置读取失败不阻断数据库页签 */
+    }
+  }, []);
+
   React.useEffect(() => {
     void load();
-  }, [load, refreshTick]);
+    void loadRetention();
+  }, [load, loadRetention, refreshTick]);
+
+  const saveRetention = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(retentionDays);
+    if (!retentionDays.trim() || !Number.isFinite(n) || n < 1 || n > 365 || Math.round(n) !== n) {
+      setRetentionError("保留天数必须是 1 到 365 之间的整数");
+      return;
+    }
+    setRetentionBusy(true);
+    setRetentionError("");
+    setRetentionNotice("");
+    try {
+      const res = await patchSettings({ backupRetentionDays: Math.round(n) });
+      const saved = res.settings?.backupRetentionDays ?? Math.round(n);
+      setRetentionSaved(saved);
+      setRetentionNotice(`已保存：每日备份保留最近 ${saved} 天（每小时清理任务与下次每日 03:00 备份生效）`);
+      notify(`备份保留策略已更新：保留 ${saved} 天`, "success");
+      onChanged();
+    } catch (err) {
+      const msg = errorMessage(err);
+      setRetentionError(msg);
+      notify(msg, "error");
+    } finally {
+      setRetentionBusy(false);
+    }
+  };
+
+  const handleTestExternal = async () => {
+    if (!eUrl.trim()) {
+      setEError("请先输入连接串再测试连接");
+      return;
+    }
+    setETesting(true);
+    setEError("");
+    setETestResult(null);
+    try {
+      const res = await testExternalDatabase({ name: eName.trim() || undefined, engine: eEngine, url: eUrl.trim() });
+      setETestResult(res);
+      if (res.reachable === false || res.ok === false) {
+        notify(res.message || res.error || "连接测试未通过", "info");
+      } else {
+        notify(`连接测试成功${res.latencyMs != null ? `（${res.latencyMs} ms）` : ""}`, "success");
+      }
+    } catch (err) {
+      const msg = errorMessage(err);
+      setETestResult({ ok: false, reachable: false, message: msg });
+      notify(msg, "error");
+    } finally {
+      setETesting(false);
+    }
+  };
+
+  const filteredDbs = React.useMemo(() => {
+    if (modeFilter === "all") return dbs;
+    return dbs.filter((d) => (modeFilter === "external" ? d.mode === "external" : d.mode !== "external"));
+  }, [dbs, modeFilter]);
+
+  const managedCount = dbs.filter((d) => d.mode !== "external").length;
+  const externalCount = dbs.length - managedCount;
 
   const handleCreateManaged = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,13 +213,18 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
       setEError("请输入名称和连接串");
       return;
     }
+    if (!/^postgres(?:ql)?:\/\//.test(eUrl.trim()) && !/^mysql:\/\//.test(eUrl.trim())) {
+      setEError("连接串需以 postgres:// / postgresql:// / mysql:// 开头");
+      return;
+    }
     setEBusy(true);
     setEError("");
     try {
-      const res = await createExternalDatabase({ name: eName.trim(), engine: eEngine, url: eUrl.trim() });
+      const res = await createExternalDatabase({ name: eName.trim(), engine: eEngine, url: eUrl.trim(), test: true });
       // 永不回显连接串，提交后立即清空。
       setEUrl("");
       setEName("");
+      setETestResult(null);
       notify(`已保存外部数据库 ${res.database?.name || ""}`.trim(), "success");
       await load(true);
       onChanged();
@@ -147,17 +252,52 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
 
       <ErrorBanner message={error} onRetry={() => void load()} testId="deploy-databases-error" />
 
+      {dbs.length > 0 ? (
+        <div className="glass-subtle inline-flex items-center gap-1 rounded-2xl p-1" role="tablist" aria-label="数据库类型筛选">
+          {([
+            { key: "all", label: `全部（${dbs.length}）` },
+            { key: "managed", label: `托管（${managedCount}）` },
+            { key: "external", label: `外部（${externalCount}）` },
+          ] as const).map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              data-testid={`deploy-db-filter-${m.key}`}
+              data-active={modeFilter === m.key ? "true" : "false"}
+              onClick={() => setModeFilter(m.key)}
+              className={cn(
+                "inline-flex items-center rounded-xl px-3 py-1.5 text-xs font-medium transition-all",
+                modeFilter === m.key
+                  ? "bg-gradient-to-r from-cyan-400/20 to-violet-400/15 text-cyan-100 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]"
+                  : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-200",
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {loading && dbs.length === 0 ? (
         <LoadingBlock label="正在加载数据库列表…" testId="deploy-databases-loading" />
       ) : dbs.length === 0 ? (
         <div className="glass-subtle flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-2xl px-4 text-center" data-testid="deploy-databases-empty">
           <Database className="size-5 text-slate-500" />
           <div className="text-sm text-slate-300">还没有数据库</div>
-          <div className="text-xs text-slate-500">在下方创建托管数据库，或保存一个外部数据库连接。</div>
+          <div className="max-w-md text-xs leading-relaxed text-slate-400">
+            在下方创建托管数据库，或保存一个外部数据库连接；也可以直接对 AI 说：“帮我给这个项目配一个 PostgreSQL 数据库”，由 AI 发起创建并注入连接信息（密码不会回显给 AI）。
+          </div>
+        </div>
+      ) : filteredDbs.length === 0 ? (
+        <div className="glass-subtle flex min-h-[100px] flex-col items-center justify-center gap-1 rounded-2xl px-4 text-center text-xs text-slate-400">
+          当前筛选下没有数据库。
+          <button type="button" className="text-cyan-300 underline-offset-2 hover:underline" onClick={() => setModeFilter("all")}>
+            查看全部
+          </button>
         </div>
       ) : (
         <div className="space-y-2">
-          {dbs.map((db) => (
+          {filteredDbs.map((db) => (
             <DatabaseRow
               key={db.id}
               db={db}
@@ -172,6 +312,50 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
           ))}
         </div>
       )}
+
+      {/* 每日备份保留策略 */}
+      <PanelSection
+        title={
+          <>
+            <Clock className="size-4 text-cyan-300" /> 每日备份与保留策略
+          </>
+        }
+        testId="deploy-db-retention-section"
+      >
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => void saveRetention(e)}>
+          <Field label="备份保留天数（1–365）" hint="托管数据库每天 03:00 自动备份；超过保留天数的旧备份会被自动清理。" className="min-w-[200px] flex-1 sm:max-w-xs">
+            <Input
+              data-testid="deploy-db-retention-days"
+              type="number"
+              min={1}
+              max={365}
+              placeholder="7"
+              value={retentionDays}
+              onChange={(e) => setRetentionDays(e.target.value)}
+              disabled={retentionBusy}
+            />
+          </Field>
+          <Button type="submit" size="sm" data-testid="deploy-db-retention-save" disabled={retentionBusy}>
+            {retentionBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} 保存保留策略
+          </Button>
+          {retentionSaved != null ? (
+            <span className="pb-1.5 text-[11px] text-slate-400">
+              当前生效：保留 <span className="mono text-slate-200">{retentionSaved}</span> 天
+            </span>
+          ) : (
+            <span className="pb-1.5 text-[11px] text-slate-500">尚未自定义（后端默认 7 天）</span>
+          )}
+        </form>
+        <ErrorBanner message={retentionError} className="mt-2" testId="deploy-db-retention-error" />
+        {retentionNotice ? (
+          <InfoBanner tone="emerald" className="mt-2" testId="deploy-db-retention-notice">
+            {retentionNotice}
+          </InfoBanner>
+        ) : null}
+        <div className="mt-2 text-[11px] leading-relaxed text-slate-500">
+          外部数据库不参与自动备份（由你的外部服务自行负责）；托管数据库可在展开后的详情里点击「立即备份」或「恢复」。
+        </div>
+      </PanelSection>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 创建托管数据库 */}
@@ -250,7 +434,7 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
                 </select>
               </Field>
             </div>
-            <Field label="连接串" hint="需以 postgres:// / postgresql:// / mysql:// 开头；加密保存，保存后不会再次显示。">
+            <Field label="连接串" hint="需以 postgres:// / postgresql:// / mysql:// 开头；加密保存，保存后不会再次显示，也不会出现在日志/审计中。">
               <Input
                 data-testid="deploy-db-external-url"
                 type="password"
@@ -258,14 +442,56 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
                 spellCheck={false}
                 placeholder="postgres://user:pass@host:5432/db"
                 value={eUrl}
-                onChange={(e) => setEUrl(e.target.value)}
-                disabled={eBusy}
+                onChange={(e) => {
+                  setEUrl(e.target.value);
+                  if (eTestResult) setETestResult(null);
+                }}
+                disabled={eBusy || eTesting}
               />
             </Field>
             <ErrorBanner message={eError} testId="deploy-db-external-error" />
-            <Button type="submit" variant="violet" size="sm" data-testid="deploy-db-external-submit" disabled={eBusy}>
-              {eBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />} 保存外部数据库
-            </Button>
+            {eTestResult ? (
+              <div
+                data-testid="deploy-db-external-test-result"
+                data-ok={eTestResult.reachable !== false && eTestResult.ok !== false ? "true" : "false"}
+                className={cn(
+                  "rounded-xl border px-3 py-2 text-[11px] leading-relaxed",
+                  eTestResult.reachable !== false && eTestResult.ok !== false
+                    ? "border-emerald-400/30 bg-emerald-400/[0.06] text-emerald-100"
+                    : "border-amber-400/30 bg-amber-400/[0.06] text-amber-100",
+                )}
+              >
+                <div className="flex items-start gap-1.5">
+                  {eTestResult.reachable !== false && eTestResult.ok !== false ? (
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-300" />
+                  ) : (
+                    <XCircle className="mt-0.5 size-3.5 shrink-0 text-amber-300" />
+                  )}
+                  <span className="min-w-0 break-words">
+                    {eTestResult.reachable !== false && eTestResult.ok !== false
+                      ? `连接成功${eTestResult.latencyMs != null ? `（${eTestResult.latencyMs} ms）` : ""}${eTestResult.version ? ` · ${eTestResult.version}` : ""}`
+                      : eTestResult.message || eTestResult.error || "连接失败"}
+                    {eTestResult.version && eTestResult.reachable !== false ? "" : ""}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" variant="violet" size="sm" data-testid="deploy-db-external-submit" disabled={eBusy || eTesting}>
+                {eBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />} 保存外部数据库
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                data-testid="deploy-db-external-test"
+                onClick={() => void handleTestExternal()}
+                disabled={eBusy || eTesting || !eUrl.trim()}
+              >
+                {eTesting ? <Loader2 className="size-3.5 animate-spin" /> : <PlugZap className="size-3.5" />} 测试连接
+              </Button>
+              <span className="text-[11px] text-slate-500">测试仅为只读连通性检查，不会创建或修改数据。</span>
+            </div>
           </form>
         </PanelSection>
       </div>
@@ -299,6 +525,27 @@ function DatabaseRow({
   const [deletePurge, setDeletePurge] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState("");
+
+  // v1：已保存外部库的连接测试（可选后端接口，未提供时优雅提示）
+  const [savedTestBusy, setSavedTestBusy] = React.useState(false);
+  const [savedTest, setSavedTest] = React.useState<ExternalDbTestResponse | null>(null);
+
+  const handleTestSaved = async () => {
+    setSavedTestBusy(true);
+    setSavedTest(null);
+    try {
+      const res = await testSavedDatabase(db.id);
+      setSavedTest(res);
+      if (res.reachable === false || res.ok === false) notify(res.message || res.error || "连接测试未通过", "info");
+      else notify(`连接测试成功${res.latencyMs != null ? `（${res.latencyMs} ms）` : ""}`, "success");
+    } catch (err) {
+      const msg = errorMessage(err);
+      setSavedTest({ ok: false, reachable: false, message: msg });
+      notify(msg, "error");
+    } finally {
+      setSavedTestBusy(false);
+    }
+  };
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -371,12 +618,46 @@ function DatabaseRow({
           </div>
 
           {isExternal ? (
-            <InfoBanner tone="amber">
-              外部数据库连接串已加密保存，不会回显。发布时通过环境变量注入到绑定应用。
-            </InfoBanner>
+            <>
+              <InfoBanner tone="amber">
+                外部数据库连接串已加密保存，不会回显。发布时通过环境变量注入到绑定应用；外部库不参与自动备份，只读查询同样会脱敏敏感列。
+              </InfoBanner>
+              <div className="flex flex-wrap items-center gap-2" data-testid={`deploy-db-external-actions-${db.id}`}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-testid={`deploy-db-test-saved-${db.id}`}
+                  onClick={() => void handleTestSaved()}
+                  disabled={savedTestBusy}
+                >
+                  {savedTestBusy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldQuestion className="size-3.5" />} 测试已保存连接
+                </Button>
+                {savedTest ? (
+                  <span
+                    data-testid={`deploy-db-test-saved-result-${db.id}`}
+                    className={cn(
+                      "text-[11px]",
+                      savedTest.reachable !== false && savedTest.ok !== false ? "text-emerald-300" : "text-amber-300",
+                    )}
+                  >
+                    {savedTest.reachable !== false && savedTest.ok !== false
+                      ? `连接正常${savedTest.latencyMs != null ? `（${savedTest.latencyMs} ms）` : ""}`
+                      : savedTest.message || savedTest.error || "连接失败"}
+                  </span>
+                ) : null}
+              </div>
+            </>
           ) : null}
 
-          <BackupsBlock db={db} notify={notify} onChanged={onChanged} />
+          {isExternal ? (
+            <div className="rounded-xl border border-violet-400/20 bg-violet-400/[0.04] px-3 py-2 text-[11px] leading-relaxed text-violet-100">
+              <div className="mb-1 font-semibold">外部数据库不提供自动备份</div>
+              请在你的外部数据库服务中自行开启备份；下方仍可使用只读查询控制台查看数据（写操作会被拒绝）。
+            </div>
+          ) : (
+            <BackupsBlock db={db} notify={notify} onChanged={onChanged} />
+          )}
 
           <QueryConsole db={db} notify={notify} />
 
@@ -551,20 +832,33 @@ function BackupsBlock({
       </div>
       <ErrorBanner message={error} className="mb-2" />
 
+      <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+        <Clock className="size-3.5" />
+        每日 03:00 自动备份；保留天数在页面顶部「每日备份与保留策略」中设置（默认 7 天）。
+      </div>
       {loading && backups.length === 0 ? (
         <div className="text-xs text-slate-500">正在加载备份…</div>
       ) : backups.length === 0 ? (
-        <div className="text-xs text-slate-500">暂无备份。</div>
+        <div className="text-xs text-slate-500">暂无备份。点击「立即备份」创建第一个备份。</div>
       ) : (
         <div className="space-y-1.5">
           {backups.map((b) => (
-            <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs">
+            <div key={b.id} data-testid={`deploy-db-backup-row-${b.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs">
               <div className="min-w-0">
-                <div className="mono truncate text-slate-200" title={b.file || ""}>{b.file || b.id}</div>
+                <div className="mono flex flex-wrap items-center gap-1.5 truncate text-slate-200" title={b.file || ""}>
+                  {b.file || b.id}
+                  {b.kind === "daily" ? (
+                    <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-1.5 py-px text-[10px] text-sky-200">每日自动</span>
+                  ) : b.kind === "pre-deploy" ? (
+                    <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-1.5 py-px text-[10px] text-amber-200">发布前快照</span>
+                  ) : b.kind === "manual" ? (
+                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-px text-[10px] text-slate-300">手动</span>
+                  ) : null}
+                </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-slate-500">
                   <span>{fmtBytes(b.sizeBytes)}</span>
                   <span>{fmtTime(b.createdAt)}</span>
-                  {b.kind ? <span>{b.kind}</span> : null}
+                  {b.kind && !["daily", "manual", "pre-deploy"].includes(b.kind) ? <span>{b.kind}</span> : null}
                   {b.status ? <span>{b.status}</span> : null}
                   {b.sha256 ? <span className="mono" title={b.sha256}>sha256:{b.sha256.slice(0, 12)}…</span> : null}
                 </div>
@@ -596,12 +890,18 @@ function BackupsBlock({
               确定将数据库 <span className="font-semibold text-slate-100">{db.name}</span> 恢复到备份{" "}
               <span className="mono text-cyan-200">{restoreTarget?.file || restoreTarget?.id}</span> 吗？
             </div>
-            <InfoBanner tone="amber">恢复操作会覆盖当前数据库内容，此操作不可撤销。</InfoBanner>
+            <InfoBanner tone="amber">
+              恢复操作会覆盖当前数据库内容，此操作不可撤销。服务端会先在恢复前自动另存一份安全备份（pre-restore），但请确认所选备份正确。
+            </InfoBanner>
+            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] text-slate-400">
+              <div>备份文件：<span className="mono text-slate-200">{restoreTarget?.file || restoreTarget?.id}</span></div>
+              <div>创建时间：{fmtTime(restoreTarget?.createdAt)} · 大小：{fmtBytes(restoreTarget?.sizeBytes)}</div>
+            </div>
             <Checkbox
               checked={restoreAck}
               onChange={setRestoreAck}
               testId="deploy-db-restore-ack"
-              label="我已知晓：当前数据库内容将被该备份覆盖。"
+              label="我已知晓：当前数据库内容将被该备份完全覆盖，且无法撤销。"
             />
             <ErrorBanner message={restoreError} testId="deploy-db-restore-error" />
           </DialogBody>

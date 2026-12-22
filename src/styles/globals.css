@@ -803,3 +803,60 @@ html[data-theme="light"] [data-testid="settings-center"] .text-cyan-300 {
     display: none;
   }
 }
+
+/* 浅色主题：NEBULA Deploy 面板内的输入控件与强调色文本保持可读（仅作用于 deploy 面板，不影响其他页面） */
+html[data-theme="light"] [data-testid="deploy-panel-root"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] [data-testid="deploy-panel-root"] select,
+html[data-theme="light"] [data-testid="deploy-panel-root"] textarea {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] input::placeholder,
+html[data-theme="light"] [data-testid="deploy-panel-root"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-cyan-50,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-cyan-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-cyan-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-cyan-300,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-sky-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-sky-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-sky-300 {
+  color: #0e7490 !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-emerald-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-emerald-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-emerald-300 {
+  color: #047857 !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-amber-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-amber-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-amber-300 {
+  color: #b45309 !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-rose-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-rose-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-rose-300 {
+  color: #be123c !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-violet-100,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-violet-200,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-violet-300 {
+  color: #6d28d9 !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] pre {
+  background: rgba(15, 23, 42, 0.05) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .bg-black\/35,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .bg-black\/30,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .bg-black\/40,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .bg-black\/25,
+html[data-theme="light"] [data-testid="deploy-panel-root"] .bg-black\/20 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+html[data-theme="light"] [data-testid="deploy-panel-root"] .text-amber-100.bg-amber-400\/\[0\.04\] pre {
+  color: #0f172a !important;
+}

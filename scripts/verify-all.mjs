@@ -109,6 +109,7 @@ const KNOWN = {
   "deploy-docker": { mode: "self", timeoutSec: 720 },
   "deploy-realtime": { mode: "self", timeoutSec: 480 },
   "deploy-ops": { mode: "self", timeoutSec: 480 },
+  "deploy-ui-v1": { mode: "self", timeoutSec: 900 },
   desktop: { category: "desktop", timeoutSec: 1200 },
 };
 
@@ -151,6 +152,7 @@ const ORDER = [
   "deploy-docker",
   "deploy-realtime",
   "deploy-ops",
+  "deploy-ui-v1",
   "web",
   "ui-verify",
   "desktop",
