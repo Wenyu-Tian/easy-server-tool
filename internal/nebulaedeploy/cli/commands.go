@@ -14,6 +14,7 @@ import (
 type globals struct {
 	server     string
 	token      string
+	adminToken string
 	dir        string
 	jsonOut    bool
 	appID      string
@@ -38,6 +39,11 @@ func parseGlobal(args []string) (globals, []string, error) {
 			i++
 		case strings.HasPrefix(a, "--token="):
 			g.token = strings.TrimPrefix(a, "--token=")
+		case a == "--admin-token" && i+1 < len(args):
+			g.adminToken = args[i+1]
+			i++
+		case strings.HasPrefix(a, "--admin-token="):
+			g.adminToken = strings.TrimPrefix(a, "--admin-token=")
 		case a == "--dir" && i+1 < len(args):
 			g.dir = args[i+1]
 			i++
@@ -49,7 +55,12 @@ func parseGlobal(args []string) (globals, []string, error) {
 		case strings.HasPrefix(a, "--app="):
 			g.appID = strings.TrimPrefix(a, "--app=")
 		case a == "--help" || a == "-h":
-			return g, []string{"__help__"}, nil
+			// Keep --help if it follows a subcommand that has its own help.
+			if len(rest) > 0 {
+				rest = append(rest, a)
+			} else {
+				return g, []string{"__help__"}, nil
+			}
 		default:
 			rest = append(rest, a)
 		}
@@ -78,10 +89,27 @@ func hasFlag(args []string, name string) bool {
 	return false
 }
 
+// valueFlags lists all long options that take a value (used by positional()).
+var valueFlags = map[string]bool{
+	"--server": true, "--token": true, "--admin-token": true, "--dir": true, "--app": true,
+	"--name": true, "--to": true, "--db": true, "--backup": true, "--environment": true,
+	"--stack": true, "--reason": true, "--domain": true, "--sql": true, "--limit": true,
+	"--lines": true, "--timeout-ms": true, "--snapshot": true, "--wait": true, "--label": true,
+	"--project-id": true, "--targets": true, "--tier": true, "--expires-days": true,
+	"--apps": true, "--out": true, "--url": true, "--version": true, "--follow-timeout": true,
+	"--url-env": true, "--db-url-env": true, "--actions": true, "--scopes": true,
+	"--events": true, "--secret": true, "--max-attempts": true,
+	"--retry-base-ms": true, "--id": true, "--engine": true, "--mode": true,
+	"--arch": true, "--rid": true, "--interval": true, "--max-rows": true, "--grace-seconds": true,
+	"--event": true, "--types": true, "--project": true, "--description": true,
+	"--to-version": true, "--old": true, "--new": true, "--user": true, "--password": true,
+	"--host": true, "--port": true, "--database": true,
+	"--package": true, "--chunk-size": true, "--chunk-threshold-mb": true,
+}
+
 func positional(args []string) []string {
 	out := []string{}
 	skipNext := false
-	valueFlags := map[string]bool{"--server": true, "--token": true, "--dir": true, "--app": true, "--name": true, "--to": true, "--db": true, "--backup": true, "--environment": true, "--stack": true, "--reason": true, "--domain": true, "--sql": true, "--limit": true, "--lines": true, "--timeout-ms": true, "--snapshot": true, "--wait": true, "--label": true, "--project-id": true, "--targets": true, "--tier": true, "--expires-days": true, "--apps": true, "--out": true, "--url": true, "--package": true, "--chunk-size": true, "--chunk-threshold-mb": true}
 	for _, a := range args {
 		if skipNext {
 			skipNext = false
@@ -115,47 +143,89 @@ func output(g globals, v any, human string) {
 func Usage() string {
 	return `nebula — NEBULA Deploy 本地 CLI（给 AI 与开发者使用）
 
+一句话用法：进到项目目录 → nebula doctor → nebula pack → nebula deploy
+（AI 工具请一律加 --json，便于解析结果）
+
 用法：
   nebula <子命令> [选项]
+  nebula <子命令> --help      查看某个子命令的详细说明
 
-本地命令（不需要服务器）：
-  doctor [--json]                      探测本地构建环境（node/go/java/dotnet/docker）与当前项目技术栈
-  pack [--dir DIR] [--out DIR]         本地构建 + 本地验证（临时数据库，不连线上库）+ 生成 bundle.json/.ndpack
+本地命令（不需要连接服务器）：
+  doctor [--json]              探测本机构建环境（node/go/java/dotnet/docker 等）与当前项目技术栈
+  pack [--dir DIR] [--out DIR] 本地构建 + 本地验证（用本地临时库，绝不连线上库）+ 生成 bundle.json/.ndpack
+  dev-db start|stop|status|url 启动/停止本机临时数据库（用于带数据库应用的本地验证）
+  login --server URL --token ndt_...
+                               保存服务器地址与部署令牌到 ~/.nebula/deploy.json（0600）
+  link <appId> [--dir DIR]     把本地项目绑定到已有应用（写回 .nebula/project.json）
+  project [--dir DIR]          显示当前项目绑定；project create/list 管理项目分组（需管理员令牌）
   install-ai [--server URL --token ndt_...] [--targets claude,codex,workbuddy] [--dry-run]
-                                       写入 Skill 与本地 MCP 配置到本机 AI 工具（Claude Code / Codex / WorkBuddy）
-  login --server URL --token ndt_...   保存服务器地址与部署令牌到 ~/.nebula/deploy.json
-  link <appId> [--dir DIR]             把本地项目绑定到已有应用（写回 .nebula/project.json）
+                               把 Skill 与本地 MCP 配置写入本机 AI 工具（Claude Code / Codex / WorkBuddy）
+  mcp [--stdio]                说明本地 MCP 与远程服务端 MCP 的接入方式
+  deploy-admin-init [--name NAME] 本机初始化：为安装脚本创建默认部署令牌（需管理员令牌/关闭鉴权）
 
-发布命令（经 Agent API，需 login 或 --server/--token）：
-  deploy [--dir DIR] [--force] [--snapshot] [--environment prod|staging] [--package FILE] [--json]
-                                       打包并发布；首次发布自动创建应用并写回 .nebula/project.json
-                                       大产物自动分段/断点续传（--chunked 强制分段，--chunk-size 字节，--chunk-threshold-mb 阈值）
-  status [--app APP_ID]                查看应用状态（版本、健康、数据库、域名、待确认）
-  logs [--app APP_ID] [--lines N] [--version vN]
+应用发布命令（经 Agent API，需 login 或 --server/--token）：
+  deploy [--dir DIR] [--force] [--snapshot] [--environment prod|staging] [--package FILE] [--rebind] [--json]
+                               打包并发布；首次发布自动创建应用并写回 .nebula/project.json
+                               大产物自动分段/断点续传（--chunked 强制分段，--chunk-size 字节，--chunk-threshold-mb 阈值）
+  status [--app APP_ID]        查看应用状态（版本、健康、数据库、域名、待确认）+ 资源用量
+  versions [--app APP_ID]      列出版本历史（current/previous/可回滚/预热状态）
+  preheat [--app APP_ID] [--version N] [--ttl SEC]
+                               预热（预启动）某个版本但不切换线上流量，返回预览地址
+  logs [--app APP_ID] [--lines N] [--version vN] [--follow]
+                               查看运行日志；--follow 实时跟随（SSE，自动回退轮询）
   rollback [--app APP_ID] [--to N] [--reason TEXT]
-  recover [--app APP_ID] [--to N] [--snapshot ID] [--reason TEXT]
-                                       一键恢复代码+数据到发布前（需小白在 Console 二次确认）
+                               回滚到已有版本（默认上一版本），不恢复数据；自动执行
+  recover [--app APP_ID] [--to N] [--snapshot ID] [--reason TEXT] [--wait] [--yes-second]
+                               一键恢复代码+数据到发布前（需小白在 Console 二次确认；
+                               交互确认请用 --yes-second，仅表示已知晓风险，仍需 Console 二次确认）
   migrate [--plan|--dry-run] [--to VERSION] [--history] [--app APP_ID]
-                                       查看/模拟当前版本的 SQL 迁移（plan 列出影响；dry-run 在事务中执行后回滚）
+                               查看/模拟当前版本的 SQL 迁移（plan 列出影响；dry-run 在事务中执行后回滚）
   snapshots [--kind pre-deploy|pre-recover|manual] [--app APP_ID]
-                                       列出可用快照（配合 recover --snapshot 恢复到指定快照）
-  list_apps                            列出可见应用（换机/丢失本地绑定时找回）
+                               列出可用快照（配合 recover --snapshot 恢复到指定快照）
+  list_apps                    列出可见应用（换机/丢失本地绑定时找回）
+  deployments [--app APP_ID]   发布/回滚/恢复历史
+  confirm <CFM_ID> [--wait]    查询待确认请求状态；--wait 轮询到有结果
+  domains [--app APP_ID] / domain bind|check|unbind|list（同 bind_domain/check_domain/unbind_domain）
   bind_domain --domain D [--app APP_ID] [--www]
   check_domain [--domain D] [--app APP_ID]
   unbind_domain --domain D [--app APP_ID]
-  db_overview [--app APP_ID]
-  db_query --db DB_ID --sql "SELECT ..." [--limit N] [--timeout-ms N]
-  db_backup --db DB_ID
-  db_list_backups --db DB_ID
-  db_restore --db DB_ID --backup BKP_ID
-  deployments [--app APP_ID]
-  confirm <CFM_ID>                     查询待确认请求状态
-  project [--dir DIR]                  显示当前项目绑定（.nebula/project.json）
   images [--warm] [--stacks static,node,...] [--load ARCHIVE.tar]
-                                       查看/预热/离线导入运行基础镜像（inspect 命中则跳过拉取）
+                               查看/预热/离线导入运行基础镜像（inspect 命中则跳过拉取）
 
-通用选项：--json（机器可读输出），--server URL，--token ndt_...，--dir DIR
-环境变量：NEBULA_DEPLOY_SERVER、NEBULA_DEPLOY_TOKEN、NEBULA_DEPLOY_PROJECT_DIR
+数据库命令：
+  db overview [--app APP_ID] / db list   （别名 db_overview）
+  db query --db DB_ID --sql "SELECT ..." [--limit N] [--timeout-ms N]  （别名 db_query，只读）
+  db backup --db DB_ID [--label TEXT] / db backups --db DB_ID / db restore --db DB_ID --backup BKP_ID
+                                （别名 db_backup / db_list_backups / db_restore；restore 需二次确认）
+  db external register --name NAME --engine postgres|mysql --url URL [--app APP_ID] [--test]
+                               注册外部数据库（连接串加密保存，需管理员令牌或关闭鉴权）
+
+管理命令（Console API；需主机 API 令牌 --admin-token 或 NEBULA_DEPLOY_ADMIN_TOKEN）：
+  token list|create|rotate|revoke
+  webhook list|create|update|delete|test|deliveries
+  project list|create|show|deploy|status|rollback|delete
+  batch status|deploy|rollback --project PRJ_ID
+  images / admin ...           查看/管理服务端资源
+
+通用选项：
+  --json                       机器可读 JSON 输出（包含 ok/code/exitCode 等字段）
+  --server URL --token ndt_... 覆盖配置（也可用 NEBULA_DEPLOY_SERVER / NEBULA_DEPLOY_TOKEN）
+  --admin-token nb_...         主机 API 令牌（用于 token/webhook/project/db external 等管理命令）
+  --dir DIR                    指定项目目录（默认当前目录 / NEBULA_DEPLOY_PROJECT_DIR）
+
+退出码（与错误码对应，方便 AI 与脚本判断）：
+  0 成功
+  1 一般错误 / 服务器返回错误
+  2 参数/用法错误
+  3 本地缺少构建工具（ND_E_LOCAL_TOOL_MISSING）
+  4 本地构建或验证失败（ND_E_LOCAL_VERIFY）
+  5 未配置服务器或令牌（ND_E_LOCAL_NOT_CONFIGURED）
+  6 令牌无效/过期/权限不足（ND_E_UNAUTHORIZED / ND_E_TOKEN_SCOPE）
+  7 找不到应用（ND_E_APP_NOT_FOUND）
+  8 本地绑定与当前服务器不一致（ND_E_SERVER_MISMATCH）
+
+环境变量：NEBULA_DEPLOY_SERVER、NEBULA_DEPLOY_TOKEN、NEBULA_DEPLOY_ADMIN_TOKEN、
+  NEBULA_DEPLOY_PROJECT_DIR、NEBULA_DEPLOY_CONFIG、NEBULA_DEPLOY_CHUNK_THRESHOLD_MB
 `
 }
 
@@ -163,77 +233,194 @@ func Usage() string {
 func Run(args []string) int {
 	if len(args) == 0 {
 		fmt.Print(Usage())
-		return 0
+		return ExitOK
 	}
 	g, rest, err := parseGlobal(args)
 	if err != nil {
+		if g.jsonOut {
+			return printError(g, errUsage(err.Error()))
+		}
 		fmt.Fprintln(os.Stderr, "错误："+err.Error())
-		return 2
+		return ExitUsage
 	}
 	if len(rest) == 0 {
 		fmt.Print(Usage())
-		return 0
+		return ExitOK
 	}
 	if rest[0] == "__help__" {
 		fmt.Print(Usage())
-		return 0
+		return ExitOK
 	}
 	cmd := rest[0]
 	cmdArgs := rest[1:]
-	exit := func(err error) int {
-		if err == nil {
-			return 0
-		}
-		var ae *APIError
-		code := 1
-		msg := err.Error()
-		if errors.As(err, &ae) {
-			if ae.Code == "ND_E_UNAUTHORIZED" || ae.Code == "ND_E_TOKEN_SCOPE" {
-				code = 6
-			} else if ae.Code == "ND_E_APP_NOT_FOUND" {
-				code = 7
-				if ae.Details != nil {
-					if hint, ok := ae.Details["hint"].(string); ok {
-						msg += "\n提示：" + hint
-					}
-				}
-			} else if ae.Code == "ND_E_SERVER_MISMATCH" {
-				code = 8
+	fail := func(err error) int { return printError(g, err) }
+	if len(cmdArgs) > 0 {
+		for _, a := range cmdArgs {
+			if a == "--help" || a == "-h" {
+				fmt.Print(commandHelp(cmd))
+				return ExitOK
 			}
 		}
-		if g.jsonOut {
-			out := map[string]any{"ok": false, "error": msg}
-			var ae *APIError
-			if errors.As(err, &ae) {
-				out["code"] = ae.Code
-				out["details"] = ae.Details
-			}
-			raw, _ := json.MarshalIndent(out, "", "  ")
-			fmt.Println(string(raw))
-		} else {
-			fmt.Fprintln(os.Stderr, "错误："+msg)
-		}
-		return code
 	}
 	switch cmd {
 	case "help", "--help", "-h":
 		fmt.Print(Usage())
-		return 0
+		return ExitOK
 	case "doctor":
 		return cmdDoctor(g, cmdArgs)
 	case "pack":
 		return cmdPack(g, cmdArgs)
+	case "dev-db":
+		return cmdDevDB(g, cmdArgs)
 	case "login":
 		return cmdLogin(g, cmdArgs)
 	case "link":
 		return cmdLink(g, cmdArgs)
 	case "install-ai":
 		return cmdInstallAI(g, cmdArgs)
+	case "mcp":
+		return cmdMCPInfo(g, cmdArgs)
 	case "project":
+		if len(cmdArgs) > 0 && isProjectSubcommand(cmdArgs[0]) {
+			return cmdProjectV1(g, cmdArgs, fail)
+		}
 		return cmdProject(g, cmdArgs)
+	case "install-admin", "deploy-admin-init", "admin-init":
+		return cmdDeployAdminInit(g, cmdArgs, fail)
 	}
-	// Server commands
-	return runServerCommand(g, cmd, cmdArgs, exit)
+	// Server commands (Agent API)
+	return runServerCommand(g, cmd, cmdArgs, fail)
+}
+
+func commandHelp(cmd string) string {
+	switch cmd {
+	case "doctor":
+		return `nebula doctor [--dir DIR] [--json]
+探测本机构建环境（node/npm/go/java/mvn/gradle/dotnet/docker/tar/git）与当前项目技术栈，
+并给出缺失工具的中文安装建议。缺少当前技术栈必需工具时退出码 3。
+--json 输出：{ok, dir, stack, tools:[{name,installed,version,path,hint,required}], databases, hints, project}
+`
+	case "pack":
+		return `nebula pack [--dir DIR] [--out DIR] [--json]
+在本地完成：依赖安装 → 构建 → 本地验证（启动产物做健康检查；数据库用本地临时库，
+绝不连接 .env 里配置的线上数据库）→ 生成 .nebula/build/bundle.json 与 .nebula/dist/<app>-<ts>.ndpack。
+支持技术栈：static / node / next / dotnet / go / java。
+可选 nebula.config.json 字段：app, stack, entry, port, health, buildCommand, verifyCommand,
+staticDir, env, databases, startCommand, migrationsDir, targetArch, next.autoStandalone,
+dotnetSelfContained, dotnetRid, dotnetProject, javaWar。
+失败退出码：3（缺少构建工具）或 4（本地构建/验证失败）。
+`
+	case "dev-db":
+		return `nebula dev-db start [--engine postgres|mysql] [--name 名称] [--port PORT]
+nebula dev-db status [--json]    列出本机由 dev-db 启动的临时数据库与连接串（仅本机）
+nebula dev-db stop [--name 名称]  停止并删除临时数据库
+nebula dev-db url [--engine postgres|mysql]  打印连接串（用于 export NEBULA_DEPLOY_DB_URL_ENV 或 --db-url-env）
+仅允许本机 Docker/Podman；启动的数据库仅监听 127.0.0.1，用于 nebula pack 本地验证。
+`
+	case "deploy":
+		return `nebula deploy [--dir DIR] [--force] [--snapshot] [--environment prod|staging] [--json]
+先本地 pack（构建+验证），再上传产物并发布。
+- 小产物单请求 multipart；大于阈值（默认 8MB，NEBULA_DEPLOY_CHUNK_THRESHOLD_MB 可调）自动分段上传，
+  支持断点续传与分块重试；服务器不支持时自动回退单请求上传。
+- 首次发布自动创建应用并写回 .nebula/project.json；之后复用 appId。
+- --force 忽略“与当前版本无变化”的跳过；--snapshot 强制发布前快照。
+`
+	case "recover":
+		return `nebula recover [--app APP_ID] [--to N] [--snapshot ID] [--reason TEXT] [--wait] [--yes-second] [--json]
+把应用代码与数据（含数据库）恢复到发布前/指定快照。这是破坏性操作：
+首次调用只会创建“待确认请求”（pending），必须在 NEBULA Console 中由小白勾选确认并二次确认后才会执行。
+--yes-second：在终端里跳过“请确认你已读懂风险”的本地交互提问（非交互环境/脚本用）；
+  注意它不能代替用户在 Console 中的二次确认，AI 也不得代替用户确认。
+--wait：创建后轮询确认结果直到 executed/rejected/expired。
+`
+	case "logs":
+		return `nebula logs [--app APP_ID] [--lines N] [--version vN] [--follow] [--json]
+查看应用运行日志（已脱敏）。--follow 实时跟随新日志（优先 SSE，失败自动回退为 1.5 秒轮询；Ctrl-C 退出）。
+`
+	case "preheat":
+		return `nebula preheat [--app APP_ID] [--version N] [--ttl 秒] [--json]
+预热（预启动）指定版本的新实例但不切换线上流量，返回预览端口/预览地址（TTL 到期自动停止）。
+用于发布前暖机或人工预览；不改变 current/previous。
+`
+	case "versions":
+		return `nebula versions [--app APP_ID] [--json]
+列出应用版本历史：版本号、bundleId、创建时间、状态、是否 current/previous、是否可回滚、是否有预热实例。
+`
+	case "install-ai":
+		return `nebula install-ai [--server URL --token ndt_...] [--targets claude,codex,workbuddy]
+                   [--dry-run] [--project-skill] [--json]
+把 Skill（SKILL.md）与本地 MCP 配置写入本机 AI 工具目录（幂等，不破坏已有配置）：
+  Claude Code: ~/.claude/skills/nebula-deploy/SKILL.md + ~/.claude.json 的 mcpServers.nebula-deploy
+  Codex:       ~/.codex/skills/nebula-deploy/SKILL.md + ~/.codex/config.toml 的 [mcp_servers.nebula-deploy]
+  WorkBuddy:   ~/.workbuddy/skills/nebula-deploy/SKILL.md + ~/.workbuddy/mcp.json 的 mcpServers.nebula-deploy
+--dry-run 只打印计划不写文件；--project-skill 额外写入当前项目 .claude/skills/。
+`
+	case "mcp":
+		return `nebula mcp [--json]
+打印本地 stdio MCP 服务器（nebula-deploy-mcp.mjs）与远程服务端 MCP（POST /api/plugins/nebula-deploy/api/agent/mcp）
+的接入说明和配置文件片段。本身不启动服务；本地 MCP 由各 AI 工具以 stdio 方式直接拉起。
+`
+	case "token":
+		return `nebula token list|create|rotate|revoke ...（管理部署令牌，走 Console API，需要主机 API 令牌）
+  token list [--json]                         列出令牌（不含明文）
+  token create --name NAME [--tier reader|deployer|admin] [--apps "*"|appId,appId] [--actions read,deploy,...] [--expires-days 90] [--no-expiry]
+                                              创建令牌（明文只返回一次）
+  token rotate <TOKEN_ID> [--name NAME] [--expires-days N] [--grace-seconds S] [--revoke-old] [--tier ...] [--apps ...] [--actions ...]
+                                              轮换令牌（返回新明文一次；旧令牌立即吊销或按 grace 秒过期）
+  token revoke <TOKEN_ID>                     吊销令牌
+`
+	case "webhook":
+		return `nebula webhook list|create|update|delete|test|deliveries ...（管理 Webhook 订阅，走 Console API）
+  webhook list [--json]
+  webhook create --name NAME --url URL [--events "deploy.succeeded,deploy.failed,*"] [--secret S] [--enabled]
+                 [--allow-private] [--max-attempts N] [--timeout-ms N]
+  webhook update <ID> [--name ...] [--url ...] [--events ...] [--enabled|--disabled] [--rotate-secret]
+  webhook delete <ID>
+  webhook test <ID>
+  webhook deliveries [<ID>] [--limit N]
+事件类型：deploy.succeeded / deploy.failed / deploy.rolled_back / recover / db.backup.failed /
+domain.active / quota.exceeded / confirmation.pending / disk.low 或 *。
+`
+	case "project":
+		return `nebula project [--dir DIR] [--json]                显示当前项目本地绑定（.nebula/project.json）
+nebula project list|create|show|deploy|status|rollback|delete ...   管理服务端项目分组（Console API）
+  project list | create --name NAME [--description TEXT] | show <PRJ_ID>
+  project deploy <PRJ_ID> [--dir A --app appId [--dir B --app appId2] ...] 或 --manifest FILE
+  project status <PRJ_ID> | rollback <PRJ_ID> [--to N] | delete <PRJ_ID>
+`
+	case "batch":
+		return `nebula batch status|deploy|rollback --project PRJ_ID ...
+批量操作项目下的多个应用（Console API），返回逐项结果：
+  batch status --project PRJ_ID
+  batch deploy --project PRJ_ID [--dir A --app appId --dir B --app appId2 ...] | --manifest FILE
+  batch rollback --project PRJ_ID [--to N]
+`
+	case "db":
+		return `nebula db overview|query|backup|backups|restore|list|external ...（数据库管理）
+  db overview [--app APP_ID]                   查看数据库概览（无密码）
+  db query --db DB_ID --sql "SELECT ..." [--limit N] [--timeout-ms N] [--max-rows N]   只读查询
+  db backup --db DB_ID [--label TEXT]          手动备份
+  db backups --db DB_ID / db list [--app APP_ID]  列出备份 / 列出数据库
+  db restore --db DB_ID --backup BKP_ID        恢复（pending，需 Console 二次确认）[--wait]
+  db external register --name NAME --engine postgres|mysql --url URL [--app APP_ID] [--test]
+                                               注册外部数据库（连接串加密保存，需管理员令牌）
+`
+	case "domain", "domains":
+		return `nebula domain bind|check|unbind|list ...（域名管理）
+  domain list [--app APP_ID]                   列出域名
+  domain bind --domain D [--app APP_ID] [--www]  绑定域名（需用户确认）
+  domain check [--domain D] [--app APP_ID]      检查 DNS 与证书状态
+  domain unbind --domain D [--app APP_ID]       解绑域名（需用户确认）
+（bind_domain / check_domain / unbind_domain 为等价别名）
+`
+	case "deploy-admin-init":
+		return `nebula deploy-admin-init [--name 名称] [--tier deployer] [--expires-days 90]
+本机初始化用：调用 Console API 创建一个默认部署令牌并保存到 ~/.nebula/deploy.json；
+需要主机 API 令牌（--admin-token / NEBULA_DEPLOY_ADMIN_TOKEN）或控制台关闭登录鉴权时可用。
+安装脚本 scripts/install-linux.sh 会自动调用。令牌明文只显示一次。
+`
+	}
+	return Usage()
 }
 
 func cmdDoctor(g globals, args []string) int {
@@ -241,6 +428,7 @@ func cmdDoctor(g globals, args []string) int {
 	cfg, _ := loadConfigFile(dir)
 	stack := detectStack(dir, cfg)
 	tools := detectTools()
+	markRequiredTools(tools, dir, stack)
 	dbs := []any{}
 	if stack != "" {
 		dbsAny := detectDatabases(dir)
@@ -249,31 +437,53 @@ func cmdDoctor(g globals, args []string) int {
 		}
 	}
 	hints := []string{}
+	missingReq := []string{}
 	for _, t := range tools {
-		if !t.Installed && t.Hint != "" {
-			hints = append(hints, t.Name+"："+t.Hint)
+		if !t.Installed {
+			if t.Required {
+				missingReq = append(missingReq, t.Name)
+				hints = append(hints, "【必须】"+t.Name+"："+t.Hint)
+			} else if t.Hint != "" && (t.Name != "docker" && t.Name != "podman" && t.Name != "unzip") {
+				hints = append(hints, t.Name+"："+t.Hint)
+			}
 		}
 	}
 	ok := true
-	switch stack {
-	case "node", "next":
-		ok = toolInstalled(tools, "node") && toolInstalled(tools, "npm")
-	case "go":
-		ok = toolInstalled(tools, "go")
-	case "dotnet":
-		ok = toolInstalled(tools, "dotnet")
-	case "java":
-		ok = toolInstalled(tools, "java")
+	if stack != "" {
+		ok, _ = stackReady(dir, stack, tools)
 	}
-	res := map[string]any{"ok": ok, "dir": dir, "stack": stack, "tools": tools, "databases": dbs, "hints": hints, "project": projectSummary(dir)}
+	// Extra helpful hints.
+	if len(dbsAnyList(dbs)) > 0 {
+		hasDocker := toolInstalled(tools, "docker") || toolInstalled(tools, "podman")
+		if hasDocker {
+			h := toolByName(tools, "docker")
+			if h != nil && !h.Installed {
+				h = toolByName(tools, "podman")
+			}
+			if h != nil && h.Installed {
+				if !dockerAvailableLocal(h.Path) {
+					hints = append(hints, "检测到 docker 命令但守护进程不可用（Docker Desktop/daemon 未运行？）：本地数据库验证会使用占位配置，可运行 nebula dev-db 或检查 Docker 服务")
+				}
+			}
+		} else {
+			hints = append(hints, "项目使用了数据库：建议安装 Docker/Podman 以获得真实临时库验证，或使用 nebula dev-db / --db-url-env 指定本机临时库（不会连接线上库）")
+		}
+	}
+	res := map[string]any{"ok": ok, "exitCode": 0, "dir": dir, "stack": stack, "tools": tools, "databases": dbs, "hints": hints, "project": projectSummary(dir)}
+	if !ok {
+		res["exitCode"] = ExitToolMissing
+	}
 	if g.jsonOut {
 		output(g, res, "")
 	} else {
-		fmt.Printf("项目目录：%s\n技术栈：%s\n", dir, nonEmpty(stack, "（未识别）"))
+		fmt.Printf("项目目录：%s\n技术栈：%s\n", dir, nonEmpty(stack, "（未识别，可在 nebula.config.json 指定 stack）"))
 		for _, t := range tools {
 			status := "✔"
 			if !t.Installed {
 				status = "✘"
+				if t.Required {
+					status = "✘(必须)"
+				}
 			}
 			fmt.Printf("  %s %-8s %s %s\n", status, t.Name, nonEmpty(t.Version, "未安装"), t.Path)
 		}
@@ -281,14 +491,31 @@ func cmdDoctor(g globals, args []string) int {
 			fmt.Println("  提示：" + h)
 		}
 		for _, d := range dbs {
-			raw, _ := json.Marshal(d)
+			m, _ := d.(bundlefmtDatabaseSpec)
+			raw, _ := json.Marshal(m)
 			fmt.Println("  数据库依赖：" + string(raw))
+		}
+		if ok {
+			fmt.Println("环境就绪 ✔ 下一步：nebula pack")
+		} else {
+			fmt.Println("环境未就绪 ✘ 请先按提示安装缺失的工具")
 		}
 	}
 	if !ok {
-		return 3
+		return ExitToolMissing
 	}
-	return 0
+	return ExitOK
+}
+
+func dbsAnyList(dbs []any) []any { return dbs }
+
+func toolByName(tools []ToolInfo, name string) *ToolInfo {
+	for i := range tools {
+		if tools[i].Name == name {
+			return &tools[i]
+		}
+	}
+	return nil
 }
 
 func nonEmpty(s, def string) string {
@@ -309,50 +536,57 @@ func projectSummary(dir string) map[string]any {
 func cmdPack(g globals, args []string) int {
 	dir := projectDir(g.dir)
 	outDir := flagVal(args, "--out", "")
+	// Accept --db-url-env NAME (alias of NEBULA_DEPLOY_DB_URL_ENV).
+	if v := flagVal(args, "--db-url-env", ""); v != "" {
+		_ = os.Setenv("NEBULA_DEPLOY_DB_URL_ENV", v)
+	}
 	log := func(msg string) {
 		if !g.jsonOut {
 			fmt.Fprintln(os.Stderr, "[nebula pack] "+msg)
 		}
 	}
 	if hasFlag(args, "--skip-verify") {
-		fmt.Fprintln(os.Stderr, "错误：本地验证是发布前置条件，不允许跳过")
-		return 2
+		return printError(g, codedError("ND_E_LOCAL_VERIFY", ExitLocalVerify, "本地验证是发布前置条件，不允许跳过", "请去掉 --skip-verify；本地验证不通过时请修复问题", nil))
 	}
 	defer CleanupLocalDBs()
+	lastBuildNotes = nil
 	bundlePath, packPath, bundle, err := cmdPackInternal(dir, outDir, log)
 	if err != nil {
-		if g.jsonOut {
-			raw, _ := json.MarshalIndent(map[string]any{"ok": false, "error": err.Error()}, "", "  ")
-			fmt.Println(string(raw))
-		} else {
-			fmt.Fprintln(os.Stderr, "错误："+err.Error())
+		// Normalize legacy plain errors to coded ND_E_LOCAL_VERIFY.
+		var ce *CodedError
+		if !errors.As(err, &ce) {
+			err = errLocalVerify(err.Error(), "", nil)
 		}
-		if strings.Contains(err.Error(), "缺少构建工具") || strings.Contains(err.Error(), "未检测到") {
-			return 3
-		}
-		return 4
+		return printError(g, err)
 	}
 	res := map[string]any{
-		"ok": true, "bundlePath": bundlePath, "packagePath": packPath, "bundleId": bundle.BundleID,
+		"ok": true, "exitCode": 0, "bundlePath": bundlePath, "packagePath": packPath, "bundleId": bundle.BundleID,
 		"app": bundle.App.Name, "stack": bundle.Stack, "hashes": bundle.Hashes,
 		"databases": bundle.Databases, "artifacts": len(bundle.Artifacts), "migrations": len(bundle.Migrations),
 		"sizeBytes": fileSize(packPath), "localVerify": bundle.LocalVerify,
 	}
+	if len(lastBuildNotes) > 0 {
+		res["warnings"] = lastBuildNotes
+	}
 	if g.jsonOut {
 		output(g, res, "")
 	} else {
-		fmt.Printf("打包完成 ✔\n  应用：%s（%s）\n  bundle：%s\n  产物包：%s（%.1f KB）\n  文件数：%d · 迁移：%d\n  数据库变量：%s\n  下一步：nebula deploy\n",
+		fmt.Printf("打包完成 ✔\n  应用：%s（%s）\n  bundle：%s\n  产物包：%s（%.1f KB）\n  文件数：%d · 迁移：%d\n  数据库变量：%s\n",
 			bundle.App.Name, bundle.Stack, bundlePath, packPath, float64(fileSize(packPath))/1024, len(bundle.Artifacts), len(bundle.Migrations), formatDBVars(bundle.Databases))
-	}
-	if len(bundle.LocalVerify.Checks) > 0 && !g.jsonOut {
 		fmt.Println("  本地验证：")
 		for _, c := range bundle.LocalVerify.Checks {
-			fmt.Printf("    ✔ %s\n", c.Name)
+			detail := ""
+			if c.Detail != "" {
+				detail = "（" + c.Detail + "）"
+			}
+			fmt.Printf("    ✔ %s%s\n", c.Name, detail)
 		}
+		for _, w := range lastBuildNotes {
+			fmt.Println("  提示：" + w)
+		}
+		fmt.Println("下一步：nebula deploy（首次发布会自动创建应用并写回 .nebula/project.json）")
 	}
-	// Warn about project.json writing later; pack doesn't create binding.
-	_ = dir
-	return 0
+	return ExitOK
 }
 
 func cmdPackInternal(dir, outDir string, log func(string)) (string, string, *bundleBundle, error) {
@@ -377,12 +611,25 @@ func formatDBVars(dbs []bundlefmtDatabaseSpec) string {
 	parts := []string{}
 	for _, d := range dbs {
 		envNames := []string{}
-		for k, v := range d.Env {
-			envNames = append(envNames, k+"="+v)
+		keys := make([]string, 0, len(d.Env))
+		for k := range d.Env {
+			keys = append(keys, k)
+		}
+		sortStrings(keys)
+		for _, k := range keys {
+			envNames = append(envNames, k+"="+d.Env[k])
 		}
 		parts = append(parts, fmt.Sprintf("%s(%s:%s, confidence=%s)", d.Key, d.Engine, strings.Join(envNames, ","), nonEmpty(d.Confidence, "default")))
 	}
 	return strings.Join(parts, "; ")
+}
+
+func sortStrings(a []string) {
+	for i := 1; i < len(a); i++ {
+		for j := i; j > 0 && a[j] < a[j-1]; j-- {
+			a[j], a[j-1] = a[j-1], a[j]
+		}
+	}
 }
 
 func cmdLogin(g globals, args []string) int {
@@ -395,33 +642,40 @@ func cmdLogin(g globals, args []string) int {
 		token = flagVal(args, "--token", "")
 	}
 	if server == "" || token == "" {
-		fmt.Fprintln(os.Stderr, "错误：用法 nebula login --server https://console.example.com --token ndt_...")
-		return 2
+		return printError(g, errUsage("用法：nebula login --server https://console.example.com --token ndt_..."))
 	}
 	if !strings.HasPrefix(token, "ndt_") {
-		fmt.Fprintln(os.Stderr, "错误：部署令牌应以 ndt_ 开头")
-		return 2
+		return printError(g, errUsage("部署令牌应以 ndt_ 开头（在 Console → NEBULA Deploy → 令牌 中创建）"))
 	}
 	c := newClient(server, token)
+	if g.adminToken != "" {
+		c.AdminToken = g.adminToken
+	}
 	var me map[string]any
 	if err := c.doJSON("GET", "/me", nil, &me); err != nil {
-		fmt.Fprintln(os.Stderr, "错误：登录失败："+err.Error())
-		return 1
+		return printError(g, err)
 	}
 	cfg := &LocalConfig{Version: 1, ServerURL: strings.TrimRight(server, "/"), Token: token}
 	if existing, _ := loadConfig(); existing != nil {
 		cfg.DefaultAppID = existing.DefaultAppID
+		cfg.AdminToken = existing.AdminToken
+	}
+	if g.adminToken != "" {
+		cfg.AdminToken = g.adminToken
 	}
 	if err := saveConfig(cfg); err != nil {
-		fmt.Fprintln(os.Stderr, "错误：保存配置失败："+err.Error())
-		return 1
+		return printError(g, codedError("", ExitError, "保存配置失败："+err.Error(), "请检查 ~/.nebula 目录权限", nil))
 	}
+	res := map[string]any{"ok": true, "exitCode": 0, "server": cfg.ServerURL, "configPath": configPath(), "me": me}
 	if g.jsonOut {
-		output(g, map[string]any{"ok": true, "server": cfg.ServerURL, "configPath": configPath(), "me": me}, "")
+		output(g, res, "")
 	} else {
-		fmt.Printf("已保存到 %s ✔\n  服务器：%s\n  服务器 ID：%s\n  令牌：%s（tier=%s）\n", configPath(), cfg.ServerURL, str(me["server"].(map[string]any), "serverId"), token[:10]+"…", tokenTier(me))
+		srv, _ := me["server"].(map[string]any)
+		fmt.Printf("已保存到 %s ✔\n  服务器：%s\n  服务器 ID：%s\n  令牌：%s（tier=%s）\n  过期时间：%s\n",
+			configPath(), cfg.ServerURL, str(srv, "serverId"), token[:10]+"…", tokenTier(me), nonEmpty(str(me["token"].(map[string]any), "expiresAt"), "永不过期"))
+		fmt.Println("下一步：进入项目目录运行 nebula pack && nebula deploy")
 	}
-	return 0
+	return ExitOK
 }
 
 func tokenTier(me map[string]any) string {
@@ -434,23 +688,20 @@ func tokenTier(me map[string]any) string {
 func cmdLink(g globals, args []string) int {
 	pos := positional(args)
 	if len(pos) == 0 {
-		fmt.Fprintln(os.Stderr, "错误：用法 nebula link <appId> [--dir DIR]")
-		return 2
+		return printError(g, errUsage("用法：nebula link <appId> [--dir DIR]（先用 nebula list_apps 查看 appId）"))
 	}
 	appID := pos[0]
 	dir := projectDir(g.dir)
 	server, token, err := resolveServer(g.server, g.token)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "错误："+err.Error())
-		return 5
+		return printError(g, err)
 	}
 	c := newClient(server, token)
 	var me map[string]any
 	_ = c.doJSON("GET", "/me", nil, &me)
 	var list map[string]any
 	if err := c.doJSON("GET", "/apps", nil, &list); err != nil {
-		fmt.Fprintln(os.Stderr, "错误："+err.Error())
-		return 1
+		return printError(g, err)
 	}
 	found := map[string]any{}
 	items, _ := list["items"].([]any)
@@ -462,8 +713,7 @@ func cmdLink(g globals, args []string) int {
 		}
 	}
 	if len(found) == 0 {
-		fmt.Fprintf(os.Stderr, "错误：当前令牌下找不到应用 %s（可运行 nebula list_apps 查看）\n", appID)
-		return 7
+		return printError(g, &APIError{Code: "ND_E_APP_NOT_FOUND", Message: fmt.Sprintf("当前令牌下找不到应用 %s（可运行 nebula list_apps 查看）", appID)})
 	}
 	existing, _ := loadProject(dir)
 	p := &bundlefmtProjectFile{Version: 1, AppID: str(found, "appId"), ProjectID: str(found, "projectId"), Name: str(found, "name"), Stack: str(found, "stack"), Environment: str(found, "environment")}
@@ -475,38 +725,36 @@ func cmdLink(g globals, args []string) int {
 		p.Server.ServerID = str(srv, "serverId")
 	}
 	if err := saveProject(dir, p); err != nil {
-		fmt.Fprintln(os.Stderr, "错误：写入 .nebula/project.json 失败："+err.Error())
-		return 1
+		return printError(g, codedError("", ExitError, "写入 .nebula/project.json 失败："+err.Error(), "请检查项目目录写权限", nil))
 	}
 	if g.jsonOut {
-		output(g, map[string]any{"ok": true, "appId": p.AppID, "projectId": p.ProjectID, "name": p.Name, "projectFile": projectFilePath(dir)}, "")
+		output(g, map[string]any{"ok": true, "exitCode": 0, "appId": p.AppID, "projectId": p.ProjectID, "name": p.Name, "projectFile": projectFilePath(dir)}, "")
 	} else {
 		fmt.Printf("已绑定项目到应用 %s（%s），已写回 %s ✔\n", p.Name, p.AppID, projectFilePath(dir))
 	}
-	return 0
+	return ExitOK
 }
 
 func cmdProject(g globals, args []string) int {
 	dir := projectDir(g.dir)
 	p, err := loadProject(dir)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "错误："+err.Error())
-		return 1
+		return printError(g, codedError("", ExitError, "读取 .nebula/project.json 失败："+err.Error(), "", nil))
 	}
 	if p == nil {
 		if g.jsonOut {
-			output(g, map[string]any{"bound": false, "path": projectFilePath(dir)}, "")
+			output(g, map[string]any{"ok": true, "bound": false, "path": projectFilePath(dir)}, "")
 		} else {
 			fmt.Printf("尚未绑定（首次 nebula deploy 会自动创建并写回 %s）\n", projectFilePath(dir))
 		}
-		return 0
+		return ExitOK
 	}
 	if g.jsonOut {
-		output(g, map[string]any{"bound": true, "path": projectFilePath(dir), "project": p}, "")
+		output(g, map[string]any{"ok": true, "bound": true, "path": projectFilePath(dir), "project": p}, "")
 	} else {
 		fmt.Printf("应用：%s\nappId：%s\nprojectId：%s\n服务器：%s（%s）\n栈：%s · 环境：%s\n", p.Name, p.AppID, p.ProjectID, p.Server.URL, p.Server.ServerID, p.Stack, p.Environment)
 	}
-	return 0
+	return ExitOK
 }
 
 /* ---------------- server commands ---------------- */
@@ -517,6 +765,12 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		return exit(err)
 	}
 	c := newClient(server, token)
+	if g.adminToken != "" {
+		c.AdminToken = g.adminToken
+	}
+	if !g.jsonOut {
+		c.Progress = func(msg string) { fmt.Fprintln(os.Stderr, "[nebula] "+msg) }
+	}
 	dir := projectDir(g.dir)
 	proj, _ := loadProject(dir)
 	appID := g.appID
@@ -530,9 +784,17 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		if appID != "" {
 			return appID, nil
 		}
-		return "", errors.New("缺少应用绑定：请先运行 nebula deploy（首次发布自动创建）或 nebula link <appId>")
+		return "", &CodedError{Code: "ND_E_APP_NOT_FOUND", ExitCode: ExitAppNotFound, Message: "缺少应用绑定：请先运行 nebula deploy（首次发布自动创建）或 nebula link <appId>", Hint: "在项目目录运行 nebula list_apps 找到应用后 nebula link <appId>"}
 	}
 	printJSONOr := func(res map[string]any, human string) int {
+		if _, ok := res["ok"]; !ok {
+			if str(res, "status") == "failed" || str(res, "status") == "rolled_back" {
+				res["ok"] = false
+			}
+		}
+		if _, ok := res["exitCode"]; !ok {
+			res["exitCode"] = 0
+		}
 		if g.jsonOut {
 			output(g, res, "")
 		} else {
@@ -541,20 +803,18 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		if ok, exists := res["ok"]; exists {
 			if b, isBool := ok.(bool); isBool && !b {
 				if str(res, "status") == "failed" || str(res, "status") == "rolled_back" {
-					return 1
+					return ExitError
 				}
 			}
 		}
-		if str(res, "status") == "failed" {
-			return 1
+		if s := str(res, "status"); s == "failed" || s == "rolled_back" {
+			return ExitError
 		}
-		return 0
+		return ExitOK
 	}
 	switch cmd {
 	case "migrate":
 		return cmdMigrate(c, g, appID, args, exit)
-	case "snapshots":
-		return cmdSnapshots(c, g, appID, args, exit)
 	case "deploy":
 		return cmdDeploy(c, g, dir, proj, args, exit)
 	case "status":
@@ -568,6 +828,16 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		}
 		app, _ := res["app"].(map[string]any)
 		human := fmt.Sprintf("应用：%s（%s）\n状态：%s · 当前版本：v%d · 上一版本：v%d\n访问地址：%s\n临时地址：%s\n", str(app, "name"), str(app, "appId"), str(app, "status"), num(app, "currentVersion"), num(app, "previousVersion"), nonEmpty(str(app, "url"), "（未绑定域名）"), str(app, "tempUrl"))
+		if usage, ok := res["usage"].(map[string]any); ok && len(usage) > 0 {
+			human += fmt.Sprintf("资源用量：总计 %.1f MB", float64(int64Val(usage, "totalBytes"))/1048576)
+			if q, ok := usage["quota"].(map[string]any); ok && num(q, "diskMb") > 0 {
+				human += fmt.Sprintf(" / 配额 %d MB", num(q, "diskMb"))
+			}
+			if over, _ := usage["overQuota"].(bool); over {
+				human += " ⚠ 已超限"
+			}
+			human += "\n"
+		}
 		if dbs, ok := res["databases"].([]any); ok && len(dbs) > 0 {
 			human += "数据库：\n"
 			for _, d := range dbs {
@@ -595,6 +865,9 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		id, err := requireApp()
 		if err != nil {
 			return exit(err)
+		}
+		if hasFlag(args, "--follow") || hasFlag(args, "-f") {
+			return cmdLogsFollow(c, g, id, args, exit)
 		}
 		q := ""
 		if l := flagVal(args, "--lines", ""); l != "" {
@@ -639,7 +912,13 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		if err := c.doJSON("POST", "/apps/"+id+"/rollback", body, &res); err != nil {
 			return exit(err)
 		}
-		return printJSONOr(res, fmt.Sprintf("已回滚到 v%d ✔ 健康检查：%v", num(res, "version"), res["health"]))
+		v := num(res, "version")
+		if v == 0 {
+			if app, ok := res["app"].(map[string]any); ok {
+				v = num(app, "currentVersion")
+			}
+		}
+		return printJSONOr(res, fmt.Sprintf("已回滚到 v%d ✔ 健康检查：%v", v, res["health"]))
 
 	case "recover":
 		id, err := requireApp()
@@ -658,13 +937,24 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		if r := flagVal(args, "--reason", ""); r != "" {
 			body["reason"] = r
 		}
+		yesSecond := hasFlag(args, "--yes-second")
+		if !yesSecond && !hasFlag(args, "--non-interactive") && stdinIsTerminal() && !g.jsonOut {
+			fmt.Fprintln(os.Stderr, "⚠ 一键恢复会把代码与数据（含数据库）恢复到发布前/指定快照，发布后产生的数据会丢失。")
+			fmt.Fprint(os.Stderr, "请输入 yes 表示你已知晓（不会代替用户在 Console 中的二次确认）：")
+			answer := ""
+			fmt.Fscanln(os.Stdin, &answer)
+			if !strings.EqualFold(strings.TrimSpace(answer), "yes") && strings.TrimSpace(answer) != "是" {
+				return printError(g, codedError("", ExitError, "已取消：需要确认已知晓风险（或使用 --yes-second 非交互确认）", "", nil))
+			}
+		}
 		var res map[string]any
 		if err := c.doJSON("POST", "/apps/"+id+"/recover", body, &res); err != nil {
 			return exit(err)
 		}
-		human := ""
+		human := "已提交恢复请求（pending）"
 		if conf, ok := res["confirmation"].(map[string]any); ok {
-			human = fmt.Sprintf("此操作需要小白确认 ⚠\n%s\n\n%s\n\n请打开 NEBULA Console 确认（需二次确认）：%s\n确认请求 ID：%s\n确认后运行：nebula confirm %s", str(conf, "title"), str(conf, "summary"), str(conf, "confirmUrl"), str(conf, "id"), str(conf, "id"))
+			human = fmt.Sprintf("此操作需要小白确认 ⚠\n%s\n\n%s\n\n请打开 NEBULA Console 确认（需二次确认）：%s\n确认请求 ID：%s\n确认后运行：nebula confirm %s",
+				str(conf, "title"), str(conf, "summary"), str(conf, "confirmUrl"), str(conf, "id"), str(conf, "id"))
 			if hasFlag(args, "--wait") {
 				final, werr := waitConfirm(c, str(conf, "id"), 10*time.Minute, !g.jsonOut)
 				if werr != nil {
@@ -701,7 +991,7 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 			domain = positional(args)[0]
 		}
 		if domain == "" {
-			return exit(errors.New("用法：nebula bind_domain --domain app.example.com [--app APP_ID]"))
+			return exit(errUsage("用法：nebula bind_domain --domain app.example.com [--app APP_ID]"))
 		}
 		var res map[string]any
 		if err := c.doJSON("POST", "/domains/bind", map[string]any{"appId": id, "domain": domain, "www": hasFlag(args, "--www")}, &res); err != nil {
@@ -742,6 +1032,9 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		if domain == "" && len(positional(args)) > 0 {
 			domain = positional(args)[0]
 		}
+		if domain == "" {
+			return exit(errUsage("用法：nebula unbind_domain --domain app.example.com [--app APP_ID]"))
+		}
 		var res map[string]any
 		if err := c.doJSON("POST", "/domains/unbind", map[string]any{"appId": id, "domain": domain}, &res); err != nil {
 			return exit(err)
@@ -753,96 +1046,19 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		return printJSONOr(res, human)
 
 	case "db_overview":
-		q := ""
-		if appID != "" {
-			q = "?appId=" + appID
-		}
-		var res map[string]any
-		if err := c.doJSON("GET", "/databases"+q, nil, &res); err != nil {
-			return exit(err)
-		}
-		items, _ := res["databases"].([]any)
-		human := ""
-		for _, it := range items {
-			m, _ := it.(map[string]any)
-			human += fmt.Sprintf("- %s  dbId=%s  %s/%s  status=%s  port=%d  env=%v  绑定应用=%v\n", str(m, "name"), str(m, "id"), str(m, "engine"), str(m, "mode"), str(m, "status"), num(m, "port"), m["envNames"], m["boundApps"])
-		}
-		if human == "" {
-			human = "暂无数据库"
-		}
-		return printJSONOr(res, strings.TrimRight(human, "\n"))
+		return cmdDBOverview(c, g, appID, exit)
 
 	case "db_query":
-		dbID := flagVal(args, "--db", "")
-		sqlText := flagVal(args, "--sql", "")
-		if dbID == "" || sqlText == "" {
-			return exit(errors.New("用法：nebula db_query --db DB_ID --sql \"SELECT ...\" [--limit 100]"))
-		}
-		body := map[string]any{"sql": sqlText}
-		if l := flagVal(args, "--limit", ""); l != "" {
-			if n, err := strconv.Atoi(l); err == nil {
-				body["limit"] = n
-			}
-		}
-		if t := flagVal(args, "--timeout-ms", ""); t != "" {
-			if n, err := strconv.Atoi(t); err == nil {
-				body["timeoutMs"] = n
-			}
-		}
-		var res map[string]any
-		if err := c.doJSON("POST", "/databases/"+dbID+"/query", body, &res); err != nil {
-			return exit(err)
-		}
-		human := formatTable(res)
-		return printJSONOr(res, human)
+		return cmdDBQuery(c, g, args, exit)
 
 	case "db_backup":
-		dbID := flagVal(args, "--db", "")
-		if dbID == "" {
-			return exit(errors.New("用法：nebula db_backup --db DB_ID"))
-		}
-		var res map[string]any
-		if err := c.doJSON("POST", "/databases/"+dbID+"/backup", map[string]any{"label": flagVal(args, "--label", "")}, &res); err != nil {
-			return exit(err)
-		}
-		bk, _ := res["backup"].(map[string]any)
-		return printJSONOr(res, fmt.Sprintf("备份完成 ✔ backupId=%s 文件=%s 大小=%d 字节", str(bk, "id"), str(bk, "file"), num(bk, "sizeBytes")))
+		return cmdDBBackup(c, g, args, exit)
 
 	case "db_list_backups":
-		dbID := flagVal(args, "--db", "")
-		if dbID == "" {
-			return exit(errors.New("用法：nebula db_list_backups --db DB_ID"))
-		}
-		var res map[string]any
-		if err := c.doJSON("GET", "/databases/"+dbID+"/backups", nil, &res); err != nil {
-			return exit(err)
-		}
-		items, _ := res["items"].([]any)
-		human := ""
-		for _, it := range items {
-			m, _ := it.(map[string]any)
-			human += fmt.Sprintf("- %s  %s  %s  %d 字节  %s\n", str(m, "id"), str(m, "createdAt"), str(m, "file"), num(m, "sizeBytes"), str(m, "kind"))
-		}
-		if human == "" {
-			human = "暂无备份"
-		}
-		return printJSONOr(res, strings.TrimRight(human, "\n"))
+		return cmdDBListBackups(c, g, args, exit)
 
 	case "db_restore":
-		dbID := flagVal(args, "--db", "")
-		backupID := flagVal(args, "--backup", "")
-		if dbID == "" || backupID == "" {
-			return exit(errors.New("用法：nebula db_restore --db DB_ID --backup BKP_ID"))
-		}
-		var res map[string]any
-		if err := c.doJSON("POST", "/databases/"+dbID+"/restore", map[string]any{"backupId": backupID}, &res); err != nil {
-			return exit(err)
-		}
-		human := ""
-		if conf, ok := res["confirmation"].(map[string]any); ok {
-			human = fmt.Sprintf("恢复数据库需要小白二次确认 ⚠\n%s\n确认链接：%s\n确认请求 ID：%s", str(conf, "summary"), str(conf, "confirmUrl"), str(conf, "id"))
-		}
-		return printJSONOr(res, human)
+		return cmdDBRestore(c, g, args, exit)
 
 	case "deployments":
 		id, err := requireApp()
@@ -929,7 +1145,14 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 	case "confirm":
 		pos := positional(args)
 		if len(pos) == 0 {
-			return exit(errors.New("用法：nebula confirm <CFM_ID>"))
+			return exit(errUsage("用法：nebula confirm <CFM_ID> [--wait]"))
+		}
+		if hasFlag(args, "--wait") {
+			conf, werr := waitConfirm(c, pos[0], 10*time.Minute, !g.jsonOut)
+			if werr != nil {
+				return exit(werr)
+			}
+			return printJSONOr(map[string]any{"ok": true, "confirmation": conf}, fmt.Sprintf("确认请求 %s：%s\n%s\n%s", str(conf, "id"), str(conf, "status"), str(conf, "title"), str(conf, "summary")))
 		}
 		var res map[string]any
 		if err := c.doJSON("GET", "/confirmations/"+pos[0], nil, &res); err != nil {
@@ -945,9 +1168,31 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 			human += "\n结果：" + string(raw)
 		}
 		return printJSONOr(res, human)
+
+	/* ---------------- v1 commands ---------------- */
+	case "versions":
+		return cmdVersions(c, g, appID, args, exit)
+	case "preheat":
+		return cmdPreheat(c, g, appID, args, exit)
+	case "snapshots":
+		return cmdSnapshots(c, g, appID, args, exit)
+	case "domain", "domains":
+		return cmdDomainV1(c, g, appID, args, reqAppFunc(requireApp), exit)
+	case "db":
+		return cmdDBV1(c, g, appID, args, exit)
+	case "token":
+		return cmdToken(g, c, args, exit)
+	case "webhook":
+		return cmdWebhook(g, c, args, exit)
+	case "batch":
+		return cmdBatch(g, c, dir, args, exit)
+	case "maintenance", "audit", "usage", "quota", "alerts":
+		return cmdAdminMisc(g, c, cmd, appID, args, exit)
 	}
-	return exit(fmt.Errorf("未知命令：%s（运行 nebula --help 查看用法）", cmd))
+	return exit(&APIError{Code: "ND_E_NOT_FOUND", Message: fmt.Sprintf("未知命令：%s（运行 nebula --help 查看用法）", cmd)})
 }
+
+func reqAppFunc(requireApp func() (string, error)) func() (string, error) { return requireApp }
 
 func formatTable(res map[string]any) string {
 	colsAny, _ := res["columns"].([]any)
@@ -1001,8 +1246,13 @@ func waitConfirm(c *Client, id string, timeout time.Duration, log bool) (map[str
 			fmt.Fprintln(os.Stderr, "[nebula] 确认状态："+st)
 			lastStatus = st
 		}
-		if st != "pending" {
+		// "pending" waits for the user; "executing" is an in-flight transition
+		// (approval handler still running) — keep polling until a final state.
+		if st != "pending" && st != "executing" && st != "approving" && st != "" {
 			return conf, nil
+		}
+		if st == "" {
+			return nil, errors.New("确认响应缺少 status")
 		}
 		time.Sleep(1500 * time.Millisecond)
 	}
@@ -1015,6 +1265,9 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 			fmt.Fprintln(os.Stderr, "[nebula deploy] "+msg)
 		}
 	}
+	if !g.jsonOut {
+		c.Progress = func(msg string) { fmt.Fprintln(os.Stderr, "[nebula] "+msg) }
+	}
 	defer CleanupLocalDBs()
 	// 1) Verify project binding server match
 	var me map[string]any
@@ -1025,10 +1278,10 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 	if srv, ok := me["server"].(map[string]any); ok {
 		currentServerID = str(srv, "serverId")
 	}
-	if proj != nil && proj.Server.ServerID != "" && currentServerID != "" && proj.Server.ServerID != currentServerID {
-		return exit(&APIError{Code: "ND_E_SERVER_MISMATCH", Message: fmt.Sprintf("本地项目绑定的服务器（%s）与当前服务器（%s）不一致：如已更换服务器，请运行 nebula list_apps 后 nebula link <appId> 重新绑定，或删除 .nebula/project.json 中的 appId 重新发布新建应用", proj.Server.ServerID, currentServerID), Details: map[string]any{"localServerId": proj.Server.ServerID, "currentServerId": currentServerID, "action": "rebind"}})
+	if proj != nil && proj.Server.ServerID != "" && currentServerID != "" && proj.Server.ServerID != currentServerID && !hasFlag(args, "--rebind") {
+		return exit(&APIError{Code: "ND_E_SERVER_MISMATCH", Message: fmt.Sprintf("本地项目绑定的服务器（%s）与当前服务器（%s）不一致：如已更换服务器，请运行 nebula list_apps 后 nebula link <appId> 重新绑定，或删除 .nebula/project.json 中的 appId 重新发布新建应用", proj.Server.ServerID, currentServerID), Details: map[string]any{"localServerId": proj.Server.ServerID, "currentServerId": currentServerID, "action": "rebind", "hint": "运行 nebula list_apps 找到应用后 nebula link <appId> 重新绑定"}})
 	}
-	if proj != nil && proj.AppID != "" {
+	if proj != nil && proj.AppID != "" && !hasFlag(args, "--rebind") {
 		// Validate app still exists on this server
 		var st map[string]any
 		err := c.doJSON("GET", "/apps/"+proj.AppID+"/status", nil, &st)
@@ -1039,6 +1292,9 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 			}
 		}
 	}
+	if hasFlag(args, "--rebind") && proj != nil {
+		proj = nil
+	}
 	// 2) Pack locally (or reuse an existing .ndpack with --package)
 	var bundlePath, packPath string
 	var bundle *bundlefmtBundle
@@ -1046,7 +1302,7 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 	if pkgArg := flagVal(args, "--package", ""); pkgArg != "" {
 		p := pkgArg
 		if !filepath.IsAbs(p) {
-			if abs, aerr := filepath.Abs(filepath.Join(g.dir, p)); aerr == nil && fileExistsAt(abs) {
+			if abs, aerr := filepath.Abs(filepath.Join(dir, p)); aerr == nil && fileExists(abs) {
 				p = abs
 			} else if abs2, aerr2 := filepath.Abs(p); aerr2 == nil {
 				p = abs2
@@ -1054,9 +1310,9 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		}
 		st, serr := os.Stat(p)
 		if serr != nil || st.IsDir() {
-			return exit(fmt.Errorf("找不到产物包：%s", pkgArg))
+			return exit(errUsage("找不到产物包：" + pkgArg))
 		}
-		b, raw, lerr := loadBundleFromPackage(p)
+		b, raw, lerr := loadBundleFromPack(p)
 		if lerr != nil {
 			return exit(lerr)
 		}
@@ -1064,13 +1320,20 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		log("使用已有产物包：" + packPath)
 	} else {
 		log("本地构建与验证中…")
-		bp, pp, b, perr := packProject(dir, "", false, log)
-		if perr != nil {
-			return exit(perr)
+		lastBuildNotes = nil
+		bp, pp, b, err := packProject(dir, "", false, log)
+		if err != nil {
+			return exit(err)
+		}
+		if !g.jsonOut {
+			for _, n := range lastBuildNotes {
+				log("提示：" + n)
+			}
 		}
 		bundlePath, packPath, bundle = bp, pp, b
 		bundleRaw, _ = os.ReadFile(bundlePath)
 	}
+	_ = bundlePath
 	// 3) Resolve app (first deploy creates + writes back)
 	appID := ""
 	if proj != nil && proj.AppID != "" {
@@ -1083,6 +1346,9 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 	nameForResolve := bundle.App.Name
 	if strings.HasSuffix(nameForResolve, "-staging") && env == "staging" {
 		nameForResolve = strings.TrimSuffix(nameForResolve, "-staging")
+	}
+	if env == "staging" && !strings.HasSuffix(nameForResolve, "-staging") {
+		nameForResolve = nameForResolve + "-staging"
 	}
 	if appID == "" {
 		log("解析应用（首次发布将自动创建）…")
@@ -1108,12 +1374,22 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		} else if rebound, _ := res["rebound"].(bool); rebound {
 			log("已找回已有应用：" + str(appMap, "name") + "（未重复创建）")
 		}
-		// If server created a staging-suffixed name, update bundle.app.appId/name and recompute
-		if bundle.App.AppID == "" {
-			// Recompute is not necessary: app.appId is optional and name check accepts staging suffix.
+	}
+	// 4) Upload & deploy (small: single multipart; large: chunked/resumable)
+	if v := flagVal(args, "--chunk-threshold-mb", ""); v != "" {
+		if n, perr := strconv.Atoi(v); perr == nil && n >= 0 {
+			c.ChunkThresholdBytes = int64(n) << 20
 		}
 	}
-	// 4) Upload & deploy (small packages: single multipart request; large: chunked + resumable)
+	if hasFlag(args, "--chunked") || os.Getenv("NEBULA_DEPLOY_FORCE_CHUNKED") == "1" {
+		c.ChunkThresholdBytes = 0
+	}
+	if v := flagVal(args, "--chunk-size", ""); v != "" {
+		if n, perr := strconv.ParseInt(v, 10, 64); perr == nil && n >= 64<<10 {
+			c.ChunkSize = n
+		}
+	}
+	// 4) Upload & deploy (small: single multipart; large: chunked/resumable)
 	log("上传产物并发布…")
 	// Upload progress/retry notices go to stderr even in --json mode (stdout stays machine-readable).
 	uploadLog := log
@@ -1133,8 +1409,14 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		}
 		return exit(err)
 	}
-	if res != nil && upInfo != nil {
-		res["upload"] = upInfo
+	if res != nil {
+		if upInfo != nil {
+			res["upload"] = upInfo
+		} else if c.LastUpload != nil {
+			if _, ok := res["upload"]; !ok {
+				res["upload"] = c.LastUpload
+			}
+		}
 	}
 	if g.jsonOut {
 		output(g, res, "")
@@ -1142,9 +1424,12 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		status := str(res, "status")
 		switch status {
 		case "noop":
-			fmt.Println("无需发布：与当前版本完全一致 ✔")
+			fmt.Println("无需发布：与当前版本完全一致 ✔（如需强制发布加 --force）")
 		case "succeeded":
 			fmt.Printf("发布成功 ✔ 版本 v%d\n  访问地址：%s\n  临时地址：%s\n", num(res, "version"), nonEmpty(str(res, "url"), "（未绑定域名）"), str(res, "tempUrl"))
+			if deployID := str(res, "deployId"); deployID != "" {
+				fmt.Printf("  部署记录：%s（实时日志：nebula logs --follow，或 Console 面板查看）\n", deployID)
+			}
 		default:
 			fmt.Printf("发布未成功：%s（v%d）\n", nonEmpty(status, "failed"), num(res, "version"))
 			if e, ok := res["error"].(map[string]any); ok {
@@ -1167,9 +1452,9 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 		}
 	}
 	if s := str(res, "status"); s == "failed" || s == "rolled_back" {
-		return 1
+		return ExitError
 	}
-	return 0
+	return ExitOK
 }
 
 func splitList(s string) []string {

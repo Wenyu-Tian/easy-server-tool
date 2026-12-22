@@ -1,6 +1,8 @@
 // Package cli implements the local `nebula` CLI subcommands for NEBULA Deploy:
 // pack (local build + verification + bundle), deploy, status, logs, rollback,
-// recover, list_apps, bind_domain, db_*, install-ai, doctor, login, link.
+// recover, list_apps, bind_domain, db_*, install-ai, doctor, login, link and the
+// v1 extensions (versions, preheat, token, webhook, project, batch, domain, mcp,
+// admin, deploy-admin-init).
 package cli
 
 import (
@@ -18,6 +20,11 @@ type LocalConfig struct {
 	ServerURL    string `json:"serverUrl"`
 	Token        string `json:"token"`
 	DefaultAppID string `json:"defaultAppId,omitempty"`
+	// AdminToken is an optional host Console API token (nb_..., created in
+	// NEBULA Console → 账户/API 令牌). It is only needed for Consosle-level CLI
+	// commands (token/webhook/project/batch/db external register). It is never
+	// required for Agent API commands.
+	AdminToken string `json:"adminToken,omitempty"`
 }
 
 func homeDir() string {
@@ -53,6 +60,20 @@ func loadConfig() (*LocalConfig, error) {
 	return &c, nil
 }
 
+// loadAnyConfig loads the config file even when token/server are incomplete
+// (used to read adminToken / defaultAppId).
+func loadAnyConfig() *LocalConfig {
+	raw, err := os.ReadFile(configPath())
+	if err != nil {
+		return nil
+	}
+	var c LocalConfig
+	if json.Unmarshal(raw, &c) != nil {
+		return nil
+	}
+	return &c
+}
+
 func saveConfig(c *LocalConfig) error {
 	if c.Version == 0 {
 		c.Version = 1
@@ -86,8 +107,23 @@ func resolveServer(flagServer, flagToken string) (string, string, error) {
 		}
 	}
 	if server == "" || token == "" {
-		return "", "", errors.New("未配置服务器或令牌：请先运行 nebula login --server URL --token ndt_...，或设置 NEBULA_DEPLOY_SERVER / NEBULA_DEPLOY_TOKEN")
+		return "", "", errNotConfigured("")
 	}
 	server = strings.TrimRight(server, "/")
 	return server, token, nil
+}
+
+// resolveAdminToken returns the optional host Console API token (nb_...).
+// It never fails: empty means "try without auth header" (works when the
+// console auth is disabled or when only agent commands are used).
+func resolveAdminToken(flagToken string) string {
+	for _, v := range []string{flagToken, os.Getenv("NEBULA_DEPLOY_ADMIN_TOKEN"), os.Getenv("NEBULA_CONSOLE_ADMIN_TOKEN"), os.Getenv("NEBULA_CONSOLE_TOKEN")} {
+		if strings.TrimSpace(v) != "" {
+			return strings.TrimSpace(v)
+		}
+	}
+	if c := loadAnyConfig(); c != nil && c.AdminToken != "" {
+		return c.AdminToken
+	}
+	return ""
 }

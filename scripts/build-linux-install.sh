@@ -48,6 +48,8 @@ ARCHES="$(echo "$ARCHES" | tr ',' ' ')"
 UNIT_FILE="$ROOT/deploy/systemd/nebula-shield.service"
 ENV_EXAMPLE="$ROOT/deploy/systemd/nebula.env.example"
 INSTALL_SH="$ROOT/scripts/install-linux.sh"
+DEPLOY_MCP="$ROOT/packaging/deploy/mcp/nebula-deploy-mcp.mjs"
+DEPLOY_SKILL="$ROOT/packaging/deploy/skill/nebula-deploy/SKILL.md"
 BIN_DIR="$ROOT/dist/bin"
 OUT_DIR="$ROOT/dist/desktop"
 mkdir -p "$BIN_DIR" "$OUT_DIR"
@@ -124,6 +126,14 @@ for arch in $ARCHES; do
   cp "$INSTALL_SH" "$pkg/install.sh"; chmod 0755 "$pkg/install.sh"
   cp "$UNIT_FILE" "$pkg/nebula.service"; chmod 0644 "$pkg/nebula.service"
   cp "$ENV_EXAMPLE" "$pkg/nebula.env.example"; chmod 0644 "$pkg/nebula.env.example"
+  if [ -f "$DEPLOY_MCP" ]; then
+    mkdir -p "$pkg/deploy"
+    cp "$DEPLOY_MCP" "$pkg/deploy/nebula-deploy-mcp.mjs"; chmod 0755 "$pkg/deploy/nebula-deploy-mcp.mjs"
+  fi
+  if [ -f "$DEPLOY_SKILL" ]; then
+    mkdir -p "$pkg/deploy/skill/nebula-deploy"
+    cp "$DEPLOY_SKILL" "$pkg/deploy/skill/nebula-deploy/SKILL.md"; chmod 0644 "$pkg/deploy/skill/nebula-deploy/SKILL.md"
+  fi
   cat > "$pkg/README.txt" <<EOF
 NEBULA Console ${VERSION} (linux/${arch}) — 服务器一键安装包（含安全卫士 server-shield）
 ================================================================================
@@ -133,6 +143,7 @@ NEBULA Console ${VERSION} (linux/${arch}) — 服务器一键安装包（含安�
   install.sh              一键安装/升级/卸载脚本（自动安装为 systemd 服务）
   nebula.service          完整权限 systemd 单元（User=root；内置「安全卫士」宿主机安全防护可用）
   nebula.env.example      环境变量示例（CONSOLE_ENCRYPTION_KEY 等）
+  deploy/                 NEBULA Deploy 本地侧资料（MCP 脚本 + AI Skill），安装后位于 /opt/nebula/deploy/
 
 安装（需 root / sudo）：
   sudo ./install.sh --binary ./nebula --port 3000
@@ -177,6 +188,12 @@ EOF
     cp "$INSTALL_SH" "$stage/opt/nebula/install-linux.sh"; chmod 0755 "$stage/opt/nebula/install-linux.sh"
     cp "$ENV_EXAMPLE" "$stage/etc/nebula/nebula.env.example"; chmod 0640 "$stage/etc/nebula/nebula.env.example"
     cp "$pkg/README.txt" "$stage/usr/share/doc/nebula-console/README.txt"; chmod 0644 "$stage/usr/share/doc/nebula-console/README.txt"
+    if [ -d "$pkg/deploy" ]; then
+      mkdir -p "$stage/opt/nebula/deploy"
+      cp -R "$pkg/deploy/." "$stage/opt/nebula/deploy/"
+      find "$stage/opt/nebula/deploy" -type f -exec chmod 0644 {} \; 2>/dev/null || true
+      [ -f "$stage/opt/nebula/deploy/nebula-deploy-mcp.mjs" ] && chmod 0755 "$stage/opt/nebula/deploy/nebula-deploy-mcp.mjs"
+    fi
 
     cat > "$stage/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh

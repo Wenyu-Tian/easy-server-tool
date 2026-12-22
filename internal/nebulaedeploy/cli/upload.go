@@ -480,8 +480,8 @@ func (c *Client) deployAuto(appID, bundleRaw, packPath string, force, snapshot b
 	useChunked := opts.chunked || st.Size() >= opts.threshold
 	if !useChunked {
 		opts.logf("产物较小（%.1f KB），使用单请求上传", float64(st.Size())/1024)
-		res, err := c.deploy(appID, bundleRaw, packPath, force, snapshot)
-		return res, map[string]any{"chunked": false, "single": true, "sizeBytes": st.Size()}, err
+		res, err := c.deployMultipart(appID, bundleRaw, packPath, force, snapshot)
+		return res, map[string]any{"chunked": false, "single": true, "mode": "multipart", "sizeBytes": st.Size()}, err
 	}
 	sha, size, err := sha256File(packPath)
 	if err != nil {
@@ -490,15 +490,49 @@ func (c *Client) deployAuto(appID, bundleRaw, packPath string, force, snapshot b
 	opts.logf("产物较大（%.1f MB），使用分段上传（可断点续传）…", float64(size)/1048576)
 	info, err := c.uploadPackageChunked(appID, packPath, sha, size, opts)
 	if err != nil {
+		if info != nil {
+			// Older servers without the upload API: fall back to single multipart.
+			var ae *APIError
+			if errors.As(err, &ae) && (ae.Status == 404 || ae.Status == 405 || ae.Code == "ND_E_NOT_FOUND" || ae.Code == "ND_E_BAD_REQUEST") {
+				opts.logf("服务器不支持分段上传（%s），回退为单请求上传…", err.Error())
+				res, merr := c.deployMultipart(appID, bundleRaw, packPath, force, snapshot)
+				return res, map[string]any{"chunked": false, "single": true, "mode": "multipart-fallback", "reason": err.Error(), "sizeBytes": size}, merr
+			}
+		}
 		return nil, info, err
 	}
 	art, _ := info["artifactId"].(string)
 	if art == "" {
 		return nil, info, errors.New("上传完成但缺少 artifactId")
 	}
+	info["chunked"] = true
+	info["mode"] = "chunked"
+	info["single"] = false
+	info["deduplicateAlias"] = nil
+	if v, ok := info["deduplicated"]; !ok {
+		info["deduplicated"] = false
+	} else {
+		_ = v
+	}
+	if v, ok := info["dedupe"]; !ok {
+		info["dedupe"] = info["deduplicated"]
+	} else {
+		_ = v
+	}
+	if _, ok := info["uploadedChunks"]; !ok {
+		info["uploadedChunks"] = 0
+	}
+	if _, ok := info["resumed"]; !ok {
+		info["resumed"] = false
+	}
+	c.LastUpload = info
+	opts.logf("分段上传完成并通过服务器校验，开始发布…")
 	res, err := c.deployFromArtifact(appID, art, force, snapshot)
 	if err != nil {
 		return nil, info, err
+	}
+	if res != nil {
+		res["upload"] = info
 	}
 	return res, info, nil
 }

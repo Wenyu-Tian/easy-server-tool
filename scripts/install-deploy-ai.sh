@@ -7,11 +7,12 @@
 # 选项：
 #   --server URL           NEBULA Console 服务器地址（如 https://console.example.com）
 #   --token TOKEN          NEBULA Deploy 部署令牌（ndt_ 开头；在 Console → NEBULA Deploy → 令牌 创建）
+#   --admin-token TOKEN    可选：主机 API 令牌（nb_ 开头；用于 token/webhook/batch 等 Console 管理命令与 MCP 管理工具）
 #   --targets LIST         目标 AI 工具，逗号分隔：claude,codex,workbuddy（默认自动探测）
 #   --skill-only           只写入 Skill（SKILL.md），不写 MCP 配置（二进制可用时由 nebula install-ai 完成）
 #   --mcp-only             只写 MCP 配置，不写 Skill（二进制不可用时在脚本内直接完成）
 #   --binary PATH          指定 nebula 二进制（优先于 NEBULA_BIN / PATH / ./dist/bin / ./nebula）
-#   --project-skill        把 Skill 写入当前项目 .claude/skills/（Claude Code，仅二进制可用时生效）
+#   --project-skill        额外把 Skill 写入当前项目 .claude/skills/（Claude Code）
 #   --dry-run              只打印计划，不实际写入（不修改任何文件）
 #   --skip-doctor          跳过检查 node >= 18 与配置自检
 #   -h, --help             显示本帮助
@@ -47,6 +48,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 
 OPT_SERVER="${NEBULA_DEPLOY_SERVER:-}"
 OPT_TOKEN="${NEBULA_DEPLOY_TOKEN:-}"
+OPT_ADMIN_TOKEN="${NEBULA_DEPLOY_ADMIN_TOKEN:-}"
 OPT_TARGETS=""
 OPT_SKILL_ONLY=0
 OPT_MCP_ONLY=0
@@ -61,7 +63,7 @@ die()  { local code="${2:-1}"; printf '[nebula-deploy-ai] 错误: %s\n' "$1" >&2
 usage_err() { printf '[nebula-deploy-ai] 错误: %s\n' "$1" >&2; printf '[nebula-deploy-ai] 使用 --help 查看用法\n' >&2; exit 2; }
 need_val() { [ $# -ge 2 ] && [ -n "$2" ] || usage_err "选项 $1 需要一个参数"; }
 
-usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -69,6 +71,8 @@ while [ $# -gt 0 ]; do
     --server=*)      OPT_SERVER="${1#*=}"; shift ;;
     --token)         need_val "$@"; OPT_TOKEN="$2"; shift 2 ;;
     --token=*)       OPT_TOKEN="${1#*=}"; shift ;;
+    --admin-token)   need_val "$@"; OPT_ADMIN_TOKEN="$2"; shift 2 ;;
+    --admin-token=*) OPT_ADMIN_TOKEN="${1#*=}"; shift ;;
     --targets)       need_val "$@"; OPT_TARGETS="$2"; shift 2 ;;
     --targets=*)     OPT_TARGETS="${1#*=}"; shift ;;
     --skill-only)    OPT_SKILL_ONLY=1; shift ;;
@@ -150,6 +154,19 @@ PY
     if [ -z "$OPT_TOKEN" ] && [ -n "${_cfg_token:-}" ]; then OPT_TOKEN="${_cfg_token}"; fi
     unset _line _cfg_server _cfg_token
   fi
+  if [ -z "$OPT_ADMIN_TOKEN" ] && [ -f "$DEPLOY_CONFIG" ]; then
+    if command -v python3 >/dev/null 2>&1; then
+      OPT_ADMIN_TOKEN="$(python3 - "$DEPLOY_CONFIG" <<'PYADMIN' 2>/dev/null || true
+import json,sys
+try:
+    d=json.load(open(sys.argv[1]))
+    print(str(d.get("adminToken","")).strip())
+except Exception:
+    pass
+PYADMIN
+)"
+    fi
+  fi
 fi
 
 if [ -z "$OPT_SERVER" ] && [ -z "$OPT_TOKEN" ]; then
@@ -157,6 +174,12 @@ if [ -z "$OPT_SERVER" ] && [ -z "$OPT_TOKEN" ]; then
 fi
 if [ -z "$OPT_SERVER" ] || [ -z "$OPT_TOKEN" ]; then
   die "缺少 --server 或 --token（两者都需要，或先运行 nebula login）" 2
+fi
+if [ -n "$OPT_ADMIN_TOKEN" ]; then
+  case "$OPT_ADMIN_TOKEN" in
+    nb_*) ;;
+    *) warn "管理员令牌通常以 nb_ 开头（NEBULA Console → API 令牌 创建），请确认" ;;
+  esac
 fi
 
 # ---------- 查找 nebula 二进制 ----------
@@ -286,9 +309,10 @@ write_deploy_config() {
     cp -p "$cfg" "${cfg}.bak-nebula-deploy-${TS}" 2>/dev/null || true
   fi
   if command -v python3 >/dev/null 2>&1; then
-    python3 - "$cfg" "$OPT_SERVER" "$OPT_TOKEN" <<'PY'
+    python3 - "$cfg" "$OPT_SERVER" "$OPT_TOKEN" "$OPT_ADMIN_TOKEN" <<'PY'
 import json, os, sys, tempfile
 path, server, token = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3]
+admin = sys.argv[4] if len(sys.argv) > 4 else ""
 doc = {}
 if os.path.exists(path):
     try:
@@ -303,6 +327,10 @@ if os.path.exists(path):
 doc["version"] = 1
 doc["serverUrl"] = server
 doc["token"] = token
+if admin:
+    doc["adminToken"] = admin
+elif "adminToken" in doc and not isinstance(doc["adminToken"], str):
+    doc.pop("adminToken", None)
 if "defaultAppId" in doc and not isinstance(doc["defaultAppId"], str):
     doc.pop("defaultAppId", None)
 d = os.path.dirname(path) or "."
@@ -547,6 +575,7 @@ if [ -n "$NEBULA_BIN_PATH" ]; then
   ai_args=(install-ai --server "$OPT_SERVER" --token "$OPT_TOKEN" --targets "$TARGETS")
   [ "$OPT_DRY_RUN" -eq 1 ] && ai_args+=(--dry-run)
   [ "$OPT_PROJECT_SKILL" -eq 1 ] && ai_args+=(--project-skill)
+  [ -n "$OPT_ADMIN_TOKEN" ] && ai_args+=(--admin-token "$OPT_ADMIN_TOKEN")
   if [ "$OPT_SKILL_ONLY" -eq 1 ] || [ "$OPT_MCP_ONLY" -eq 1 ]; then
     # nebula install-ai 不支持 skill-only / mcp-only，改用脚本内置写入
     if [ "$OPT_SKILL_ONLY" -eq 1 ]; then
@@ -558,7 +587,7 @@ if [ -n "$NEBULA_BIN_PATH" ]; then
   else
     set +e
     HOME="$HOME_DIR" NEBULA_DEPLOY_SERVER="$OPT_SERVER" NEBULA_DEPLOY_TOKEN="$OPT_TOKEN" \
-      NEBULA_DEPLOY_MCP_PATH="$MCP_SRC" "$NEBULA_BIN_PATH" "${ai_args[@]}"
+      NEBULA_DEPLOY_MCP_PATH="$MCP_SRC" NEBULA_DEPLOY_ADMIN_TOKEN="$OPT_ADMIN_TOKEN" "$NEBULA_BIN_PATH" "${ai_args[@]}"
     rc=$?
     set -e
     if [ "$rc" -ne 0 ]; then

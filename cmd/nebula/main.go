@@ -73,7 +73,13 @@ var deployCLISubcommands = map[string]bool{
 	"check_domain": true, "unbind_domain": true, "db_overview": true, "db_query": true,
 	"db_backup": true, "db_list_backups": true, "db_restore": true, "login": true,
 	"link": true, "install-ai": true, "project": true, "deployments": true, "confirm": true,
-	"apps": true, "migrate": true, "snapshots": true, "images": true,
+	"apps": true,
+	// v1 additions (kept in sync with internal/nebulaedeploy/cli)
+	"migrate": true, "versions": true, "preheat": true, "dev-db": true, "snapshots": true, "domain": true,
+	"domains": true, "db": true, "token": true, "webhook": true, "batch": true,
+	"mcp": true, "images": true, "maintenance": true, "audit": true, "usage": true,
+	"quota": true, "alerts": true, "deploy-admin-init": true, "admin-init": true,
+	"help": true,
 }
 
 func main() {

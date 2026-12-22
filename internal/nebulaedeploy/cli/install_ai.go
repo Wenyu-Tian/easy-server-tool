@@ -104,7 +104,7 @@ func contains(list []string, v string) bool {
 type aiWrite struct {
 	Target string `json:"target"`
 	File   string `json:"file"`
-	Action string `json:"action"` // written | created | updated | skipped | would-write
+	Action string `json:"action"` // written | created | updated | unchanged | skipped | would-write
 }
 
 // InstallAI writes the Skill file and local MCP server configuration into the
@@ -128,11 +128,25 @@ func InstallAI(server, token string, targets []string, dryRun, projectSkill bool
 	}
 	writeFile := func(target, path string, content []byte, mode os.FileMode) error {
 		if dryRun {
-			writes = append(writes, aiWrite{Target: target, File: path, Action: "would-write"})
+			action := "would-create"
+			if old, err := os.ReadFile(path); err == nil {
+				if string(old) == string(content) {
+					action = "would-keep"
+				} else {
+					action = "would-update"
+				}
+			}
+			writes = append(writes, aiWrite{Target: target, File: path, Action: action})
 			return nil
 		}
-		action := "written"
-		if _, err := os.Stat(path); err == nil {
+		action := "created"
+		if old, err := os.ReadFile(path); err == nil {
+			if string(old) == string(content) {
+				// Idempotent: identical content is left untouched.
+				_ = os.Chmod(path, mode)
+				writes = append(writes, aiWrite{Target: target, File: path, Action: "unchanged"})
+				return nil
+			}
 			action = "updated"
 		}
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -206,6 +220,9 @@ func InstallAI(server, token string, targets []string, dryRun, projectSkill bool
 		cfg := &LocalConfig{Version: 1, ServerURL: strings.TrimRight(server, "/"), Token: token}
 		if existing, _ := loadConfig(); existing != nil {
 			cfg.DefaultAppID = existing.DefaultAppID
+		}
+		if existing, _ := loadConfig(); existing != nil {
+			cfg.AdminToken = existing.AdminToken
 		}
 		if dryRun {
 			writes = append(writes, aiWrite{Target: "cli", File: configPath(), Action: "would-write"})
