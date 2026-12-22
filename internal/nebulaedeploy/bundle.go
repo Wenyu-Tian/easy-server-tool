@@ -40,12 +40,29 @@ func normalizeRelPath(p string) (string, error) {
 }
 
 // maxBundleBytes returns the upload size cap from the environment.
+// Default 60MB (contract §0.1); v1 chunked uploads allow raising it up to 2GB.
 func maxBundleBytes() int64 {
 	mb := envInt("NEBULA_DEPLOY_MAX_BUNDLE_MB", defaultBundleMB)
-	if mb <= 0 || mb > 60 {
+	if mb <= 0 {
 		mb = defaultBundleMB
 	}
+	if mb > 2048 {
+		mb = 2048
+	}
 	return int64(mb) << 20
+}
+
+// maxTarSingleBytes returns the per-file uncompressed limit. Contract MVP
+// fixed it at 20MB; v1 large packages raise it to the bundle cap by default
+// and can be pinned with NEBULA_DEPLOY_MAX_SINGLE_MB.
+func maxTarSingleBytes() int64 {
+	if mb := envInt("NEBULA_DEPLOY_MAX_SINGLE_MB", 0); mb > 0 {
+		if mb > 2048 {
+			mb = 2048
+		}
+		return int64(mb) << 20
+	}
+	return maxBundleBytes()
 }
 
 // validateBundle checks the bundle.json structure against the contract.
@@ -222,8 +239,9 @@ func extractPackage(pkgPath, destDir string, maxBytes int64) ([]byte, int64, *ap
 		default:
 			return nil, 0, newAPIError(422, "ND_E_BUNDLE_INVALID", "产物包包含不允许的条目类型（仅允许普通文件与目录）："+hdr.Name, map[string]any{"path": hdr.Name})
 		}
-		if hdr.Size > maxTarSingle {
-			return nil, 0, newAPIError(413, "ND_E_TOO_LARGE", "产物包单文件过大："+rel, nil)
+		singleMax := maxTarSingleBytes()
+		if hdr.Size > singleMax {
+			return nil, 0, newAPIError(413, "ND_E_TOO_LARGE", "产物包单文件过大："+rel, map[string]any{"path": rel, "limitBytes": singleMax})
 		}
 		total += hdr.Size
 		if total > maxBytes {
@@ -245,7 +263,7 @@ func extractPackage(pkgPath, destDir string, maxBytes int64) ([]byte, int64, *ap
 		if err != nil {
 			return nil, 0, newAPIError(500, "ND_E_INTERNAL", "写入解包文件失败", nil)
 		}
-		n, err := io.Copy(out, io.LimitReader(tr, maxTarSingle+1))
+		n, err := io.Copy(out, io.LimitReader(tr, singleMax+1))
 		cerr := out.Close()
 		if err != nil || cerr != nil {
 			return nil, 0, newAPIError(500, "ND_E_INTERNAL", "写入解包文件失败", nil)
