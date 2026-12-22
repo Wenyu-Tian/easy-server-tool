@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/nebula-console/nebula/internal/plugins/builtin"
 )
 
 const (
@@ -180,7 +182,10 @@ var ndSchemaStmts = []string{
   last_check_at TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  unbound_at TEXT NOT NULL DEFAULT ''
+  unbound_at TEXT NOT NULL DEFAULT '',
+  www INTEGER NOT NULL DEFAULT 0,
+  cert_serial TEXT NOT NULL DEFAULT '',
+  cert_issuer TEXT NOT NULL DEFAULT ''
 )`,
 	`CREATE TABLE IF NOT EXISTS nd_confirmations (
   id TEXT PRIMARY KEY,
@@ -268,6 +273,16 @@ func (a *App) ensureSchema(ctx context.Context) error {
 	if err := a.ensureDBSchema(ctx, db); err != nil {
 		return fmt.Errorf("初始化数据库扩展表失败: %w", err)
 	}
+	// Incremental v1 column additions (idempotent for databases created by MVP).
+	for _, c := range [][3]string{
+		{"nd_domains", "www", "INTEGER NOT NULL DEFAULT 0"},
+		{"nd_domains", "cert_serial", "TEXT NOT NULL DEFAULT ''"},
+		{"nd_domains", "cert_issuer", "TEXT NOT NULL DEFAULT ''"},
+	} {
+		if err := ensureTableColumn(ctx, db, c[0], c[1], c[2]); err != nil {
+			return fmt.Errorf("升级部署数据表失败: %w", err)
+		}
+	}
 	if _, err := db.ExecContext(ctx, `INSERT INTO nd_schema_meta(key,value) VALUES('version',?)
 ON CONFLICT(key) DO UPDATE SET value=excluded.value`, strconv.Itoa(schemaVersion)); err != nil {
 		return err
@@ -303,4 +318,32 @@ func (a *App) tx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+// ensureTableColumn adds a column to an existing table when missing.
+func ensureTableColumn(ctx context.Context, db builtin.DBHandle, table, column, ddl string) error {
+	rows, err := db.QueryContext(ctx, `PRAGMA table_info(`+table+`)`)
+	if err != nil {
+		return err
+	}
+	found := false
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notnull int
+		var dflt sql.NullString
+		var pk int
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err == nil && strings.EqualFold(name, column) {
+			found = true
+		}
+	}
+	rows.Close()
+	if found {
+		return nil
+	}
+	_, err = db.ExecContext(ctx, `ALTER TABLE `+table+` ADD COLUMN `+column+` `+ddl)
+	if err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate column") {
+		return nil
+	}
+	return err
 }

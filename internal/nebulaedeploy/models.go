@@ -222,6 +222,7 @@ type Domain struct {
 	ID            string   `json:"id"`
 	AppID         string   `json:"appId"`
 	Domain        string   `json:"domain"`
+	WWW           bool     `json:"www"`
 	IsPrimary     bool     `json:"isPrimary"`
 	Status        string   `json:"status"`
 	DNSOK         bool     `json:"dnsOk"`
@@ -229,6 +230,8 @@ type Domain struct {
 	CertPath      string   `json:"certPath,omitempty"`
 	KeyPath       string   `json:"keyPath,omitempty"`
 	CertExpiresAt string   `json:"certExpiresAt,omitempty"`
+	CertSerial    string   `json:"certSerial,omitempty"`
+	CertIssuer    string   `json:"certIssuer,omitempty"`
 	LastError     string   `json:"lastError,omitempty"`
 	LastCheckAt   string   `json:"lastCheckAt,omitempty"`
 	CreatedAt     string   `json:"createdAt"`
@@ -282,6 +285,7 @@ type Settings struct {
 	ServerIP                 string `json:"serverIp"`
 	AutoHTTPS                bool   `json:"autoHttps"`
 	ProxyPort                int    `json:"proxyPort"`
+	DNSCheckMode             string `json:"dnsCheckMode"`
 	DNSOnline                bool   `json:"dnsOnline"`
 	SnapshotRetentionCount   int    `json:"snapshotRetentionCount"`
 	SnapshotRetentionDays    int    `json:"snapshotRetentionDays"`
