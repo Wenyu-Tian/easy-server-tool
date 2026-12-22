@@ -633,7 +633,7 @@ func main(){
       const byId = Object.fromEntries(sess.responses.map((r) => [r.id, r]));
       assert(byId[1]?.result?.protocolVersion === "2024-11-05" && byId[1].result.serverInfo?.name === "nebula-deploy", `initialize 响应异常：${JSON.stringify(byId[1])}`);
       const tools = byId[2]?.result?.tools || [];
-      assert(tools.length === 18, `tools/list 应返回 18 个工具，实际 ${tools.length}`);
+      assert(tools.length >= 18, `tools/list 应返回至少 18 个工具，实际 ${tools.length}`);
       for (const need of ["deploy", "rollback", "recover", "app_status", "db_query", "db_restore", "bind_domain", "list_apps", "confirm_status"]) assert(tools.some((t) => t.name === need), `MCP 缺少工具 ${need}`);
       assert(tools.every((t) => t.inputSchema?.type === "object"), "工具缺少 inputSchema");
       const stText = byId[3]?.result?.content?.[0]?.text || "";

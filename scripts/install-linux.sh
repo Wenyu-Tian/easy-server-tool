@@ -474,7 +474,8 @@ deploy_ai_manual_hint() {
   log "    1) 在 Console 中创建部署令牌：NEBULA Deploy → 令牌 → 新建（权限档 deployer，作用域 *，有效期 90 天）"
   log "    2) 保存令牌并登录：nebula login --server ${access_url} --token ndt_..."
   log "    3) 写入 AI 工具配置：nebula install-ai --server ${access_url} --token ndt_..."
-  log "    （也可在服务器外运行 scripts/install-deploy-ai.sh --server <地址> --token ndt_...）"
+  log "    （也可在服务器外运行 scripts/install-deploy-ai.sh --server <地址> --token ndt_... --admin-token nb_...）"
+  log "    提示：NEBULA_DEPLOY_ADMIN_TOKEN=<主机 API 令牌> 可用于 token/webhook/batch 等管理命令与 MCP 管理工具"
 }
 
 deploy_ai_target_home() {
@@ -490,65 +491,121 @@ deploy_ai_target_home() {
 deploy_ai_try_token() {
   # $1 = 本机访问地址（默认 http://127.0.0.1:${OPT_PORT}）
   # 尝试调用本机 API 创建部署令牌；成功时仅把令牌写入 stdout（诊断信息写 stderr）。
-  # 需要 curl 或 wget；失败返回非 0（调用方打印手动指引）。
+  # 顺序：1) 带 NEBULA_DEPLOY_ADMIN_TOKEN（若设置了主机 API 令牌）
+  #       2) 免登录（NEBULA_AUTH_DISABLED 或免鉴权安装）
+  #       3) 鉴权开启时：读取首次生成的 ${OPT_DATA_DIR}/initial-admin-password.txt 登录换取会话后再创建
+  # 失败返回非 0（调用方打印手动指引）。
   local base="${1:-http://127.0.0.1:${OPT_PORT}}"
   base="${base%/}"
   local url="${base}/api/plugins/nebula-deploy/api/console/tokens"
-  local host_raw host_body body tmp code resp tok=""
+  local host_raw host_body body tmp code resp tok="" cj="" login_url login_code
   host_raw="$(hostname 2>/dev/null || echo host)"
   host_body="$(printf '%s' "$host_raw" | tr -cd 'A-Za-z0-9._-' | cut -c1-56)"
   [ -n "$host_body" ] || host_body="host"
-  body="{\"name\":\"install-${host_body}\",\"tier\":\"deployer\",\"apps\":[\"*\"],\"expiresInDays\":90}"
+  body="{\"name\":\"nebula-deploy-${host_body}\",\"tier\":\"deployer\",\"apps\":[\"*\"],\"expiresInDays\":90}"
   tmp="$(mktemp)"
-  if command -v curl >/dev/null 2>&1; then
-    code="$(curl -sS --max-time 10 -o "$tmp" -w '%{http_code}' -X POST \
-      -H 'Content-Type: application/json' \
-      -H 'X-Requested-With: XMLHttpRequest' \
-      -d "$body" "$url" 2>/dev/null || true)"
-    [ -n "$code" ] || code="000"
-  elif command -v wget >/dev/null 2>&1; then
-    if wget -q -T 10 -O "$tmp" --header='Content-Type: application/json' \
-      --header='X-Requested-With: XMLHttpRequest' --post-data="$body" "$url" 2>/dev/null; then
-      code="200"
+  cj="$(mktemp)"
+  # 内部函数：用给定附加参数调用 tokens API，输出 HTTP 状态码（响应体写入 $tmp）
+  _post_token() {
+    if command -v curl >/dev/null 2>&1; then
+      curl -sS --max-time 10 -o "$tmp" -w '%{http_code}' -X POST \
+        -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
+        "$@" -d "$body" "$url" 2>/dev/null || true
+    elif command -v wget >/dev/null 2>&1; then
+      local extra=()
+      local a
+      for a in "$@"; do extra+=("$a"); done
+      if wget -q -T 10 -O "$tmp" --header='Content-Type: application/json' \
+        --header='X-Requested-With: XMLHttpRequest' "${extra[@]}" --post-data="$body" "$url" 2>/dev/null; then
+        printf '200'
+      else
+        printf '000'
+      fi
     else
-      code="000"
+      return 127
     fi
-  else
-    rm -f "$tmp"
-    deploy_ai_err "未找到 curl/wget，无法调用本机 API 创建部署令牌"
-    return 1
-  fi
-  resp="$(cat "$tmp" 2>/dev/null || true)"
-  rm -f "$tmp"
-  case "$code" in
-    2??)
-      if command -v python3 >/dev/null 2>&1; then
-        tok="$(printf '%s' "$resp" | python3 -c 'import json,sys
+  }
+  _extract_tok() {
+    if command -v python3 >/dev/null 2>&1; then
+      printf '%s' "$(cat "$tmp" 2>/dev/null || true)" | python3 -c 'import json,sys
 try:
     d=json.load(sys.stdin)
     t=d.get("token","")
     print(t if isinstance(t,str) and t.startswith("ndt_") else "")
 except Exception:
-    print("")' 2>/dev/null || true)"
-      else
-        tok="$(printf '%s' "$resp" | sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\(ndt_[^"]*\)".*/\1/p' | head -n 1)"
-      fi
-      if [ -n "$tok" ]; then
-        printf '%s\n' "$tok"
-        return 0
-      fi
-      deploy_ai_err "本机 API 返回成功但无法解析部署令牌"
-      return 1
-      ;;
+    print("")' 2>/dev/null || true
+    else
+      sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\(ndt_[^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n 1
+    fi
+  }
+  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+    rm -f "$tmp" "$cj"
+    deploy_ai_err "未找到 curl/wget，无法调用本机 API 创建部署令牌"
+    return 1
+  fi
+  # 1) 显式主机 API 令牌
+  if [ -n "${NEBULA_DEPLOY_ADMIN_TOKEN:-}" ]; then
+    code="$(_post_token -H "Authorization: Bearer ${NEBULA_DEPLOY_ADMIN_TOKEN}")"
+    if [ "$code" != "000" ] && [ "${code#2}" != "$code" ]; then
+      tok="$(_extract_tok)"
+      if [ -n "$tok" ]; then rm -f "$tmp" "$cj"; printf '%s\n' "$tok"; return 0; fi
+    fi
+  fi
+  # 2) 免登录直接创建（鉴权关闭时）
+  code="$(_post_token)"
+  [ -n "$code" ] || code="000"
+  if [ "${code#2}" != "$code" ]; then
+    tok="$(_extract_tok)"
+    if [ -n "$tok" ]; then rm -f "$tmp" "$cj"; printf '%s\n' "$tok"; return 0; fi
+    deploy_ai_err "本机 API 返回成功但无法解析部署令牌"
+    rm -f "$tmp" "$cj"
+    return 1
+  fi
+  # 3) 鉴权开启：使用首次启动生成的初始密码登录（文件权限 0600，仅 root 可读）
+  case "$code" in
     401|403)
+      local pw_file="${OPT_DATA_DIR_TARGET:-${OPT_DATA_DIR}}/initial-admin-password.txt"
+      local pw="" user="admin"
+      if [ -r "$pw_file" ]; then
+        user="$(sed -n 's/^username:[[:space:]]*\(.*\)$/\1/p' "$pw_file" 2>/dev/null | head -n 1)"
+        pw="$(sed -n 's/^password:[[:space:]]*\(.*\)$/\1/p' "$pw_file" 2>/dev/null | head -n 1)"
+      fi
+      [ -n "$user" ] || user="admin"
+      if [ -n "$pw" ] && command -v curl >/dev/null 2>&1; then
+        login_url="${base}/api/auth/login"
+        login_code="$(curl -sS --max-time 10 -c "$cj" -o /dev/null -w '%{http_code}' -X POST \
+          -H 'Content-Type: application/json' \
+          -H 'X-Requested-With: XMLHttpRequest' \
+          --data "$(printf '{"username":"%s","password":"%s"}' "$(printf '%s' "$user" | sed 's/["\\]/\\&/g')" "$(printf '%s' "$pw" | sed 's/["\\]/\\&/g')")" \
+          "$login_url" 2>/dev/null || true)"
+        if [ "${login_code#2}" = "$login_code" ] && [ -s "$cj" ]; then
+          code="$(_post_token -b "$cj")"
+          if [ "${code#2}" != "$code" ]; then
+            tok="$(_extract_tok)"
+            if [ -n "$tok" ]; then
+              rm -f "$tmp" "$cj"
+              deploy_ai_err "已使用初始管理员密码登录本机控制台并创建部署令牌（请在 Console 修改初始密码）"
+              printf '%s\n' "$tok"
+              return 0
+            fi
+          fi
+        else
+          deploy_ai_err "使用初始管理员密码登录本机控制台失败（HTTP ${login_code}）；可能已修改过密码"
+        fi
+      fi
+      rm -f "$tmp" "$cj"
       deploy_ai_err "本机 API 需要管理员登录态（HTTP ${code}），无法自动创建部署令牌"
+      deploy_ai_err "可将主机 API 令牌写入环境变量 NEBULA_DEPLOY_ADMIN_TOKEN 后重新运行，或在 Console → NEBULA Deploy → 令牌 手动创建"
       return 1
       ;;
     000|"")
+      rm -f "$tmp" "$cj"
       deploy_ai_err "无法连接本机 API（${url}）创建部署令牌"
       return 1
       ;;
     *)
+      rm -f "$tmp" "$cj"
       deploy_ai_err "本机 API 创建部署令牌失败（HTTP ${code}）"
       return 1
       ;;
@@ -614,6 +671,9 @@ deploy_ai_setup() {
     fi
     if [ "$rc" -eq 0 ]; then
       log "AI 工具配置完成 ✓（用户：${target_user}，主目录：${target_home}）"
+      log "  Skill：${target_home}/.claude/skills/nebula-deploy/SKILL.md（以及 .codex / .workbuddy）"
+      log "  本地 MCP：${DEPLOY_MCP_PATH}（由各 AI 工具按 stdio 拉起，可 node ${DEPLOY_MCP_PATH} --check 自检）"
+      log "  配置文件：${target_home}/.nebula/deploy.json（0600，含部署令牌，请勿提交版本库）"
       log "  在 Claude Code / Codex / WorkBuddy 里直接说「帮我把这个项目发布上线」即可"
     else
       warn "nebula install-ai 失败（退出码 ${rc}）"

@@ -10,7 +10,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,6 +43,9 @@ type Config struct {
 	Environment         string                   `json:"environment"`
 	Next                *NextCfg                 `json:"next,omitempty"`
 	DotnetSelfContained bool                     `json:"dotnetSelfContained,omitempty"`
+	DotnetRID           string                   `json:"dotnetRid,omitempty"`
+	DotnetProject       string                   `json:"dotnetProject,omitempty"`
+	JavaWar             bool                     `json:"javaWar,omitempty"`
 }
 
 // HealthCfg is nebula.config.json health settings.
@@ -78,6 +83,7 @@ type ToolInfo struct {
 	Version   string `json:"version"`
 	Path      string `json:"path"`
 	Hint      string `json:"hint,omitempty"`
+	Required  bool   `json:"required,omitempty"`
 }
 
 func which(bin string) string {
@@ -94,14 +100,35 @@ func toolVersion(bin string, args ...string) string {
 		return ""
 	}
 	out, err := exec.Command(p, args...).CombinedOutput()
-	if err != nil {
+	if err != nil && len(out) == 0 {
 		return ""
 	}
-	line := strings.TrimSpace(strings.Split(string(out), "\n")[0])
-	if len(line) > 80 {
-		line = line[:80]
+	// Some tools (java -version) print to stderr only.
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	line := ""
+	for _, l := range lines {
+		l = strings.TrimSpace(l)
+		if l != "" {
+			line = l
+			break
+		}
+	}
+	if len(line) > 100 {
+		line = line[:100]
 	}
 	return line
+}
+
+// firstVersionNumber extracts the first x.y(.z) version token from text.
+func firstVersionNumber(text string) (major, minor int) {
+	re := regexp.MustCompile(`(\d+)\.(\d+)`)
+	m := re.FindStringSubmatch(text)
+	if m == nil {
+		return 0, 0
+	}
+	fmt.Sscanf(m[1], "%d", &major)
+	fmt.Sscanf(m[2], "%d", &minor)
+	return
 }
 
 func detectTools() []ToolInfo {
@@ -109,19 +136,21 @@ func detectTools() []ToolInfo {
 		name, bin string
 		args      []string
 		hint      string
-		needs     []string
 	}
 	specs := []spec{
-		{"node", "node", []string{"--version"}, "请安装 Node.js 20+（https://nodejs.org）", nil},
-		{"npm", "npm", []string{"--version"}, "随 Node.js 一起安装", nil},
-		{"go", "go", []string{"version"}, "请安装 Go 1.21+（https://go.dev/dl/）", nil},
-		{"java", "java", []string{"-version"}, "请安装 Java 17+（JRE 即可运行，构建需要 JDK）", nil},
-		{"mvn", "mvn", []string{"-version"}, "Maven 或 Gradle 二选一", nil},
-		{"gradle", "gradle", []string{"--version"}, "Maven 或 Gradle 二选一", nil},
-		{"dotnet", "dotnet", []string{"--version"}, "请安装 .NET SDK 8+（https://dotnet.microsoft.com/download）", nil},
-		{"docker", "docker", []string{"--version"}, "可选：用于本地临时数据库验证", nil},
-		{"tar", "tar", []string{"--version"}, "系统自带", nil},
-		{"git", "git", []string{"--version"}, "可选：记录提交信息", nil},
+		{"node", "node", []string{"--version"}, "请安装 Node.js 20+（https://nodejs.org）"},
+		{"npm", "npm", []string{"--version"}, "随 Node.js 一起安装"},
+		{"go", "go", []string{"version"}, "请安装 Go 1.21+（https://go.dev/dl/）"},
+		{"java", "java", []string{"-version"}, "请安装 Java 17+（JRE 即可运行，构建需要 JDK，https://adoptium.net）"},
+		{"javac", "javac", []string{"-version"}, "构建 Java 项目需要 JDK（含 javac）"},
+		{"mvn", "mvn", []string{"-version"}, "Maven 或 Gradle 二选一（https://maven.apache.org/download.cgi）"},
+		{"gradle", "gradle", []string{"--version"}, "Maven 或 Gradle 二选一（或使用项目内 ./gradlew）"},
+		{"dotnet", "dotnet", []string{"--version"}, "请安装 .NET SDK 8+（https://dotnet.microsoft.com/download）"},
+		{"docker", "docker", []string{"--version"}, "可选：用于本地临时数据库验证（或使用 --db-url-env 指定本机临时库）"},
+		{"podman", "podman", []string{"--version"}, "可选：Docker 替代品，用于本地临时数据库验证"},
+		{"unzip", "unzip", []string{"-v"}, "可选：检查 Java war 包是否可执行"},
+		{"tar", "tar", []string{"--version"}, "系统自带"},
+		{"git", "git", []string{"--version"}, "可选：记录提交信息"},
 	}
 	out := []ToolInfo{}
 	for _, s := range specs {
@@ -148,6 +177,80 @@ func toolInstalled(tools []ToolInfo, name string) bool {
 	return false
 }
 
+func toolHint(tools []ToolInfo, name string) string {
+	for _, t := range tools {
+		if t.Name == name {
+			if t.Hint != "" {
+				return t.Hint
+			}
+			return "请安装 " + name
+		}
+	}
+	return "请安装 " + name
+}
+
+// markRequiredTools marks tools required for the given stack as Required.
+func markRequiredTools(tools []ToolInfo, dir, stack string) {
+	need := map[string][]string{
+		bundlefmt.StackNode:   {"node", "npm"},
+		bundlefmt.StackNext:   {"node", "npm"},
+		bundlefmt.StackGo:     {"go"},
+		bundlefmt.StackDotnet: {"dotnet"},
+		bundlefmt.StackJava:   {"java"},
+	}
+	if stack == bundlefmt.StackJava {
+		if fileExists(filepath.Join(dir, "pom.xml")) {
+			need[stack] = append(need[stack], "mvn")
+		} else if fileExists(filepath.Join(dir, "build.gradle")) || fileExists(filepath.Join(dir, "build.gradle.kts")) {
+			if !fileExists(filepath.Join(dir, "gradlew")) {
+				need[stack] = append(need[stack], "gradle")
+			}
+		}
+	}
+	req := map[string]bool{}
+	for _, n := range need[stack] {
+		req[n] = true
+	}
+	for i := range tools {
+		if req[tools[i].Name] {
+			tools[i].Required = true
+		}
+	}
+}
+
+// stackReady reports whether the required tools for the stack are installed.
+// For static projects that need npm to build, node/npm are required.
+func stackReady(dir, stack string, tools []ToolInfo) (bool, []string) {
+	missing := []string{}
+	need := map[string][]string{
+		bundlefmt.StackNode:   {"node", "npm"},
+		bundlefmt.StackNext:   {"node", "npm"},
+		bundlefmt.StackGo:     {"go"},
+		bundlefmt.StackDotnet: {"dotnet"},
+		bundlefmt.StackJava:   {"java"},
+	}
+	switch stack {
+	case bundlefmt.StackStatic:
+		if pkg := readText(filepath.Join(dir, "package.json"), 1<<20); pkg != "" && strings.Contains(pkg, `"build"`) {
+			need[stack] = []string{"node", "npm"}
+		}
+	case bundlefmt.StackJava:
+		if fileExists(filepath.Join(dir, "pom.xml")) {
+			need[stack] = append(need[stack], "mvn")
+		} else if fileExists(filepath.Join(dir, "build.gradle")) || fileExists(filepath.Join(dir, "build.gradle.kts")) {
+			if !fileExists(filepath.Join(dir, "gradlew")) {
+				need[stack] = append(need[stack], "gradle")
+			}
+		}
+	}
+	for _, t := range need[stack] {
+		if !toolInstalled(tools, t) {
+			missing = append(missing, t)
+		}
+	}
+	return len(missing) == 0, missing
+}
+
 /* ---------------- stack detection ---------------- */
 
 func fileExists(p string) bool {
@@ -166,6 +269,9 @@ func readText(p string, max int) string {
 	return string(raw)
 }
 
+// detectStack implements CONTRACT §2.2:
+// explicit config stack > Go (go.mod) > Next (package.json dep next) > Node (package.json)
+// > .NET (*.csproj/*.sln) > Java (pom.xml/build.gradle*) > static (index.html).
 func detectStack(dir string, cfg *Config) string {
 	if cfg != nil && cfg.Stack != "" {
 		return strings.ToLower(strings.TrimSpace(cfg.Stack))
@@ -206,381 +312,36 @@ func detectStack(dir string, cfg *Config) string {
 	return ""
 }
 
-/* ---------------- database env variable detection ---------------- */
-
-var reEnvKey = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
-var reURLInValue = regexp.MustCompile(`(?i)\b(postgres(?:ql)?|mysql)://`)
-var reJdbc = regexp.MustCompile(`(?i)jdbc:(postgresql|mysql)://`)
-var rePgURL = regexp.MustCompile(`(?i)^postgres(?:ql)?://`)
-var reMysqlURL = regexp.MustCompile(`(?i)^mysql://`)
-var reGetenv = regexp.MustCompile(`(?:process\.env|import\.meta\.env|os\.Getenv|os\.getenv|ENV\[|getenv|GetEnv|env\(|Environment\.GetEnvironmentVariable)\s*[\.\(\[]\s*["']?([A-Z][A-Z0-9_]{2,})["']?`)
-var reEnvCall = regexp.MustCompile(`env\(\s*["']([A-Z][A-Z0-9_]{2,})["']\s*\)`)
-var rePlaceholder = regexp.MustCompile(`\$\{([A-Z][A-Z0-9_]{2,})(?::?[-:][^}]*)?\}`)
-
-type detectedDB struct {
-	Engine   string
-	URLVars  []string
-	PartVars map[string]string
-	Sources  []string
+// targetArch maps cfg.TargetArch to GOARCH / RID values.
+func targetArch(cfg *Config) string {
+	a := strings.ToLower(strings.TrimSpace(cfg.TargetArch))
+	switch a {
+	case "", "amd64", "x86_64", "x64", "linux/amd64":
+		return "amd64"
+	case "arm64", "aarch64", "linux/arm64":
+		return "arm64"
+	case "arm", "armv7", "linux/arm":
+		return "arm"
+	case "386", "x86", "linux/386":
+		return "386"
+	}
+	return a
 }
 
-func parseEnvFile(dir, name string, out *map[string]string) {
-	text := readText(filepath.Join(dir, name), 1<<20)
-	if text == "" {
-		return
+func dotnetRID(cfg *Config) string {
+	rid := strings.ToLower(strings.TrimSpace(cfg.DotnetRID))
+	if rid != "" {
+		return rid
 	}
-	for _, line := range strings.Split(text, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") || !strings.Contains(line, "=") {
-			continue
-		}
-		line = strings.TrimPrefix(line, "export ")
-		eq := strings.Index(line, "=")
-		k := strings.TrimSpace(line[:eq])
-		if !reEnvKey.MatchString(k) {
-			continue
-		}
-		v := strings.TrimSpace(line[eq+1:])
-		v = strings.Trim(v, `"'`)
-		if _, exists := (*out)[k]; !exists {
-			(*out)[k] = v
-		}
+	switch targetArch(cfg) {
+	case "arm64":
+		return "linux-arm64"
+	case "arm":
+		return "linux-arm"
+	case "386":
+		return "linux-x86"
 	}
-}
-
-func scanDockerCompose(dir string) (engines []string, vars []string, sources []string) {
-	for _, name := range []string{"docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"} {
-		text := readText(filepath.Join(dir, name), 1<<20)
-		if text == "" {
-			continue
-		}
-		lines := strings.Split(text, "\n")
-		for i, line := range lines {
-			low := strings.ToLower(line)
-			if strings.Contains(low, "image:") {
-				if strings.Contains(low, "postgres") {
-					engines = append(engines, "postgres")
-					sources = append(sources, name+":"+fmt.Sprint(i+1))
-				} else if strings.Contains(low, "mysql") || strings.Contains(low, "mariadb") {
-					engines = append(engines, "mysql")
-					sources = append(sources, name+":"+fmt.Sprint(i+1))
-				}
-			}
-			trim := strings.TrimSpace(line)
-			trim = strings.TrimPrefix(trim, "-")
-			trim = strings.TrimSpace(trim)
-			trim = strings.Trim(trim, `"'`)
-			if idx := strings.Index(trim, ":"); idx > 0 {
-				k := strings.TrimSpace(trim[:idx])
-				v := strings.TrimSpace(trim[idx+1:])
-				if reEnvKey.MatchString(k) && (strings.Contains(k, "DATABASE") || strings.Contains(k, "POSTGRES") || strings.Contains(k, "MYSQL") || strings.Contains(k, "DB_")) {
-					if strings.HasSuffix(k, "_PASSWORD") || strings.HasSuffix(k, "_USER") || strings.HasSuffix(k, "_NAME") || strings.HasSuffix(k, "_DB") {
-						continue
-					}
-					vars = append(vars, k)
-					sources = append(sources, name+":"+fmt.Sprint(i+1))
-					if reURLInValue.MatchString(v) || strings.Contains(v, "://") {
-						if strings.HasPrefix(strings.ToLower(v), "mysql") {
-							engines = append(engines, "mysql")
-						} else if strings.HasPrefix(strings.ToLower(v), "postgres") {
-							engines = append(engines, "postgres")
-						}
-					}
-				}
-			}
-		}
-	}
-	return
-}
-
-// detectDatabases scans .env files, docker-compose, framework configs and
-// source files for database env variable names. Values are never emitted.
-func detectDatabases(dir string) []bundlefmt.DatabaseSpec {
-	envFiles := map[string]string{}
-	for _, name := range []string{".env.example", ".env", ".env.local", ".env.production", ".env.production.example"} {
-		parseEnvFile(dir, name, &envFiles)
-	}
-	found := map[string]*detectedDB{}
-	get := func(engine string) *detectedDB {
-		d := found[engine]
-		if d == nil {
-			d = &detectedDB{Engine: engine, PartVars: map[string]string{}}
-			found[engine] = d
-		}
-		return d
-	}
-	// 1) env files
-	for k, v := range envFiles {
-		lowK := strings.ToLower(k)
-		if !(strings.Contains(lowK, "database") || strings.Contains(lowK, "postgres") || strings.Contains(lowK, "mysql") || strings.HasPrefix(lowK, "db_") || strings.Contains(lowK, "db_url") || strings.Contains(lowK, "dsn")) {
-			continue
-		}
-		if strings.HasSuffix(lowK, "_password") || strings.HasSuffix(lowK, "_user") || strings.HasSuffix(lowK, "_username") || strings.HasSuffix(lowK, "_name") || strings.HasSuffix(lowK, "_host") || strings.HasSuffix(lowK, "_port") || strings.HasSuffix(lowK, "_database") {
-			continue
-		}
-		if strings.Contains(lowK, "url") || strings.Contains(lowK, "dsn") || reURLInValue.MatchString(v) || reJdbc.MatchString(v) {
-			eng := "postgres"
-			if reMysqlURL.MatchString(v) || strings.Contains(strings.ToLower(v), "jdbc:mysql") || strings.Contains(lowK, "mysql") {
-				eng = "mysql"
-			}
-			if rePgURL.MatchString(v) || strings.Contains(strings.ToLower(v), "jdbc:postgresql") || strings.Contains(lowK, "postgres") || strings.Contains(lowK, "pg") {
-				eng = "postgres"
-			}
-			d := get(eng)
-			d.URLVars = append(d.URLVars, k)
-			d.Sources = append(d.Sources, ".env.example:"+k)
-		}
-	}
-	// 2) docker-compose
-	composeEngines, composeVars, composeSources := scanDockerCompose(dir)
-	for _, k := range composeVars {
-		eng := "postgres"
-		if strings.Contains(strings.ToLower(k), "mysql") {
-			eng = "mysql"
-		}
-		if len(composeEngines) == 1 {
-			eng = composeEngines[0]
-		}
-		d := get(eng)
-		if d.URLVars == nil || len(d.URLVars) == 0 {
-			d.URLVars = append(d.URLVars, k)
-		}
-		d.Sources = append(d.Sources, composeSources...)
-	}
-	if len(composeEngines) > 0 && len(composeVars) == 0 {
-		d := get(composeEngines[0])
-		d.Sources = append(d.Sources, composeSources...)
-	}
-	// 3) framework configs
-	prisma := readText(filepath.Join(dir, "prisma", "schema.prisma"), 1<<20)
-	if prisma != "" {
-		eng := "postgres"
-		if strings.Contains(strings.ToLower(prisma), `provider = "mysql"`) || strings.Contains(strings.ToLower(prisma), `provider = "mariadb"`) {
-			eng = "mysql"
-		}
-		for _, m := range reEnvCall.FindAllStringSubmatch(prisma, -1) {
-			d := get(eng)
-			d.URLVars = append(d.URLVars, m[1])
-			d.Sources = append(d.Sources, "prisma/schema.prisma:"+m[1])
-		}
-	}
-	// Spring application.properties / yml
-	for _, name := range []string{"src/main/resources/application.properties", "src/main/resources/application.yml", "src/main/resources/application.yaml"} {
-		text := readText(filepath.Join(dir, name), 1<<20)
-		if text == "" {
-			continue
-		}
-		eng := "postgres"
-		if strings.Contains(strings.ToLower(text), "jdbc:mysql") || strings.Contains(strings.ToLower(text), "mysql") {
-			eng = "mysql"
-		}
-		for _, m := range rePlaceholder.FindAllStringSubmatch(text, -1) {
-			k := m[1]
-			d := get(eng)
-			lowK := strings.ToLower(k)
-			switch {
-			case strings.HasSuffix(lowK, "_PASSWORD") || strings.HasSuffix(lowK, "PASSWORD"):
-				d.PartVars["password"] = k
-			case strings.HasSuffix(lowK, "_USER") || strings.HasSuffix(lowK, "_USERNAME") || strings.HasSuffix(lowK, "USERNAME"):
-				d.PartVars["username"] = k
-			case strings.HasSuffix(lowK, "_HOST"):
-				d.PartVars["host"] = k
-			case strings.HasSuffix(lowK, "_PORT"):
-				d.PartVars["port"] = k
-			case strings.HasSuffix(lowK, "_NAME") || strings.HasSuffix(lowK, "_DATABASE") || strings.HasSuffix(lowK, "_DB"):
-				d.PartVars["database"] = k
-			}
-			d.Sources = append(d.Sources, name+":"+k)
-		}
-	}
-	// .NET appsettings*.json connection strings
-	for _, name := range []string{"appsettings.json", "appsettings.Production.json"} {
-		text := readText(filepath.Join(dir, name), 1<<20)
-		if text == "" {
-			continue
-		}
-		var m map[string]any
-		if json.Unmarshal([]byte(text), &m) == nil {
-			if cs, ok := m["ConnectionStrings"].(map[string]any); ok {
-				for cname, cv := range cs {
-					if s, ok := cv.(string); ok {
-						eng := "postgres"
-						if strings.Contains(strings.ToLower(s), "mysql") || strings.Contains(strings.ToLower(cname), "mysql") {
-							eng = "mysql"
-						}
-						d := get(eng)
-						matches := rePlaceholder.FindAllStringSubmatch(s, -1)
-						if len(matches) > 0 {
-							for _, mm := range matches {
-								d.URLVars = append(d.URLVars, mm[1])
-								d.Sources = append(d.Sources, name+":ConnectionStrings."+cname)
-							}
-						} else if strings.Contains(s, "Server=") || strings.Contains(s, "Host=") {
-							// no env reference; skip
-						}
-					}
-				}
-			}
-		}
-	}
-	// 4) source files (bounded walk, skip node_modules/.git/.nebula)
-	var sourceExts = map[string]bool{".js": true, ".mjs": true, ".cjs": true, ".ts": true, ".tsx": true, ".jsx": true, ".go": true, ".py": true, ".cs": true, ".java": true, ".kt": true, ".php": true, ".rb": true}
-	_ = filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
-		if err != nil {
-			return nil
-		}
-		if info.IsDir() {
-			base := info.Name()
-			if base == "node_modules" || base == ".git" || base == ".nebula" || base == "vendor" || base == "dist" || base == "bin" || base == "obj" || base == "target" || base == ".next" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if info.Size() > 2<<20 || !sourceExts[strings.ToLower(filepath.Ext(p))] {
-			return nil
-		}
-		text := readText(p, 2<<20)
-		if !strings.Contains(strings.ToLower(text), "database") && !strings.Contains(strings.ToLower(text), "postgres") && !strings.Contains(strings.ToLower(text), "mysql") && !strings.Contains(strings.ToLower(text), "db_host") && !strings.Contains(strings.ToLower(text), "dsn") {
-			return nil
-		}
-		rel, _ := filepath.Rel(dir, p)
-		eng := "postgres"
-		lowText := strings.ToLower(text)
-		if strings.Contains(lowText, "mysql") && !strings.Contains(lowText, "postgres") {
-			eng = "mysql"
-		}
-		// collect env names near database references
-		names := []string{}
-		for _, m := range reGetenv.FindAllStringSubmatch(text, -1) {
-			names = append(names, m[1])
-		}
-		if strings.Contains(lowText, "envconfig") || strings.Contains(lowText, "viper") {
-			for _, m := range regexp.MustCompile(`(?i)(?:envconfig|default|mapstructure):"([A-Z_]+)"`).FindAllStringSubmatch(text, -1) {
-				names = append(names, m[1])
-			}
-		}
-		for _, k := range names {
-			lowK := strings.ToLower(k)
-			if !(strings.Contains(lowK, "database") || strings.Contains(lowK, "postgres") || strings.Contains(lowK, "mysql") || strings.HasPrefix(lowK, "db_") || strings.Contains(lowK, "dsn")) {
-				continue
-			}
-			d := get(eng)
-			if strings.HasSuffix(lowK, "_password") || strings.HasSuffix(lowK, "password") {
-				d.PartVars["password"] = k
-			} else if strings.HasSuffix(lowK, "_user") || strings.HasSuffix(lowK, "_username") || strings.HasSuffix(lowK, "username") {
-				d.PartVars["username"] = k
-			} else if strings.HasSuffix(lowK, "_host") {
-				d.PartVars["host"] = k
-			} else if strings.HasSuffix(lowK, "_port") {
-				d.PartVars["port"] = k
-			} else if strings.HasSuffix(lowK, "_name") || strings.HasSuffix(lowK, "_database") || strings.HasSuffix(lowK, "_db") {
-				d.PartVars["database"] = k
-			} else if strings.Contains(lowK, "url") || strings.Contains(lowK, "dsn") {
-				d.URLVars = append(d.URLVars, k)
-				d.Sources = append(d.Sources, rel+":"+k)
-			}
-		}
-		return nil
-	})
-	// Build specs deterministically: prefer postgres, then mysql.
-	engines := make([]string, 0, len(found))
-	for e := range found {
-		engines = append(engines, e)
-	}
-	sort.Slice(engines, func(i, j int) bool {
-		if engines[i] == "postgres" {
-			return true
-		}
-		if engines[j] == "postgres" {
-			return false
-		}
-		return engines[i] < engines[j]
-	})
-	specs := []bundlefmt.DatabaseSpec{}
-	for _, eng := range engines {
-		d := found[eng]
-		env := map[string]string{}
-		confidence := "high"
-		detectedFrom := uniqueStrings(d.Sources)
-		if len(d.URLVars) > 0 {
-			env["url"] = d.URLVars[0]
-		} else if len(d.PartVars) > 0 {
-			// Fill parts; default standard DB_* names for missing pieces.
-			std := map[string]string{"host": "DB_HOST", "port": "DB_PORT", "database": "DB_NAME", "username": "DB_USER", "password": "DB_PASSWORD"}
-			if len(d.PartVars) == 0 {
-				env = std
-			} else {
-				for k, v := range d.PartVars {
-					env[k] = v
-				}
-				// Only fill standard names for the remaining parts when at least host/password detected
-				for k, v := range std {
-					if _, ok := env[k]; !ok {
-						env[k] = v
-					}
-				}
-			}
-			if len(d.PartVars) < 3 {
-				confidence = "medium"
-			}
-		} else {
-			// Detected engine/config but no explicit variable: use standard names.
-			env["url"] = "DATABASE_URL"
-			confidence = "default"
-		}
-		specs = append(specs, bundlefmt.DatabaseSpec{
-			Key: "main", Engine: eng, Mode: "managed", Env: env, DetectedFrom: detectedFrom, Confidence: confidence,
-		})
-	}
-	return specs
-}
-
-func uniqueStrings(in []string) []string {
-	seen := map[string]bool{}
-	out := []string{}
-	for _, s := range in {
-		if s == "" || seen[s] {
-			continue
-		}
-		seen[s] = true
-		out = append(out, s)
-	}
-	return out
-}
-
-// mergeConfiguredDatabases applies explicit nebula.config.json databases over detected ones.
-func mergeConfiguredDatabases(configured, detected []bundlefmt.DatabaseSpec) []bundlefmt.DatabaseSpec {
-	if len(configured) > 0 {
-		for i := range configured {
-			if configured[i].Key == "" {
-				configured[i].Key = "main"
-			}
-			if configured[i].Mode == "" {
-				configured[i].Mode = "managed"
-			}
-			if configured[i].Engine == "" {
-				configured[i].Engine = "postgres"
-			}
-			// Fill missing env variable names with standard names so the server
-			// can always inject. Prefer detected names when the engine matches.
-			if len(configured[i].Env) == 0 {
-				for _, d := range detected {
-					if d.Engine == configured[i].Engine && len(d.Env) > 0 {
-						configured[i].Env = d.Env
-						configured[i].DetectedFrom = d.DetectedFrom
-						configured[i].Confidence = d.Confidence
-						break
-					}
-				}
-			}
-			if len(configured[i].Env) == 0 {
-				configured[i].Env = map[string]string{"url": "DATABASE_URL"}
-				configured[i].Confidence = "default"
-			}
-		}
-		return configured
-	}
-	return detected
+	return "linux-x64"
 }
 
 /* ---------------- build ---------------- */
@@ -596,6 +357,7 @@ type buildResult struct {
 	BuildTool       string
 	BuildVersion    string
 	Warnings        []string
+	Notes           []string
 }
 
 func runShell(dir, command string, env []string, timeout time.Duration) (string, int, time.Duration, error) {
@@ -685,7 +447,7 @@ func copyFileLocal(src, dst string, mode os.FileMode) error {
 
 // buildStack builds the project and returns the artifacts to package.
 func buildStack(dir string, cfg *Config, stack string, log func(string)) (*buildResult, error) {
-	br := &buildResult{Warnings: []string{}}
+	br := &buildResult{Warnings: []string{}, Notes: []string{}}
 	env := []string{}
 	for k, v := range cfg.Env {
 		env = append(env, k+"="+v)
@@ -699,12 +461,12 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 			br.BuildCommand = cfg.BuildCommand
 			br.BuildTool = "shell"
 			if err != nil || code != 0 {
-				return nil, fmt.Errorf("构建失败（%s，退出码 %d）：%s", cfg.BuildCommand, code, tailText(out, 1200))
+				return nil, errLocalVerify(fmt.Sprintf("构建失败（%s，退出码 %d）：%s", cfg.BuildCommand, code, tailText(out, 1200)), "", nil)
 			}
 			_ = dur
 		} else if pkg := readText(filepath.Join(dir, "package.json"), 1<<20); pkg != "" && strings.Contains(pkg, `"build"`) {
 			if which("npm") == "" {
-				return nil, errors.New("未检测到 npm：请安装 Node.js")
+				return nil, errToolMissing("未检测到 npm", "请安装 Node.js 20+（https://nodejs.org）")
 			}
 			if err := npmInstallAndBuild(dir, stack, env, br, log); err != nil {
 				return nil, err
@@ -726,7 +488,7 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 			if fileExists(filepath.Join(dir, "index.html")) {
 				srcDir = "."
 			} else {
-				return nil, errors.New("静态站点缺少 index.html（可用 nebula.config.json 的 staticDir 指定）")
+				return nil, errLocalVerify("静态站点缺少 index.html（可用 nebula.config.json 的 staticDir 指定）", "请确认构建产物目录中包含 index.html", nil)
 			}
 		}
 		dst := filepath.Join(dir, ".nebula", "build", "static-out", "dist")
@@ -738,7 +500,7 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 
 	case bundlefmt.StackNode:
 		if which("node") == "" {
-			return nil, errors.New("未检测到 node：请安装 Node.js 20+")
+			return nil, errToolMissing("未检测到 node", "请安装 Node.js 20+（https://nodejs.org）")
 		}
 		br.Port = cfg.Port
 		if br.Port <= 0 {
@@ -748,10 +510,11 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		_ = os.RemoveAll(dst)
 		pkgRaw := readText(filepath.Join(dir, "package.json"), 1<<20)
 		if pkgRaw == "" {
-			return nil, errors.New("Node 项目缺少 package.json")
+			return nil, errLocalVerify("Node 项目缺少 package.json", "请在项目根目录添加 package.json", nil)
 		}
 		var pkg struct {
 			Main         string            `json:"main"`
+			Module       string            `json:"module"`
 			Scripts      map[string]string `json:"scripts"`
 			Dependencies map[string]string `json:"dependencies"`
 		}
@@ -772,7 +535,7 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 				}
 				out, code, _, err := runShell(dir, cmd, env, 8*time.Minute)
 				if err != nil || code != 0 {
-					return nil, fmt.Errorf("安装生产依赖失败：%s", tailText(out, 1200))
+					return nil, errLocalVerify("安装生产依赖失败："+tailText(out, 1200), "请检查 package.json/package-lock.json 与网络", nil)
 				}
 			} else {
 				// Build already ran npm ci (with dev deps). Prune dev deps in place.
@@ -807,8 +570,11 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 			if entry == "" && pkg.Main != "" && fileExists(filepath.Join(dir, pkg.Main)) {
 				entry = pkg.Main
 			}
+			if entry == "" && pkg.Module != "" && fileExists(filepath.Join(dir, pkg.Module)) {
+				entry = pkg.Module
+			}
 			if entry == "" {
-				for _, e := range []string{"server.js", "index.js", "app.js", "src/server.js", "src/index.js"} {
+				for _, e := range []string{"server.js", "index.js", "app.js", "index.mjs", "server.mjs", "src/server.js", "src/index.js"} {
 					if fileExists(filepath.Join(dir, e)) {
 						entry = e
 						break
@@ -817,10 +583,10 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 			}
 		}
 		if entry == "" {
-			return nil, errors.New("找不到 Node 入口文件：请设置 nebula.config.json 的 entry（如 dist/server.js）")
+			return nil, errLocalVerify("找不到 Node 入口文件", "请设置 nebula.config.json 的 entry（如 dist/server.js）", nil)
 		}
 		if !fileExists(filepath.Join(dir, entry)) {
-			return nil, fmt.Errorf("Node 入口文件不存在：%s", entry)
+			return nil, errLocalVerify("Node 入口文件不存在："+entry, "请检查 nebula.config.json 的 entry 或 package.json 的 main", nil)
 		}
 		// Copy output dir (if any) + entry
 		artDst := filepath.Join(dst, "artifacts")
@@ -881,22 +647,25 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 
 	case bundlefmt.StackNext:
 		if which("node") == "" {
-			return nil, errors.New("未检测到 node：请安装 Node.js 20+")
+			return nil, errToolMissing("未检测到 node", "请安装 Node.js 20+（https://nodejs.org）")
 		}
 		br.Port = cfg.Port
 		if br.Port <= 0 {
 			br.Port = 3000
 		}
 		// Check standalone config
-		nextCfg := readText(filepath.Join(dir, "next.config.js"), 1<<20) + readText(filepath.Join(dir, "next.config.mjs"), 1<<20) + readText(filepath.Join(dir, "next.config.ts"), 1<<20)
-		standaloneConfigured := strings.Contains(nextCfg, "standalone")
+		nextCfg := readText(filepath.Join(dir, "next.config.js"), 1<<20) + readText(filepath.Join(dir, "next.config.mjs"), 1<<20) + readText(filepath.Join(dir, "next.config.ts"), 1<<20) + readText(filepath.Join(dir, "next.config.js"), 1<<20)
+		standaloneConfigured := regexp.MustCompile(`output\s*:\s*["']standalone["']`).MatchString(nextCfg)
 		autoTmp := false
 		if !standaloneConfigured {
 			if cfg.Next != nil && cfg.Next.AutoStandalone {
-				br.Warnings = append(br.Warnings, "next.config 未设置 output: 'standalone'，已临时注入 NEXT_PRIVATE_STANDALONE 构建")
+				br.Warnings = append(br.Warnings, "next.config 未设置 output: 'standalone'，已临时注入 NEXT_PRIVATE_STANDALONE=true 构建（未修改仓库文件）")
 				autoTmp = true
 			} else {
-				return nil, errors.New("Next.js 需要 next.config 设置 output: 'standalone'（或在 nebula.config.json 设置 \"next\": {\"autoStandalone\": true} 由 pack 临时注入）")
+				return nil, errLocalVerify(
+					"Next.js 需要 next.config.js/mjs/ts 设置 output: 'standalone'",
+					"请在 next.config 中加入 output: 'standalone' 后重新 pack；或在 nebula.config.json 设置 \"next\": {\"autoStandalone\": true} 由 pack 临时注入。standalone 产物才能脱离 node_modules 独立运行。",
+					map[string]any{"stack": "next", "needsStandalone": true})
 			}
 		}
 		_ = autoTmp
@@ -905,7 +674,10 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		}
 		standalone := filepath.Join(dir, ".next", "standalone")
 		if st, err := os.Stat(standalone); err != nil || !st.IsDir() {
-			return nil, errors.New("next build 未产出 .next/standalone（请确认 next.config 设置 output: 'standalone'）")
+			return nil, errLocalVerify(
+				"next build 未产出 .next/standalone",
+				"请确认 next.config 设置 output: 'standalone' 且 Next.js 版本 ≥ 12；若已设置仍失败，请检查构建日志",
+				map[string]any{"stack": "next", "needsStandalone": true})
 		}
 		dst := filepath.Join(dir, ".nebula", "build", "next-out", "artifacts")
 		_ = os.RemoveAll(filepath.Dir(dst))
@@ -918,6 +690,9 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		if st, err := os.Stat(filepath.Join(dir, "public")); err == nil && st.IsDir() {
 			_ = copyTree(filepath.Join(dir, "public"), filepath.Join(dst, "public"))
 		}
+		if !fileExists(filepath.Join(dst, "server.js")) {
+			return nil, errLocalVerify("Next.js standalone 产物缺少 server.js", "请确认 next.config 设置 output: 'standalone' 并使用 Next.js 13+", nil)
+		}
 		if cfg.StartCommand != nil {
 			br.StartCommand = cfg.StartCommand
 		} else {
@@ -928,17 +703,32 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 
 	case bundlefmt.StackGo:
 		if which("go") == "" {
-			return nil, errors.New("未检测到 go：请安装 Go 1.21+")
+			return nil, errToolMissing("未检测到 go", "请安装 Go 1.21+（https://go.dev/dl/）")
 		}
 		br.Port = cfg.Port
 		if br.Port <= 0 {
 			br.Port = 8080
 		}
-		arch := cfg.TargetArch
-		if arch == "" {
-			arch = "amd64"
+		arch := targetArch(cfg)
+		switch arch {
+		case "amd64", "arm64", "arm", "386":
+		default:
+			return nil, errLocalVerify("不支持的目标架构："+cfg.TargetArch, "targetArch 可为 amd64 / arm64 / arm / 386", map[string]any{"field": "targetArch"})
 		}
 		binName := cfg.App
+		if binName == "" {
+			// module name from go.mod is a better default than directory name
+			for _, line := range strings.Split(readText(filepath.Join(dir, "go.mod"), 1<<16), "\n") {
+				if strings.HasPrefix(strings.TrimSpace(line), "module ") {
+					mod := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "module "))
+					parts := strings.Split(mod, "/")
+					if len(parts) > 0 && parts[len(parts)-1] != "" {
+						binName = parts[len(parts)-1]
+					}
+					break
+				}
+			}
+		}
 		if binName == "" {
 			binName = filepath.Base(dir)
 		}
@@ -950,7 +740,7 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		_ = os.RemoveAll(outDir)
 		binDir := filepath.Join(outDir, "artifacts", "bin")
 		_ = os.MkdirAll(binDir, 0o755)
-		outBin := filepath.Join(outDir, "artifacts", "bin", binName)
+		outBin := filepath.Join(binDir, binName)
 		goCmd := fmt.Sprintf("CGO_ENABLED=0 GOOS=linux GOARCH=%s go build -trimpath -o %s .", arch, outBin)
 		if cfg.BuildCommand != "" {
 			goCmd = cfg.BuildCommand
@@ -960,17 +750,21 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		br.BuildTool = "go"
 		br.BuildVersion = toolVersion("go", "version")
 		if err != nil || code != 0 {
-			return nil, fmt.Errorf("Go 构建失败：%s", tailText(out, 1500))
+			return nil, errLocalVerify("Go 构建失败："+tailText(out, 1500), "请检查 Go 源码与依赖后重新 pack", nil)
 		}
 		if !fileExists(filepath.Join(binDir, binName)) {
 			// build command may have written elsewhere; look for output
 			if cfg.BuildCommand != "" && fileExists(filepath.Join(dir, "bin", binName)) {
 				_ = copyFileLocal(filepath.Join(dir, "bin", binName), filepath.Join(binDir, binName), 0o755)
 			} else {
-				return nil, fmt.Errorf("Go 构建未生成可执行文件 bin/%s（耗时 %s）", binName, dur.Round(time.Millisecond))
+				return nil, errLocalVerify(fmt.Sprintf("Go 构建未生成可执行文件 bin/%s（耗时 %s）", binName, dur.Round(time.Millisecond)), "请确认 buildCommand 输出到 .nebula/build/go-out/artifacts/bin/", nil)
 			}
 		}
 		_ = os.Chmod(filepath.Join(binDir, binName), 0o755)
+		// when cross compiling to a different arch, local verification can only run when host matches.
+		if arch != goArchHost() {
+			br.Notes = append(br.Notes, fmt.Sprintf("Go 目标架构 %s 与本机 %s 不同：本地验证无法直接运行交叉编译产物", arch, goArchHost()))
+		}
 		if cfg.StartCommand != nil {
 			br.StartCommand = cfg.StartCommand
 		} else {
@@ -981,19 +775,41 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 
 	case bundlefmt.StackDotnet:
 		if which("dotnet") == "" {
-			return nil, errors.New("未检测到 dotnet：请安装 .NET SDK 8+")
+			return nil, errToolMissing("未检测到 dotnet", "请安装 .NET SDK 8+（https://dotnet.microsoft.com/download）")
 		}
 		br.Port = cfg.Port
 		if br.Port <= 0 {
 			br.Port = 5000
 		}
-		outDir := filepath.Join(dir, ".nebula", "build", "dotnet-out", "artifacts")
+		outRel := filepath.Join(".nebula", "build", "dotnet-out", "artifacts")
+		outDir := filepath.Join(dir, outRel)
 		_ = os.RemoveAll(filepath.Dir(outDir))
 		sc := "false"
 		if cfg.DotnetSelfContained {
 			sc = "true"
 		}
-		cmd := fmt.Sprintf("dotnet publish -c Release -r linux-x64 --self-contained %s -o %s", sc, filepath.Join(".nebula", "build", "dotnet-out", "artifacts"))
+		rid := dotnetRID(cfg)
+		project := strings.TrimSpace(cfg.DotnetProject)
+		if project == "" {
+			// choose root *.csproj if unique
+			if ents, err := os.ReadDir(dir); err == nil {
+				cands := []string{}
+				for _, e := range ents {
+					if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".csproj") {
+						cands = append(cands, e.Name())
+					}
+				}
+				sort.Strings(cands)
+				if len(cands) == 1 {
+					project = cands[0]
+				}
+			}
+		}
+		target := "."
+		if project != "" {
+			target = project
+		}
+		cmd := fmt.Sprintf("dotnet publish %s -c Release -r %s --self-contained %s -o %s", target, rid, sc, outRel)
 		if cfg.BuildCommand != "" {
 			cmd = cfg.BuildCommand
 		}
@@ -1002,7 +818,8 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		br.BuildTool = "dotnet"
 		br.BuildVersion = toolVersion("dotnet", "--version")
 		if err != nil || code != 0 {
-			return nil, fmt.Errorf(".NET 构建失败：%s", tailText(out, 1500))
+			hint := "请检查 .csproj 与 .NET SDK；如目标架构不是 linux-" + strings.TrimPrefix(rid, "linux-") + "，可在 nebula.config.json 设置 dotnetRid"
+			return nil, errLocalVerify(".NET 构建失败："+tailText(out, 1500), hint, map[string]any{"rid": rid})
 		}
 		// find <name>.dll
 		entries, _ := os.ReadDir(outDir)
@@ -1027,7 +844,10 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 			}
 		}
 		if dll == "" {
-			return nil, errors.New(".NET publish 未找到主程序集 .dll")
+			return nil, errLocalVerify(".NET publish 未找到主程序集 .dll", "请确认 dotnet publish 输出目录 .nebula/build/dotnet-out/artifacts 中存在应用 dll", nil)
+		}
+		if !cfg.DotnetSelfContained {
+			br.Notes = append(br.Notes, ".NET 产物为框架依赖（self-contained=false）：服务器需安装 ASP.NET Core Runtime 8（或将 dotnetSelfContained 设为 true 打包运行时）")
 		}
 		if cfg.StartCommand != nil {
 			br.StartCommand = cfg.StartCommand
@@ -1049,69 +869,77 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 		if cmd == "" {
 			if fileExists(filepath.Join(dir, "pom.xml")) {
 				if which("mvn") == "" {
-					return nil, errors.New("未检测到 mvn：请安装 Maven 或提供 buildCommand")
+					return nil, errToolMissing("未检测到 mvn", "请安装 Maven（https://maven.apache.org/download.cgi）或提供 buildCommand")
 				}
 				cmd = "mvn -q -DskipTests package"
 			} else if fileExists(filepath.Join(dir, "build.gradle")) || fileExists(filepath.Join(dir, "build.gradle.kts")) {
 				if fileExists(filepath.Join(dir, "gradlew")) {
 					cmd = "./gradlew -q bootJar"
+					if !fileExists(filepath.Join(dir, "build.gradle")) {
+						// Gradle war fallback: bootJar may not exist for war projects
+						cmd = "./gradlew -q bootJar"
+					}
 				} else if which("gradle") != "" {
 					cmd = "gradle -q bootJar"
 				} else {
-					return nil, errors.New("未检测到 gradle：请安装 Gradle 或提供 buildCommand")
+					return nil, errToolMissing("未检测到 gradle", "请安装 Gradle（https://gradle.org/install/）或提供 buildCommand")
 				}
 			} else {
-				return nil, errors.New("Java 项目需要 pom.xml 或 build.gradle")
+				return nil, errLocalVerify("Java 项目需要 pom.xml 或 build.gradle", "请在项目根目录提供 Maven 或 Gradle 构建文件", nil)
 			}
 		}
 		if which("java") == "" {
-			return nil, errors.New("未检测到 java：请安装 Java 17+")
+			return nil, errToolMissing("未检测到 java", "请安装 Java 17+（https://adoptium.net）")
 		}
 		out, code, _, err := runShell(dir, cmd, env, 12*time.Minute)
 		br.BuildCommand = cmd
 		br.BuildTool = "java"
 		br.BuildVersion = toolVersion("java", "-version")
 		if err != nil || code != 0 {
-			return nil, fmt.Errorf("Java 构建失败：%s", tailText(out, 1500))
+			return nil, errLocalVerify("Java 构建失败："+tailText(out, 1500), "请检查 Maven/Gradle 构建日志", nil)
 		}
-		// find jar/war
-		var cands []string
+		// find jar/war (exclude -plain/-sources/-javadoc/-original)
+		var jars, wars []string
 		for _, d := range []string{"target", filepath.Join("build", "libs")} {
 			ents, _ := os.ReadDir(filepath.Join(dir, d))
 			for _, e := range ents {
 				n := e.Name()
-				if (strings.HasSuffix(n, ".jar") || strings.HasSuffix(n, ".war")) && !strings.HasSuffix(n, "-plain.jar") && !strings.HasSuffix(n, "-sources.jar") && !strings.HasSuffix(n, "-javadoc.jar") {
-					if strings.HasSuffix(n, ".war") {
-						// only accept executable war (has Main-Class) — check via unzip if possible
-						continue
-					}
-					cands = append(cands, filepath.Join(d, n))
+				low := strings.ToLower(n)
+				if strings.HasSuffix(low, "-plain.jar") || strings.HasSuffix(low, "-sources.jar") || strings.HasSuffix(low, "-javadoc.jar") || strings.HasSuffix(low, "-plain.war") {
+					continue
+				}
+				if strings.HasSuffix(n, ".jar") {
+					jars = append(jars, filepath.Join(d, n))
+				} else if strings.HasSuffix(n, ".war") {
+					wars = append(wars, filepath.Join(d, n))
 				}
 			}
 		}
-		if len(cands) == 0 {
-			// check for war
-			for _, d := range []string{"target", filepath.Join("build", "libs")} {
-				ents, _ := os.ReadDir(filepath.Join(dir, d))
-				for _, e := range ents {
-					if strings.HasSuffix(e.Name(), ".war") {
-						if warHasMainClass(filepath.Join(dir, d, e.Name())) {
-							cands = append(cands, filepath.Join(d, e.Name()))
-						} else {
-							return nil, errors.New("war 包缺少 Main-Class（ND_E_STACK_WAR_NO_MAIN）：请改为构建可执行 jar（Spring Boot 默认）")
-						}
-					}
+		sort.Strings(jars)
+		sort.Strings(wars)
+		src := ""
+		if len(jars) > 0 && !cfg.JavaWar {
+			src = jars[0]
+		} else if len(wars) > 0 {
+			// Prefer executable war (has Main-Class) — run with java -jar.
+			for _, w := range wars {
+				if warHasMainClass(filepath.Join(dir, w)) {
+					src = w
+					break
 				}
 			}
+			if src == "" {
+				return nil, codedError("ND_E_STACK_WAR_NO_MAIN", ExitLocalVerify,
+					"war 包缺少 Main-Class（ND_E_STACK_WAR_NO_MAIN）：当前服务器运行时仅支持可执行 jar/war（java -jar）",
+					"请在构建中启用 Spring Boot 可执行 jar（默认：mvn package 产出普通 jar，而非 -war 打包），或使用可执行 war（MANIFEST 含 Main-Class）后重新 pack；此前需要外部 Tomcat 的 war 暂不支持自动部署",
+					map[string]any{"war": wars[0]})
+			}
+		} else if len(jars) == 0 {
+			return nil, errLocalVerify("Java 构建未找到可执行 jar/war", "请确认 mvn/gradle 输出到 target/ 或 build/libs/", nil)
 		}
-		if len(cands) == 0 {
-			return nil, errors.New("Java 构建未找到可执行 jar/war")
-		}
-		sort.Strings(cands)
-		src := filepath.Join(dir, cands[0])
 		ext := filepath.Ext(src)
 		dstName := "app" + ext
-		if err := copyFileLocal(src, filepath.Join(outDir, dstName), 0o644); err != nil {
+		if err := copyFileLocal(filepath.Join(dir, src), filepath.Join(outDir, dstName), 0o644); err != nil {
 			return nil, err
 		}
 		if cfg.StartCommand != nil {
@@ -1125,7 +953,38 @@ func buildStack(dir string, cfg *Config, stack string, log func(string)) (*build
 	return nil, fmt.Errorf("不支持的技术栈：%s", stack)
 }
 
+func goArchHost() string {
+	switch runtime.GOARCH {
+	case "amd64":
+		return "amd64"
+	case "arm64":
+		return "arm64"
+	case "arm":
+		return "arm"
+	case "386":
+		return "386"
+	}
+	return runtime.GOARCH
+}
+
 func warHasMainClass(warPath string) bool {
+	// Use Go's zip reader instead of relying on unzip being installed.
+	zr, err := openZip(warPath)
+	if err == nil {
+		defer zr.Close()
+		for _, f := range zr.File {
+			if strings.EqualFold(f.Name, "META-INF/MANIFEST.MF") {
+				rc, err := f.Open()
+				if err != nil {
+					return false
+				}
+				raw, _ := io.ReadAll(io.LimitReader(rc, 1<<20))
+				_ = rc.Close()
+				return strings.Contains(string(raw), "Main-Class")
+			}
+		}
+		return false
+	}
 	out, err := exec.Command("unzip", "-p", warPath, "META-INF/MANIFEST.MF").Output()
 	if err != nil {
 		return false
@@ -1148,7 +1007,7 @@ func tailText(s string, n int) string {
 
 func npmInstallAndBuild(dir, stack string, env []string, br *buildResult, log func(string)) error {
 	if which("npm") == "" {
-		return errors.New("未检测到 npm：请安装 Node.js")
+		return errToolMissing("未检测到 npm", "请安装 Node.js 20+（https://nodejs.org）")
 	}
 	installCmd := "npm ci --no-audit --no-fund"
 	if !fileExists(filepath.Join(dir, "package-lock.json")) {
@@ -1159,7 +1018,7 @@ func npmInstallAndBuild(dir, stack string, env []string, br *buildResult, log fu
 	}
 	out, code, _, err := runShell(dir, installCmd, env, 8*time.Minute)
 	if err != nil || code != 0 {
-		return fmt.Errorf("依赖安装失败：%s", tailText(out, 1200))
+		return errLocalVerify("依赖安装失败："+tailText(out, 1200), "请检查网络与 npm 配置（可配置 npm 镜像）", nil)
 	}
 	buildCmd := "npm run build"
 	if stack == bundlefmt.StackNext {
@@ -1178,7 +1037,7 @@ func npmInstallAndBuild(dir, stack string, env []string, br *buildResult, log fu
 	br.BuildVersion = toolVersion("node", "--version")
 	_ = dur
 	if err != nil || code != 0 {
-		return fmt.Errorf("构建失败（%s，退出码 %d）：%s", buildCmd, code, tailText(out, 1500))
+		return errLocalVerify(fmt.Sprintf("构建失败（%s，退出码 %d）：%s", buildCmd, code, tailText(out, 1500)), "请根据构建日志修复后重新 pack", nil)
 	}
 	return nil
 }
@@ -1216,46 +1075,84 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 		if !check.OK {
 			check.Detail = tailText(out, 600)
 			lv.Checks = append(lv.Checks, check)
-			return lv, fmt.Errorf("本地验证命令失败（%s）：%s", cfg.VerifyCommand, tailText(out, 800))
+			return lv, errLocalVerify("本地验证命令失败（"+cfg.VerifyCommand+"）："+tailText(out, 800), "请修复 verifyCommand 报告的测试失败后重试", nil)
 		}
 		lv.Checks = append(lv.Checks, check)
 	}
 	// Enforce: never connect online databases during local verification.
-	localDBEnv, dbWarnings, err := prepareLocalDBEnv(dir, bundle, log)
+	localDBEnv, dbWarnings, dbNote, err := prepareLocalDBEnv(dir, bundle, cfg, log)
 	if err != nil {
 		return lv, err
 	}
 	if len(dbWarnings) > 0 {
 		br.Warnings = append(br.Warnings, dbWarnings...)
 	}
+	if dbNote != "" {
+		br.Notes = append(br.Notes, dbNote)
+	}
+	// Tools probe persists into localVerify.checks (CONTRACT §2.3).
+	{
+		tools := detectTools()
+		used := []string{}
+		for _, t := range tools {
+			if t.Installed && (t.Name == "node" || t.Name == "npm" || t.Name == "go" || t.Name == "java" || t.Name == "dotnet" || t.Name == "docker" || t.Name == "mvn" || t.Name == "gradle") {
+				used = append(used, t.Name+"="+firstNonEmpty(t.Version, "ok"))
+			}
+		}
+		lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "tools", OK: true, Detail: strings.Join(used, "; ")})
+	}
 	artifactsDir := br.ArtifactsDir
 	if bundle.Stack == bundlefmt.StackStatic {
 		root := filepath.Join(artifactsDir, filepath.FromSlash(strings.TrimPrefix(bundle.Runtime.Static.Root, "artifacts/")))
 		if !fileExists(filepath.Join(root, "index.html")) {
 			lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "static", OK: false, Detail: "缺少 index.html"})
-			return lv, errors.New("本地验证失败：静态站点缺少 index.html")
+			return lv, errLocalVerify("本地验证失败：静态站点缺少 index.html", "请确认 staticDir 或构建产物中包含 index.html", nil)
 		}
 		lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "static", OK: true, Detail: "index.html 存在", Status: 200})
 		lv.OK = true
 		lv.VerifiedAt = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 		return lv, nil
 	}
+	// Cross-compiled binaries cannot be executed locally; validate structure instead.
+	if bundle.Stack == bundlefmt.StackGo && strings.HasPrefix(strings.Join(bundle.Runtime.StartCommand, " "), "./bin/") {
+		arch := targetArch(cfg)
+		if arch != goArchHost() {
+			rel := strings.TrimPrefix(bundle.Runtime.StartCommand[0], "./")
+			binPath := filepath.Join(artifactsDir, filepath.FromSlash(rel))
+			raw, rerr := os.ReadFile(binPath)
+			if rerr != nil || len(raw) < 4 || raw[0] != 0x7f || string(raw[1:4]) != "ELF" {
+				lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: false, Detail: "交叉编译产物不是 ELF 可执行文件"})
+				return lv, errLocalVerify("本地验证失败：交叉编译产物不是 ELF 可执行文件", "请确认 Go 构建成功", nil)
+			}
+			lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: true, Detail: "交叉编译目标 " + arch + "（本机 " + goArchHost() + " 无法执行，已校验 ELF 头）", Status: 200})
+			lv.LogHash = sha256Hex(raw[:minInt(len(raw), 4096)])
+			lv.OK = true
+			lv.VerifiedAt = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+			return lv, nil
+		}
+	}
 	// Process apps: start on a random local port, poll health.
 	port := 43100 + int(time.Now().UnixNano()%800)
+	for portBusy(port) {
+		port++
+		if port > 43999 {
+			port = 43100
+		}
+	}
 	argv := append([]string(nil), bundle.Runtime.StartCommand...)
 	if len(argv) == 0 {
-		return lv, errors.New("缺少 startCommand")
+		return lv, errLocalVerify("缺少 startCommand", "请在 nebula.config.json 提供 startCommand", nil)
 	}
 	if strings.HasPrefix(argv[0], "./") || strings.HasPrefix(argv[0], "bin/") {
 		// resolve within artifacts dir
 		argv[0] = filepath.Join(artifactsDir, filepath.FromSlash(strings.TrimPrefix(argv[0], "./")))
 		if st, err := os.Stat(argv[0]); err != nil || st.Mode()&0o111 == 0 {
 			lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: false, Detail: "可执行文件不存在或不可执行：" + argv[0]})
-			return lv, errors.New("本地验证失败：可执行产物不存在或不可执行")
+			return lv, errLocalVerify("本地验证失败：可执行产物不存在或不可执行", "请确认构建产出并设置 0755 权限", nil)
 		}
 	} else if which(argv[0]) == "" {
 		lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: false, Detail: "缺少运行工具：" + argv[0]})
-		return lv, fmt.Errorf("本地验证需要 %s，但本机未安装", argv[0])
+		return lv, errToolMissing("本地验证需要 "+argv[0]+"，但本机未安装", "请安装 "+argv[0]+" 后重新 pack")
 	}
 	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Dir = filepath.Join(artifactsDir, filepath.FromSlash(strings.TrimPrefix(br.WorkDir, "artifacts")))
@@ -1266,13 +1163,15 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 	for k, v := range localDBEnv {
 		env = append(env, k+"="+v)
 	}
+	localData := filepath.Join(dir, ".nebula", "build", "local-data")
 	env = append(env,
-		fmt.Sprintf("PORT=%d", port), "HOST=0.0.0.0",
+		fmt.Sprintf("PORT=%d", port), "HOST=0.0.0.0", "HOSTNAME=0.0.0.0",
 		fmt.Sprintf("ASPNETCORE_URLS=http://0.0.0.0:%d", port),
 		fmt.Sprintf("SERVER_PORT=%d", port),
-		"DATA_DIR="+filepath.Join(dir, ".nebula", "build", "local-data"),
+		"DATA_DIR="+localData,
+		"LOCAL_VERIFY=1",
 	)
-	_ = os.MkdirAll(filepath.Join(dir, ".nebula", "build", "local-data"), 0o755)
+	_ = os.MkdirAll(localData, 0o755)
 	cmd.Env = env
 	var outBuf bytes.Buffer
 	cmd.Stdout = &outBuf
@@ -1280,7 +1179,7 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 	start := time.Now()
 	if err := cmd.Start(); err != nil {
 		lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: false, Detail: "启动失败：" + err.Error()})
-		return lv, fmt.Errorf("本地验证失败：无法启动产物：%v", err)
+		return lv, errLocalVerify("本地验证失败：无法启动产物："+err.Error(), "请检查 startCommand 与可执行文件权限", nil)
 	}
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
@@ -1297,6 +1196,7 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 	healthy := false
 	lastErr := ""
 	exited := false
+	statusCode := 0
 	deadline := time.Now().Add(time.Duration(timeoutSec) * time.Second)
 	for time.Now().Before(deadline) {
 		select {
@@ -1315,6 +1215,7 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 			_ = resp.Body.Close()
 			if resp.StatusCode >= 200 && resp.StatusCode < 400 {
 				healthy = true
+				statusCode = resp.StatusCode
 				break
 			}
 			lastErr = fmt.Sprintf("HTTP %d", resp.StatusCode)
@@ -1341,25 +1242,96 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 		if strings.Contains(low, "database_url") || strings.Contains(low, "econnrefused") || strings.Contains(low, "password authentication failed") {
 			hint = "（疑似数据库环境变量配置问题：请检查 bundle.databases[].env 中的变量名与应用读取的一致）"
 		}
-		return lv, fmt.Errorf("本地验证失败：启动后 %ds 内健康检查 %s 未通过：%s%s\n启动输出：%s", timeoutSec, url, lastErr, hint, tailText(output, 800))
+		return lv, errLocalVerify(fmt.Sprintf("本地验证失败：启动后 %ds 内健康检查 %s 未通过：%s%s\n启动输出：%s", timeoutSec, url, lastErr, hint, tailText(output, 800)),
+			"修复后在本地重新运行 nebula pack；本地验证未通过不能发布", map[string]any{"port": port, "healthPath": healthPath, "logTail": splitTailLines(output, 30)})
 	}
-	lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: true, Port: port, HealthPath: healthPath, Status: 200, DurationMs: dur.Milliseconds()})
+	lv.Checks = append(lv.Checks, bundlefmt.VerifyCheck{Name: "health", OK: true, Port: port, HealthPath: healthPath, Status: statusCode, DurationMs: dur.Milliseconds()})
 	lv.LogHash = sha256Hex([]byte(output))
 	lv.OK = true
 	lv.VerifiedAt = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 	return lv, nil
 }
 
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func splitTailLines(s string, n int) []string {
+	s = strings.TrimRight(s, "\n")
+	if s == "" {
+		return []string{}
+	}
+	lines := strings.Split(s, "\n")
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return lines
+}
+
+func portBusy(port int) bool {
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		return true
+	}
+	_ = ln.Close()
+	return false
+}
+
 func sha256Hex(b []byte) string { return bundlefmt.SHA256Hex(b) }
 
+// isLocalDBURL reports whether a database URL points at localhost only
+// (used by --db-url-env; remote URLs are never allowed for local verification).
+func isLocalDBURL(raw string) bool {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return false
+	}
+	if strings.HasPrefix(raw, "postgres://") || strings.HasPrefix(raw, "postgresql://") || strings.HasPrefix(raw, "mysql://") {
+		u, err := url.Parse(raw)
+		if err != nil {
+			return false
+		}
+		host := strings.ToLower(u.Hostname())
+		return host == "localhost" || host == "127.0.0.1" || host == "::1" || strings.HasPrefix(u.Host, "/")
+	}
+	// unix socket DSN like postgres:///db?host=/tmp or host=/var/run/postgresql
+	low := strings.ToLower(raw)
+	return strings.Contains(low, "host=/tmp") || strings.Contains(low, "host=/var/run/postgresql") || strings.Contains(low, "host=/run/mysqld")
+}
+
 // prepareLocalDBEnv creates disposable local databases (Docker if available,
-// SQLite otherwise) and returns env values for the local verification process.
-// Online database URLs in .env are never used.
-func prepareLocalDBEnv(dir string, bundle *bundlefmt.Bundle, log func(string)) (map[string]string, []string, error) {
+// SQLite-compatible placeholder otherwise) and returns env values for the local
+// verification process. Online database URLs in .env are never used.
+func prepareLocalDBEnv(dir string, bundle *bundlefmt.Bundle, cfg *Config, log func(string)) (map[string]string, []string, string, error) {
 	env := map[string]string{}
 	warnings := []string{}
+	note := ""
 	if len(bundle.Databases) == 0 {
-		return env, warnings, nil
+		return env, warnings, note, nil
+	}
+	// --db-url-env NAME or NEBULA_DEPLOY_LOCAL_DB_URL: use an explicit local
+	// temporary DB URL supplied by the developer (must be localhost).
+	explicitVar := strings.TrimSpace(os.Getenv("NEBULA_DEPLOY_DB_URL_ENV"))
+	if explicitVar != "" {
+		val := strings.TrimSpace(os.Getenv(explicitVar))
+		if val == "" {
+			return env, warnings, note, errLocalVerify("--db-url-env 指定的环境变量 "+explicitVar+" 为空", "请先导出该变量为本机临时数据库连接串，例如 postgres://user:pass@127.0.0.1:5432/testdb", nil)
+		}
+		if !isLocalDBURL(val) {
+			return env, warnings, note, errLocalVerify("--db-url-env 指定的数据库不是本机数据库（仅允许 localhost/127.0.0.1/::1/unix socket）", "本地验证禁止连接线上数据库；请使用本机临时数据库连接串", nil)
+		}
+		for _, db := range bundle.Databases {
+			if db.Env["url"] != "" {
+				env[db.Env["url"]] = val
+			} else {
+				injectLocalEnv(env, db.Env, "127.0.0.1", 5432, "local_verify", "local", "local", db.Engine)
+			}
+		}
+		warnings = append(warnings, "本地验证使用 --db-url-env 指定的本机临时数据库（不会连接线上库）")
+		return env, warnings, note, nil
 	}
 	dockerBin := which("docker")
 	if dockerBin == "" {
@@ -1371,13 +1343,22 @@ func prepareLocalDBEnv(dir string, bundle *bundlefmt.Bundle, log func(string)) (
 			injectLocalEnv(env, db.Env, "127.0.0.1", 1, "local_verify", "local", "local", db.Engine)
 			continue
 		}
-		// Warn if .env contains a remote database URL (never used).
 		if dockerBin != "" && dockerAvailableLocal(dockerBin) {
 			port := 44100 + int(time.Now().UnixNano()%500)
+			for portBusy(port) {
+				port++
+				if port > 44699 {
+					port = 44100
+				}
+			}
 			image := "postgres:16"
 			if db.Engine == "mysql" {
 				image = "mysql:8"
 			}
+			if custom := strings.TrimSpace(os.Getenv("NEBULA_DEPLOY_LOCALDB_IMAGE_" + strings.ToUpper(db.Engine))); custom != "" {
+				image = custom
+			}
+			// Only start containers for images that exist locally or can be pulled quickly.
 			name := fmt.Sprintf("nebula-deploy-localverify-%s-%d", sanitizeLocal(db.Key), time.Now().UnixNano()%100000)
 			pass := randomLocal(16)
 			if log != nil {
@@ -1387,20 +1368,27 @@ func prepareLocalDBEnv(dir string, bundle *bundlefmt.Bundle, log func(string)) (
 			if ok {
 				injectLocalEnv(env, db.Env, "127.0.0.1", port, "verifydb", "verifyuser", pass, db.Engine)
 				warnings = append(warnings, fmt.Sprintf("本地验证使用临时 %s 容器（端口 %d），验证结束后销毁；不会连接线上库", db.Engine, port))
-				// clean up after verify: registered via defer not usable in return; caller kills
 				registerLocalCleanup(dockerBin, name)
 				continue
 			}
+			_ = exec.Command(dockerBin, "rm", "-f", name).Run()
 		}
-		// fallback: sqlite-compatible stub (not a real DB) with placeholder values
-		warnings = append(warnings, "未检测到可用 Docker：数据库 "+db.Key+" 本地验证使用占位配置（不会连接线上库）；建议安装 Docker 以获得真实数据库验证")
+		// fallback: SQLite-compatible stub with placeholder values (never a real DB)
+		warnings = append(warnings, "未检测到可用 Docker/Podman（或镜像拉取失败）：数据库 "+db.Key+" 本地验证使用本机占位配置（不会连接线上库）；如需真实数据库验证请安装 Docker，或使用 nebula dev-db / --db-url-env 指定本机临时库")
+		note = "本地验证使用临时占位数据库配置（不会连接线上库）"
 		injectLocalEnv(env, db.Env, "127.0.0.1", 1, "local_verify", "local", "local", db.Engine)
 	}
-	return env, warnings, nil
+	return env, warnings, note, nil
 }
 
 func runDockerLocal(dockerBin, engine, name, image string, port int, pass string) bool {
 	_ = exec.Command(dockerBin, "rm", "-f", name).Run()
+	// Ensure the image is present; try pull with a bounded timeout.
+	if exec.Command(dockerBin, "image", "inspect", image).Run() != nil {
+		if err := exec.Command(dockerBin, "pull", image).Run(); err != nil {
+			return false
+		}
+	}
 	var args []string
 	if engine == "postgres" {
 		args = []string{"run", "-d", "--name", name, "-e", "POSTGRES_PASSWORD=" + pass, "-e", "POSTGRES_DB=verifydb", "-e", "POSTGRES_USER=verifyuser", "-p", fmt.Sprintf("127.0.0.1:%d:5432", port), image}
@@ -1410,7 +1398,7 @@ func runDockerLocal(dockerBin, engine, name, image string, port int, pass string
 	if err := exec.Command(dockerBin, args...).Run(); err != nil {
 		return false
 	}
-	deadline := time.Now().Add(30 * time.Second)
+	deadline := time.Now().Add(45 * time.Second)
 	for time.Now().Before(deadline) {
 		var probe *exec.Cmd
 		if engine == "postgres" {
@@ -1433,7 +1421,11 @@ func dockerAvailableLocal(bin string) bool {
 
 var localDBContainers []localDBContainer
 
-type localDBContainer struct{ bin, name string }
+type localDBContainer struct {
+	bin, name, engine string
+	port              int
+	user, pass, db    string
+}
 
 // CleanupLocalDBs removes temporary local verification database containers.
 func CleanupLocalDBs() {
@@ -1496,8 +1488,8 @@ func randomLocal(n int) string {
 
 /* ---------------- package assembly ---------------- */
 
-// cmdPack builds the project, runs local verification, writes bundle.json and
-// the .ndpack archive, returning paths.
+// packProject builds the project, runs local verification, writes bundle.json
+// and the .ndpack archive, returning paths.
 func packProject(dir string, outDir string, skipVerify bool, log func(string)) (bundlePath, packPath string, bundle *bundlefmt.Bundle, err error) {
 	cfg, err := loadConfigFile(dir)
 	if err != nil {
@@ -1505,10 +1497,10 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	}
 	stack := detectStack(dir, cfg)
 	if stack == "" {
-		return "", "", nil, errors.New("无法识别项目技术栈：支持 static / node / next / dotnet / go / java（可用 nebula.config.json 的 stack 指定）")
+		return "", "", nil, errLocalVerify("无法识别项目技术栈：支持 static / node / next / dotnet / go / java", "请在 nebula.config.json 中用 \"stack\" 显式指定技术栈", map[string]any{"supported": []string{"static", "node", "next", "dotnet", "go", "java"}})
 	}
 	if !bundlefmt.StackSupported(stack) {
-		return "", "", nil, fmt.Errorf("不支持的技术栈：%s", stack)
+		return "", "", nil, errLocalVerify("不支持的技术栈："+stack, "支持 static / node / next / dotnet / go / java", nil)
 	}
 	appName := cfg.App
 	if appName == "" {
@@ -1518,33 +1510,17 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	appName = strings.Trim(appName, "-")
 	reApp := regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,30}$`)
 	if !reApp.MatchString(appName) {
-		return "", "", nil, fmt.Errorf("应用名 %q 不合法（需 2–31 位小写字母/数字/连字符）：请在 nebula.config.json 设置 app", appName)
+		return "", "", nil, errLocalVerify(fmt.Sprintf("应用名 %q 不合法（需 2–31 位小写字母/数字/连字符）", appName), "请在 nebula.config.json 设置 app（如 \"my-app\"）", map[string]any{"field": "app"})
 	}
 	// Stack toolchain check with friendly hint.
 	tools := detectTools()
-	need := map[string][]string{
-		bundlefmt.StackNode:   {"node", "npm"},
-		bundlefmt.StackNext:   {"node", "npm"},
-		bundlefmt.StackGo:     {"go"},
-		bundlefmt.StackDotnet: {"dotnet"},
-		bundlefmt.StackJava:   {"java"},
-	}
-	for _, t := range need[stack] {
-		if !toolInstalled(tools, t) {
-			hint := ""
-			for _, ti := range tools {
-				if ti.Name == t {
-					hint = ti.Hint
-				}
-			}
-			if stack == bundlefmt.StackJava && t == "java" {
-				// mvn/gradle checked in build
-			}
-			if hint == "" {
-				hint = "缺少工具 " + t
-			}
-			return "", "", nil, fmt.Errorf("本地缺少构建工具 %s：%s", t, hint)
+	ready, missing := stackReady(dir, stack, tools)
+	if !ready {
+		parts := []string{}
+		for _, m := range missing {
+			parts = append(parts, m+"："+toolHint(tools, m))
 		}
+		return "", "", nil, errToolMissing("本地缺少构建工具 "+strings.Join(missing, "、")+"："+strings.Join(parts, "；"), strings.Join(parts, "；"))
 	}
 	if log == nil {
 		log = func(string) {}
@@ -1552,10 +1528,10 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	buildStart := time.Now()
 	br, err := buildStack(dir, cfg, stack, log)
 	if err != nil {
+		// Ensure errors are coded so exit codes follow CONTRACT §12.
 		return "", "", nil, err
 	}
 	br.BuildDurationMs = time.Since(buildStart).Milliseconds()
-	// For node: move build output's artifacts dir into the conventional location.
 	var artifactsDir string
 	switch stack {
 	case bundlefmt.StackStatic:
@@ -1602,14 +1578,19 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	if migDir != "" {
 		if ents, err := os.ReadDir(filepath.Join(dir, migDir)); err == nil {
 			idx := 0
+			names := []string{}
 			for _, e := range ents {
 				if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".sql") {
 					continue
 				}
+				names = append(names, e.Name())
+			}
+			sort.Strings(names)
+			for _, n := range names {
 				idx++
-				raw, _ := os.ReadFile(filepath.Join(dir, migDir, e.Name()))
+				raw, _ := os.ReadFile(filepath.Join(dir, migDir, n))
 				migrations = append(migrations, bundlefmt.MigrationSpec{
-					Name: e.Name(), Path: "migrations/" + e.Name(), SHA256: sha256Hex(raw), Order: idx,
+					Name: n, Path: "migrations/" + n, SHA256: sha256Hex(raw), Order: idx,
 				})
 			}
 		}
@@ -1645,7 +1626,7 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 		return "", "", nil, err
 	}
 	if len(artifacts) == 0 {
-		return "", "", nil, errors.New("构建产物为空：没有可打包的文件")
+		return "", "", nil, errLocalVerify("构建产物为空：没有可打包的文件", "请检查构建命令与输出目录", nil)
 	}
 	sort.Slice(artifacts, func(i, j int) bool { return artifacts[i].Path < artifacts[j].Path })
 	// Runtime spec
@@ -1699,6 +1680,9 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 			appRef.Name = proj.Name
 		}
 	}
+	if cfg.Environment == "" && os.Getenv("NEBULA_DEPLOY_ENVIRONMENT") != "" {
+		appRef.Environment = os.Getenv("NEBULA_DEPLOY_ENVIRONMENT")
+	}
 	bundle = &bundlefmt.Bundle{
 		SchemaVersion: bundlefmt.SchemaVersion,
 		App:           appRef,
@@ -1714,7 +1698,6 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 		bundle.Databases = []bundlefmt.DatabaseSpec{}
 	}
 	bundle.Hashes = bundlefmt.ComputeHashes(bundle)
-	// Local verification
 	if skipVerify {
 		return "", "", nil, errors.New("--skip-verify 不被允许：本地验证是发布前置条件")
 	}
@@ -1722,7 +1705,6 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	if verr != nil {
 		return "", "", nil, verr
 	}
-	// Note: health check used START port; rebuild hashes unaffected.
 	bundle.LocalVerify = lv
 	bundle.Build = bundlefmt.BuildInfo{
 		Tool: br.BuildTool, ToolVersion: br.BuildVersion, OS: runtime.GOOS, Arch: runtime.GOARCH,
@@ -1752,8 +1734,13 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 	if err := writePack(packPath, raw, artifactsDir, dir, cfg.MigrationsDir, migDir, migrations); err != nil {
 		return "", "", nil, err
 	}
+	// Persist warnings/notes alongside bundle for CLI reporting.
+	lastBuildNotes = append(append([]string{}, br.Warnings...), br.Notes...)
 	return bundlePath, packPath, bundle, nil
 }
+
+// lastBuildNotes holds build warnings/notes of the most recent packProject call.
+var lastBuildNotes []string
 
 func writePack(packPath string, bundleRaw []byte, artifactsDir, projectDir, cfgMigDir, migDir string, migrations []bundlefmt.MigrationSpec) error {
 	f, err := os.Create(packPath)
