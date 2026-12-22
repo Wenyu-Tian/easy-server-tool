@@ -256,34 +256,11 @@ func (a *App) Health() map[string]any {
 	}
 }
 
-// maintenanceLoop runs periodic tasks: confirm expiry, daily DB backups, cert renewal, snapshot/backup GC.
+// maintenanceLoop runs the unified maintenance scheduler (confirm expiry,
+// daily DB backups, cert renewal, backup cleanup, upload tmp cleanup, metrics
+// sampling) plus the webhook delivery worker. See ops_maintenance.go.
 func (a *App) maintenanceLoop(ctx context.Context) {
-	ticker := time.NewTicker(60 * time.Second)
-	defer ticker.Stop()
-	var lastDaily string
-	var lastGCTime time.Time
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			func() {
-				defer func() { _ = recover() }()
-				a.expireConfirmations(ctx)
-				// daily backup between 03:00 and 03:59 local time
-				now := time.Now()
-				day := now.Format("2006-01-02")
-				if now.Hour() == 3 && lastDaily != day {
-					lastDaily = day
-					a.dailyBackups(ctx)
-				}
-				if time.Since(lastGCTime) > 30*time.Minute {
-					lastGCTime = time.Now()
-					a.gcSnapshotsAndBackups(ctx)
-				}
-			}()
-		}
-	}
+	a.startOpsLoops(ctx)
 }
 
 func (a *App) appLock(appID string) *sync.Mutex {
@@ -480,13 +457,19 @@ func (a *App) audit(ctx context.Context, actor, tokenID, appID, action, risk str
 }
 
 func (a *App) event(kind string, payload map[string]any) {
-	if a == nil || a.deps.Events == nil {
+	if a == nil {
 		return
 	}
-	func() {
-		defer func() { _ = recover() }()
-		a.deps.Events(kind, RedactMap(payload))
-	}()
+	clean := RedactMap(payload)
+	if a.deps.Events != nil {
+		func() {
+			defer func() { _ = recover() }()
+			a.deps.Events(kind, clean)
+		}()
+	}
+	// v1 webhooks: every event is also recorded in nd_events and dispatched to
+	// matching webhook subscriptions (no-op when none configured).
+	a.publishWebhookEvent(kind, clean)
 }
 
 /* ---------------- crypto & secret helpers ---------------- */

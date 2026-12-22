@@ -48,6 +48,7 @@ func (a *App) registerConsole(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /console/settings", a.handleConsolePatchSettings)
 	mux.HandleFunc("GET /console/audit", a.handleConsoleAudit)
 	mux.HandleFunc("GET /console/health", a.handleConsoleHealth)
+	a.registerConsoleOps(mux)
 }
 
 func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
@@ -92,12 +93,19 @@ func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleConsoleListApps(w http.ResponseWriter, r *http.Request) {
-	apps, _ := a.listApps(r.Context(), "admin")
+	ctx := r.Context()
+	user := canonicalUser(consoleUser(r))
+	apps, _ := a.listApps(ctx, user)
+	projectFilter := r.URL.Query().Get("projectId")
+	if projectFilter == "" {
+		projectFilter = r.URL.Query().Get("project")
+	}
+	apps = a.filterAppsByProject(ctx, user, apps, projectFilter)
 	items := []map[string]any{}
 	for i := range apps {
-		items = append(items, appSummary(a, r.Context(), &apps[i]))
+		items = append(items, appSummary(a, ctx, &apps[i]))
 	}
-	writeJSON(w, 200, map[string]any{"apps": items, "items": items, "total": len(items)})
+	writeJSON(w, 200, map[string]any{"apps": items, "items": items, "total": len(items), "projectId": projectFilter})
 }
 
 func (a *App) handleConsoleCreateApp(w http.ResponseWriter, r *http.Request) {
@@ -105,12 +113,47 @@ func (a *App) handleConsoleCreateApp(w http.ResponseWriter, r *http.Request) {
 		Name        string `json:"name"`
 		Environment string `json:"environment"`
 		Stack       string `json:"stack"`
+		ProjectID   string `json:"projectId"`
+		ProjectName string `json:"projectName"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeDecodeErr(w, err)
 		return
 	}
-	app, created, apiErr := a.ResolveApp(r.Context(), "admin", body.Name, body.Environment, body.Stack, "", nil)
+	ctx := r.Context()
+	user := canonicalUser(consoleUser(r))
+	projectID := strings.TrimSpace(body.ProjectID)
+	projectName := strings.TrimSpace(body.ProjectName)
+	if projectName != "" {
+		p, _ := a.getProjectByName(ctx, user, projectName)
+		if p == nil {
+			if !validProjectName(projectName) {
+				writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "项目名称需为 1–64 个字符且不能包含控制字符", map[string]any{"field": "projectName"}))
+				return
+			}
+			now := nowISO()
+			p = &Project{ID: newID("prj"), User: user, Name: projectName, CreatedAt: now, UpdatedAt: now}
+			p.ProjectID = p.ID
+			if err := a.insertProject(ctx, p); err != nil {
+				if isUniqueErr(err) {
+					p, _ = a.getProjectByName(ctx, user, projectName)
+				}
+			}
+			if p == nil {
+				writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "创建项目失败", nil))
+				return
+			}
+		}
+		projectID = p.ID
+	}
+	if projectID != "" {
+		p, _ := a.getProjectByID(ctx, projectID)
+		if p == nil {
+			writeAPIError(w, newAPIError(404, "ND_E_NOT_FOUND", "项目不存在："+projectID, map[string]any{"projectId": projectID, "resource": "project"}))
+			return
+		}
+	}
+	app, created, apiErr := a.ResolveApp(ctx, user, body.Name, body.Environment, body.Stack, projectID, nil)
 	if apiErr != nil {
 		writeAPIError(w, apiErr)
 		return
@@ -119,7 +162,10 @@ func (a *App) handleConsoleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(409, "ND_E_VALIDATION", "同名应用已存在："+app.Name, map[string]any{"appId": app.ID}))
 		return
 	}
-	writeJSON(w, 201, map[string]any{"ok": true, "app": appSummary(a, r.Context(), app)})
+	if projectID == "" {
+		a.ensureProjectForNewApp(ctx, app)
+	}
+	writeJSON(w, 201, map[string]any{"ok": true, "app": appSummary(a, ctx, app)})
 }
 
 func (a *App) handleConsoleAppDetail(w http.ResponseWriter, r *http.Request) {
@@ -163,7 +209,8 @@ func (a *App) handleConsoleAppDetail(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"app": appSummary(a, ctx, app), "manifest": app.ManifestYAML, "versions": relViews, "releases": relViews,
 		"deployments": depViews, "snapshots": snaps, "domains": domViews, "databases": dbViews,
-		"quota": app.Quota, "runtimeInfo": map[string]any{"runtime": a.RuntimeName(), "port": app.Port, "dataSizeBytes": app.DataSizeBytes},
+		"quota": app.Quota, "usage": a.appUsageView(ctx, app), "projectName": a.projectName(ctx, app.ProjectID),
+		"runtimeInfo": map[string]any{"runtime": a.RuntimeName(), "port": app.Port, "dataSizeBytes": app.DataSizeBytes},
 	})
 }
 

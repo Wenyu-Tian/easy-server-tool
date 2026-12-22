@@ -47,6 +47,7 @@ func (a *App) registerAgent(mux *http.ServeMux) {
 	mux.HandleFunc("/agent/shell", func(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(403, "ND_E_FORBIDDEN", "任意命令执行永不开放给 AI", nil))
 	})
+	a.registerAgentOps(mux)
 }
 
 func (a *App) handleAgent(h http.HandlerFunc) http.HandlerFunc {
@@ -95,9 +96,10 @@ func (a *App) requireAppAccess(r *http.Request, ac *AgentContext, appID string) 
 func appSummary(a *App, ctx context.Context, m *AppModel) map[string]any {
 	url := a.appURL(ctx, m)
 	return map[string]any{
-		"appId": m.ID, "projectId": m.ProjectID, "name": m.Name, "environment": m.Environment, "stack": m.Stack,
+		"appId": m.ID, "projectId": m.ProjectID, "projectName": a.projectName(ctx, m.ProjectID), "name": m.Name, "environment": m.Environment, "stack": m.Stack,
 		"status": m.Status, "currentVersion": m.CurrentVersion, "previousVersion": m.PreviousVersion,
 		"url": url, "tempUrl": a.tempURL(m), "port": m.Port, "runtime": m.Runtime,
+		"quota": m.Quota, "dataSizeBytes": m.DataSizeBytes,
 		"createdAt": m.CreatedAt, "updatedAt": m.UpdatedAt,
 	}
 }
@@ -117,10 +119,21 @@ func (a *App) handleAgentResolve(w http.ResponseWriter, r *http.Request, ac *Age
 		writeAPIError(w, apiErr)
 		return
 	}
-	app, created, apiErr := a.ResolveApp(r.Context(), ac.User, body.Name, body.Environment, body.Stack, body.ProjectID, ac.Token)
+	projectID := strings.TrimSpace(body.ProjectID)
+	if projectID != "" {
+		p, _ := a.getProjectByID(r.Context(), projectID)
+		if p == nil || p.User != ac.User {
+			writeAPIError(w, newAPIError(404, "ND_E_NOT_FOUND", "项目不存在："+projectID, map[string]any{"projectId": projectID, "resource": "project", "hint": "请先在 Console 创建项目或使用项目列表接口获取 projectId"}))
+			return
+		}
+	}
+	app, created, apiErr := a.ResolveApp(r.Context(), ac.User, body.Name, body.Environment, body.Stack, projectID, ac.Token)
 	if apiErr != nil {
 		writeAPIError(w, apiErr)
 		return
+	}
+	if created && projectID == "" {
+		a.ensureProjectForNewApp(r.Context(), app)
 	}
 	if !a.tokenAllowsApp(ac.Token, app.ID) && !a.tokenAllowsApp(ac.Token, app.Name) {
 		writeAPIError(w, newAPIError(403, "ND_E_TOKEN_SCOPE", "令牌作用域不包含该应用", map[string]any{"appId": app.ID}))
@@ -138,6 +151,11 @@ func (a *App) handleAgentListApps(w http.ResponseWriter, r *http.Request, ac *Ag
 		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "查询应用列表失败", nil))
 		return
 	}
+	projectFilter := r.URL.Query().Get("projectId")
+	if projectFilter == "" {
+		projectFilter = r.URL.Query().Get("project")
+	}
+	apps = a.filterAppsByProject(r.Context(), ac.User, apps, projectFilter)
 	items := []map[string]any{}
 	for i := range apps {
 		if !a.tokenAllowsApp(ac.Token, apps[i].ID) && !a.tokenAllowsApp(ac.Token, apps[i].Name) {
@@ -145,7 +163,7 @@ func (a *App) handleAgentListApps(w http.ResponseWriter, r *http.Request, ac *Ag
 		}
 		items = append(items, appSummary(a, r.Context(), &apps[i]))
 	}
-	writeJSON(w, 200, map[string]any{"items": items, "total": len(items), "serverId": a.ServerID()})
+	writeJSON(w, 200, map[string]any{"items": items, "total": len(items), "serverId": a.ServerID(), "projectId": projectFilter})
 }
 
 func (a *App) handleAgentDeploy(w http.ResponseWriter, r *http.Request, ac *AgentContext) {

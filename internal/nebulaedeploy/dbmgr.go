@@ -821,7 +821,12 @@ func (a *App) backupDatabase(ctx context.Context, d *Database, kind string) (*Ba
 		kind = "manual"
 	}
 	if err := a.dbdrv.Dump(ctx, d, pw, full); err != nil {
-		return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", RedactString(err.Error()), nil)
+		msg := RedactString(err.Error())
+		a.event("db.backup.failed", map[string]any{
+			"dbId": d.ID, "dbName": d.Name, "engine": d.Engine, "kind": kind, "error": msg,
+		})
+		a.audit(ctx, "system", "", d.AppID, "db_backup", RiskAuto, false, "数据库备份失败 "+d.Name+"："+msg, map[string]any{"dbId": d.ID, "kind": kind})
+		return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", msg, nil)
 	}
 	st, _ := os.Stat(full)
 	sum, _ := fileSHA256(full)

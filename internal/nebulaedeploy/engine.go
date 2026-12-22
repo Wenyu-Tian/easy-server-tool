@@ -697,6 +697,11 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	if apiErr := verifyExtractedFiles(bundle, tmpDir); apiErr != nil {
 		return nil, apiErr
 	}
+	// v1 ops: enforce per-app disk/memory/cpu quotas and system disk free space
+	// before any release is written (structured ND_E_QUOTA on violation).
+	if apiErr := a.checkDeployQuota(ctx, app, dirSize(tmpDir), bundle); apiErr != nil {
+		return nil, apiErr
+	}
 
 	// Change detection against the current release.
 	changed := ChangedFlags{Code: true, Deps: true, Config: true}
@@ -796,6 +801,16 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		}
 		_ = a.updateApp(ctx, app)
 		a.audit(ctx, in.Actor, in.TokenID, app.ID, "deploy", RiskAuto, false, fmt.Sprintf("发布 %s v%d 失败：%s", app.Name, version, msg), map[string]any{"version": version, "code": code})
+		a.event("deploy.failed", map[string]any{
+			"appId": app.ID, "appName": app.Name, "version": version, "deployId": dep.ID, "stage": stage,
+			"code": code, "message": msg, "rollback": dep.Rollback,
+		})
+		if app.CurrentVersion > 0 {
+			a.event("deploy.rolled_back", map[string]any{
+				"appId": app.ID, "appName": app.Name, "version": version, "deployId": dep.ID,
+				"toVersion": app.CurrentVersion, "reason": msg, "code": code,
+			})
+		}
 		res := &DeployResult{OK: false, AppID: app.ID, DeployID: dep.ID, Version: version, Status: "failed", Changed: changed,
 			URL: a.appURL(ctx, app), TempURL: a.tempURL(app), Health: dep.Health, Stages: dep.Stages, Snapshot: snap,
 			Error: errorJSON(code, msg, details)}
@@ -1027,6 +1042,11 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		URL: dep.URL, TempURL: dep.TempURL, Health: health, Snapshot: snap, Migrations: migResults, Stages: dep.Stages,
 	}
 	a.audit(ctx, in.Actor, in.TokenID, app.ID, "deploy", RiskAuto, true, fmt.Sprintf("发布成功 %s v%d", app.Name, version), map[string]any{"version": version, "url": dep.URL, "tempUrl": dep.TempURL, "snapshotId": dep.SnapshotID})
+	a.event("deploy.succeeded", map[string]any{
+		"appId": app.ID, "appName": app.Name, "projectId": app.ProjectID, "version": version, "deployId": dep.ID,
+		"status": "succeeded", "url": dep.URL, "tempUrl": dep.TempURL, "changed": changed,
+		"health": map[string]any{"ok": health.OK, "statusCode": health.StatusCode, "durationMs": health.DurationMs},
+	})
 	return res, nil
 }
 
@@ -1272,6 +1292,12 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 		}
 	}
 	a.audit(ctx, actor, tokID, app.ID, kind, RiskAuto, true, fmt.Sprintf("%s：%s 切回 v%d（%s）", kind, app.Name, rel.Version, reason), map[string]any{"version": rel.Version, "reason": reason})
+	if kind == "rollback" {
+		a.event("rolled_back", map[string]any{
+			"appId": app.ID, "appName": app.Name, "projectId": app.ProjectID, "version": rel.Version,
+			"fromVersion": oldVersion, "deployId": dep.ID, "reason": reason, "actor": actor,
+		})
+	}
 	return &DeployResult{OK: true, AppID: app.ID, DeployID: dep.ID, Version: rel.Version, Status: "succeeded", URL: dep.URL, TempURL: dep.TempURL,
 		Health: health, Stages: dep.Stages, Message: fmt.Sprintf("已回滚到 v%d", rel.Version)}, nil
 }
@@ -1566,6 +1592,11 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		}
 	}
 	a.audit(ctx, "console", c.TokenID, app.ID, "recover", RiskConfirm, true, fmt.Sprintf("一键恢复完成：%s 代码回到 v%d，数据恢复到 %s", app.Name, toVersion, snapshotIDOr(snap)), map[string]any{"toVersion": toVersion, "snapshotId": c.Payload["snapshotId"], "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+	a.event("recover", map[string]any{
+		"appId": app.ID, "appName": app.Name, "projectId": app.ProjectID, "version": toVersion,
+		"deployId": dep.ID, "snapshotId": c.Payload["snapshotId"], "preRecoverSnapshotId": snapshotIDOr(preRecover),
+		"dataRestored": snap != nil, "status": "succeeded",
+	})
 	return map[string]any{
 		"ok": true, "appId": app.ID, "version": toVersion, "status": "succeeded",
 		"health": health, "url": dep.URL, "tempUrl": dep.TempURL,
@@ -1801,7 +1832,6 @@ func (a *App) dailyBackups(ctx context.Context) {
 			a.audit(ctx, "system", "", "", "db_backup", RiskAuto, true, "每日备份数据库 "+d.Name+"（"+b.File+"）", map[string]any{"dbId": d.ID, "backupId": b.ID, "kind": "daily"})
 		}
 	}
-	a.renewExpiringDomains(ctx)
 }
 
 // bundleMissingEnvRefs returns declared database env variable names that are

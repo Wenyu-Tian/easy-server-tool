@@ -148,6 +148,7 @@ func (a *App) checkDomain(ctx context.Context, app *AppModel, domainName string)
 func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Domain, *apiError) {
 	settings, _ := a.loadSettings(ctx)
 	expectedIP := serverIPOf(settings)
+	prevStatus := d.Status
 	d.LastCheckAt = nowISO()
 	if d.Status == "unbound" || d.UnboundAt != "" {
 		return d, nil
@@ -241,6 +242,12 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 			_ = a.updateDomain(ctx, d)
 		}
 	}
+	if d.Status == "active" && prevStatus != "active" {
+		a.event("domain.active", map[string]any{
+			"appId": app.ID, "appName": app.Name, "domainId": d.ID, "domain": d.Domain,
+			"status": "active", "httpsUrl": "https://" + d.Domain, "certExpiresAt": d.CertExpiresAt, "renewed": false,
+		})
+	}
 	return d, nil
 }
 
@@ -296,6 +303,12 @@ func (a *App) renewExpiringDomains(ctx context.Context) {
 			d.LastError = ""
 		}
 		_ = a.updateDomain(ctx, d)
+		if rerr == nil {
+			a.event("domain.active", map[string]any{
+				"appId": d.AppID, "domainId": d.ID, "domain": d.Domain, "status": "active",
+				"httpsUrl": "https://" + d.Domain, "certExpiresAt": d.CertExpiresAt, "renewed": true,
+			})
+		}
 	}
 }
 
