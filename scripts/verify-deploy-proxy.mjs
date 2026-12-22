@@ -917,7 +917,7 @@ http {
       // Audit + event
       const aud = await consoleApi("GET", "/audit?limit=80");
       assert(aud.data.items.some((x) => x.action === "renew_cert" && x.ok), "审计缺少成功 renew_cert");
-      const ev = await consoleApi("GET", "/events?limit=50");
+      const ev = await consoleApi("GET", "/proxy/events?limit=50");
       assert(ev.data.items.some((x) => x.kind === "deploy.cert.renewed" && x.payload?.domain === mainDomain), "缺少 deploy.cert.renewed 事件");
       // Reload happened: fake proxy reload count increments; real nginx reload keeps same master pid and serves config.
       if (REAL) {
@@ -948,7 +948,7 @@ http {
       assert(r.status === 200 && r.data.failed?.includes(mainDomain), `应返回续期失败：${JSON.stringify(r.data)}`);
       const dom = (await agentApi("GET", `/apps/${staticAppId}/status`, undefined, adminToken)).data.domains.find((d) => d.domain === mainDomain);
       assert(dom.status === "issue_error" && dom.lastError.includes("模拟") === false && (dom.lastError.includes("续期") || dom.lastError.includes("失败")), `续期失败状态异常：${JSON.stringify({ status: dom.status, lastError: dom.lastError })}`);
-      const ev = await consoleApi("GET", "/events?limit=80");
+      const ev = await consoleApi("GET", "/proxy/events?limit=80");
       const alert = ev.data.items.find((x) => x.kind === "deploy.cert.renew_failed" && x.payload?.domain === mainDomain);
       assert(alert && alert.payload?.error, `缺少 deploy.cert.renew_failed 告警事件：${JSON.stringify(ev.data.items.slice(-5))}`);
       const aud = await consoleApi("GET", "/audit?limit=80");

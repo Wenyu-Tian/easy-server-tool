@@ -125,7 +125,7 @@ func (a *App) handleConsoleDomainsRecheck(w http.ResponseWriter, r *http.Request
 	writeJSON(w, 200, map[string]any{"ok": true, "results": results})
 }
 
-func (a *App) handleConsoleEvents(w http.ResponseWriter, r *http.Request) {
+func (a *App) handleConsoleProxyEvents(w http.ResponseWriter, r *http.Request) {
 	limit := 50
 	if n := envInt("NEBULA_DEPLOY_EVENTS_LIMIT", 0); n > 0 {
 		limit = n

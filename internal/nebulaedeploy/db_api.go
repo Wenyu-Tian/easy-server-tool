@@ -25,7 +25,6 @@ func (a *App) registerDBRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /console/backups", a.handleConsoleListAllBackups)
 	mux.HandleFunc("GET /console/backup-policy", a.handleConsoleGetBackupPolicy)
 	mux.HandleFunc("PATCH /console/backup-policy", a.handleConsolePatchBackupPolicy)
-	mux.HandleFunc("POST /console/maintenance/run", a.handleConsoleMaintenanceRun)
 	mux.HandleFunc("GET /console/alerts", a.handleConsoleListAlerts)
 	mux.HandleFunc("POST /console/alerts/ack-all", a.handleConsoleAckAllAlerts)
 	mux.HandleFunc("POST /console/alerts/{id}/ack", a.handleConsoleAckAlert)
@@ -405,34 +404,6 @@ func (a *App) handleConsolePatchBackupPolicy(w http.ResponseWriter, r *http.Requ
 	writeJSON(w, 200, map[string]any{"ok": true, "policy": policy})
 }
 
-func (a *App) handleConsoleMaintenanceRun(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Tasks []string `json:"tasks"`
-		Task  string   `json:"task"`
-		Force bool     `json:"force"`
-	}
-	if r.ContentLength > 0 {
-		if err := decodeJSON(r, &body); err != nil {
-			writeDecodeErr(w, err)
-			return
-		}
-	}
-	tasks := body.Tasks
-	if len(tasks) == 0 && strings.TrimSpace(body.Task) != "" {
-		tasks = []string{body.Task}
-	}
-	for _, t := range tasks {
-		switch strings.ToLower(strings.TrimSpace(t)) {
-		case "all", "daily_backups", "retention", "snapshots":
-		default:
-			writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "未知维护任务："+t+"（支持 daily_backups/retention/snapshots/all）", map[string]any{"field": "tasks"}))
-			return
-		}
-	}
-	results := a.RunMaintenance(r.Context(), tasks, body.Force)
-	a.audit(r.Context(), "console", "", "", "maintenance_run", RiskAuto, true, "手动运行维护任务："+strings.Join(tasks, ","), map[string]any{"tasks": tasks, "force": body.Force, "results": results})
-	writeJSON(w, 200, map[string]any{"ok": true, "results": results})
-}
 
 func (a *App) handleConsoleListAlerts(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()

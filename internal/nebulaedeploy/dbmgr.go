@@ -1221,6 +1221,9 @@ func (a *App) backupDatabase(ctx context.Context, d *Database, kind string, labe
 		fail := &Backup{ID: newID("bkp"), DBID: d.ID, File: "", SizeBytes: 0, SHA256: "", Kind: kind, Status: "failed", Label: label, CreatedAt: nowISO()}
 		_ = a.insertBackup(ctx, fail)
 		a.recordDBAlert(ctx, "db.backup.failed", "error", d, "数据库备份失败："+msg, map[string]any{"kind": kind, "backupId": fail.ID})
+		a.event("db.backup.failed", map[string]any{
+			"dbId": d.ID, "dbName": d.Name, "engine": d.Engine, "kind": kind, "error": msg,
+		})
 		a.audit(ctx, "system", "", d.AppID, "db_backup", RiskAuto, false, "备份数据库 "+d.Name+" 失败："+msg, map[string]any{"dbId": d.ID, "kind": kind})
 		apiErr := dbUnavailable("数据库备份失败：", derr)
 		apiErr.Details["dbId"] = d.ID

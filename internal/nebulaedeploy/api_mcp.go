@@ -529,7 +529,7 @@ func (a *App) buildAppStatus(ctx context.Context, app *AppModel) map[string]any 
 	if lastDep != nil {
 		lastSummary = map[string]any{"deployId": lastDep.ID, "version": lastDep.Version, "kind": lastDep.Kind, "status": lastDep.Status, "errorCode": lastDep.ErrorCode, "finishedAt": lastDep.FinishedAt}
 	}
-	return map[string]any{
+	out := map[string]any{
 		"app": map[string]any{
 			"appId": app.ID, "projectId": app.ProjectID, "name": app.Name, "environment": app.Environment, "stack": app.Stack,
 			"status": app.Status, "currentVersion": app.CurrentVersion, "previousVersion": app.PreviousVersion,
@@ -543,6 +543,9 @@ func (a *App) buildAppStatus(ctx context.Context, app *AppModel) map[string]any 
 			"lastReconcile":          a.recoveryInfo(),
 		},
 	}
+	// v1 ops: include live resource usage (releases/data/backups/logs/db sizes + quota state).
+	out["usage"] = a.appUsageView(ctx, app)
+	return out
 }
 
 // stand-in helpers (avoid extra imports in handlers)

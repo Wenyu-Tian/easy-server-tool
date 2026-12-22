@@ -212,6 +212,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 	settings, _ := a.loadSettings(ctx)
 	expectedIP := serverIPOf(settings)
 	names := domainDNSNames(*d)
+	prevStatus := d.Status
 	d.LastCheckAt = nowISO()
 	if d.Status == "unbound" || d.UnboundAt != "" {
 		return d, nil
@@ -376,6 +377,12 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 			_ = a.updateDomain(ctx, d)
 		}
 	}
+	if d.Status == "active" && prevStatus != "active" {
+		a.event("domain.active", map[string]any{
+			"appId": app.ID, "appName": app.Name, "domainId": d.ID, "domain": d.Domain,
+			"status": "active", "httpsUrl": "https://" + d.Domain, "certExpiresAt": d.CertExpiresAt, "renewed": false,
+		})
+	}
 	return d, nil
 }
 
@@ -502,12 +509,22 @@ func (a *App) renewExpiringDomains(ctx context.Context) RenewSummary {
 }
 
 func (a *App) renewExpiringDomainsFiltered(ctx context.Context, onlyDomain string) RenewSummary {
+	return a.renewExpiringDomainsInWindow(ctx, onlyDomain, time.Duration(certRenewWindowDays)*24*time.Hour)
+}
+
+// renewExpiringDomainsWithin renews certificates expiring within the given
+// window (used by the ops cert_renew task with its configurable threshold).
+func (a *App) renewExpiringDomainsWithin(ctx context.Context, window time.Duration) RenewSummary {
+	return a.renewExpiringDomainsInWindow(ctx, "", window)
+}
+
+func (a *App) renewExpiringDomainsInWindow(ctx context.Context, onlyDomain string, window time.Duration) RenewSummary {
 	summary := RenewSummary{Renewed: []string{}, Failed: []string{}, Skipped: []string{}, Errors: map[string]string{}}
 	all, err := a.listAllActiveDomains(ctx)
 	if err != nil {
 		return summary
 	}
-	deadline := time.Now().UTC().Add(certRenewWindowDays * 24 * time.Hour)
+	deadline := time.Now().UTC().Add(window)
 	for i := range all {
 		d := &all[i]
 		if d.UnboundAt != "" || d.Status == "unbound" {
@@ -586,6 +603,10 @@ func (a *App) renewExpiringDomainsFiltered(ctx context.Context, onlyDomain strin
 		a.event("deploy.cert.renewed", map[string]any{
 			"appId": app.ID, "domain": d.Domain, "expiresAt": d.CertExpiresAt,
 			"previousSerial": oldSerial, "serial": d.CertSerial, "previousStatus": prevStatus,
+		})
+		a.event("domain.active", map[string]any{
+			"appId": d.AppID, "domainId": d.ID, "domain": d.Domain, "status": "active",
+			"httpsUrl": "https://" + d.Domain, "certExpiresAt": d.CertExpiresAt, "renewed": true,
 		})
 		a.audit(ctx, "system", "", app.ID, "renew_cert", RiskAuto, true,
 			"续期证书 "+d.Domain+"（到期 "+d.CertExpiresAt+"）",

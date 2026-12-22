@@ -293,34 +293,11 @@ func (a *App) Health() map[string]any {
 	}
 }
 
-// maintenanceLoop runs periodic tasks: confirm expiry, daily DB backups, cert renewal, snapshot/backup GC.
+// maintenanceLoop runs the unified maintenance scheduler (confirm expiry,
+// daily DB backups, cert renewal, backup cleanup, upload tmp cleanup, metrics
+// sampling) plus the webhook delivery worker. See ops_maintenance.go.
 func (a *App) maintenanceLoop(ctx context.Context) {
-	tickSec := envInt("NEBULA_DEPLOY_MAINT_TICK_SEC", 60)
-	if tickSec < 1 {
-		tickSec = 60
-	}
-	ticker := time.NewTicker(time.Duration(tickSec) * time.Second)
-	defer ticker.Stop()
-	var lastGCTime time.Time
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			func() {
-				defer func() { _ = recover() }()
-				a.expireConfirmations(ctx)
-				a.gcExpiredPreviews(ctx)
-				_, _ = a.cleanupExpiredTokens(ctx, 30*24*time.Hour)
-				// daily backups + retention at the configured schedule (default 03:00 local).
-				a.maybeRunScheduledBackups(ctx)
-				if time.Since(lastGCTime) > 30*time.Minute {
-					lastGCTime = time.Now()
-					a.gcSnapshotsAndBackups(ctx)
-				}
-			}()
-		}
-	}
+	a.startOpsLoops(ctx)
 }
 
 func (a *App) appLock(appID string) *sync.Mutex {
@@ -528,13 +505,15 @@ func (a *App) event(kind string, payload map[string]any) {
 		a.recentEvents = a.recentEvents[len(a.recentEvents)-100:]
 	}
 	a.eventMu.Unlock()
-	if a.deps.Events == nil {
-		return
+	if a.deps.Events != nil {
+		func() {
+			defer func() { _ = recover() }()
+			a.deps.Events(kind, clean)
+		}()
 	}
-	func() {
-		defer func() { _ = recover() }()
-		a.deps.Events(kind, clean)
-	}()
+	// v1 webhooks: every event is also recorded in nd_events and dispatched to
+	// matching webhook subscriptions (no-op when none configured).
+	a.publishWebhookEvent(kind, clean)
 }
 
 // recentEventsSnapshot returns the latest plugin events (oldest first), most

@@ -316,7 +316,7 @@ func (a *App) recordDBAlert(ctx context.Context, kind, severity string, d *Datab
 	for k, v := range cleanMeta {
 		payload[k] = v
 	}
-	a.event("deploy."+kind, payload)
+	a.event(kind, payload)
 }
 
 func (a *App) listDBAlerts(ctx context.Context, kind, dbID string, unackedOnly bool, limit int) ([]DBAlert, int, error) {
