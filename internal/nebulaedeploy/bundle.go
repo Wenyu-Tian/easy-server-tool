@@ -86,6 +86,16 @@ func validateBundle(b *bundlefmt.Bundle) *apiError {
 		if b.Runtime.Static == nil || strings.TrimSpace(b.Runtime.Static.Root) == "" {
 			return newAPIError(422, "ND_E_BUNDLE_INVALID", "静态站点必须声明 runtime.static.root", map[string]any{"field": "runtime.static.root"})
 		}
+		root, err := normalizeRelPath(strings.TrimSpace(b.Runtime.Static.Root))
+		if err != nil {
+			return newAPIError(422, "ND_E_BUNDLE_INVALID", "runtime.static.root 非法："+b.Runtime.Static.Root+"（"+err.Error()+"）", map[string]any{"field": "runtime.static.root", "value": b.Runtime.Static.Root})
+		}
+		if root != b.Runtime.Static.Root {
+			return newAPIError(422, "ND_E_BUNDLE_INVALID", "runtime.static.root 未规范化："+b.Runtime.Static.Root, map[string]any{"field": "runtime.static.root", "value": b.Runtime.Static.Root})
+		}
+		if !strings.HasPrefix(root, "artifacts/") {
+			return newAPIError(422, "ND_E_BUNDLE_INVALID", "runtime.static.root 必须位于 artifacts/ 目录下："+b.Runtime.Static.Root, map[string]any{"field": "runtime.static.root", "value": b.Runtime.Static.Root})
+		}
 	} else {
 		if len(b.Runtime.StartCommand) == 0 {
 			return newAPIError(422, "ND_E_BUNDLE_INVALID", "进程类应用必须声明 runtime.startCommand", map[string]any{"field": "runtime.startCommand"})

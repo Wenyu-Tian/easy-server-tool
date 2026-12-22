@@ -260,6 +260,16 @@ func (a *App) registerConsoleProjectOps(mux *http.ServeMux) {
 	mux.HandleFunc("GET /console/projects/{projectId}/status", a.handleConsoleProjectStatus)
 	mux.HandleFunc("POST /console/projects/{projectId}/status", a.handleConsoleProjectStatus)
 	mux.HandleFunc("POST /console/projects/{projectId}/rollback", a.handleConsoleProjectRollback)
+	// The generic per-app batch endpoints are not implemented in this build.
+	// Return an explicit capability error (not a generic 404) so clients can
+	// distinguish a missing capability from a broken route and decide to fall
+	// back to per-app operations.
+	mux.HandleFunc("POST /console/batch", a.handleConsoleBatchUnsupported)
+	mux.HandleFunc("POST /console/apps/batch", a.handleConsoleBatchUnsupported)
+}
+
+func (a *App) handleConsoleBatchUnsupported(w http.ResponseWriter, r *http.Request) {
+	writeAPIError(w, newAPIError(501, "ND_E_NOT_IMPLEMENTED", "批量操作接口尚未提供："+r.URL.Path, map[string]any{"capability": "batch", "endpoint": r.URL.Path}))
 }
 
 func projectView(p *Project, apps []AppModel) map[string]any {

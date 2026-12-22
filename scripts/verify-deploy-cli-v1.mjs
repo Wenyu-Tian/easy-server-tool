@@ -18,8 +18,8 @@
  *      - 先上传部分分块（通过 API 手工 init+put 一块）再 nebula deploy 自动续传（断言 resumed）
  *      - 相同内容再次 deploy → 去重命中（alreadyExists）并正常发布/返回 noop
  *      - 服务器不支持分段上传（404）时客户端自动回退 multipart（通过 mock 服务或跳过说明）
- *   5. 新子命令：
- *      - versions / preheat（含 list/stop，若服务端支持；旧服务端明确报错提示）
+ *   5. 新子命令（关键 v1 路由缺失 404/405/501 为 FAIL；仅本机缺 JDK/Maven/Next/Docker 等环境项 SKIP 并列出）：
+ *      - versions / preheat（含 list/stop，真实后端必须提供）
  *      - snapshots / migrations（兼容探测）
  *      - logs --follow --follow-timeout 3（轮询方式滚动）
  *      - rollback --to / recover --yes-second / confirm --wait / db overview|query|backup|backups|restore
@@ -771,9 +771,7 @@ exit 0
       });
       const d = await cliJson(bigDir, ["deploy", "--chunked", "--chunk-size", "65536"], { NEBULA_DEPLOY_CHUNK_THRESHOLD_MB: "0" }, 180000);
       // Server without chunked upload API (MVP): must have fallen back to multipart.
-      if (d.code === 0 && d.data?.status === "succeeded" && d.data?.upload?.mode === "multipart-fallback") {
-        return { skip: true, detail: "当前服务端不支持 /agent/uploads（旧版本），客户端已自动回退单请求上传并发布成功" };
-      }
+      assert(!(d.code === 0 && d.data?.upload?.mode === "multipart-fallback"), "服务端回退为 multipart-fallback：关键 v1 分段上传路由缺失（应 FAIL）");
       if (d.code !== 0 || !d.data?.upload) {
         throw new Error(`分段上传失败：code=${d.code} ${d.stdout.slice(0, 400)} ${d.stderr.slice(0, 300)}`);
       }
@@ -786,7 +784,7 @@ exit 0
     });
 
     await step("大产物去重：相同包再次 deploy（--force）→ 服务器命中已有产物（dedupe/alreadyExists）跳过上传", async () => {
-      if (!chunkAppId) return { skip: true, detail: "上一步未走分段上传（服务端不支持），跳过去重断言" };
+      assert(chunkAppId, "上一步未走分段上传（关键 v1 路由缺失），无法验证去重");
       const bigDir = tmpDirs.find((d) => d.includes("node-big-"));
       // Force a fresh pack so a new timestamped ndpack with identical content is produced? Pack is deterministic except createdAt.
       // Instead reuse the latest .ndpack via --package with unchanged bundle.json → identical sha256.
@@ -801,7 +799,7 @@ exit 0
     });
 
     await step("断点续传：手工 init 并上传第 0 块后中断 → nebula deploy 自动复用会话（resumed）并补传剩余分块", async () => {
-      if (!chunkAppId) return { skip: true, detail: "服务端不支持分段上传，跳过断点续传" };
+      assert(chunkAppId, "前置分段上传失败（关键 v1 路由缺失），无法验证断点续传");
       const bigDir = tmpDirs.find((d) => d.includes("node-big-"));
       // Create a distinct package content so init doesn't dedupe: modify blob and repack.
       fs.writeFileSync(path.join(bigDir, "blob.bin"), crypto.randomBytes(1_100_000));
@@ -814,8 +812,7 @@ exit 0
       const init = await agentApi("POST", "/uploads/init", {
         appId: chunkAppId, fileName: path.basename(pkg), size: raw.length, sha256: sha, chunkSize, bundleId: JSON.parse(fs.readFileSync(p.data.bundlePath, "utf8")).bundleId, forceUpload: false,
       }, token);
-      if (init.status === 404) return { skip: true, detail: "服务端无 /uploads/init" };
-      assert(init.status === 200 || init.status === 201, `init 失败：${init.status} ${init.text.slice(0, 200)}`);
+      assert(init.status === 200 || init.status === 201, `init 失败（关键 v1 路由 /uploads/init 不可缺失）：${init.status} ${init.text.slice(0, 200)}`);
       const uploadId = init.data.uploadId;
       // Upload only chunk 0 (simulate interruption afterwards).
       const c0 = raw.subarray(0, chunkSize);
@@ -936,8 +933,7 @@ exit 0
 
     await step("preheat 预热：预启动当前版本不切流量，返回预览地址；list / stop", async () => {
       const p = await cliJson(nodeDir, ["preheat", "--ttl", "60"]);
-      if (p.code !== 0 && p.data?.code === "ND_E_NOT_FOUND") return { skip: true, detail: "服务端未提供 /preheat 接口（MVP），返回结构化 404 提示" };
-      assert(p.code === 0 && p.data?.ok !== false, `preheat 失败：${p.stdout.slice(0, 300)}`);
+      assert(p.code === 0 && p.data?.ok !== false, `preheat 失败（关键 v1 路由不可缺失/不可用）：code=${p.code} ${p.stdout.slice(0, 300)}`);
       const url = p.data.previewUrl || p.data.preview?.previewUrl;
       assert(typeof url === "string" && url.length > 0, `preheat 应返回 previewUrl：${p.stdout.slice(0, 200)}`);
       const prvId = p.data.previewId || p.data.preview?.previewId || p.data.preview?.id;
@@ -970,8 +966,7 @@ exit 0
         assert(rev.code === 0 && rev.data?.ok === true, "token revoke 失败");
         return `create/rotate/revoke 通过（新令牌 id=${newId}，旧令牌已失效）`;
       }
-      assert(rot.data?.code === "ND_E_NOT_FOUND" || rot.code !== 0, "rotate 失败应结构化");
-      return { skip: true, detail: `token list/create/revoke 通过；token rotate 当前服务端未提供（${(rot.data?.code || rot.data?.error || "").slice(0, 80)}）` };
+      throw new Error(`token rotate 失败（关键 v1 路由不可缺失/不可用）：code=${rot.code} ${rot.stdout.slice(0, 240)} ${rot.stderr.slice(0, 160)}`);
     });
 
     await step("webhook 子命令：create / list / update / test / deliveries / delete（服务端支持时）", async () => {
@@ -992,8 +987,7 @@ exit 0
       const rport = recv.address().port;
       try {
         const create = await cliJson(nodeDir, ["webhook", "create", "--name", "cli-v1-hook", "--url", `http://127.0.0.1:${rport}/hook`, "--events", "deploy.succeeded,deploy.failed", "--allow-private"], authEnv);
-        if (create.code !== 0 && create.data?.code === "ND_E_NOT_FOUND") return { skip: true, detail: "服务端未提供 /webhooks 接口（MVP），返回结构化错误" };
-        assert(create.code === 0 && create.data?.secret, `webhook create 失败：${create.stdout.slice(0, 300)} ${create.stderr.slice(0, 150)}`);
+        assert(create.code === 0 && create.data?.secret, `webhook create 失败（关键 v1 路由不可缺失/不可用）：${create.stdout.slice(0, 300)} ${create.stderr.slice(0, 150)}`);
         const id = create.data.webhookId || create.data.webhook?.id;
         assert(id, "webhook create 应返回 id");
         const list = await cliJson(nodeDir, ["webhook", "list"], authEnv);
@@ -1015,8 +1009,7 @@ exit 0
     await step("project / batch：创建项目 → status → 批量发布（复用已打包产物）→ 批量回滚（服务端支持时）", async () => {
       const authEnv = adminToken ? { NEBULA_DEPLOY_ADMIN_TOKEN: adminToken } : {};
       const create = await cliJson(nodeDir, ["project", "create", "--name", "cli-v1-prj", "--description", "v1 verify"], authEnv);
-      if (create.code !== 0 && create.data?.code === "ND_E_NOT_FOUND") return { skip: true, detail: "服务端未提供 /projects 接口（MVP），返回结构化错误" };
-      assert(create.code === 0 && create.data?.project?.projectId?.startsWith("prj_"), `project create 失败：${create.stdout.slice(0, 240)}`);
+      assert(create.code === 0 && create.data?.project?.projectId?.startsWith("prj_"), `project create 失败（关键 v1 路由不可缺失/不可用）：${create.stdout.slice(0, 240)}`);
       const prjId = create.data.project.projectId;
       const list = await cliJson(nodeDir, ["project", "list"], authEnv);
       assert(list.code === 0 && (list.data.items || []).some((p) => p.projectId === prjId), "project list 应包含新项目");

@@ -14,7 +14,7 @@ import {
   Unplug,
   XCircle,
 } from "lucide-react";
-import { errorMessage } from "@/lib/api";
+import { describeEndpointError, errorMessage } from "@/lib/api";
 import {
   bindDomain,
   checkDomain,
@@ -170,7 +170,7 @@ export function DomainsTab({ notify, onChanged, refreshTick }: DomainsTabProps) 
       await load(true);
       onChanged();
     } catch (err) {
-      notify(errorMessage(err), "error");
+      notify(describeEndpointError(err, "/console/domains/renew"), "error");
     } finally {
       setRenewBusyId(null);
     }

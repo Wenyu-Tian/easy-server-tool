@@ -259,7 +259,13 @@ func (a *App) PreheatVersion(ctx context.Context, appID string, version int, ttl
 		logs, _ := a.rt.Logs(ctx, inst, 50)
 		return nil, newAPIError(422, "ND_E_HEALTH_FAILED", "预热健康检查失败："+health.LastError, map[string]any{"version": rel.Version, "health": health, "logTail": tailStrings(logs, 20)})
 	}
-	staticRoot := a.staticRootFor(app, rel)
+	staticRoot, rootErr := a.staticRootFor(app, rel)
+	if rootErr != nil {
+		_ = a.rt.Stop(ctx, inst)
+		_ = a.rt.Remove(ctx, inst)
+		a.releasePort(ctx, port, app.ID)
+		return nil, rootErr
+	}
 	if pp, ok := a.px.(previewProxy); ok && a.px != nil {
 		if err := pp.SetPreviewRoute(ctx, app.ID, app.Slug, previewID, port, staticRoot); err != nil {
 			_ = a.rt.Stop(ctx, inst)

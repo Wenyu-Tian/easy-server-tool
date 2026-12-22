@@ -255,24 +255,25 @@ func (a *App) callMCPTool(ctx context.Context, ac *AgentContext, name string, ar
 		if err != nil || c == nil {
 			return errJSON(newAPIError(404, "ND_E_CONFIRM_NOT_FOUND", "确认请求不存在", nil))
 		}
+		fallback := false
 		if c.AppID != "" {
 			if _, apiErr := a.requireAppAccessRaw(ctx, ac, c.AppID); apiErr != nil {
-				allowed := false
-				for _, sc := range ac.Token.Scopes.Applications {
-					if sc == "*" || sc == c.AppID {
-						allowed = true
-					}
-				}
-				if !allowed {
+				if !confirmFallbackAllowed(ac, c) {
 					return errJSON(apiErr)
 				}
+				fallback = true
 			}
+		} else if canonicalUser(c.User) != ac.User {
+			return errJSON(newAPIError(403, "ND_E_TOKEN_SCOPE", "令牌无权访问该确认请求", map[string]any{"confirmationId": c.ID}))
 		}
 		if c.Status == "pending" {
 			if exp, ok := parseISO(c.ExpiresAt); ok && nowTimeUTC().After(exp) {
 				c.Status = "expired"
 				_ = a.updateConfirmation(ctx, c)
 			}
+		}
+		if fallback {
+			return okJSON(map[string]any{"confirmation": confirmationAgentStatusView(c)}), false
 		}
 		return okJSON(map[string]any{"confirmation": confirmationAgentView(c)}), false
 	case "bind_domain":

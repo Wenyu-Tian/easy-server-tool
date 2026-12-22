@@ -60,11 +60,17 @@ func (a *App) handleAgent(h http.HandlerFunc) http.HandlerFunc {
 			writeAPIError(w, apiErr)
 			return
 		}
-		if act := scopeActionForPattern(r.Pattern); act != "" {
-			if scopeErr := a.requireScope(ac, act); scopeErr != nil {
-				writeAPIError(w, scopeErr)
-				return
-			}
+		// Action scope is mandatory: every registered Agent route must be mapped
+		// in agentRouteActions; unknown patterns are denied (default deny) so new
+		// routes cannot silently bypass token action restrictions.
+		act := scopeActionForPattern(r.Pattern)
+		if act == "" {
+			writeAPIError(w, newAPIError(403, "ND_E_TOKEN_SCOPE", "未映射作用域的 Agent 路由，默认拒绝："+r.Pattern, map[string]any{"pattern": r.Pattern}))
+			return
+		}
+		if scopeErr := a.requireScope(ac, act); scopeErr != nil {
+			writeAPIError(w, scopeErr)
+			return
 		}
 		r = r.WithContext(context.WithValue(r.Context(), agentCtxKey{}, ac))
 		h(w, r)
@@ -404,6 +410,48 @@ func deploymentSummary(d *Deployment) map[string]any {
 	}
 }
 
+// confirmationAgentStatusView is the minimal status view returned when a
+// confirmation belongs to a deleted app and access is granted only via the
+// token's application scope fallback. It intentionally omits payload, result,
+// error detail and other potentially sensitive fields.
+func confirmationAgentStatusView(c *Confirmation) map[string]any {
+	if c == nil {
+		return nil
+	}
+	return map[string]any{
+		"id": c.ID, "status": c.Status, "action": c.Action, "createdAt": c.CreatedAt,
+		"expiresAt": c.ExpiresAt, "decidedAt": c.DecidedAt,
+	}
+}
+
+// confirmFallbackAllowed checks the deleted-app fallback access rule: the
+// token must belong to the same user that owns the confirmation and its
+// application scope must cover the confirmation's app.
+func confirmFallbackAllowed(ac *AgentContext, c *Confirmation) bool {
+	if ac == nil || ac.Token == nil || c == nil {
+		return false
+	}
+	if canonicalUser(c.User) != ac.User {
+		return false
+	}
+	appID := c.AppID
+	if appID == "" {
+		// DB-only confirmations with no app: require the user's own token with "*" or matching db scope not available; deny unless global token.
+		for _, sc := range ac.Token.Scopes.Applications {
+			if sc == "*" {
+				return true
+			}
+		}
+		return false
+	}
+	for _, sc := range ac.Token.Scopes.Applications {
+		if sc == "*" || sc == appID {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *App) handleAgentConfirmStatus(w http.ResponseWriter, r *http.Request, ac *AgentContext) {
 	id := r.PathValue("id")
 	c, err := a.getConfirmation(r.Context(), id)
@@ -411,29 +459,36 @@ func (a *App) handleAgentConfirmStatus(w http.ResponseWriter, r *http.Request, a
 		writeAPIError(w, newAPIError(404, "ND_E_CONFIRM_NOT_FOUND", "确认请求不存在", nil))
 		return
 	}
+	fallback := false
 	if c.AppID != "" {
-		// Confirmations for a deleted app remain readable by tokens whose scope
-		// covers the app (or "*"); otherwise enforce normal app access.
+		// Confirmations for a deleted app remain readable by the owning user's
+		// tokens whose scope covers the app (or "*"); otherwise enforce normal
+		// app access. The fallback must also check user ownership and returns
+		// only minimal status fields.
 		if _, apiErr := a.requireAppAccess(r, ac, c.AppID); apiErr != nil {
-			allowed := false
-			for _, sc := range ac.Token.Scopes.Applications {
-				if sc == "*" || sc == c.AppID {
-					allowed = true
-				}
-			}
-			if !allowed {
+			if !confirmFallbackAllowed(ac, c) {
 				writeAPIError(w, apiErr)
 				return
 			}
+			fallback = true
 		}
+	} else if canonicalUser(c.User) != ac.User {
+		// DB-only confirmation (no app): restrict to the owning user.
+		writeAPIError(w, newAPIError(403, "ND_E_TOKEN_SCOPE", "令牌无权访问该确认请求", map[string]any{"confirmationId": c.ID}))
+		return
 	}
 	if c.Status == "pending" {
 		if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 			c.Status = "expired"
 			c.DecidedAt = nowISO()
-			_ = a.updateConfirmation(r.Context(), c)
-			a.emitConfirmation(r.Context(), c, "expired", "待确认请求已过期："+c.Title)
+			if uerr := a.updateConfirmation(r.Context(), c); uerr == nil {
+				a.emitConfirmation(r.Context(), c, "expired", "待确认请求已过期："+c.Title)
+			}
 		}
+	}
+	if fallback {
+		writeJSON(w, 200, map[string]any{"confirmation": confirmationAgentStatusView(c)})
+		return
 	}
 	writeJSON(w, 200, map[string]any{"confirmation": confirmationAgentView(c)})
 }

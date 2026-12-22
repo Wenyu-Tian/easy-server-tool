@@ -24,7 +24,7 @@ import {
   Webhook,
   XCircle,
 } from "lucide-react";
-import { errorMessage } from "@/lib/api";
+import { describeEndpointError, errorMessage } from "@/lib/api";
 import {
   createWebhook,
   deleteWebhook,
@@ -182,12 +182,12 @@ function UsageSection({ refreshTick }: { notify: (msg: string, type?: NotifyType
             }
           }
           setUsage({ ok: true, items, total: items.length });
-          setDerivedHint("后端 v1 用量接口尚未提供：以下为根据应用详情推导的磁盘用量与配额（CPU/内存实时采样待 ops 包合入）。");
+          setDerivedHint("后端尚未提供 /console/usage 用量接口：以下为根据应用详情推导的磁盘用量与配额（CPU/内存实时采样不可用）。");
         } catch (e2) {
-          setError(errorMessage(e2));
+          setError(describeEndpointError(e2, "/console/usage"));
         }
       } else {
-        setError(errorMessage(err));
+        setError(describeEndpointError(err, "/console/usage"));
       }
     } finally {
       if (!silent) setLoading(false);
@@ -579,7 +579,7 @@ function ProjectsBatchSection({
       await load(true);
       onChanged();
     } catch (err) {
-      const msg = errorMessage(err);
+      const msg = describeEndpointError(err, "/console/batch");
       setBatchError(msg);
       notify(msg, "error");
     } finally {
@@ -862,10 +862,10 @@ function WebhooksSection({ notify, refreshTick }: { notify: (msg: string, type?:
     } catch (err) {
       if (isUnsupportedError(err)) {
         setUnsupported(true);
-        setUnsupportedMsg("当前后端尚未提供 Webhook 接口（待 v1 ops 包合入后自动启用）；下方表单已按契约设计，保存时会提示未启用。");
+        setUnsupportedMsg("当前后端尚未提供 /console/webhooks 接口；下方表单仍可查看，保存时会提示未启用。");
         setItems([]);
       } else {
-        setError(errorMessage(err));
+        setError(describeEndpointError(err, "/console/webhooks"));
       }
     } finally {
       if (!silent) setLoading(false);
@@ -937,9 +937,9 @@ function WebhooksSection({ notify, refreshTick }: { notify: (msg: string, type?:
       await load(true);
     } catch (err) {
       if (isUnsupportedError(err)) {
-        setFormError("当前后端尚未提供 Webhook 接口（待 v1 ops 包合入），暂时无法保存订阅。");
+        setFormError("当前后端尚未提供 /console/webhooks 接口，暂时无法保存订阅。");
       } else {
-        const msg = errorMessage(err);
+        const msg = describeEndpointError(err, editing ? `/console/webhooks/${editing.id}` : "/console/webhooks");
         setFormError(msg);
         notify(msg, "error");
       }
@@ -958,7 +958,7 @@ function WebhooksSection({ notify, refreshTick }: { notify: (msg: string, type?:
       setDeleteTarget(null);
       await load(true);
     } catch (err) {
-      const msg = isUnsupportedError(err) ? "当前后端尚未提供 Webhook 接口" : errorMessage(err);
+      const msg = isUnsupportedError(err) ? "当前后端尚未提供 /console/webhooks 接口" : describeEndpointError(err, `/console/webhooks/${deleteTarget.id}`);
       setDeleteError(msg);
       notify(msg, "error");
     } finally {
@@ -977,7 +977,7 @@ function WebhooksSection({ notify, refreshTick }: { notify: (msg: string, type?:
       setTestResults((cur) => ({ ...cur, [w.id]: msg }));
       notify(msg, res.ok === false || res.status === "failed" ? "error" : "success");
     } catch (err) {
-      const msg = isUnsupportedError(err) ? "当前后端尚未提供 Webhook 接口" : errorMessage(err);
+      const msg = isUnsupportedError(err) ? "当前后端尚未提供 /console/webhooks 接口" : describeEndpointError(err, `/console/webhooks/${w.id}/test`);
       setTestResults((cur) => ({ ...cur, [w.id]: `测试发送失败：${msg}` }));
       notify(msg, "error");
     } finally {
@@ -994,7 +994,7 @@ function WebhooksSection({ notify, refreshTick }: { notify: (msg: string, type?:
       const res = await listWebhookDeliveries(w.id, 30);
       setDeliveries(asArray(res.items));
     } catch (err) {
-      setDeliveriesError(isUnsupportedError(err) ? "当前后端尚未提供投递日志接口" : errorMessage(err));
+      setDeliveriesError(isUnsupportedError(err) ? "当前后端尚未提供 /console/webhooks/{id}/deliveries 接口" : describeEndpointError(err, `/console/webhooks/${w.id}/deliveries`));
     } finally {
       setDeliveriesLoading(false);
     }

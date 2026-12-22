@@ -29,8 +29,11 @@
  *   24. 域名绑定 / check / 解绑状态机（bind_domain/unbind_domain 需确认）
  *   25. 审计与脱敏
  *
- * 宽松探测：v1 接口由并行包提供；若某能力路由尚未实现（404/405），该用例明确 SKIP 并列出原因，
- * 其余用例继续执行。退出码：0 = 全部 PASS 或 SKIP；1 = 存在 FAIL。
+ * 判定规则：本脚本是 **fake 契约/集成验收**（不依赖真实 Docker/systemd/nginx/数据库）。
+ * 任何已合入的 v1 路由返回 404/405/501（含通用 ND_E_NOT_FOUND 路由缺失）都记为 FAIL，
+ * 不再把缺失路由当作 SKIP。仅真正依赖本机外部工具链的环境项（如真实 JDK/Maven/Next 构建，
+ * 位于 verify-deploy-cli-v1.mjs）才允许 SKIP 并在汇总中列出；真实环境 smoke 见文档单独说明。
+ * 退出码：0 = 全部 PASS（或仅环境型 SKIP）；1 = 存在 FAIL。
  *
  * 所有 v1 接口路径集中在下方 API 常量表中，集成后如需调整只改一处。
  *
@@ -153,16 +156,8 @@ const sha256 = (data) => crypto.createHash("sha256").update(data).digest("hex");
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || "断言失败");
 }
-/** Thrown when a v1 endpoint is not provided by the current build → SKIP. */
-class NotImplemented extends Error {}
-function notImpl(resp, what = "") {
-  const notFound = resp.status === 404 || resp.status === 405 || resp.status === 501;
-  const routeless = resp.status === 404 && ["ND_E_NOT_FOUND", "ND_E_APP_NOT_FOUND", undefined].includes(resp.data?.code) &&
-    /接口不存在|not found|Cannot /i.test(String(resp.data?.error || resp.text || ""));
-  return notFound && (routeless || resp.data?.code === "ND_E_NOT_FOUND" || !resp.data?.code);
-}
 /**
- * 运行一个用例：返回 {skipReason} 会记为 SKIP；抛 NotImplemented 也记为 SKIP。
+ * 运行一个用例：返回 {skipReason} 仅用于环境型依赖（本脚本不应使用）；其余一律 PASS/FAIL。
  */
 async function step(name, fn) {
   try {
@@ -174,25 +169,24 @@ async function step(name, fn) {
     record(name, true, typeof detail === "string" ? detail : "");
     return true;
   } catch (err) {
-    if (err instanceof NotImplemented) {
-      skipStep(name, err.message);
-      return true;
-    }
     record(name, false, err instanceof Error ? err.message : String(err));
     return false;
   }
 }
-/** 探测路由是否可用：不可用抛出 NotImplemented（带原因）。 */
+/** 关键 v1 路由探测：404/405/501 一律 FAIL（不得当作 SKIP）。 */
 function ensureImplemented(resp, what) {
-  if (!resp || resp.status === 0) return;
-  if (resp.status === 404 || resp.status === 405) {
+  if (!resp) throw new Error(`${what} 未收到响应`);
+  if (resp.status === 404 || resp.status === 405 || resp.status === 501 || resp.status === 0) {
     const code = resp.data?.code ? ` ${resp.data.code}` : "";
-    throw new NotImplemented(`${what} 接口未提供（HTTP ${resp.status}${code}）`);
+    throw new Error(`${what} 路由缺失或不可用（HTTP ${resp.status}${code}）：${String(resp.text || "").slice(0, 160)}`);
   }
 }
-/** SSE 流探测：非 200 且非 text/event-stream 时按 404/405 判定未实现。 */
+/** SSE 流探测：404/405/501 一律 FAIL。 */
 function ensureSSE(sse, what) {
-  if (sse.status === 404 || sse.status === 405) throw new NotImplemented(`${what} 接口未提供（HTTP ${sse.status}）`);
+  if (!sse) throw new Error(`${what} 未收到响应`);
+  if (sse.status === 404 || sse.status === 405 || sse.status === 501 || sse.status === 0) {
+    throw new Error(`${what} 路由缺失或不可用（HTTP ${sse.status}）`);
+  }
 }
 /** SSE 完整路径（openSSE 直接连 BASE，需要完整前缀）。 */
 const sseConsole = (p) => `/api/plugins/nebula-deploy/api/console${p}`;
@@ -887,12 +881,11 @@ async function main() {
       assert(liveCounter.counter === 0, `预览与线上数据目录应隔离：live=${liveCounter.counter}`);
       // 预览列表 & 版本列表关联
       const pv = await consoleApi("GET", API.previewsConsole(nodeAppId) + "?status=running");
-      if (pv.status === 200) assert(pv.data.items.some((x) => x.id === previewId && x.port === previewPort), "预览列表未包含预热实例");
+      assert(pv.status === 200 && pv.data.items.some((x) => x.id === previewId && x.port === previewPort), "预览列表未包含预热实例");
       const vers = await agentApi("GET", API.versionsAgent(nodeAppId), undefined, adminToken);
-      if (vers.status === 200) {
-        const v1 = vers.data.items.find((x) => x.version === 1);
-        assert(v1?.preview?.id === previewId, "版本列表未关联预热实例");
-      }
+      ensureImplemented(vers, "版本列表 GET /agent/apps/{appId}/versions");
+      const v1 = vers.data.items.find((x) => x.version === 1);
+      assert(v1?.preview?.id === previewId, "版本列表未关联预热实例");
       // 停止
       const stop = await agentApi("POST", API.stopPreviewAgent(nodeAppId, previewId), {}, adminToken);
       assert(stop.status === 200 && stop.data?.preview?.status === "stopped", `停止预热失败：${stop.text.slice(0, 200)}`);
@@ -926,14 +919,14 @@ async function main() {
       assert(reIds.length < ids.length, "续传事件数应少于全量回放");
       // 查询端点
       const detail = await consoleApi("GET", API.deployDetailConsole(depId));
-      if (detail.status === 200) {
-        assert(detail.data.deployment?.id === depId || detail.data.deployId === depId, "部署详情字段异常");
-        assert(Array.isArray(detail.data.steps) && detail.data.steps.length > 0, "部署详情缺少步骤摘要");
-        assert(Array.isArray(detail.data.logs) && detail.data.logs.length > 0, "部署详情缺少日志行");
-        assert(detail.data.stepSummary && detail.data.stepSummary.total >= 3, "部署详情缺少 stepSummary");
-      }
+      ensureImplemented(detail, "部署详情 GET /console/deployments/{deployId}");
+      assert(detail.status === 200 && (detail.data.deployment?.id === depId || detail.data.deployId === depId), "部署详情字段异常");
+      assert(Array.isArray(detail.data.steps) && detail.data.steps.length > 0, "部署详情缺少步骤摘要");
+      assert(Array.isArray(detail.data.logs) && detail.data.logs.length > 0, "部署详情缺少日志行");
+      assert(detail.data.stepSummary && detail.data.stepSummary.total >= 3, "部署详情缺少 stepSummary");
       const logRes = await consoleApi("GET", API.deployLogConsole(depId));
-      if (logRes.status === 200) assert(Array.isArray(logRes.data.logs) && logRes.data.logs.length > 0, "部署日志端点为空");
+      ensureImplemented(logRes, "部署日志 GET /console/deployments/{deployId}/log");
+      assert(logRes.status === 200 && Array.isArray(logRes.data.logs) && logRes.data.logs.length > 0, "部署日志端点为空");
       // Agent SSE
       const ag = await agentApi("GET", API.deployEventsAgentSSE(depId), undefined, adminToken);
       assert(ag.status === 200 && (ag.headers.get("content-type") || "").includes("text/event-stream"), `Agent SSE 异常：${ag.status}`);
@@ -979,11 +972,10 @@ async function main() {
       const d1 = await packAndDeploy(migDir);
       assert(d1.deploy?.status === "succeeded" && d1.deploy.version === 1, `mig v1 失败：${JSON.stringify(d1.deploy).slice(0, 400)}`);
       migAppId = d1.deploy.appId;
-      // 宽松探测：迁移 v1 接口（migrations 列表 / dry-run）是否由当前构建提供
+      // 关键 v1 路由必须存在：404/405/501 一律 FAIL（不是 SKIP）。
       const probeMig = await agentApi("GET", API.migrationsAgent(migAppId), undefined, adminToken);
-      if (probeMig.status === 404 || probeMig.status === 405) {
-        throw new NotImplemented("迁移管理接口 GET /agent/apps/{appId}/migrations 未提供（migrate 包未集成）");
-      }
+      ensureImplemented(probeMig, "迁移历史 GET /agent/apps/{appId}/migrations");
+      assert(probeMig.status === 200, `迁移历史响应异常：${probeMig.status} ${probeMig.text.slice(0, 160)}`);
       let st = await agentApi("GET", `/apps/${migAppId}/status`, undefined, adminToken);
       assert(st.data.databases?.length >= 1, "应自动创建托管数据库");
       migDbId = st.data.databases[0].dbId;
@@ -1014,9 +1006,8 @@ async function main() {
       assert(qItems.status === 400 || qItems.status === 422, "dry-run 回滚后 items 表不应存在");
       // migrations/plan（基于最新版本 v1 无迁移，返回空计划结构）
       const planEp = await agentApi("POST", API.migrationsPlanAgent(migAppId), { version: 1 }, adminToken);
-      if (planEp.status !== 404 && planEp.status !== 405) {
-        assert(planEp.status === 200 && planEp.data?.dryRun === false && Array.isArray(planEp.data?.items), `migrations/plan 响应异常：${planEp.text.slice(0, 200)}`);
-      }
+      ensureImplemented(planEp, "迁移计划 POST /agent/apps/{appId}/migrations/plan");
+      assert(planEp.status === 200 && planEp.data?.dryRun === false && Array.isArray(planEp.data?.items), `migrations/plan 响应异常：${planEp.text.slice(0, 200)}`);
       // 正式发布 v2：迁移应用并写入数据库
       const d2 = await packAndDeploy(migDir);
       assert(d2.deploy?.status === "succeeded" && d2.deploy.version === 2, `mig v2 失败：${JSON.stringify(d2.deploy).slice(0, 500)}`);
@@ -1024,17 +1015,16 @@ async function main() {
       const qRows = await agentApi("POST", API.dbQueryAgent(migDbId), { sql: "SELECT name, password_hash FROM items ORDER BY id" }, adminToken);
       assert(qRows.status === 200 && qRows.data.rowCount === 2 && qRows.data.rows.every((r) => r[1] === "***"), `v2 迁移后数据/脱敏异常：${qRows.text.slice(0, 200)}`);
       const hist = await agentApi("GET", API.migrationsAgent(migAppId), undefined, adminToken);
-      if (hist.status === 200) {
-        const hItems = hist.data.items || hist.data.history || hist.data.migrations || [];
-        assert(Array.isArray(hItems) && hItems.length >= 2, "迁移历史应记录已应用迁移");
-      }
+      ensureImplemented(hist, "迁移历史 GET /agent/apps/{appId}/migrations");
+      const hItems = hist.data.items || hist.data.history || hist.data.migrations || [];
+      assert(Array.isArray(hItems) && hItems.length >= 2, "迁移历史应记录已应用迁移");
       state.migrateAvailable = true;
       return "deploy?dryRun=1 事务回滚无副作用；正式 v2 两个迁移 applied 且数据可查（脱敏）";
     });
 
     /* ============ 11/12. 迁移失败自动回滚 + 事务回滚 ============ */
     await step("迁移失败：部分语句写入后出错 → ND_E_MIGRATION_FAILED + 事务回滚（不落库）+ 后续迁移不执行 + 快照可恢复 + 旧版本继续服务", async () => {
-      if (!state.migrateAvailable) return { skip: true, skipReason: "迁移管理接口未提供（migrate 包未集成）" };
+      assert(state.migrateAvailable, "前置迁移用例未通过：无法验证迁移失败回滚");
       fs.writeFileSync(path.join(migDir, "version.txt"), "3.0.0\n");
       fs.writeFileSync(path.join(migDir, "migrations", "003_partial_bad.sql"), "INSERT INTO items (name, password_hash) VALUES ('partial', 'y');\nINSERT INTO no_such_table (a) VALUES (1);\n");
       fs.writeFileSync(path.join(migDir, "migrations", "004_after.sql"), "CREATE TABLE after_fail (id INTEGER PRIMARY KEY);\n");
@@ -1066,7 +1056,7 @@ async function main() {
 
     /* ============ 13. recover（二次确认） ============ */
     await step("recover 一键恢复代码+数据（二次确认）：失败发布后写入新数据并发布 v4；recover 先拒绝→rejected，再发起缺 secondConfirm→400，二次确认后→executed，版本/数据/数据库回到 v2 发布前", async () => {
-      if (!migAppId || !migSnapshotId) return { skip: true, skipReason: "前置迁移失败用例未产生快照" };
+      assert(migAppId && migSnapshotId, "前置迁移失败用例未产生快照：无法验证 recover");
       // 写数据（v2 运行中）：counter=1
       let st = await agentApi("GET", `/apps/${migAppId}/status`, undefined, adminToken);
       let port = st.data.app.port;
@@ -1116,18 +1106,17 @@ async function main() {
       assert(cs.data?.confirmation?.status === "executed" && cs.data?.confirmation?.result?.ok === true, "confirm_status 应显示 executed");
       // 快照列表（v1）
       const snaps = await agentApi("GET", API.snapshotsAgent(migAppId), undefined, adminToken);
-      if (snaps.status === 200) assert(Array.isArray(snaps.data.items) && snaps.data.items.length >= 1, "snapshots 列表为空");
+      ensureImplemented(snaps, "快照列表 GET /agent/apps/{appId}/snapshots");
+      assert(snaps.status === 200 && Array.isArray(snaps.data.items) && snaps.data.items.length >= 1, "snapshots 列表为空");
       return `recover 拒绝→新单→二次确认 executed；v2/counter=0/items=2`;
     });
 
     /* ============ 14. 外部数据库 ============ */
     await step("外部数据库：Console 注册（连接串加密存储、响应不回显明文、test 连通）、只读查询 + 敏感列脱敏、写 SQL 拒绝、按 bundle externalRef 注入", async () => {
       const extUrl = "postgres://extuser:ExtS3cretPw1@127.0.0.1:5432/extdb";
-      // 宽松探测：db-real 新增的连接测试接口（外部库完整管理随该包提供）
       const probeDb = await consoleApi("POST", API.dbTestConsole(), { engine: "postgres", url: extUrl });
-      if (probeDb.status === 404 || probeDb.status === 405) {
-        throw new NotImplemented("数据库 v1 接口 POST /console/databases/test 未提供（db-real 包未集成）");
-      }
+      ensureImplemented(probeDb, "外部数据库测试 POST /console/databases/test");
+      assert(probeDb.status === 200 && probeDb.data?.ok === true, `外部库连接测试失败：${probeDb.status} ${probeDb.text.slice(0, 200)}`);
       const reg = await consoleApi("POST", API.databasesExternalConsole(), { name: "v1-extdb", engine: "postgres", url: extUrl, test: true });
       ensureImplemented(reg, "外部数据库注册 /console/databases/external");
       assert(reg.status === 201 && reg.data?.ok === true && reg.data?.database?.id?.startsWith("db_"), `注册外部库失败：${reg.status} ${reg.text.slice(0, 300)}`);
@@ -1140,7 +1129,8 @@ async function main() {
       const ov = await consoleApi("GET", "/databases");
       assert(ov.status === 200 && !JSON.stringify(ov.data).includes("ExtS3cretPw1") && !JSON.stringify(ov.data).includes(extUrl), "数据库概览不应泄露外部连接串");
       const extOv = await consoleApi("GET", API.dbOverviewConsole(extId));
-      if (extOv.status === 200) assert(!extOv.text.includes("ExtS3cretPw1"), "外部库 overview 不应包含连接串");
+      ensureImplemented(extOv, "数据库详情 GET /console/databases/{id}/overview");
+      assert(extOv.status === 200 && !extOv.text.includes("ExtS3cretPw1"), "外部库 overview 不应包含连接串");
       // Agent db_overview 含外部库且无明文
       const agOv = await agentApi("GET", `/databases?appId=`, undefined, adminToken);
       assert(agOv.status === 200 && agOv.data.databases.some((d) => d.id === extId && d.mode === "external"), "db_overview 应包含外部库");
@@ -1339,10 +1329,9 @@ async function main() {
       assert(stA.data.app.currentVersion === 1 && stA.data.app.status === "running" && stB.data.app.currentVersion === 1 && stB.data.app.status === "running", "批量发布后应用应运行 v1");
       // 项目状态
       const pst = await consoleApi("GET", API.projectStatusConsole(projectId));
-      if (pst.status === 200) {
-        assert(pst.data?.projectId === projectId && Array.isArray(pst.data.items) && pst.data.items.length === 2, `项目状态异常：${pst.text.slice(0, 240)}`);
-        assert(pst.data.items.every((x) => x.currentVersion === 1 && x.status === "running"), "项目状态项版本/状态异常");
-      }
+      ensureImplemented(pst, "项目状态 GET /console/projects/{id}/status");
+      assert(pst.status === 200 && pst.data?.projectId === projectId && Array.isArray(pst.data.items) && pst.data.items.length === 2, `项目状态异常：${pst.text.slice(0, 240)}`);
+      assert(pst.data.items.every((x) => x.currentVersion === 1 && x.status === "running"), "项目状态项版本/状态异常");
       // 未知应用 / 非本项目应用 → 逐项失败
       const otherDir = makeStaticProject("v1-proj-out", "out");
       const packOut = await packOnly(otherDir);
@@ -1358,9 +1347,8 @@ async function main() {
       assert(codes.includes("ND_E_APP_NOT_FOUND") && codes.includes("ND_E_VALIDATION"), `逐项错误码异常：${JSON.stringify(codes)}`);
       // 按项目筛选
       const list = await agentApi("GET", `/apps?projectId=${projectId}`, undefined, adminToken);
-      if (list.status === 200 && Array.isArray(list.data.items) && list.data.items.some((x) => x.projectId !== undefined)) {
-        assert(list.data.items.length === 2 && list.data.items.every((x) => x.projectId === projectId), `按项目筛选异常：${list.text.slice(0, 200)}`);
-      }
+      assert(list.status === 200 && Array.isArray(list.data.items) && list.data.items.some((x) => x.projectId !== undefined), `按项目筛选响应异常：${list.status} ${list.text.slice(0, 200)}`);
+      assert(list.data.items.length === 2 && list.data.items.every((x) => x.projectId === projectId), `按项目筛选异常：${list.text.slice(0, 200)}`);
       return `项目 ${projectId} 批量发布 2 应用成功；非法条目逐项失败；项目状态/筛选正常`;
     });
 
@@ -1497,7 +1485,6 @@ async function main() {
     /* ============ 21. 令牌 actions 作用域细化 ============ */
     await step("令牌 actions 作用域细化：actions=[read] 可读不可发布/域名/DB；actions=[db] 仅数据库；非法 action 400", async () => {
       const bad = await consoleApi("POST", "/tokens", { name: "v1-bad-actions", tier: "deployer", apps: ["*"], actions: ["superuser"], expiresInDays: 10 });
-      if (bad.status === 201) throw new NotImplemented("令牌 actions 作用域未实现（创建时未校验 actions 字段）");
       ensureImplemented(bad, "令牌 actions 作用域");
       assert(bad.status === 400 && bad.data?.code === "ND_E_VALIDATION", `非法 actions 应 400：${bad.status} ${bad.text.slice(0, 160)}`);
       const tr = await consoleApi("POST", "/tokens", { name: "v1-actions-read", tier: "deployer", apps: ["*"], actions: ["read"], expiresInDays: 30 });
@@ -1522,7 +1509,30 @@ async function main() {
         const bk = await agentApi("POST", `/databases/${state.nodeDbId}/backup`, {}, dbTok);
         assert(bk.status === 200 && bk.data?.backup?.id?.startsWith("bkp_"), `db 令牌应可备份数据库：${bk.status} ${bk.text.slice(0, 160)}`);
       }
-      return "actions=read/db 细粒度放行与拒绝（REST）正常；非法 action 400";
+      // 新增动作分类与集中路由映射：显式窄 actions 不得访问未授权的新增 Agent 路由
+      const tDomOnly = await consoleApi("POST", "/tokens", { name: "v1-actions-domain-only", tier: "deployer", apps: ["*"], actions: ["domain"], expiresInDays: 30 });
+      const domOnlyTok = tDomOnly.data.token;
+      for (const [p, body, label] of [
+        ["/usage", undefined, "GET /agent/usage"],
+        ["/images", undefined, "GET /agent/images"],
+        ["/images/warm", {}, "POST /agent/images/warm"],
+        ["/uploads/init", { fileName: "x.ndpack", size: 1, sha256: sha256(Buffer.from("x")) }, "POST /agent/uploads/init"],
+        [`/apps/${nodeAppId}/migrations`, undefined, "GET /agent/apps/{appId}/migrations"],
+        [`/apps/${nodeAppId}/snapshots`, undefined, "GET /agent/apps/{appId}/snapshots"],
+      ]) {
+        const r = await agentApi(p === undefined ? "GET" : body === undefined ? "GET" : "POST", typeof p === "string" ? p : "", body, domOnlyTok);
+        assert(r.status === 403 && r.data?.code === "ND_E_TOKEN_SCOPE", `domain 令牌不应可访问 ${label}：${r.status} ${r.text.slice(0, 160)}`);
+      }
+      // 未映射的 Agent 路由对显式 actions 默认拒绝（反向路由表测试在 Go 单测覆盖所有注册路由）
+      const tMig = await consoleApi("POST", "/tokens", { name: "v1-actions-migrate-only", tier: "deployer", apps: ["*"], actions: ["migrate"], expiresInDays: 30 });
+      const migTok = tMig.data.token;
+      const migDenied = await agentApi("GET", "/apps", undefined, migTok);
+      assert(migDenied.status === 403 && migDenied.data?.code === "ND_E_TOKEN_SCOPE", `migrate 令牌不应可 list_apps：${migDenied.status}`);
+      const tUp = await consoleApi("POST", "/tokens", { name: "v1-actions-upload-only", tier: "deployer", apps: ["*"], actions: ["upload"], expiresInDays: 30 });
+      const upTok = tUp.data.token;
+      const upDenied = await agentApi("GET", "/apps", undefined, upTok);
+      assert(upDenied.status === 403 && upDenied.data?.code === "ND_E_TOKEN_SCOPE", `upload 令牌不应可 list_apps：${upDenied.status}`);
+      return "actions=read/db/domain/upload/migrate/usage/images 细粒度放行与拒绝（REST）正常；非法 action 400";
     });
 
     /* ============ 22. 令牌轮换 ============ */
@@ -1575,7 +1585,7 @@ async function main() {
       const unk = await consoleApi("POST", API.maintenanceRunConsole(), { tasks: ["no_such_task_v1"] });
       assert(unk.status === 400 && unk.data?.code === "ND_E_VALIDATION", `未知任务应 400：${unk.status} ${unk.text.slice(0, 160)}`);
       const run = await consoleApi("POST", API.maintenanceRunConsole(), { tasks: ["metrics_sample", "upload_tmp_cleanup"] });
-      if (run.status === 400 && /metrics_sample/.test(run.text)) throw new NotImplemented("维护任务名称与预期不同：" + run.text.slice(0, 160));
+      assert(!(run.status === 400 && /metrics_sample/.test(run.text)), "维护任务名称与预期不同：" + run.text.slice(0, 160));
       assert(run.status === 200 && run.data?.ok === true && Array.isArray(run.data?.results) && run.data.results.length === 2, `立即运行维护任务失败：${run.status} ${run.text.slice(0, 300)}`);
       assert(run.data.results.every((r) => r.ok === true || r.status === "ok"), `维护任务结果异常：${JSON.stringify(run.data.results).slice(0, 240)}`);
       const runAll = await consoleApi("POST", API.maintenanceRunConsole(), {});
@@ -1629,9 +1639,11 @@ async function main() {
       assert(String(st2.data.app.tempUrl).includes("/__nd/"), "解绑后 tempUrl 仍应存在");
       // 可选 v1 端点探测：proxy/routes、domains/renew
       const routes = await consoleApi("GET", API.proxyRoutesConsole());
-      if (routes.status === 200) assert(routes.data && typeof routes.data === "object", "proxy/routes 响应异常");
+      ensureImplemented(routes, "代理路由 GET /console/proxy/routes");
+      assert(routes.status === 200 && routes.data && typeof routes.data === "object", "proxy/routes 响应异常");
       const renew = await consoleApi("POST", API.domainsRenewConsole(), {});
-      if (renew.status === 200) assert(renew.data?.ok === true, "domains/renew 响应异常");
+      ensureImplemented(renew, "域名续期 POST /console/domains/renew");
+      assert(renew.status === 200 && renew.data?.ok === true, "domains/renew 响应异常");
       return "bind(pending→确认→pending_dns) → dns_error → fake DNS → active（证书）→ 冲突 409 → unbind(确认→unbound) 全通过";
     });
 

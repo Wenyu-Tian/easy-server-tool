@@ -204,11 +204,16 @@ NEBULA_DEPLOY_PROXY_REAL=1 node scripts/verify-deploy-proxy.mjs
 NEBULA_DEPLOY_DB_REAL=1 node scripts/verify-deploy-db.mjs
 ```
 
-`verify-deploy-v1.mjs` 的宽松探测规则：
-- 若某 v1 接口返回 404/405，该用例记为 **SKIP** 并在汇总表「SKIP 清单」列出原因（例如「迁移管理接口未提供（migrate 包未集成）」），其余用例继续；
-- 未合入某包时，依赖它的后续用例也会以 SKIP 结束（如无快照则 recover 用例 SKIP）；
-- 退出码：0 = 无 FAIL（PASS/SKIP 均可）；1 = 有 FAIL。因此合并完成前可先跑它确认「已合入能力是否通过」，合并完成后 SKIP 清单应为空。
-- 所有 v1 接口路径集中在脚本顶部 `API` 常量表，若主线调整了某路径只需改该表一处。
+`verify-deploy-v1.mjs` 的判定规则（2026-12-22 审查修复后）：
+- 关键 v1 路由返回 404/405/501（含通用 `ND_E_NOT_FOUND` 路由缺失）一律记为 **FAIL**，不再把缺失路由当作 SKIP；依赖前置用例失败时后续用例同样 FAIL 并说明原因（例如无快照时 recover 失败）。
+- 仅真正依赖本机外部工具链的环境项允许 SKIP 并在汇总列出：`verify-deploy-cli-v1.mjs` 中的真实 JDK/Maven/Next/dotnet/Docker 构建项；fake 模式仍覆盖产物结构、退出码与 bundle 生成。
+- 退出码：0 = 无 FAIL（仅环境型 SKIP 可接受）；1 = 有 FAIL。所有 v1 接口路径集中在脚本顶部 `API` 常量表，若主线调整了某路径只需改该表一处。
+
+### 4.1 fake 合同测试与真实环境 smoke（分开计分）
+
+- **fake 合同/接口测试**（默认 CI）：`verify-deploy-v1.mjs`、`verify-deploy-ui-v1.mjs`、`verify-deploy-realtime.mjs`、`verify-deploy-cli-v1.mjs`、`verify-deploy.mjs` 及 `verify-deploy-{docker,proxy,db,upload,migrate,ops}.mjs` 默认运行。`NEBULA_DEPLOY_FAKE=1` / `NEBULA_DEPLOY_RUNTIME=fake` 下仍走真实 HTTP/JSON/SSE 路由与真实文件布局，只替换 Docker/systemd/nginx/certbot/DNS/DB 驱动；UI 脚本（`verify-deploy-ui-v1.mjs`）默认访问真实 Go 后端，仅在失败降级场景显式 mock `501 ND_E_NOT_IMPLEMENTED`（验证 UI 不把真实 404 当能力缺失），以及 SSE 断线/轮询兜底场景注入假 `EventSource`/关闭 `features.sse`。
+- **真实环境 smoke**（有权限的环境单独执行、单独报告，不计入 fake 合同的通过声明）：真实 Docker/systemd 运行时、真实 nginx `-t`/reload、真实 certbot、PostgreSQL/MySQL dump/restore、公网 DNS 与宿主目录权限。可用 `NEBULA_DEPLOY_DOCKER_REAL=1 node scripts/verify-deploy-docker.mjs`、`NEBULA_DEPLOY_PROXY_REAL=1 node scripts/verify-deploy-proxy.mjs`、`NEBULA_DEPLOY_DB_REAL=1 node scripts/verify-deploy-db.mjs` 以及真实主机上的部署/回滚/恢复 smoke 执行；未执行的真实路径不得以 fake 通过替代说明。
+- 详细清单与已知风险见 [`REVIEW-2026-12-22.md`](./REVIEW-2026-12-22.md)。
 
 ## 5. 本包（qa-docs）交付物
 
@@ -238,7 +243,7 @@ NEBULA_DEPLOY_DB_REAL=1 node scripts/verify-deploy-db.mjs
 - **CLI**：`cli/commands.go` 以 cli-mcp 为底保留 `--package/--rebind/chunk-*` 与分段上传（`deployAuto`）；`upload.go` 补 `multipart-fallback` 与 upload 信息字段别名（`chunked/mode/single/deduplicated/dedupe`）；`snapshots`/`migrate` 子命令保留 cli-mcp 版（删除 migrate 包重复的 `cmdSnapshots`）；`images` 用 docker-real 实现（含 `--warm/--load/--stacks`）。
 - **前端↔后端路径对齐**：`deployEventsUrl` 改为 `/console/deployments/{deployId}/events`；预热列表/停止改为 `GET /console/apps/{appId}/previews` 与 `POST .../previews/{previewId}/stop`；`overview` 增加 `features`（sse/preheat/projects/batch/usage/webhooks/tokenRotate/externalDbTest/domainRenew）与 `server.sse`；`app detail` 增加 `preheats`；预热响应兼容 `previewId/preview`。
 - **兼容字段**：`/console/usage` 增加 `disk`、`server.cpuPercent/memoryPercent/memory*Bytes/disk*`、每应用 `disk/memoryMb/cpu/status/warnings/exceeded` 等字段（新增 `ops_hostmetrics_*.go` 采样 `/proc/stat`、`/proc/meminfo`）；webhook 视图/投递增加 `event/statusCode/attempt/error/nextRetryAt/deliveredAt/lastDeliveryAt/lastStatusCode/failureCount`，创建 webhook 缺省 name 取 URL 主机名；外部库测试接口增加 `POST /console/databases/external/test` 别名并返回 `reachable/latencyMs/version`。
-- **测试脚本适配**：`verify-deploy-v1.mjs` SSE 解析忽略注释块（`: connected`/`: heartbeat`）；`verify-deploy-ui-v1.mjs` 的「后端未提供降级」用例改为 route mock 404、轮询兜底用例 mock overview 关闭 features、预热 mock 增加 previews stop 路由并修正 `EXPECTED_PROBE_RE`；`scripts/verify-all.mjs` 登记 `deploy-cli-v1`/`deploy-v1`。
+- **测试脚本适配**：`verify-deploy-v1.mjs` SSE 解析忽略注释块（`: connected`/`: heartbeat`）；`verify-deploy-v1.mjs` / `verify-deploy-cli-v1.mjs` 关键 v1 路由 404/405/501 改记 FAIL（仅环境工具链 SKIP）；`verify-deploy-ui-v1.mjs` 默认走真实后端，失败降级用例改为显式 mock `501 ND_E_NOT_IMPLEMENTED`、SSE 断线/轮询兜底保留 mock EventSource/overview features；`scripts/verify-all.mjs` 登记 `deploy-cli-v1`/`deploy-v1`。
 - **其他**：`fakeRuntime` 插件 Stop 时终止子进程（避免验证脚本退出后孤儿进程占端口）；`main.go` 子命令表并集；`verify-all.mjs` 并集；文档 `docs/GO-nebula-deploy.md` 取 qa-docs §14–§24 版并与 docker-real 内容一致；取消误提交的根目录 `nebula` 二进制并加入 `.gitignore`。
 
 ### 6.3 合并后验证结果（本机，fake 模式）

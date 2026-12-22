@@ -13,7 +13,7 @@ import {
   RotateCw,
   ShieldCheck,
 } from "lucide-react";
-import { errorMessage } from "@/lib/api";
+import { describeEndpointError, errorMessage } from "@/lib/api";
 import { createToken, isUnsupportedError, listApps, listTokens, revokeToken, rotateToken } from "@/lib/panels/deploy/api";
 import {
   TOKEN_ACTION_OPTIONS,
@@ -50,8 +50,8 @@ const EXPIRY_PRESETS: { days: number; label: string }[] = [
 
 const ACTION_DEFAULTS: Record<string, string[]> = {
   reader: ["read"],
-  deployer: ["read", "deploy", "db", "domain"],
-  admin: ["read", "deploy", "db", "domain", "admin"],
+  deployer: ["read", "deploy", "db", "domain", "upload", "migrate", "usage", "images"],
+  admin: ["read", "deploy", "db", "domain", "upload", "migrate", "usage", "images", "admin"],
 };
 
 const TIER_DESC: Record<string, string> = {
@@ -215,9 +215,9 @@ export function TokensTab({ notify, onChanged, refreshTick, apps }: TokensTabPro
       onChanged();
     } catch (err) {
       if (isUnsupportedError(err)) {
-        setRotateError("当前后端尚未提供令牌轮换接口（待 v1 realtime 包合入）；可先创建新令牌并撤销旧令牌。");
+        setRotateError(`当前后端尚未提供令牌轮换接口（/console/tokens/${rotateTarget.id}/rotate）；可先创建新令牌并撤销旧令牌。`);
       } else {
-        const msg = errorMessage(err);
+        const msg = describeEndpointError(err, `/console/tokens/${rotateTarget.id}/rotate`);
         setRotateError(msg);
         notify(msg, "error");
       }

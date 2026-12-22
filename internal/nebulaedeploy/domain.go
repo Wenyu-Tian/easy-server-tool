@@ -434,7 +434,11 @@ func (a *App) preIssueProxyConfig(ctx context.Context, app *AppModel, d *Domain,
 	var staticRoot string
 	if app.CurrentVersion > 0 {
 		if rel, _ := a.getRelease(ctx, app.ID, app.CurrentVersion); rel != nil {
-			staticRoot = a.staticRootFor(app, rel)
+			root, apiErr := a.staticRootFor(app, rel)
+			if apiErr != nil {
+				return apiErr
+			}
+			staticRoot = root
 		}
 	}
 	pre := *d

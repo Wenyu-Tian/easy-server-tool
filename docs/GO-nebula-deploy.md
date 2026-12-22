@@ -293,7 +293,18 @@ node scripts/verify-deploy-ui.mjs     # Playwright：Hub 卡片、6 页签、二
 
 ### 20.3 令牌作用域细化与轮换
 
-- 作用域 `{applications, actions}`：`POST /console/tokens {name, tier, apps?, actions?, expiresInDays?, noExpiry?}`；`actions` 取 `read|deploy|db|domain|admin` 子集或 `["*"]`（省略=不限，向后兼容 MVP）；非法 action 400 `ND_E_VALIDATION`。映射：`read`→列表/状态/日志/版本/部署详情；`deploy`→resolve/deploy/rollback/recover/preheat；`db`→db_overview/query/backup/restore/list；`domain`→bind/check/unbind；`admin`→delete_app/rotate_token。越权 403 `ND_E_TOKEN_SCOPE`（REST 与 MCP 一致；`tier` 档位校验仍生效）。
+- 作用域 `{applications, actions}`：`POST /console/tokens {name, tier, apps?, actions?, expiresInDays?, noExpiry?}`；`actions` 取 `read|deploy|db|domain|admin|upload|migrate|usage|images` 子集或 `["*"]`（省略=不限，向后兼容 MVP；显式窄 actions 才限制）；非法 action 400 `ND_E_VALIDATION`。集中路由动作映射（`agentRouteActions`，未知 Agent 路由对显式 tokens 默认拒绝）：
+  - `read`→列表/状态/日志/版本/部署详情/确认状态/域名检查/数据库概览与只读查询/备份列表/迁移历史/快照列表/用量查询/镜像列表；
+  - `deploy`→resolve/deploy/rollback/recover/preheat/停止预热，并兼容上传与迁移 dry-run；
+  - `upload`→`/agent/uploads/*`（init/chunk/status/complete/abort）与 `/agent/artifacts/{sha256}`（产物查询也允许 `read`/`deploy`）；
+  - `migrate`→`/agent/apps/{appId}/migrations|migrations/plan|migrations/dry-run|snapshots`（只读查询也允许 `read`；dry-run/plan 允许 `deploy`）；
+  - `db`→db_overview/query/backup/restore/list/delete；
+  - `domain`→bind/check/unbind；
+  - `usage`→`/agent/apps/{appId}/usage|quota` 与 `/agent/usage`（查询也允许 `read`）；
+  - `images`→`/agent/images` 列表与 warm/load（列表也允许 `read`；warm/load 还允许 `admin`）；
+  - `admin`→delete_app/rotate_token/images_load 等管理操作。
+  - 越权 403 `ND_E_TOKEN_SCOPE`（REST 与 MCP 工具策略一致；`tier` 档位校验仍生效）；未声明 actions 的旧令牌行为不变。
+  - 说明：`/agent/mcp` 网关本身不按单一 action 拒绝，但每个 MCP 工具在 `tools/call` 时按上述同一动作表校验。
 - 令牌列表 `GET /console/tokens[?includeRevoked=1]` 返回 `applications/actions/revoked/revokedAt/expired/active` 等字段，永不返回明文或哈希。
 - 轮换：
   - Console：`POST /console/tokens/{id}/rotate {expiresInDays?, graceSeconds?, revokeOld?, name?, actions?, apps?, tier?}` → 200 `{ok, token:<新明文>, id:<新id>, info, oldToken:{id,revokedAt,expiresAt}}`；默认立即吊销旧令牌，`graceSeconds>0` 时改为设置旧令牌过期时间（宽限期内仍可用）。

@@ -20,7 +20,7 @@ type Token struct {
 }
 
 // TokenScopes restricts which applications a token may touch ("*" = all) and,
-// when Actions is non-empty, which action categories (read/deploy/db/domain/admin)
+// when Actions is non-empty, which action categories (read/deploy/db/domain/admin/upload/migrate/usage/images)
 // are allowed.
 type TokenScopes struct {
 	Applications []string `json:"applications"`

@@ -26,7 +26,7 @@ import {
   TerminalSquare,
   XCircle,
 } from "lucide-react";
-import { errorMessage } from "@/lib/api";
+import { describeEndpointError, errorMessage } from "@/lib/api";
 import {
   createSnapshot,
   deleteApp,
@@ -722,11 +722,12 @@ function AppDetail({
         setPreheatHint({
           version,
           tone: "amber",
-          message: "当前后端尚未提供版本预热接口（待 v1 realtime 包合入后自动启用）；现有版本仍可直接回滚切换。",
+          message: `当前后端尚未提供版本预热接口（/console/apps/${appId}/preheat）；现有版本仍可直接回滚切换。`,
         });
       } else {
-        setPreheatHint({ version, tone: "rose", message: errorMessage(err) });
-        notify(errorMessage(err), "error");
+        const msg = describeEndpointError(err, `/console/apps/${appId}/preheat`);
+        setPreheatHint({ version, tone: "rose", message: msg });
+        notify(msg, "error");
       }
     } finally {
       setPreheatBusy(null);
@@ -760,7 +761,7 @@ function AppDetail({
           return next;
         });
       } else {
-        notify(errorMessage(err), "error");
+        notify(describeEndpointError(err, `/console/apps/${appId}/previews/${id}/stop`), "error");
       }
     } finally {
       setPreheatBusy(null);

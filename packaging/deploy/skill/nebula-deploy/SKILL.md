@@ -81,6 +81,22 @@ description: 把本地项目发布到 NEBULA Console 服务器（NEBULA Deploy �
 - **数据库**：`nebula db overview --json` 看变量名；`nebula db query` 只读（自动 LIMIT/超时/脱敏）；改表结构只能写 `migrations/*.sql` 随下次 deploy 执行。外部数据库由小白/管理员注册（`nebula db external register`，需要管理员令牌），你不能读连接串明文。
 - **升级失败/迁移失败的一键恢复**：`nebula recover` → 返回待确认说明。向小白解释：「将把代码回滚到 vN 并把数据（含数据库）恢复到发布前，之后新产生的数据会丢失」。**必须等小白在 Console 勾选并二次确认**；之后 `nebula confirm <CFM_ID> --wait` 查看结果。你**不能**代替用户确认任何破坏性操作。
 
+## 令牌动作作用域
+
+服务端按路由校验令牌 `actions`（结构化错误 `ND_E_TOKEN_SCOPE`，REST 与 MCP 一致）：
+
+- `read`：列表/状态/日志/版本/部署详情/确认状态/域名检查/数据库概览与只读查询/迁移历史/快照列表/用量查询/镜像列表；
+- `deploy`：resolve/deploy/rollback/recover/preheat/停止预热；也允许上传与迁移 dry-run；
+- `upload`：分段上传（init/chunk/status/complete/abort）与产物查询；未声明 `actions` 的旧令牌保持兼容；
+- `migrate`：迁移列表/plan/dry-run 与快照列表；
+- `db`：数据库查询/备份/恢复/删除请求；
+- `domain`：绑定/解绑域名；
+- `usage`：用量/配额查询；
+- `images`：运行时镜像列表/预热/离线导入（导入还需 admin 档）；
+- `admin`：删除应用、轮换令牌、镜像导入等管理操作。
+
+未知工具或未映射路由对显式 `actions` 令牌默认拒绝；未声明 actions 的令牌按权限档限制（兼容旧行为）。
+
 ## 待确认操作（不要绕过）
 
 `bind_domain`、`unbind_domain`、`recover`、`db_restore`、`delete_app` 会返回 `status:"pending"` 与 `confirmation.confirmUrl`。这是**预期行为**：把 `confirmation.title` 与 `confirmation.summary` 用人话转告用户，请他在 Console 打开链接确认；不要反复调用试图绕过，也不要声称已完成。只有 `status:"executed"` 才算完成。

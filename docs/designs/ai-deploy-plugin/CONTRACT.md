@@ -759,7 +759,7 @@ type Instance struct { ID string; AppID string; Version, Port int; Container, Un
 | Token 轮换/作用域细化 | ✅ 已实现（`actions` 子集、Console 轮换/宽限期、Agent 自查轮换、清理） | `token_v2.go`、`auth.go`、`api_console.go` | `verify-deploy-realtime.mjs` |
 | CLI/MCP/Skill/安装脚本 v1 | ✅ 已实现（子命令补全、分段上传客户端、本地/服务端 MCP 工具、Skill 更新、安装脚本） | `cli/*`、`packaging/deploy/**`、`scripts/install-deploy-ai.sh`、`scripts/install-linux.sh` | `verify-deploy-cli*.mjs` |
 | 前端面板 v1 | ✅ 已实现（8 页签 v1 增强：版本/预热/实时日志/运维/Webhook/外部库/轮换/安装引导） | `components/panels/deploy/*`、`lib/panels/deploy/*`、`docs/screenshots/deploy/v1/` | `verify-deploy-ui-v1.mjs` |
-| 总验收 | ✅ | `scripts/verify-deploy-v1.mjs`（fake 模式 24 项，未合入能力自动 SKIP） | 本文 §16.6 |
+| 总验收 | ✅ | `scripts/verify-deploy-v1.mjs`（fake 合同验收；关键路由缺失 FAIL，仅环境工具链项允许 SKIP） | 本文 §16.6 |
 
 ### 16.2 增量 Agent API（前缀 `/api/plugins/nebula-deploy/api/agent`）
 
@@ -847,8 +847,9 @@ type Instance struct { ID string; AppID string; Version, Port int; Container, Un
 `scripts/verify-deploy-v1.mjs`（fake 模式，端口 3240，端口池默认 25200–25399，临时根 `/tmp/nebula-deploy-v1-*`）：
 
 - 覆盖 24 个用例：服务/令牌基础；Node（CLI pack+deploy v1/v2/v3 真实进程）、Go（交叉编译 v1/v2）、Static（v1/v2 不可变）真实技术栈发布；版本列表；默认/指定版本回滚；预热；SSE 事件回放+Last-Event-ID 续传；SSE 实时事件流；迁移 dry-run/plan；迁移失败事务回滚+快照；recover 二次确认（拒绝→再发起→缺 secondConfirm 400→执行→重复确认 409）；外部库注册/脱敏/注入；分段上传（init/幂等/断点/complete/去重/发布/哈希不符 422/abort 409）；配额超限拦截与调大后发布；项目与批量发布；Webhook（HMAC 签名/测试发送/重试/deploy.succeeded）；待确认事件轮询；令牌应用作用域/权限档；令牌 actions 作用域；令牌轮换（含宽限期/Agent 自查/防提权）；维护任务立即运行与历史；域名 bind/check/unbind 状态机；审计与脱敏。
-- 宽松探测：接口返回 404/405 时该用例记 SKIP 并列出原因（如「migrate 包未集成」「db-real 包未集成」），其余用例继续；退出码 0 = 无 FAIL，1 = 有 FAIL。所有 v1 路径集中在脚本顶部 `API` 常量表。
-- 在仅含 MVP 基线时预期 PASS 8 / SKIP 16 / FAIL 0；合并全部 v1 分支后预期 PASS 24 / SKIP 0 / FAIL 0（主线合并后请以实际结果为准）。
+- 判定（审查修复后）：关键 v1 路由返回 404/405/501 视为 FAIL，不再当作 SKIP；所有 v1 路径集中在脚本顶部 `API` 常量表。仅环境依赖项（真实 JDK/Maven/Next/dotnet/Docker 构建，位于 `verify-deploy-cli-v1.mjs`）可 SKIP 并在汇总列出。
+- fake 合同测试（默认 CI）与真实环境 smoke（Docker/systemd/nginx/certbot/PG/MySQL/公网 DNS，需单独环境执行并单独报告）分开计分；`verify-deploy-ui-v1.mjs` 默认访问真实后端，仅失败降级 mock `501 ND_E_NOT_IMPLEMENTED` 与 SSE 断线/轮询兜底使用 mock。详见 `V1-INTEGRATION.md` §4.1。
+- 合并全部 v1 分支后预期 PASS 24 / SKIP 0 / FAIL 0（主线合并后请以实际结果为准）。
 
 ### 16.7 v1 仍存在的限制 / 说明
 

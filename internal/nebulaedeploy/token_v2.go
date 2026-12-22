@@ -10,7 +10,7 @@ import (
 
 /* ---------------- refined token action scopes ---------------- */
 
-var validTokenActions = []string{"read", "deploy", "db", "domain", "admin"}
+var validTokenActions = []string{"read", "deploy", "db", "domain", "admin", "upload", "migrate", "usage", "images"}
 
 // normalizeTokenActions validates and normalizes the optional {applications, actions}
 // scope action list. Empty means "no action restriction beyond tier" (backward
@@ -37,7 +37,7 @@ func normalizeTokenActions(in []string) ([]string, *apiError) {
 			}
 		}
 		if !ok {
-			return nil, newAPIError(400, "ND_E_VALIDATION", "令牌作用域 actions 只能包含 read/deploy/db/domain/admin 的子集（或 *）", map[string]any{"field": "actions", "value": raw, "allowed": append(append([]string{}, validTokenActions...), "*")})
+			return nil, newAPIError(400, "ND_E_VALIDATION", "令牌作用域 actions 只能包含 read/deploy/db/domain/admin/upload/migrate/usage/images 的子集（或 *）", map[string]any{"field": "actions", "value": raw, "allowed": append(append([]string{}, validTokenActions...), "*")})
 		}
 		if !seen[a] {
 			seen[a] = true
@@ -51,7 +51,9 @@ func normalizeTokenActions(in []string) ([]string, *apiError) {
 }
 
 // actionScopeGrants maps logical actions/endpoints to the scope action
-// categories that permit them. Empty grants = always allowed for any token.
+// categories that permit them. Empty grants = always allowed for any token
+// (used only for identity "me" and the MCP gateway, whose inner tools are
+// checked individually).
 var actionScopeGrants = map[string][]string{
 	// read
 	"list_apps":         {"read"},
@@ -62,46 +64,91 @@ var actionScopeGrants = map[string][]string{
 	"list_versions":     {"read"},
 	"deployment_get":    {"read"},
 	"deployment_events": {"read"},
+	"status":            {"read"},
+	"logs":              {"read"},
+	"versions":          {"read"},
+	"list_previews":     {"read"},
 	"me":                {},
+	// mcp gateway: tools/call enforces each tool's own scope below
+	"mcp": {},
 	// deploy
-	"resolve_app": {"deploy"},
-	"deploy":      {"deploy"},
-	"rollback":    {"deploy"},
-	"recover":     {"deploy"},
-	"preheat":     {"deploy"},
-	"delete_app":  {"admin"},
+	"resolve_app":  {"deploy"},
+	"deploy":       {"deploy"},
+	"rollback":     {"deploy"},
+	"recover":      {"deploy"},
+	"preheat":      {"deploy"},
+	"stop_preview": {"deploy"},
+	"delete_app":   {"admin"},
 	// database
 	"db_overview":     {"read", "db"},
 	"db_query":        {"read", "db"},
 	"db_list_backups": {"read", "db"},
 	"db_backup":       {"db"},
 	"db_restore":      {"db"},
+	"db_delete":       {"db"},
 	// domain
 	"check_domain":  {"read", "domain"},
 	"bind_domain":   {"domain"},
 	"unbind_domain": {"domain"},
 	// token self-administration
 	"rotate_token": {"admin"},
+	// upload / artifact store (upload is part of the deploy workflow; a narrow
+	// read-only or unrelated-action token must not reach it)
+	"upload_init":     {"upload", "deploy"},
+	"upload_chunk":    {"upload", "deploy"},
+	"upload_status":   {"upload", "deploy"},
+	"upload_complete": {"upload", "deploy"},
+	"upload_abort":    {"upload", "deploy"},
+	"artifact_query":  {"read", "upload", "deploy"},
+	// migrations / snapshots
+	"list_migrations":   {"read", "migrate"},
+	"migration_plan":    {"read", "migrate", "deploy"},
+	"migration_dry_run": {"migrate", "deploy"},
+	"list_snapshots":    {"read", "migrate"},
+	"migrations":        {"read", "migrate"},
+	"snapshots":         {"read", "migrate"},
+	// usage / quota
+	"app_usage":      {"read", "usage"},
+	"app_quota":      {"read", "usage"},
+	"usage_overview": {"read", "usage"},
+	"usage":          {"read", "usage"},
+	"quota_get":      {"read", "usage"},
+	"quota_set":      {"admin"},
+	// runtime images
+	"list_images": {"read", "images"},
+	"images_warm": {"images", "admin"},
+	"images_load": {"images", "admin"},
 }
 
 // requireScope enforces the refined token action scope. Tokens without explicit
-// actions are unrestricted (tier checks still apply).
+// actions are unrestricted (tier checks still apply). Tokens with explicit
+// actions are denied for unknown action names (default deny).
 func (a *App) requireScope(ac *AgentContext, action string) *apiError {
-	if ac == nil || ac.Token == nil || action == "" {
+	if ac == nil || ac.Token == nil {
 		return nil
 	}
 	acts := ac.Token.Scopes.Actions
 	if len(acts) == 0 {
 		return nil
 	}
-	grants, ok := actionScopeGrants[action]
-	if !ok || len(grants) == 0 {
-		return nil
-	}
 	for _, x := range acts {
 		if x == "*" {
 			return nil
 		}
+	}
+	if action == "" {
+		return newAPIError(403, "ND_E_TOKEN_SCOPE", "令牌作用域未映射该操作，默认拒绝", map[string]any{
+			"action": action, "actions": acts, "applications": ac.Token.Scopes.Applications,
+		})
+	}
+	grants, ok := actionScopeGrants[action]
+	if !ok {
+		return newAPIError(403, "ND_E_TOKEN_SCOPE", "未知的操作作用域动作，默认拒绝："+action, map[string]any{
+			"action": action, "actions": acts, "applications": ac.Token.Scopes.Applications,
+		})
+	}
+	if len(grants) == 0 {
+		return nil
 	}
 	for _, g := range grants {
 		for _, x := range acts {
@@ -115,64 +162,73 @@ func (a *App) requireScope(ac *AgentContext, action string) *apiError {
 	})
 }
 
+// agentRouteActions is the single centralized mapping from every registered
+// Agent route pattern to its logical action name. Unknown patterns are denied
+// by handleAgent (default deny) and covered by a reverse route table test.
+var agentRouteActions = map[string]string{
+	// identity / token rotation
+	"GET /agent/me":               "me",
+	"POST /agent/me/token/rotate": "rotate_token",
+	"POST /agent/me/rotate":       "rotate_token",
+	"POST /agent/token/rotate":    "rotate_token",
+	"POST /agent/mcp":             "mcp",
+	// apps
+	"GET /agent/apps":                                    "list_apps",
+	"POST /agent/apps/resolve":                           "resolve_app",
+	"POST /agent/apps/{appId}/deploy":                    "deploy",
+	"POST /agent/apps/{appId}/rollback":                  "rollback",
+	"POST /agent/apps/{appId}/recover":                   "recover",
+	"POST /agent/apps/{appId}/preheat":                   "preheat",
+	"GET /agent/apps/{appId}/status":                     "app_status",
+	"GET /agent/apps/{appId}/logs":                       "app_logs",
+	"GET /agent/apps/{appId}/versions":                   "list_versions",
+	"GET /agent/apps/{appId}/deployments":                "list_deployments",
+	"GET /agent/apps/{appId}/previews":                   "list_versions",
+	"POST /agent/apps/{appId}/previews/{previewId}/stop": "preheat",
+	"POST /agent/apps/{appId}/delete":                    "delete_app",
+	// deployments / confirmations
+	"GET /agent/deployments/{deployId}":        "deployment_get",
+	"GET /agent/deployments/{deployId}/events": "deployment_events",
+	"GET /agent/confirmations/{id}":            "confirm_status",
+	// domains
+	"POST /agent/domains/bind":   "bind_domain",
+	"GET /agent/domains/check":   "check_domain",
+	"POST /agent/domains/unbind": "unbind_domain",
+	// databases
+	"GET /agent/databases":                 "db_overview",
+	"POST /agent/databases/{dbId}/query":   "db_query",
+	"POST /agent/databases/{dbId}/backup":  "db_backup",
+	"GET /agent/databases/{dbId}/backups":  "db_list_backups",
+	"POST /agent/databases/{dbId}/restore": "db_restore",
+	"POST /agent/databases/{dbId}/delete":  "db_delete",
+	// chunked uploads / artifact cache
+	"POST /agent/uploads/init":                      "upload_init",
+	"PUT /agent/uploads/{uploadId}/chunks/{index}":  "upload_chunk",
+	"POST /agent/uploads/{uploadId}/chunks/{index}": "upload_chunk",
+	"GET /agent/uploads/{uploadId}":                 "upload_status",
+	"POST /agent/uploads/{uploadId}/complete":       "upload_complete",
+	"POST /agent/uploads/{uploadId}/abort":          "upload_abort",
+	"GET /agent/artifacts/{sha256}":                 "artifact_query",
+	// migrations / snapshots
+	"GET /agent/apps/{appId}/migrations":          "list_migrations",
+	"POST /agent/apps/{appId}/migrations/plan":    "migration_plan",
+	"POST /agent/apps/{appId}/migrations/dry-run": "migration_dry_run",
+	"GET /agent/apps/{appId}/snapshots":           "list_snapshots",
+	// usage / quota
+	"GET /agent/apps/{appId}/usage": "app_usage",
+	"GET /agent/apps/{appId}/quota": "app_quota",
+	"GET /agent/usage":              "usage_overview",
+	// runtime images
+	"GET /agent/images":       "list_images",
+	"POST /agent/images/warm": "images_warm",
+	"POST /agent/images/load": "images_load",
+}
+
 // scopeActionForPattern maps the routed agent endpoint pattern to a logical
-// action name for action-scope enforcement.
+// action name for action-scope enforcement. Unknown patterns return "" and
+// callers must treat them as denied (default deny).
 func scopeActionForPattern(pattern string) string {
-	switch pattern {
-	case "GET /agent/me":
-		return "me"
-	case "POST /agent/me/token/rotate", "POST /agent/me/rotate", "POST /agent/token/rotate":
-		return "rotate_token"
-	case "GET /agent/apps":
-		return "list_apps"
-	case "POST /agent/apps/resolve":
-		return "resolve_app"
-	case "POST /agent/apps/{appId}/deploy":
-		return "deploy"
-	case "POST /agent/apps/{appId}/rollback":
-		return "rollback"
-	case "POST /agent/apps/{appId}/recover":
-		return "recover"
-	case "POST /agent/apps/{appId}/preheat":
-		return "preheat"
-	case "GET /agent/apps/{appId}/status":
-		return "app_status"
-	case "GET /agent/apps/{appId}/logs":
-		return "app_logs"
-	case "GET /agent/apps/{appId}/versions":
-		return "list_versions"
-	case "GET /agent/apps/{appId}/deployments":
-		return "list_deployments"
-	case "GET /agent/apps/{appId}/previews":
-		return "list_versions"
-	case "POST /agent/apps/{appId}/previews/{previewId}/stop":
-		return "preheat"
-	case "GET /agent/deployments/{deployId}":
-		return "deployment_get"
-	case "GET /agent/deployments/{deployId}/events":
-		return "deployment_events"
-	case "GET /agent/confirmations/{id}":
-		return "confirm_status"
-	case "POST /agent/domains/bind":
-		return "bind_domain"
-	case "GET /agent/domains/check":
-		return "check_domain"
-	case "POST /agent/domains/unbind":
-		return "unbind_domain"
-	case "GET /agent/databases":
-		return "db_overview"
-	case "POST /agent/databases/{dbId}/query":
-		return "db_query"
-	case "POST /agent/databases/{dbId}/backup":
-		return "db_backup"
-	case "GET /agent/databases/{dbId}/backups":
-		return "db_list_backups"
-	case "POST /agent/databases/{dbId}/restore":
-		return "db_restore"
-	case "POST /agent/apps/{appId}/delete":
-		return "delete_app"
-	}
-	return ""
+	return agentRouteActions[pattern]
 }
 
 /* ---------------- token rotation ---------------- */

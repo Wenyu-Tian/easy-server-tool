@@ -2,10 +2,12 @@
 
 export class ApiRequestError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -53,7 +55,11 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
       data && typeof data === "object" && "error" in data && typeof (data as { error?: unknown }).error === "string"
         ? (data as { error: string }).error
         : `请求失败（HTTP ${res.status}）`;
-    throw new ApiRequestError(message, res.status);
+    const code =
+      data && typeof data === "object" && "code" in data && typeof (data as { code?: unknown }).code === "string"
+        ? (data as { code: string }).code
+        : undefined;
+    throw new ApiRequestError(message, res.status, code);
   }
   return data as T;
 }
@@ -61,4 +67,19 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export function errorMessage(err: unknown): string {
   if (err instanceof Error) return err.message;
   return "发生未知错误";
+}
+
+/** 把服务端错误格式化为包含 endpoint/状态码/错误码的可读消息，便于 UI 展示真实错误。 */
+export function describeEndpointError(err: unknown, endpoint?: string): string {
+  if (!err || typeof err !== "object") return endpoint ? `${endpoint} 请求失败` : "请求失败";
+  const e = err as { status?: unknown; code?: unknown; message?: unknown };
+  const status = typeof e.status === "number" ? e.status : 0;
+  const code = typeof e.code === "string" ? e.code : "";
+  const msg = typeof e.message === "string" ? e.message : err instanceof Error ? err.message : "请求失败";
+  const parts: string[] = [];
+  if (endpoint) parts.push(endpoint);
+  if (status) parts.push(`HTTP ${status}`);
+  if (code) parts.push(code);
+  if (msg && msg !== `请求失败（HTTP ${status}）`) parts.push(msg);
+  return parts.join(" · ");
 }

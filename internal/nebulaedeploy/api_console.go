@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -227,7 +228,7 @@ func (a *App) handleConsoleAppDetail(w http.ResponseWriter, r *http.Request) {
 		"app": appSummary(a, ctx, app), "manifest": app.ManifestYAML, "versions": relViews, "releases": relViews,
 		"deployments": depViews, "snapshots": snaps, "domains": domViews, "databases": dbViews,
 		"preheats": a.previewsView(ctx, app, "running"),
-		"quota": app.Quota, "usage": a.appUsageView(ctx, app), "projectName": a.projectName(ctx, app.ProjectID),
+		"quota":    app.Quota, "usage": a.appUsageView(ctx, app), "projectName": a.projectName(ctx, app.ProjectID),
 		"runtimeInfo": map[string]any{"runtime": a.RuntimeName(), "port": app.Port, "dataSizeBytes": app.DataSizeBytes},
 	})
 }
@@ -389,7 +390,10 @@ func (a *App) handleConsoleGetConfirmation(w http.ResponseWriter, r *http.Reques
 		if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 			c.Status = "expired"
 			c.DecidedAt = nowISO()
-			_ = a.updateConfirmation(r.Context(), c)
+			if err := a.updateConfirmation(r.Context(), c); err != nil {
+				writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "更新确认状态失败", nil))
+				return
+			}
 			a.emitConfirmation(r.Context(), c, "expired", "待确认请求已过期："+c.Title)
 		}
 	}
@@ -413,10 +417,14 @@ func (a *App) handleConsoleApproveConfirmation(w http.ResponseWriter, r *http.Re
 		writeAPIError(w, newAPIError(409, "ND_E_CONFIRM_DONE", "该确认请求已处理（"+c.Status+"）", map[string]any{"status": c.Status}))
 		return
 	}
+	// Status is re-checked atomically via claimConfirmation (UPDATE ... WHERE status='pending').
 	if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 		c.Status = "expired"
 		c.DecidedAt = nowISO()
-		_ = a.updateConfirmation(ctx, c)
+		if err := a.updateConfirmation(ctx, c); err != nil {
+			writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "更新确认状态失败", map[string]any{"confirmationId": c.ID}))
+			return
+		}
 		a.audit(ctx, "system", "", c.AppID, "confirm_expired", RiskConfirm, true, "待确认请求过期："+c.Action+"（"+c.Title+"）", map[string]any{"confirmationId": c.ID})
 		a.emitConfirmation(ctx, c, "expired", "待确认请求已过期："+c.Title)
 		writeAPIError(w, newAPIError(410, "ND_E_CONFIRM_EXPIRED", "确认请求已过期", map[string]any{"id": c.ID}))
@@ -436,31 +444,108 @@ func (a *App) handleConsoleApproveConfirmation(w http.ResponseWriter, r *http.Re
 		writeAPIError(w, newAPIError(400, "ND_E_SECOND_CONFIRM_REQUIRED", "此操作为高风险操作，需要二次确认（secondConfirm:true）", map[string]any{"requiresSecond": true}))
 		return
 	}
-	// Mark executing to prevent double-approve races.
-	c.DecidedAt = nowISO()
-	c.DecidedBy = user
+	// Atomically claim the pending confirmation (UPDATE ... WHERE status='pending').
+	// Only the caller whose UPDATE affects exactly one row may execute the action;
+	// concurrent/duplicate approvals get 409 ND_E_CONFIRM_DONE.
+	now := nowISO()
+	secondAt := ""
 	if c.RequiresSecond {
-		c.SecondConfirmedAt = c.DecidedAt
+		secondAt = now
 	}
+	claimed, claimErr := a.claimConfirmation(ctx, c.ID, now, user, secondAt)
+	if claimErr != nil {
+		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "更新确认状态失败，未执行操作", map[string]any{"confirmationId": c.ID}))
+		return
+	}
+	if !claimed {
+		// Another request already claimed or decided this confirmation.
+		cur, _ := a.getConfirmation(ctx, c.ID)
+		status := "executing"
+		if cur != nil && cur.Status != "" {
+			status = cur.Status
+		}
+		if status == "expired" {
+			writeAPIError(w, newAPIError(410, "ND_E_CONFIRM_EXPIRED", "确认请求已过期", map[string]any{"id": c.ID}))
+			return
+		}
+		writeAPIError(w, newAPIError(409, "ND_E_CONFIRM_DONE", "该确认请求已处理或正在执行（"+status+"）", map[string]any{"status": status}))
+		return
+	}
+	c.DecidedAt = now
+	c.DecidedBy = user
+	c.SecondConfirmedAt = secondAt
 	c.Status = "executing"
-	_ = a.updateConfirmation(ctx, c)
-	_ = body
 	a.emitConfirmation(ctx, c, "approved", "已确认："+c.Title)
+	// Ensure a confirmation is executed at most once per process lifetime even
+	// if a caller somehow invokes the execution path directly.
+	if !a.beginConfirmationExecution(c.ID) {
+		writeAPIError(w, newAPIError(409, "ND_E_CONFIRM_DONE", "该确认请求已执行或正在执行", map[string]any{"confirmationId": c.ID}))
+		return
+	}
+	execSucceeded := false
+	defer func() { a.endConfirmationExecution(c.ID, execSucceeded) }()
 	res, apiErr := a.executeConfirmation(ctx, c)
 	if apiErr != nil {
 		c.Status = "failed"
 		c.ErrorCode = apiErr.Code
 		c.ErrorDetail = apiErr.Message
-		_ = a.updateConfirmation(ctx, c)
+		if err := a.updateConfirmation(ctx, c); err != nil {
+			writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "保存确认失败状态出错："+err.Error(), map[string]any{"confirmationId": c.ID}))
+			return
+		}
 		a.emitConfirmation(ctx, c, "failed", "执行失败："+c.Title+"（"+apiErr.Message+"）")
 		writeAPIError(w, apiErr)
 		return
 	}
 	c.Status = "executed"
 	c.Result = res
-	_ = a.updateConfirmation(ctx, c)
+	if err := a.updateConfirmation(ctx, c); err != nil {
+		c.Status = "failed"
+		c.ErrorCode = "ND_E_INTERNAL"
+		c.ErrorDetail = "保存执行结果失败：" + err.Error()
+		_ = a.updateConfirmation(ctx, c)
+		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "保存确认执行结果失败", map[string]any{"confirmationId": c.ID}))
+		return
+	}
+	execSucceeded = true
 	a.emitConfirmation(ctx, c, "executed", "已执行："+c.Title)
 	writeJSON(w, 200, map[string]any{"ok": true, "confirmation": c})
+}
+
+// confirmationExecMu guards the in-process set of confirmations currently
+// executing or already executed, providing an idempotency guard for the
+// execution path in addition to the DB status transition.
+var confirmationExecMu sync.Mutex
+var confirmationExecuting = map[string]bool{}
+var confirmationExecuted = map[string]bool{}
+
+// beginConfirmationExecution records idempotency for one confirmation ID. It
+// returns false if the confirmation is already executing or was executed in
+// this process. The executing entry is cleared when execution completes (see
+// endConfirmationExecution); the executed entry stays.
+func (a *App) beginConfirmationExecution(id string) bool {
+	if id == "" {
+		return false
+	}
+	confirmationExecMu.Lock()
+	defer confirmationExecMu.Unlock()
+	if confirmationExecuting[id] || confirmationExecuted[id] {
+		return false
+	}
+	confirmationExecuting[id] = true
+	return true
+}
+
+func (a *App) endConfirmationExecution(id string, succeeded bool) {
+	if id == "" {
+		return
+	}
+	confirmationExecMu.Lock()
+	defer confirmationExecMu.Unlock()
+	delete(confirmationExecuting, id)
+	if succeeded {
+		confirmationExecuted[id] = true
+	}
 }
 
 func (a *App) executeConfirmation(ctx context.Context, c *Confirmation) (map[string]any, *apiError) {
@@ -565,7 +650,10 @@ func (a *App) handleConsoleRejectConfirmation(w http.ResponseWriter, r *http.Req
 	c.Status = "rejected"
 	c.DecidedAt = nowISO()
 	c.DecidedBy = user
-	_ = a.updateConfirmation(ctx, c)
+	if err := a.updateConfirmation(ctx, c); err != nil {
+		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "更新确认状态失败", map[string]any{"confirmationId": c.ID}))
+		return
+	}
 	a.audit(ctx, "console", c.TokenID, c.AppID, "reject", RiskConfirm, true, "拒绝待确认操作："+c.Action+"（"+c.Title+"）", map[string]any{"confirmationId": c.ID})
 	a.emitConfirmation(ctx, c, "rejected", "已拒绝："+c.Title)
 	writeJSON(w, 200, map[string]any{"ok": true, "status": "rejected", "confirmation": c})
@@ -1013,11 +1101,11 @@ func (a *App) handleConsoleUnbindDomain(w http.ResponseWriter, r *http.Request) 
 func (a *App) handleConsoleGetSettings(w http.ResponseWriter, r *http.Request) {
 	s, _ := a.loadSettings(r.Context())
 	writeJSON(w, 200, map[string]any{
-		"settings":        s,
-		"serverIpSource":  serverIPSource(s),
+		"settings":         s,
+		"serverIpSource":   serverIPSource(s),
 		"serverIpDetected": detectServerIPFn(),
-		"images":          map[string]any{"defaults": defaultImagesMap(), "effective": effectiveImages(s), "order": stackImageOrder},
-		"runtime": map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(), "proxyBackend": proxyNameOf(a), "certProvider": certNameOf(a), "dnsResolver": dnsBackendName(a)},
+		"images":           map[string]any{"defaults": defaultImagesMap(), "effective": effectiveImages(s), "order": stackImageOrder},
+		"runtime":          map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(), "proxyBackend": proxyNameOf(a), "certProvider": certNameOf(a), "dnsResolver": dnsBackendName(a)},
 	})
 }
 

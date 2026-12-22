@@ -21,7 +21,7 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import { errorMessage } from "@/lib/api";
+import { describeEndpointError, errorMessage } from "@/lib/api";
 import {
   backupDatabase,
   createDatabase,
@@ -168,7 +168,7 @@ export function DatabasesTab({ notify, onChanged, refreshTick }: DatabasesTabPro
         notify(`连接测试成功${res.latencyMs != null ? `（${res.latencyMs} ms）` : ""}`, "success");
       }
     } catch (err) {
-      const msg = errorMessage(err);
+      const msg = describeEndpointError(err, "/console/databases/external/test");
       setETestResult({ ok: false, reachable: false, message: msg });
       notify(msg, "error");
     } finally {
@@ -539,7 +539,7 @@ function DatabaseRow({
       if (res.reachable === false || res.ok === false) notify(res.message || res.error || "连接测试未通过", "info");
       else notify(`连接测试成功${res.latencyMs != null ? `（${res.latencyMs} ms）` : ""}`, "success");
     } catch (err) {
-      const msg = errorMessage(err);
+      const msg = describeEndpointError(err, `/console/databases/${db.id}/test`);
       setSavedTest({ ok: false, reachable: false, message: msg });
       notify(msg, "error");
     } finally {

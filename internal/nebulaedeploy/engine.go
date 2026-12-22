@@ -149,17 +149,29 @@ func (a *App) releaseDir(app *AppModel, version int) string {
 	return filepath.Join(a.appDir(app.User, app.Slug), "releases", fmt.Sprintf("v%d", version))
 }
 
-func (a *App) staticRootFor(app *AppModel, rel *Release) string {
+// staticRootFor resolves and validates the static site root for a release. It
+// returns a structured error (and callers must abort) if the declared root is
+// not a normalized relative path under artifacts/ or would resolve outside the
+// release directory. This keeps Docker, systemd and host-proxy paths identical.
+func (a *App) staticRootFor(app *AppModel, rel *Release) (string, *apiError) {
 	if rel == nil || rel.Bundle.Stack != bundlefmt.StackStatic || rel.Bundle.Runtime.Static == nil {
-		return ""
+		return "", nil
 	}
-	root := rel.Bundle.Runtime.Static.Root
-	// root is declared relative to the release dir (e.g. "artifacts/dist") unless absolute.
-	clean := filepath.Clean(filepath.FromSlash(root))
-	if filepath.IsAbs(clean) {
-		return ""
+	raw := rel.Bundle.Runtime.Static.Root
+	clean, err := normalizeRelPath(strings.TrimSpace(raw))
+	if err != nil {
+		return "", newAPIError(422, "ND_E_BUNDLE_INVALID", "静态站点 root 非法："+raw+"（"+err.Error()+"）", map[string]any{"field": "runtime.static.root", "value": raw, "version": rel.Version})
 	}
-	return filepath.Join(a.releaseDir(app, rel.Version), clean)
+	if !strings.HasPrefix(clean, "artifacts/") {
+		return "", newAPIError(422, "ND_E_BUNDLE_INVALID", "静态站点 root 必须位于 artifacts/ 下："+raw, map[string]any{"field": "runtime.static.root", "value": raw, "version": rel.Version})
+	}
+	releaseDir := filepath.Clean(a.releaseDir(app, rel.Version))
+	full := filepath.Join(releaseDir, filepath.FromSlash(clean))
+	relCheck, rerr := filepath.Rel(releaseDir, full)
+	if rerr != nil || relCheck == ".." || strings.HasPrefix(relCheck, ".."+string(filepath.Separator)) || filepath.IsAbs(relCheck) {
+		return "", newAPIError(422, "ND_E_BUNDLE_INVALID", "静态站点 root 逃逸发布目录："+raw, map[string]any{"field": "runtime.static.root", "value": raw, "version": rel.Version})
+	}
+	return full, nil
 }
 
 func (a *App) tempURL(app *AppModel) string {
@@ -187,7 +199,11 @@ func (a *App) syncProxy(ctx context.Context, app *AppModel) error {
 	port := app.Port
 	if app.CurrentVersion > 0 {
 		if rel, _ := a.getRelease(ctx, app.ID, app.CurrentVersion); rel != nil {
-			staticRoot = a.staticRootFor(app, rel)
+			root, apiErr := a.staticRootFor(app, rel)
+			if apiErr != nil {
+				return apiErr
+			}
+			staticRoot = root
 		}
 	}
 	if err := a.px.SetAppRoute(ctx, app.ID, app.Slug, port, staticRoot); err != nil {
@@ -247,7 +263,10 @@ func (a *App) checkHealth(ctx context.Context, app *AppModel, rel *Release, port
 	start := time.Now()
 	path, timeoutSec, intervalMs, wantChecks, expect := healthSpecOf(&rel.Bundle)
 	if rel.Bundle.Stack == bundlefmt.StackStatic && inst.Engine != "docker" {
-		root := a.staticRootFor(app, rel)
+		root, rootErr := a.staticRootFor(app, rel)
+		if rootErr != nil {
+			return HealthResult{OK: false, Attempts: 1, DurationMs: time.Since(start).Milliseconds(), LastError: rootErr.Message}
+		}
 		hp := strings.TrimPrefix(path, "/")
 		ok := false
 		if root != "" {
@@ -980,7 +999,15 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	_ = a.updateApp(ctx, app)
 	a.writeAppManifest(ctx, app, bundle)
 	if err := a.syncProxy(ctx, app); err != nil {
-		st.end("switch", t0, "failed", err.Error())
+		code := "ND_E_INTERNAL"
+		msg := "更新反向代理失败：" + err.Error()
+		details := map[string]any(nil)
+		if ae, ok := err.(*apiError); ok {
+			code = ae.Code
+			msg = ae.Message
+			details = ae.Details
+		}
+		st.end("switch", t0, "failed", msg)
 		dep.Rollback = &RollbackInfo{Automatic: true, ToVersion: oldVersion, Reason: "更新反向代理失败"}
 		// Revert current
 		_ = a.activateVersion(ctx, app, oldVersion)
@@ -991,7 +1018,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		_ = a.rt.Stop(ctx, inst)
 		_ = a.rt.Remove(ctx, inst)
 		a.releasePort(ctx, port, app.ID)
-		res, _ := tFail("switch", "ND_E_INTERNAL", "更新反向代理失败："+err.Error(), nil)
+		res, _ := tFail("switch", code, msg, details)
 		return res, nil
 	}
 	// Stop the old instance (blue/green drain) and release its port.
@@ -1197,7 +1224,17 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	app.Status = "running"
 	app.Stack = rel.Bundle.Stack
 	_ = a.updateApp(ctx, app)
-	_ = a.syncProxy(ctx, app)
+	if err := a.syncProxy(ctx, app); err != nil {
+		code, msg := "ND_E_INTERNAL", "更新反向代理失败："+err.Error()
+		if ae, ok := err.(*apiError); ok {
+			code, msg = ae.Code, ae.Message
+		}
+		st.end("switch", t0, "failed", msg)
+		_ = a.rt.Stop(ctx, inst)
+		_ = a.rt.Remove(ctx, inst)
+		a.releasePort(ctx, port, app.ID)
+		return nil, newAPIError(422, code, msg, map[string]any{"version": rel.Version})
+	}
 	a.writeAppManifest(ctx, app, &rel.Bundle)
 	// stop old instance
 	if oldVersion > 0 && oldVersion != rel.Version {

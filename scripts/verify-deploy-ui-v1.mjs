@@ -2,6 +2,13 @@
 /**
  * NEBULA Console (Go) — NEBULA Deploy 前端面板 v1 验收脚本（Playwright）
  *
+ * 模式说明：
+ *   - 默认路径使用真实 Go 后端（fake runtime，真实 HTTP/JSON/SSE 路由）；不 mock 成功响应。
+ *   - 仅两类场景使用 route/EventSource mock：
+ *       1) 失败/能力降级：后端显式返回 501 ND_E_NOT_IMPLEMENTED（模拟“该可选能力尚未提供”），验证前端降级提示；
+ *       2) SSE 断线/轮询兜底：关闭 features.sse 或注入假 EventSource 验证轮询降级与 SSE 解析。
+ *   - 真实 Docker/systemd/nginx/PostgreSQL/MySQL 环境 smoke 不在此 fake 合同脚本内，见 docs/designs/ai-deploy-plugin/V1-INTEGRATION.md。
+ *
  * 覆盖（CONTRACT §8.3 / §14 v1）：
  *   1. 安装引导 / 空状态：小白说明 + “让 AI 来做” 提示词与复制按钮；有应用后折叠为紧凑条
  *   2. 版本列表：每应用版本历史，current / previous 标记；预热（preheat）按钮与预览地址（后端未提供时优雅降级 + mock 后端下展示预览）；回滚到指定版本（危险操作确认弹窗 + 确认后实时步骤/日志面板）
@@ -257,20 +264,33 @@ async function main() {
     const pageErrors = [];
     const consoleErrors = [];
     const failedReqs = [];
-    // 后端尚未提供 v1 接口时的预期 404/405/501 探测（优雅降级路径），不计入失败。
+    // 仅在“能力未提供降级”测试中由 route 显式返回 501 ND_E_NOT_IMPLEMENTED；
+    // 真实后端路径不得出现 404/405/501（缺失路由应计入失败）。
     const EXPECTED_PROBE_RE =
-      /\/console\/(usage|ops\/usage|webhooks|webhooks\/[^/?]+|webhooks\/[^/?]+\/test|webhooks\/[^/?]+\/deliveries|batch|apps\/batch|apps\/[^/?]+\/(preheat|preheats|preheats\/[^/?]+|previews\/[^/?]+\/stop)|tokens\/[^/?]+\/rotate|databases\/external\/test|databases\/[^/?]+\/test|domains\/(renew|recheck))(\?|$)/;
+      /\/console\/(usage|webhooks|apps\/[^/?]+\/preheat|tokens\/[^/?]+\/rotate|batch|apps\/batch)(\?|$)/;
+    // 测试主动注入的失败响应（例如真实 404 不得降级用例）不应触发全局“无失败请求”断言。
+    const expectedFailureUrls = new Set();
+    const isExpectedFailure = (url, status) => {
+      for (const x of expectedFailureUrls) {
+        if (url.includes(x) && (status === 0 || status === 404 || status === 501)) return true;
+      }
+      return false;
+    };
     page.on("pageerror", (e) => pageErrors.push(String(e)));
     page.on("console", (m) => {
       if (m.type() !== "error") return;
       const txt = m.text();
       const locUrl = (m.location && m.location().url) || "";
-      if (/Failed to load resource/.test(txt) && EXPECTED_PROBE_RE.test(locUrl)) return;
+      if (/Failed to load resource/.test(txt) && /status of 501/.test(txt) && EXPECTED_PROBE_RE.test(locUrl)) return;
+      for (const x of expectedFailureUrls) {
+        if (/Failed to load resource/.test(txt) && locUrl.includes(x)) return;
+      }
       consoleErrors.push(`${txt}${locUrl ? ` @ ${locUrl}` : ""}`);
     });
     page.on("response", (r) => {
       if (r.status() < 400 || !r.url().includes("/api/")) return;
-      if ([404, 405, 501].includes(r.status()) && EXPECTED_PROBE_RE.test(r.url())) return;
+      if (r.status() === 501 && EXPECTED_PROBE_RE.test(r.url())) return;
+      if (isExpectedFailure(r.url(), r.status())) return;
       failedReqs.push(`${r.status()} ${r.request().method()} ${r.url()}`);
     });
     if (!NO_SHOTS) fs.mkdirSync(SHOT_DIR, { recursive: true });
@@ -424,16 +444,28 @@ async function main() {
       assert(/配额/.test(detailText) && /磁盘用量/.test(detailText), "概览缺少配额/磁盘用量");
       await shot("04-app-detail-versions");
 
-      // 预热（模拟后端无接口 → 404 优雅降级提示；合并后真实后端已提供 /preheat）
+      // 失败降级路径：仅模拟后端明确返回 501 ND_E_NOT_IMPLEMENTED（真实后端路径在后续用例覆盖）
       await page.route(/\/console\/apps\/[^/]+\/preheat$/, async (route) => {
-        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：" + new URL(route.request().url()).pathname, code: "ND_E_NOT_FOUND" }) });
+        await route.fulfill({ status: 501, contentType: "application/json", body: JSON.stringify({ error: "能力尚未提供：" + new URL(route.request().url()).pathname, code: "ND_E_NOT_IMPLEMENTED" }) });
       });
       await page.locator('[data-testid="deploy-version-preheat-2"]').click();
       await page.waitForSelector('[data-testid="deploy-preheat-hint"]', { timeout: 8000 });
       const hint = await page.locator('[data-testid="deploy-preheat-hint"]').innerText();
-      assert(/尚未提供版本预热接口|预热/.test(hint), `预热降级提示异常：${hint}`);
+      assert(/尚未提供版本预热接口/.test(hint) && /preheat/.test(hint), `预热降级提示异常：${hint}`);
       await page.unroute(/\/console\/apps\/[^/]+\/preheat$/);
       await shot("05-preheat-fallback");
+
+      // P2：真实 404（非明确 capability 错误码）不得静默降级为“尚未提供”，应显示 endpoint/HTTP 错误。
+      expectedFailureUrls.add("/preheat");
+      await page.route(/\/console\/apps\/[^/]+\/preheat$/, async (route) => {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "应用不存在：app_missing", code: "ND_E_APP_NOT_FOUND" }) });
+      });
+      await page.locator('[data-testid="deploy-version-preheat-2"]').click();
+      await page.waitForSelector('[data-testid="deploy-preheat-hint"]', { timeout: 8000 });
+      const notFoundHint = await page.locator('[data-testid="deploy-preheat-hint"]').innerText();
+      assert(/HTTP 404/.test(notFoundHint) && /ND_E_APP_NOT_FOUND/.test(notFoundHint) && /preheat/.test(notFoundHint), `真实 404 应显示 endpoint 错误而非降级：${notFoundHint}`);
+      assert(!/尚未提供版本预热接口/.test(notFoundHint), `真实 404 不应被当作能力未提供：${notFoundHint}`);
+      await page.unroute(/\/console\/apps\/[^/]+\/preheat$/);
 
       // 回滚弹窗：未勾选时确认按钮禁用；取消不触发
       await page.locator('[data-testid="deploy-version-rollback-1"]').click();
@@ -899,13 +931,13 @@ async function main() {
      * 8. 运维：资源用量（推导）、项目筛选、批量操作、Webhook 兜底
      * ===================================================================== */
     await check("运维页签：资源用量（配额/磁盘与超限提示降级）、按项目筛选、批量操作（逐项兜底 + 批量回滚确认弹窗）、Webhook 未提供时提示", async () => {
-      // 模拟后端无 /usage 接口 → 前端推导降级（合并后真实后端已提供 /usage）
+      // 失败降级路径：仅模拟后端显式返回 501 ND_E_NOT_IMPLEMENTED（真实后端 /usage 在下方用例中验证）
       await page.route("**/api/plugins/nebula-deploy/api/console/usage", async (route) => {
-        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/usage", code: "ND_E_NOT_FOUND" }) });
+        await route.fulfill({ status: 501, contentType: "application/json", body: JSON.stringify({ error: "能力尚未提供：/console/usage", code: "ND_E_NOT_IMPLEMENTED" }) });
       });
-      // 模拟后端无 /webhooks 接口 → 降级提示条（合并后真实后端已提供 /webhooks）
+      // 失败降级路径：仅模拟 webhooks 能力未提供（真实后端 CRUD 在下一用例覆盖）
       await page.route(/\/console\/webhooks(?:\/|$|\?)/, async (route) => {
-        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/webhooks", code: "ND_E_NOT_FOUND" }) });
+        await route.fulfill({ status: 501, contentType: "application/json", body: JSON.stringify({ error: "能力尚未提供：/console/webhooks", code: "ND_E_NOT_IMPLEMENTED" }) });
       });
       await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=ops`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector('[data-testid="deploy-ops-tab"]', { timeout: 15000 });
@@ -917,34 +949,24 @@ async function main() {
       assert((await page.locator(`[data-testid="deploy-ops-usage-row-${appA.appId}"]`).count()) === 1, "缺少 appA 用量行");
       assert(/配额/.test(usageText), "用量行缺少配额信息");
       await page.unroute("**/api/plugins/nebula-deploy/api/console/usage");
-      // 注入 mock：伪造 appA 超限的 usage 响应，验证超限提示
-      await page.route("**/api/plugins/nebula-deploy/api/console/usage", async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            ok: true,
-            disk: { totalBytes: 100 * 1024 * 1024 * 1024, usedBytes: 94 * 1024 * 1024 * 1024, freeBytes: 6 * 1024 * 1024 * 1024, percent: 94, low: true },
-            server: { cpuPercent: 42.5, memoryPercent: 63.2, memoryTotalBytes: 8 * 1024 ** 3, memoryUsedBytes: Math.round(8 * 1024 ** 3 * 0.632), diskPercent: 94, diskTotalBytes: 100 * 1024 ** 3, diskFreeBytes: 6 * 1024 ** 3 },
-            items: [
-              { appId: appA.appId, name: "ui-v1-alpha", status: "running", projectId: projectIdA, cpu: { used: 1.3, limit: 1.0, unit: "核", percent: 130 }, memoryMb: { used: 620, limit: 512, unit: "MB", percent: 121 }, disk: { used: 2300, limit: 2048, unit: "MB", percent: 112 }, quota: { memoryMb: 512, cpu: 1, diskMb: 2048 }, exceeded: true, warnings: ["磁盘超出配额 12%"] },
-              { appId: appB.appId, name: "ui-v1-beta", status: "running", projectId: projectIdB, cpu: { used: 0.2, limit: 1.0, unit: "核", percent: 20 }, memoryMb: { used: 128, limit: 512, unit: "MB", percent: 25 }, disk: { used: 100, limit: 2048, unit: "MB", percent: 4.9 }, quota: { memoryMb: 512, cpu: 1, diskMb: 2048 } },
-            ],
-            total: 2,
-          }),
-        });
-      });
+      // 真实后端超限路径：调低 appA 配额并写入超出配额的数据文件，刷新后由真实 /console/usage 计算超限
+      const appADir = path.join(deployRoot, "var", "lib", "nebula", "users", "admin", "apps", "ui-v1-alpha", "data");
+      fs.mkdirSync(appADir, { recursive: true });
+      const blobPath = path.join(appADir, "ui-v1-over-quota.bin");
+      fs.writeFileSync(blobPath, Buffer.alloc(2 * 1024 * 1024, 1));
+      const putQuota = await consoleApi("PUT", `/apps/${appA.appId}/quota`, { diskMb: 1 });
+      assert(putQuota.status === 200 && putQuota.data?.ok === true, `调低 appA 配额失败：${putQuota.status} ${putQuota.text.slice(0, 200)}`);
       await page.locator('[data-testid="deploy-ops-usage-refresh"]').click();
       await page.waitForSelector('[data-testid="deploy-ops-quota-exceeded"]', { timeout: 8000 });
       const overText = await page.locator('[data-testid="deploy-ops-quota-exceeded"]').innerText();
       assert(/1 个应用超出资源配额/.test(overText) && /ui-v1-alpha/.test(overText), `超限提示异常：${overText}`);
-      assert((await page.locator('[data-testid="deploy-ops-disk-low"]').count()) === 1, "缺少服务器磁盘不足提示");
       assert((await page.locator(`[data-testid="deploy-ops-usage-row-${appA.appId}"]`).getAttribute("data-over-quota")) === "true", "超限行缺少 data-over-quota");
       assert((await page.locator(`[data-testid="deploy-ops-quota-badge-${appA.appId}"]`).count()) === 1, "缺少已超配额徽标");
-      const tileText = await page.locator('[data-testid="deploy-ops-memory-tile"]').innerText();
-      assert(/63\.2%/.test(tileText), `CPU/内存采样值未显示：${tileText}`);
+      assert((await page.locator('[data-testid="deploy-ops-memory-tile"]').count()) === 1, "缺少 CPU/内存采样 tile");
       await shot("21-ops-usage-exceeded");
-      await page.unroute("**/api/plugins/nebula-deploy/api/console/usage");
+      // 还原配额与数据，避免影响后续用例
+      await consoleApi("PUT", `/apps/${appA.appId}/quota`, { diskMb: 2048 });
+      fs.rmSync(blobPath, { force: true });
       await page.locator('[data-testid="deploy-ops-usage-refresh"]').click();
       await page.waitForTimeout(700);
 
@@ -1021,102 +1043,79 @@ async function main() {
     /* =====================================================================
      * 9. 运维（mock 后端）：Webhook 增删改/测试发送/投递日志
      * ===================================================================== */
-    await check("运维（mock 后端）：Webhook 列表展示、测试发送、投递日志、编辑启用状态、删除确认", async () => {
-      const state = {
-        hooks: [
-          {
-            id: "wh_1",
-            name: "企业微信通知",
-            url: "https://qyapi.example.com/hook/abc",
-            events: ["deploy.succeeded", "deploy.failed"],
-            enabled: true,
-            hasSecret: true,
-            lastStatusCode: 200,
-            lastDeliveryAt: new Date().toISOString(),
-            createdAt: new Date().toISOString(),
-          },
-        ],
-        deliveries: [
-          { id: "dly_1", webhookId: "wh_1", event: "deploy.succeeded", status: "success", statusCode: 200, attempt: 1, durationMs: 88, createdAt: new Date().toISOString() },
-          { id: "dly_2", webhookId: "wh_1", event: "deploy.failed", status: "failed", statusCode: 502, attempt: 3, durationMs: 1500, error: "HTTP 502 Bad Gateway", nextRetryAt: new Date(Date.now() + 60000).toISOString(), createdAt: new Date().toISOString() },
-        ],
-        testCalls: 0,
-      };
-      await page.route(/\/console\/webhooks(?:\/|$|\?)/, async (route) => {
-        const req = route.request();
-        const url = new URL(req.url());
-        const method = req.method();
-        const p = url.pathname;
-        const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-        if (method === "GET" && /\/webhooks$/.test(p)) return json(200, { items: state.hooks, total: state.hooks.length });
-        if (method === "POST" && /\/webhooks\/[^/]+\/test$/.test(p)) {
-          state.testCalls += 1;
-          return json(200, { ok: true, status: "success", statusCode: 200, message: "测试事件已送达" });
-        }
-        if (method === "GET" && /\/webhooks\/[^/]+\/deliveries$/.test(p)) return json(200, { items: state.deliveries, total: state.deliveries.length });
-        if (method === "PATCH" && /\/webhooks\/[^/]+$/.test(p)) {
-          const id = p.split("/").pop();
-          const body = JSON.parse(req.postData() || "{}");
-          const idx = state.hooks.findIndex((h) => h.id === id);
-          if (idx >= 0) state.hooks[idx] = { ...state.hooks[idx], ...body };
-          return json(200, { ok: true, webhook: state.hooks[idx] });
-        }
-        if (method === "POST" && /\/webhooks$/.test(p)) {
-          const body = JSON.parse(req.postData() || "{}");
-          const hook = { id: "wh_2", ...body, hasSecret: Boolean(body.secret), lastStatusCode: 0 };
-          state.hooks.push(hook);
-          return json(201, { ok: true, webhook: hook });
-        }
-        if (method === "DELETE" && /\/webhooks\/[^/]+$/.test(p)) {
-          const id = p.split("/").pop();
-          state.hooks = state.hooks.filter((h) => h.id !== id);
-          return json(200, { ok: true });
-        }
-        return json(404, { error: "mock 未实现" });
+    await check("运维（真实后端）：Webhook 创建/列表展示、测试发送、投递日志、编辑启用状态、删除确认", async () => {
+      // 使用真实 Go 后端（fake runtime），不 mock 成功响应。URL 使用可解析公网域名，避免依赖外部网络发送。
+      const hookUrl = "https://example.com/nebula-ui-v1-hook";
+      const create = await consoleApi("POST", "/webhooks", {
+        name: "UI v1 真实 Webhook",
+        url: hookUrl,
+        events: ["deploy.succeeded", "deploy.failed"],
+        timeoutMs: 1000,
+        maxAttempts: 1,
       });
+      assert(create.status === 201 && create.data?.webhook?.id?.startsWith("wh_"), `前置创建 Webhook 失败：${create.status} ${create.text.slice(0, 200)}`);
+      const hookId = create.data.webhook.id;
       await page.locator('[data-testid="deploy-ops-webhooks-refresh"]').click();
-      await page.waitForSelector('[data-testid="deploy-webhook-row-wh_1"]', { timeout: 8000 });
-      const rowText = await page.locator('[data-testid="deploy-webhook-row-wh_1"]').innerText();
-      assert(/企业微信通知/.test(rowText) && /deploy\.succeeded/.test(rowText) && /HTTP 200/.test(rowText), `Webhook 行内容异常：${rowText.slice(0, 200)}`);
-      // 测试发送
-      await page.locator('[data-testid="deploy-webhook-test-btn-wh_1"]').click();
-      await page.waitForSelector('[data-testid="deploy-webhook-test-result-wh_1"]', { timeout: 6000 });
-      const testText = await page.locator('[data-testid="deploy-webhook-test-result-wh_1"]').innerText();
-      assert(/测试事件已发送/.test(testText) && state.testCalls === 1, `测试发送提示异常：${testText}`);
-      // 投递日志
-      await page.locator('[data-testid="deploy-webhook-deliveries-btn-wh_1"]').click();
+      await page.waitForSelector(`[data-testid="deploy-webhook-row-${hookId}"]`, { timeout: 8000 });
+      const rowText = await page.locator(`[data-testid="deploy-webhook-row-${hookId}"]`).innerText();
+      assert(/UI v1 真实 Webhook/.test(rowText) && /deploy\.succeeded/.test(rowText), `Webhook 行内容异常：${rowText.slice(0, 200)}`);
+      // 测试发送（真实后端入队，返回 queued）
+      await page.locator(`[data-testid="deploy-webhook-test-btn-${hookId}"]`).click();
+      await page.waitForSelector(`[data-testid="deploy-webhook-test-result-${hookId}"]`, { timeout: 6000 });
+      const testText = await page.locator(`[data-testid="deploy-webhook-test-result-${hookId}"]`).innerText();
+      assert(/测试事件已发送/.test(testText), `测试发送提示异常：${testText}`);
+      // 投递日志（真实后端产生 webhook.test 投递记录）
+      await page.locator(`[data-testid="deploy-webhook-deliveries-btn-${hookId}"]`).click();
       await page.waitForSelector('[data-testid="deploy-webhook-deliveries-dialog"]', { timeout: 6000 });
-      await page.waitForSelector('[data-testid="deploy-webhook-delivery-dly_1"]', { timeout: 6000 });
+      await page.waitForFunction(
+        () => /webhook\.test/.test(document.querySelector('[data-testid="deploy-webhook-deliveries-dialog"]')?.textContent || ""),
+        null,
+        { timeout: 6000 },
+      );
       const dlgText = await page.locator('[data-testid="deploy-webhook-deliveries-dialog"]').innerText();
-      assert(/deploy\.succeeded/.test(dlgText) && /失败/.test(dlgText) && /502/.test(dlgText) && /下次重试/.test(dlgText), `投递日志内容异常：${dlgText.slice(0, 300)}`);
+      assert(/webhook\.test/.test(dlgText), `投递日志内容异常：${dlgText.slice(0, 300)}`);
       await shot("24-ops-webhook-deliveries");
       await page.locator('[data-testid="deploy-webhook-deliveries-dialog"] button', { hasText: "关闭" }).first().click();
       await page.waitForTimeout(250);
       // 编辑：停用
-      await page.locator('[data-testid="deploy-webhook-edit-btn-wh_1"]').click();
+      await page.locator(`[data-testid="deploy-webhook-edit-btn-${hookId}"]`).click();
       await page.waitForSelector('[data-testid="deploy-webhook-form-dialog"]', { timeout: 5000 });
       await page.locator('[data-testid="deploy-webhook-enabled"]').uncheck();
       await page.locator('[data-testid="deploy-webhook-save"]').click();
-      await page.waitForTimeout(500);
-      await page.waitForFunction(() => /已停用/.test(document.querySelector('[data-testid="deploy-webhook-row-wh_1"]')?.textContent || ""), null, { timeout: 6000 });
-      // 新建
+      await page.waitForFunction(
+        (id) => /已停用/.test(document.querySelector(`[data-testid="deploy-webhook-row-${id}"]`)?.textContent || ""),
+        hookId,
+        { timeout: 6000 },
+      );
+      // 新建（真实后端）
       await page.locator('[data-testid="deploy-ops-webhook-create-btn"]').click();
       await page.waitForSelector('[data-testid="deploy-webhook-form-dialog"]', { timeout: 5000 });
-      await page.locator('[data-testid="deploy-webhook-name"]').fill("Slack 通知");
-      await page.locator('[data-testid="deploy-webhook-url"]').fill("https://hooks.slack.com/services/T/B/X");
+      await page.locator('[data-testid="deploy-webhook-name"]').fill("UI v1 新建 Webhook");
+      await page.locator('[data-testid="deploy-webhook-url"]').fill("https://example.com/nebula-ui-v1-hook2");
       await page.locator('[data-testid="deploy-webhook-save"]').click();
-      await page.waitForSelector('[data-testid="deploy-webhook-row-wh_2"]', { timeout: 6000 });
+      await page.waitForFunction(
+        () => /UI v1 新建 Webhook/.test(document.querySelector('[data-testid="deploy-ops-webhooks-section"]')?.textContent || ""),
+        null,
+        { timeout: 8000 },
+      );
+      const listAfter = await consoleApi("GET", "/webhooks");
+      const createdHook = (listAfter.data?.items || []).find((w) => w.name === "UI v1 新建 Webhook");
+      assert(createdHook, "真实后端未创建新 Webhook");
       // 删除确认
-      await page.locator('[data-testid="deploy-webhook-delete-btn-wh_2"]').click();
+      await page.locator(`[data-testid="deploy-webhook-delete-btn-${createdHook.id}"]`).click();
       await page.waitForSelector('[data-testid="deploy-webhook-delete-dialog"]', { timeout: 5000 });
       await shot("25-ops-webhook-delete-dialog");
       await page.locator('[data-testid="deploy-webhook-delete-confirm"]').click();
-      await page.waitForTimeout(500);
-      assert((await page.locator('[data-testid="deploy-webhook-row-wh_2"]').count()) === 0, "删除后 Webhook 行应移除");
-      await page.unroute(/\/console\/webhooks(?:\/|$|\?)/);
+      await page.waitForFunction(
+        (id) => !document.querySelector(`[data-testid="deploy-webhook-row-${id}"]`),
+        createdHook.id,
+        { timeout: 6000 },
+      );
+      // 清理前置 hook
+      await consoleApi("DELETE", `/webhooks/${hookId}`);
       await page.locator('[data-testid="deploy-ops-webhooks-refresh"]').click();
       await page.waitForTimeout(500);
-      return "Webhook 列表/测试发送/投递日志/编辑/新建/删除均正常";
+      return "真实后端 Webhook 创建/列表/测试发送/投递日志/编辑/新建/删除均正常";
     });
 
     /* =====================================================================
@@ -1180,9 +1179,9 @@ async function main() {
     });
 
     await check("令牌：轮换（未提供接口时提示可先新建再撤销；mock 后端下成功显示新明文）与吊销确认", async () => {
-      // 1) 模拟后端无 rotate 接口（404）→ 弹窗确认后显示优雅降级提示（合并后真实后端已提供 rotate）
+      // 1) 失败降级路径：仅模拟后端显式返回 501 ND_E_NOT_IMPLEMENTED
       await page.route("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate", async (route) => {
-        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "接口不存在：/console/tokens/rotate", code: "ND_E_NOT_FOUND" }) });
+        await route.fulfill({ status: 501, contentType: "application/json", body: JSON.stringify({ error: "能力尚未提供：/console/tokens/rotate", code: "ND_E_NOT_IMPLEMENTED" }) });
       });
       await page.locator(`[data-testid="deploy-token-rotate-btn-${createdTokenId}"]`).click();
       await page.waitForSelector('[data-testid="deploy-token-rotate-dialog"]', { timeout: 5000 });
@@ -1192,31 +1191,26 @@ async function main() {
       await page.locator('[data-testid="deploy-token-rotate-confirm"]').click();
       await page.waitForSelector('[data-testid="deploy-token-rotate-error"]', { timeout: 8000 });
       const rotateErr = await page.locator('[data-testid="deploy-token-rotate-error"]').innerText();
-      assert(/尚未提供令牌轮换接口|可先创建新令牌并撤销旧令牌/.test(rotateErr), `轮换降级提示异常：${rotateErr}`);
+      assert(/尚未提供令牌轮换接口/.test(rotateErr) && /rotate/.test(rotateErr), `轮换降级提示异常：${rotateErr}`);
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
       await page.unroute("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate");
 
-      // 2) mock rotate 接口 → 成功并显示新明文一次
-      const newPlain = "ndt_" + "A".repeat(20) + "mockrotate123456";
-      await page.route("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate", async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ ok: true, token: newPlain, id: createdTokenId, info: { id: createdTokenId, name: "ui-v1-scoped-token", tier: "deployer" } }),
-        });
-      });
+      // 2) 真实后端 rotate：成功后显示新令牌明文一次（旧 token 立即吊销，后续用新 token 清理）
       await page.locator(`[data-testid="deploy-token-rotate-btn-${createdTokenId}"]`).click();
       await page.waitForSelector('[data-testid="deploy-token-rotate-dialog"]', { timeout: 5000 });
       await page.locator('[data-testid="deploy-token-rotate-confirm"]').click();
       await page.waitForSelector('[data-testid="deploy-token-plaintext"]', { timeout: 8000 });
       const shown = await page.locator('[data-testid="deploy-token-plaintext-value"]').innerText();
-      assert(shown.trim() === newPlain, "轮换后应显示新令牌明文");
+      assert(/^ndt_/.test(shown.trim()), `真实轮换后应显示新令牌明文：${shown.slice(0, 24)}`);
       assert(/令牌已轮换/.test(await page.locator('[data-testid="deploy-token-plaintext"]').innerText()), "轮换明文区缺少轮换提示");
       await shot("29-tokens-rotated-plaintext");
       await page.locator('[data-testid="deploy-token-plaintext-close"]').click();
-      await page.unroute("**/api/plugins/nebula-deploy/api/console/tokens/*/rotate");
       await page.waitForTimeout(300);
+      const afterRotate = await consoleApi("GET", "/tokens");
+      const rotated = (afterRotate.data?.tokens || []).find((t) => t.name === "ui-v1-scoped-token" && !t.revokedAt);
+      assert(rotated && rotated.id !== createdTokenId, "真实轮换后旧令牌应失效/新令牌应存在");
+      createdTokenId = rotated.id;
 
       // 3) 吊销确认弹窗（真实后端）
       await page.locator(`[data-testid="deploy-token-revoke-btn-${createdTokenId}"]`).click();
@@ -1234,22 +1228,7 @@ async function main() {
     /* =====================================================================
      * 11. 详情页：版本预热 mock（展示预览地址）、部署历史“查看步骤/日志”
      * ===================================================================== */
-    await check("应用详情（mock 预热接口）：预热按钮显示预览地址与端口，可停止预热", async () => {
-      await page.route(/\/console\/apps\/[^/]+\/preheat$/, async (route) => {
-        const body = JSON.parse(route.request().postData() || "{}");
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            ok: true,
-            version: body.version,
-            preheat: { id: "prh_1", version: body.version, status: "running", port: 23456, previewUrl: `http://203.0.113.30:23456/__nd/ui-v1-alpha/v${body.version}/` },
-          }),
-        });
-      });
-      await page.route(/\/console\/apps\/[^/]+\/previews\/[^/]+\/stop$/, async (route) => {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, preview: { id: "prh_1", status: "stopped" } }) });
-      });
+    await check("应用详情（真实后端预热）：预热按钮显示预览地址与端口，可停止预热", async () => {
       await page.goto(`${BASE}/?view=plugin-panel:nebula-deploy:nebula-deploy&tab=apps`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector(`[data-testid="deploy-app-card-${appA.appId}"]`, { timeout: 15000 });
       await page.locator(`[data-testid="deploy-app-card-${appA.appId}"]`).click();
@@ -1259,18 +1238,19 @@ async function main() {
       assert((await page.locator(`[data-testid="deploy-version-current-${curVer}"]`).count()) === 1, `缺少 current 标记（实际当前版本 v${curVer}）`);
       const targetVer = curVer === 2 ? 1 : 2;
       await page.locator(`[data-testid="deploy-version-preheat-${targetVer}"]`).click();
-      await page.waitForSelector(`[data-testid="deploy-preheat-preview-${targetVer}"]`, { timeout: 8000 });
+      await page.waitForSelector(`[data-testid="deploy-preheat-preview-${targetVer}"]`, { timeout: 15000 });
       const previewText = await page.locator(`[data-testid="deploy-preheat-preview-${targetVer}"]`).innerText();
-      assert(/端口 23456/.test(previewText), `预热预览缺少端口：${previewText}`);
+      assert(/端口 \d+/.test(previewText), `预热预览缺少端口：${previewText}`);
       const href = await page.locator(`[data-testid="deploy-preheat-url-${targetVer}"]`).getAttribute("href");
-      assert(href === `http://203.0.113.30:23456/__nd/ui-v1-alpha/v${targetVer}/`, `预览地址异常：${href}`);
+      assert(href && /__preview\/prv_/.test(href), `真实后端预览地址异常：${href}`);
       await shot("31-preheat-preview");
       await page.locator(`[data-testid="deploy-preheat-stop-${targetVer}"]`).click();
-      await page.waitForTimeout(600);
-      assert((await page.locator(`[data-testid="deploy-preheat-preview-${targetVer}"]`).count()) === 0, "停止预热后预览条应消失");
-      await page.unroute(/\/console\/apps\/[^/]+\/preheat$/);
-      await page.unroute(/\/console\/apps\/[^/]+\/previews\/[^/]+\/stop$/);
-      return "预热预览地址/端口展示与停止预热正常";
+      await page.waitForFunction(
+        (ver) => !document.querySelector(`[data-testid="deploy-preheat-preview-${ver}"]`),
+        targetVer,
+        { timeout: 8000 },
+      );
+      return "真实后端预热预览地址/端口展示与停止预热正常";
     });
 
     /* =====================================================================

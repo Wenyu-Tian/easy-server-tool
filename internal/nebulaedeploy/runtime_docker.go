@@ -365,6 +365,9 @@ func staticContainerRoot(b *bundlefmt.Bundle) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if !strings.HasPrefix(rel, "artifacts/") {
+		return "", errors.New("runtime.static.root 必须位于 artifacts/ 目录下")
+	}
 	return "/app/" + filepath.ToSlash(rel), nil
 }
 

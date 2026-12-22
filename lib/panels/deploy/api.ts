@@ -84,14 +84,33 @@ function del<T>(path: string, body?: unknown): Promise<T> {
   return request<T>(path, init);
 }
 
-/** 判断错误是否为“后端尚未提供该 v1 接口”（404/405/501）。用于优雅降级提示。 */
+/**
+ * 明确表示“服务端未实现该可选能力”的错误码。
+ * 普通 404（资源/应用/域名不存在等）不代表能力缺失，不能静默降级。
+ */
+const UNSUPPORTED_CODES = new Set([
+  "ND_E_NOT_IMPLEMENTED",
+  "ND_E_FEATURE_UNSUPPORTED",
+  "ND_E_UNSUPPORTED",
+  "ND_E_ENDPOINT_NOT_IMPLEMENTED",
+]);
+
+/**
+ * 判断错误是否为“后端明确声明该可选能力尚未提供”。
+ * 仅当 HTTP 501 或响应带有明确的 capability 错误码时返回 true；
+ * 真实 404/405（资源不存在、路由错误等）返回 false，由 UI 显示具体 endpoint 错误。
+ */
 export function isUnsupportedError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
-  const status = (err as { status?: unknown }).status;
-  if (status === 404 || status === 405 || status === 501) return true;
-  const msg = err instanceof Error ? err.message : "";
-  return /接口不存在|不存在：|not found|不支持/i.test(msg) && status !== 409;
+  const e = err as { status?: unknown; code?: unknown };
+  const status = typeof e.status === "number" ? e.status : 0;
+  const code = typeof e.code === "string" ? e.code : "";
+  if (code && UNSUPPORTED_CODES.has(code)) return true;
+  if (status !== 501) return false;
+  // 501 仅在带有明确 capability 标记（或无冲突业务码）时才视为能力未实现。
+  return !code || UNSUPPORTED_CODES.has(code);
 }
+
 
 /* ------------------------------ 概览 ------------------------------ */
 
@@ -151,10 +170,7 @@ export function rollbackToVersion(appId: string, toVersion: number, reason?: str
 /* ------------------------------ v1：运维（用量 / 项目 / 批量 / Webhook） ------------------------------ */
 
 export function getUsage(): Promise<UsageResponse> {
-  return request<UsageResponse>("/usage").catch(async (err) => {
-    if (isUnsupportedError(err)) return request<UsageResponse>("/ops/usage");
-    throw err;
-  });
+  return request<UsageResponse>("/usage");
 }
 
 export function listProjects(): Promise<ProjectsResponse> {

@@ -1037,6 +1037,27 @@ func (a *App) updateConfirmation(ctx context.Context, c *Confirmation) error {
 	return err
 }
 
+// claimConfirmation atomically transitions a confirmation from pending to
+// executing. It returns (true, nil) only for the single caller whose UPDATE
+// matched the pending row; concurrent approvers get (false, nil) and must
+// respond with a conflict instead of executing the action again.
+func (a *App) claimConfirmation(ctx context.Context, id, decidedAt, decidedBy, secondConfirmedAt string) (bool, error) {
+	db := a.currentDB()
+	if db == nil {
+		return false, errDBNotReady
+	}
+	res, err := db.ExecContext(ctx, `UPDATE nd_confirmations SET status='executing', decided_at=?, decided_by=?, second_confirmed_at=? WHERE id=? AND status='pending'`,
+		decidedAt, decidedBy, secondConfirmedAt, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return n == 1, nil
+}
+
 func (a *App) listConfirmations(ctx context.Context, status string, appID string) ([]Confirmation, error) {
 	db := a.currentDB()
 	if db == nil {

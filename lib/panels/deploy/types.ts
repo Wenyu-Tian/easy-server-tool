@@ -386,11 +386,15 @@ export interface TokenScopes {
 
 /** 令牌作用域动作选项（与 CONTRACT 工具分组对应）。 */
 export const TOKEN_ACTION_OPTIONS: { key: string; label: string; desc: string }[] = [
-  { key: "read", label: "只读 read", desc: "查看应用、日志、状态、域名检查、数据库概览与只读查询" },
-  { key: "deploy", label: "发布 deploy", desc: "发布、回滚普通版本、预热版本" },
-  { key: "db", label: "数据库 db", desc: "数据库备份、恢复请求、只读查询" },
+  { key: "read", label: "只读 read", desc: "查看应用、日志、状态、域名检查、数据库概览与只读查询、用量与镜像列表" },
+  { key: "deploy", label: "发布 deploy", desc: "发布、回滚普通版本、预热版本（兼容上传与迁移 dry-run）" },
+  { key: "db", label: "数据库 db", desc: "数据库备份、恢复请求、只读查询、删除请求" },
   { key: "domain", label: "域名 domain", desc: "绑定/检查/解绑域名（提交待确认）" },
-  { key: "admin", label: "管理 admin", desc: "创建令牌、删除应用等管理操作（仍受确认约束）" },
+  { key: "admin", label: "管理 admin", desc: "创建/轮换令牌、删除应用、镜像导入等管理操作（仍受确认约束）" },
+  { key: "upload", label: "上传 upload", desc: "分段上传、断点续传、产物查询与校验" },
+  { key: "migrate", label: "迁移 migrate", desc: "迁移历史/计划/dry-run、快照列表" },
+  { key: "usage", label: "用量 usage", desc: "应用资源用量与配额查询" },
+  { key: "images", label: "镜像 images", desc: "运行时镜像列表、预拉取与离线导入" },
 ];
 
 export interface TokenInfo {

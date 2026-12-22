@@ -281,7 +281,6 @@ func (p *nginxProxy) RemovePreview(ctx context.Context, appID, slug, previewID s
 	return nil
 }
 
-
 type nginxFileChange struct {
 	Path    string
 	Content string
@@ -720,7 +719,11 @@ func (a *App) buildProxyPreview(ctx context.Context, appID string) (map[string]a
 		}
 		var staticRoot string
 		if rel, _ := a.getRelease(ctx, m.ID, m.CurrentVersion); rel != nil {
-			staticRoot = a.staticRootFor(m, rel)
+			root, apiErr := a.staticRootFor(m, rel)
+			if apiErr != nil {
+				return nil, apiErr
+			}
+			staticRoot = root
 		}
 		routes = append(routes, NGINXTempRoute{AppID: m.ID, Slug: m.Slug, UpstreamPort: m.Port, StaticRoot: staticRoot})
 		if appID != "" && m.ID == appID {
