@@ -39,6 +39,7 @@ import {
   Server,
   Settings,
   Shield,
+  Rocket,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
@@ -227,6 +228,7 @@ const PLUGIN_PANEL_DEFAULTS: Record<string, { title?: string; desc: string; cate
   "monitor-center": { title: "监控告警", desc: "指标趋势 · 阈值规则 · Webhook 通知", category: "monitor", color: "#a78bfa", icon: Activity },
   "wenyu-bots": { title: "Bots", desc: "多 bot 会话 · 项目工作区 · 任务编排 · Needs you", category: "extension", color: "#22d3ee", icon: Bot },
   "server-shield": { title: "安全卫士", desc: "防火墙 · SSH · 安全评分 · 网站/PHP 安全 · 入侵防御 · 系统加固 · 扫描感知", category: "monitor", color: "#f43f5e", icon: ShieldAlert },
+  "nebula-deploy": { title: "NEBULA Deploy", desc: "应用发布 · 蓝绿切换 · 自动回滚 · 托管数据库 · HTTPS 域名", category: "extension", color: "#f97316", icon: Rocket },
 };
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -250,6 +252,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   PackageOpen,
   Palette: Sparkles,
   Puzzle,
+  Rocket,
   ScrollText,
   Server,
   Shield,

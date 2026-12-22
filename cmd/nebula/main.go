@@ -20,6 +20,7 @@ import (
 	"github.com/nebula-console/nebula/internal/api"
 	"github.com/nebula-console/nebula/internal/auth"
 	"github.com/nebula-console/nebula/internal/config"
+	"github.com/nebula-console/nebula/internal/nebulaedeploy/cli"
 	"github.com/nebula-console/nebula/internal/obs"
 	"github.com/nebula-console/nebula/internal/store"
 )
@@ -63,7 +64,22 @@ func checkDataDirWritable(dir string) error {
 	return nil
 }
 
+// deployCLISubcommands are `nebula <subcommand>` entries handled by the local
+// NEBULA Deploy CLI instead of starting the server. Server flags (-port, ...)
+// never collide with these names.
+var deployCLISubcommands = map[string]bool{
+	"doctor": true, "pack": true, "deploy": true, "status": true, "logs": true,
+	"rollback": true, "recover": true, "list_apps": true, "bind_domain": true,
+	"check_domain": true, "unbind_domain": true, "db_overview": true, "db_query": true,
+	"db_backup": true, "db_list_backups": true, "db_restore": true, "login": true,
+	"link": true, "install-ai": true, "project": true, "deployments": true, "confirm": true,
+	"apps": true,
+}
+
 func main() {
+	if len(os.Args) > 1 && deployCLISubcommands[os.Args[1]] {
+		os.Exit(cli.Run(os.Args[1:]))
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version") {
 		fmt.Println(config.Load("").Version)
 		return

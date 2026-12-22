@@ -23,6 +23,10 @@
 #   --prefix DIR         暂存根目录（默认 /）：所有文件安装到 DIR/opt/...、DIR/etc/...，
 #                        不调用 systemctl、不要求 root（供打包测试 / 离线预览）
 #   --dry-run            只打印计划并写入 --prefix 指定目录（必须配合 --prefix，不触碰宿主目录）
+#   --with-deploy-ai     安装完成后为当前用户配置 NEBULA Deploy AI 工具接入（默认开启，尽力而为、
+#                        失败不阻断安装）：安装 MCP/Skill 文件到 /opt/nebula/deploy，生成部署令牌
+#                        并运行 nebula install-ai（本地鉴权开启时需手动创建令牌，会打印指引）
+#   --no-deploy-ai       跳过 NEBULA Deploy AI 工具接入
 #   -h, --help           显示本帮助
 #
 # 退出码：0 成功；1 运行失败；2 参数错误。
@@ -31,6 +35,7 @@
 #   sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64 --port 3000
 #   sudo scripts/install-linux.sh --base-url https://example.com/nebula/releases --version 1.0.0
 #   scripts/install-linux.sh --dry-run --prefix /tmp/nebula-stage --binary dist/bin/nebula-linux-amd64
+#   sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64 --no-deploy-ai
 #   sudo scripts/install-linux.sh --uninstall
 #   sudo scripts/install-linux.sh --uninstall --purge
 set -euo pipefail
@@ -51,6 +56,7 @@ OPT_UNINSTALL=0
 OPT_PURGE=0
 OPT_PREFIX="/"
 OPT_DRY_RUN=0
+OPT_DEPLOY_AI=1
 
 log()  { printf '[nebula-install] %s\n' "$*"; }
 warn() { printf '[nebula-install] 警告: %s\n' "$*" >&2; }
@@ -81,7 +87,9 @@ while [ $# -gt 0 ]; do
     --uninstall)    OPT_UNINSTALL=1; shift ;;
     --purge)        OPT_PURGE=1; shift ;;
     --dry-run)      OPT_DRY_RUN=1; shift ;;
-    -h|--help)      sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --with-deploy-ai) OPT_DEPLOY_AI=1; shift ;;
+    --no-deploy-ai)   OPT_DEPLOY_AI=0; shift ;;
+    -h|--help)      sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)              usage_err "未知参数：$1" ;;
   esac
 done
@@ -126,6 +134,9 @@ fi
 # 目标路径（prefix 为空 = 真实宿主根）
 BIN_DIR="${OPT_PREFIX}/opt/nebula/bin"
 BIN_PATH="${BIN_DIR}/nebula"
+DEPLOY_DIR="${OPT_PREFIX}/opt/nebula/deploy"
+DEPLOY_MCP_PATH="${DEPLOY_DIR}/nebula-deploy-mcp.mjs"
+DEPLOY_SKILL_PATH="${DEPLOY_DIR}/skill/nebula-deploy/SKILL.md"
 UNIT_DIR="${OPT_PREFIX}/etc/systemd/system"
 UNIT_PATH="${UNIT_DIR}/nebula.service"
 ENV_DIR="${OPT_PREFIX}/etc/nebula"
@@ -340,10 +351,10 @@ do_uninstall() {
   fi
   if [ "$OPT_PURGE" -eq 1 ]; then
     if [ -n "$OPT_PREFIX" ]; then
-      rm -rf "${OPT_PREFIX}/var/lib/nebula" "${OPT_PREFIX}/etc/nebula"
+      rm -rf "${OPT_PREFIX}/var/lib/nebula" "${OPT_PREFIX}/etc/nebula" "${OPT_PREFIX}/opt/nebula/deploy"
       rmdir "$OPT_PREFIX/opt/nebula/bin" "$OPT_PREFIX/opt/nebula" 2>/dev/null || true
     else
-      rm -rf "/var/lib/nebula" "/etc/nebula"
+      rm -rf "/var/lib/nebula" "/etc/nebula" "/opt/nebula/deploy"
       rmdir /opt/nebula/bin /opt/nebula 2>/dev/null || true
     fi
     log "已删除数据目录与配置目录（--purge）：${OPT_PREFIX}/var/lib/nebula、${OPT_PREFIX}/etc/nebula"
@@ -399,6 +410,220 @@ resolve_binary() {
     1) --binary /path/to/nebula            指定已构建的二进制（例如 dist/bin/${arch_name}）
     2) --base-url URL [--version X.Y.Z]    从发布地址下载
     3) 先执行 scripts/build-linux-install.sh 生成 dist/bin/${arch_name}" 1
+}
+
+# ---------- NEBULA Deploy AI 工具接入（尽力而为，失败不影响安装）----------
+deploy_ai_err() { printf '[nebula-install] %s\n' "$*" >&2; }
+deploy_ai_find_source() {
+  # $1 = 相对候选路径列表（每个参数为候选文件相对仓库/安装包根或绝对的路径）
+  local c
+  for c in "$@"; do
+    [ -n "$c" ] || continue
+    if [ -f "$c" ]; then
+      readlink -f "$c" 2>/dev/null || printf '%s\n' "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+
+deploy_ai_copy_assets() {
+  # 把 MCP 脚本与 SKILL.md 安装到 ${BIN_DIR%/bin}/deploy（prefix-aware，幂等）
+  local mcp_src="" skill_src="" copied=0
+  mcp_src="$(deploy_ai_find_source \
+    "${SCRIPT_DIR}/../packaging/deploy/mcp/nebula-deploy-mcp.mjs" \
+    "${SCRIPT_DIR}/packaging/deploy/mcp/nebula-deploy-mcp.mjs" \
+    "${SCRIPT_DIR}/nebula-deploy-mcp.mjs" \
+    "$PWD/packaging/deploy/mcp/nebula-deploy-mcp.mjs" \
+    "/opt/nebula/deploy/nebula-deploy-mcp.mjs" 2>/dev/null || true)"
+  skill_src="$(deploy_ai_find_source \
+    "${SCRIPT_DIR}/../packaging/deploy/skill/nebula-deploy/SKILL.md" \
+    "${SCRIPT_DIR}/packaging/deploy/skill/nebula-deploy/SKILL.md" \
+    "${SCRIPT_DIR}/skill/nebula-deploy/SKILL.md" \
+    "$PWD/packaging/deploy/skill/nebula-deploy/SKILL.md" \
+    "/opt/nebula/deploy/skill/nebula-deploy/SKILL.md" 2>/dev/null || true)"
+  if [ -n "$mcp_src" ]; then
+    mkdir -p "$DEPLOY_DIR"
+    if [ "$mcp_src" != "$DEPLOY_MCP_PATH" ] && ! cmp -s "$mcp_src" "$DEPLOY_MCP_PATH" 2>/dev/null; then
+      install -m 0755 "$mcp_src" "$DEPLOY_MCP_PATH"
+      log "安装 MCP 脚本：$mcp_src → $DEPLOY_MCP_PATH（0755）"
+    else
+      log "MCP 脚本已是最新：$DEPLOY_MCP_PATH"
+    fi
+    copied=1
+  else
+    warn "未找到 nebula-deploy-mcp.mjs（packaging/deploy/mcp/）；跳过 MCP 脚本安装"
+  fi
+  if [ -n "$skill_src" ]; then
+    mkdir -p "$(dirname "$DEPLOY_SKILL_PATH")"
+    if [ "$skill_src" != "$DEPLOY_SKILL_PATH" ] && ! cmp -s "$skill_src" "$DEPLOY_SKILL_PATH" 2>/dev/null; then
+      install -m 0644 "$skill_src" "$DEPLOY_SKILL_PATH"
+      log "安装 Skill：$skill_src → $DEPLOY_SKILL_PATH（0644）"
+    else
+      log "Skill 已是最新：$DEPLOY_SKILL_PATH"
+    fi
+    copied=1
+  else
+    warn "未找到 SKILL.md（packaging/deploy/skill/nebula-deploy/）；跳过 Skill 安装"
+  fi
+  [ "$copied" -eq 1 ]
+}
+
+deploy_ai_manual_hint() {
+  log "  NEBULA Deploy AI 接入：请手动完成以下步骤（默认开启，失败不影响安装）："
+  log "    1) 在 Console 中创建部署令牌：NEBULA Deploy → 令牌 → 新建（权限档 deployer，作用域 *，有效期 90 天）"
+  log "    2) 保存令牌并登录：nebula login --server ${access_url} --token ndt_..."
+  log "    3) 写入 AI 工具配置：nebula install-ai --server ${access_url} --token ndt_..."
+  log "    （也可在服务器外运行 scripts/install-deploy-ai.sh --server <地址> --token ndt_...）"
+}
+
+deploy_ai_target_home() {
+  # 调用安装脚本的用户主目录：优先 SUDO_USER，其次当前用户
+  local u="${SUDO_USER:-$(id -un 2>/dev/null || echo root)}" h=""
+  h="$(getent passwd "$u" 2>/dev/null | cut -d: -f6 || true)"
+  if [ -z "$h" ]; then
+    h="${HOME:-/root}"
+  fi
+  printf '%s\t%s\n' "$u" "$h"
+}
+
+deploy_ai_try_token() {
+  # $1 = 本机访问地址（默认 http://127.0.0.1:${OPT_PORT}）
+  # 尝试调用本机 API 创建部署令牌；成功时仅把令牌写入 stdout（诊断信息写 stderr）。
+  # 需要 curl 或 wget；失败返回非 0（调用方打印手动指引）。
+  local base="${1:-http://127.0.0.1:${OPT_PORT}}"
+  base="${base%/}"
+  local url="${base}/api/plugins/nebula-deploy/api/console/tokens"
+  local host_raw host_body body tmp code resp tok=""
+  host_raw="$(hostname 2>/dev/null || echo host)"
+  host_body="$(printf '%s' "$host_raw" | tr -cd 'A-Za-z0-9._-' | cut -c1-56)"
+  [ -n "$host_body" ] || host_body="host"
+  body="{\"name\":\"install-${host_body}\",\"tier\":\"deployer\",\"apps\":[\"*\"],\"expiresInDays\":90}"
+  tmp="$(mktemp)"
+  if command -v curl >/dev/null 2>&1; then
+    code="$(curl -sS --max-time 10 -o "$tmp" -w '%{http_code}' -X POST \
+      -H 'Content-Type: application/json' \
+      -H 'X-Requested-With: XMLHttpRequest' \
+      -d "$body" "$url" 2>/dev/null || true)"
+    [ -n "$code" ] || code="000"
+  elif command -v wget >/dev/null 2>&1; then
+    if wget -q -T 10 -O "$tmp" --header='Content-Type: application/json' \
+      --header='X-Requested-With: XMLHttpRequest' --post-data="$body" "$url" 2>/dev/null; then
+      code="200"
+    else
+      code="000"
+    fi
+  else
+    rm -f "$tmp"
+    deploy_ai_err "未找到 curl/wget，无法调用本机 API 创建部署令牌"
+    return 1
+  fi
+  resp="$(cat "$tmp" 2>/dev/null || true)"
+  rm -f "$tmp"
+  case "$code" in
+    2??)
+      if command -v python3 >/dev/null 2>&1; then
+        tok="$(printf '%s' "$resp" | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin)
+    t=d.get("token","")
+    print(t if isinstance(t,str) and t.startswith("ndt_") else "")
+except Exception:
+    print("")' 2>/dev/null || true)"
+      else
+        tok="$(printf '%s' "$resp" | sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\(ndt_[^"]*\)".*/\1/p' | head -n 1)"
+      fi
+      if [ -n "$tok" ]; then
+        printf '%s\n' "$tok"
+        return 0
+      fi
+      deploy_ai_err "本机 API 返回成功但无法解析部署令牌"
+      return 1
+      ;;
+    401|403)
+      deploy_ai_err "本机 API 需要管理员登录态（HTTP ${code}），无法自动创建部署令牌"
+      return 1
+      ;;
+    000|"")
+      deploy_ai_err "无法连接本机 API（${url}）创建部署令牌"
+      return 1
+      ;;
+    *)
+      deploy_ai_err "本机 API 创建部署令牌失败（HTTP ${code}）"
+      return 1
+      ;;
+  esac
+}
+
+deploy_ai_setup() {
+  # $1 = 是否服务健康（1/0） $2 = 访问地址
+  local healthy="${1:-0}"
+  local access_url="${2:-http://127.0.0.1:${OPT_PORT}}"
+  local token="" target_user="" target_home=""
+
+  log "── NEBULA Deploy AI 工具接入（${access_url}）──"
+  if ! deploy_ai_copy_assets; then
+    warn "未能安装 MCP/Skill 文件；继续尝试其余步骤"
+  fi
+
+  if [ "$IS_STAGED" -eq 1 ]; then
+    log "[dry-run/stage] 计划：在真实安装后生成部署令牌并运行 ${BIN_PATH} install-ai --server ${access_url} --token <令牌>"
+    log "[dry-run/stage] 不调用本机 API，不修改用户主目录（MCP/Skill 已暂存到 ${DEPLOY_DIR}）"
+    return 0
+  fi
+
+  if [ "$OPT_UNPRIVILEGED" -eq 1 ] || [ "$SYSTEMD_OK" -eq 0 ]; then
+    log "非完整 systemd 模式（unprivileged/无 systemd）：跳过自动令牌创建；MCP/Skill 已安装到 ${DEPLOY_DIR}"
+    deploy_ai_manual_hint
+    return 0
+  fi
+
+  if [ "${NEBULA_DEPLOY_AUTO_TOKEN:-1}" = "0" ]; then
+    log "NEBULA_DEPLOY_AUTO_TOKEN=0：跳过自动创建部署令牌；MCP/Skill 已安装到 ${DEPLOY_DIR}"
+    deploy_ai_manual_hint
+    return 0
+  fi
+
+  if [ "$healthy" -ne 1 ]; then
+    warn "服务尚未通过健康检查，跳过自动创建部署令牌；MCP/Skill 已安装到 ${DEPLOY_DIR}"
+    deploy_ai_manual_hint
+    return 0
+  fi
+
+  token="$(deploy_ai_try_token "$access_url" || true)"
+  if [ -z "$token" ]; then
+    deploy_ai_manual_hint
+    return 0
+  fi
+
+  log "已创建部署令牌（仅显示一次，请妥善保存）："
+  log "  令牌：${token}"
+  log "  （已写入用户配置，请勿公开分享）"
+  IFS=$'\t' read -r target_user target_home <<< "$(deploy_ai_target_home)"
+
+  # 以目标用户身份运行 install-ai（避免在用户主目录留下 root 属主文件）
+  local ai_args=(install-ai --server "${access_url}" --token "${token}")
+  if [ -x "$BIN_PATH" ]; then
+    local rc=0
+    if [ "$(id -u)" -eq 0 ] && [ -n "$target_user" ] && [ "$target_user" != "root" ] && command -v runuser >/dev/null 2>&1; then
+      runuser -u "$target_user" -- env HOME="$target_home" NEBULA_DEPLOY_MCP_PATH="$DEPLOY_MCP_PATH" \
+        "$BIN_PATH" "${ai_args[@]}" || rc=$?
+    else
+      HOME="$target_home" NEBULA_DEPLOY_MCP_PATH="$DEPLOY_MCP_PATH" \
+        "$BIN_PATH" "${ai_args[@]}" || rc=$?
+    fi
+    if [ "$rc" -eq 0 ]; then
+      log "AI 工具配置完成 ✓（用户：${target_user}，主目录：${target_home}）"
+      log "  在 Claude Code / Codex / WorkBuddy 里直接说「帮我把这个项目发布上线」即可"
+    else
+      warn "nebula install-ai 失败（退出码 ${rc}）"
+      deploy_ai_manual_hint
+    fi
+  else
+    warn "未找到已安装的二进制：${BIN_PATH}"
+    deploy_ai_manual_hint
+  fi
+  return 0
 }
 
 # ---------- 安装 ----------
@@ -510,9 +735,10 @@ do_install() {
   case "$access_host" in 0.0.0.0|::|"[::]") access_host="<本机 IP>" ;; esac
   local access_url="http://${access_host}:${OPT_PORT}"
 
+  local healthy=0
   if [ "$IS_STAGED" -eq 0 ] && [ "$SYSTEMD_OK" -eq 1 ] && [ "$OPT_NO_START" -eq 0 ]; then
     log "等待服务就绪：$health_url（最多 15 秒）"
-    local i=0 healthy=0
+    local i=0
     while [ "$i" -lt 15 ]; do
       if command -v curl >/dev/null 2>&1; then
         if curl -fsS --max-time 2 "$health_url" >/dev/null 2>&1; then healthy=1; break; fi
@@ -531,6 +757,14 @@ do_install() {
     else
       warn "15 秒内未收到 $health_url 的正常响应；请检查：journalctl -u nebula -n 50 --no-pager"
     fi
+  fi
+
+  # NEBULA Deploy AI 工具接入（默认开启；尽力而为，绝不阻断安装）
+  if [ "$OPT_DEPLOY_AI" -eq 1 ]; then
+    # 使用本机可达地址（probe_host 已规范化为 127.0.0.1/[::1]/实际地址）
+    deploy_ai_setup "$healthy" "http://${probe_host}:${OPT_PORT}" || warn "NEBULA Deploy AI 接入步骤失败（不影响安装）"
+  else
+    log "已按 --no-deploy-ai 跳过 NEBULA Deploy AI 工具接入"
   fi
 
   echo

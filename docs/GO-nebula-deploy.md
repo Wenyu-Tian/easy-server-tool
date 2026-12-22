@@ -1,0 +1,138 @@
+# NEBULA Deploy（`nebula-deploy`）— 给 AI 用的服务器发布层
+
+> 内置 native 插件 `nebula-deploy`（面板「NEBULA Deploy」）：小白用户通过 WorkBuddy / Claude Code / Codex 等 AI 工具在本地开发，AI **不直接 SSH / shell 操作服务器**，只通过 `nebula` CLI、本地 MCP、服务端 MCP 与 Web 状态页发布与管理应用。
+>
+> 完整设计与验收契约：[`docs/designs/ai-deploy-plugin/CONTRACT.md`](./designs/ai-deploy-plugin/CONTRACT.md)。
+
+| 项 | 值 |
+| --- | --- |
+| 插件 ID / 名称 | `nebula-deploy` / 「NEBULA Deploy」 |
+| 面板 | `DeployPanel`（`components/panels/deploy/DeployPanel.tsx`），`Order:76`，`Category:"extension"`，图标 `Rocket`，颜色 `#f97316` |
+| Go 包 | `internal/nebulaedeploy`（插件）+ `internal/nebulaedeploy/bundlefmt`（共享 bundle 格式/哈希）+ `internal/nebulaedeploy/cli`（`nebula` 子命令） |
+| 宿主挂载 | `internal/api/deploy_builtin.go` 空白 import；`cmd/nebula/main.go` 在 `pack/deploy/status/...` 子命令时调用 `cli.Run` |
+| 数据表 | 主库 `nebula.db` 的 `nd_*` 表（schema 版本 `nd_schema_meta` / `kv["deploy.schemaVersion"]`） |
+| API 前缀 | 控制台 `/api/plugins/nebula-deploy/api/console/*`（登录态+CSRF）；Agent `/api/plugins/nebula-deploy/api/agent/*`（部署令牌 `ndt_`，经 `builtin.RegisterPublicAPI` 放行） |
+| 服务端 MCP | `POST /api/plugins/nebula-deploy/api/agent/mcp`（JSON-RPC 2.0，2024-11-05） |
+| 本地工具 | `nebula pack/deploy/status/logs/rollback/recover/list_apps/link/login/doctor/install-ai/bind_domain/check_domain/db_*`；本地 stdio MCP `packaging/deploy/mcp/nebula-deploy-mcp.mjs`；Skill `packaging/deploy/skill/nebula-deploy/SKILL.md`；`scripts/install-deploy-ai.sh` |
+| 权限声明 | `hosts:read`、`api:proxy`、`notifications`、`deploy:apps`、`deploy:databases`、`deploy:domains`、`deploy:tokens` |
+| 验证脚本 | `verify-deploy.mjs`（3220）、`verify-deploy-cli.mjs`（3221）、`verify-deploy-e2e.mjs`（3222）、`verify-deploy-ui.mjs`（3422） |
+| 截图目录 | `docs/screenshots/deploy/` |
+
+## 1. 核心原则
+
+1. **本地构建与本地验证为主**：`nebula pack` 在本地构建、启动产物做健康检查（数据库用本地临时库，绝不连线上库），通过才生成可发布 bundle；服务器校验 `localVerify.ok === true` 且 24 小时内有效。
+2. **声明式、版本化、不可变产物**：`bundle.json` 声明运行方式与环境变量名；每次发布写入只读 `releases/vN`，`current` 原子切换，`previous` 保留上一稳定版本。
+3. **数据与应用生命周期分离**：`releases/` 只读可丢弃；`data/` 与托管数据库独立保留；删除应用不删数据库。
+4. **风险分级**：只读/发布类自动放行；破坏性操作需小白天在 Web 确认（`recover`、`db_restore`、`delete_app`、`db_delete` 需二次确认）；任意命令/写 SQL/读密钥永不开放。
+
+## 2. 服务器目录布局
+
+```
+/var/lib/nebula/users/<user>/apps/<app>/
+  manifest.yaml        # 当前期望态（声明式）
+  releases/v1,v2...    # 只读不可变（目录 0555、文件 0444/0555）
+  current -> releases/vN
+  previous -> releases/vM
+  data/                # 持久化数据卷
+  backups/pre-deploy/  # 发布前自动快照：snp_*/{data.tar.gz, dbs/*.sql.gz, meta.json}
+  backups/pre-recover/ # 恢复前自动保存的当前数据
+  logs/                # deploy.log、runtime-vN.log
+/var/lib/nebula/users/<user>/databases/<db>/
+  data/                # 托管数据库数据卷
+  dumps/               # 手动/每日/发布前备份：<db>-<YYYYMMDD-HHMMSS>.sql.gz
+/etc/nebula/deploy/    # systemd 模式的 unit 环境文件、自签/证书目录（certs/）
+```
+
+隔离：Docker 模式每应用独立容器 + 私网 + 只读根文件系统 + 资源限制；systemd 模式每应用独立无登录系统用户 `nd-<user>-<app>` + `ProtectSystem=strict` + 只读 releases + 内存/CPU/任务数限制；端口从池 `20000–29999` 分配（`NEBULA_DEPLOY_PORT_MIN/MAX` 可调）。
+
+## 3. 身份令牌与风险分级
+
+- 部署令牌 `ndt_...`：作用域 `{applications:["*"|appId]}`、权限档 `reader | deployer | admin`、默认 90 天有效；DB 仅存 SHA-256。Console「令牌」页签创建（明文仅显示一次）或 `POST /console/tokens`。
+- 自动放行：`list_apps`、`resolve_app`、`deploy`（含首次创建）、`rollback`、`app_status`、`app_logs`、`check_domain`、`db_overview`、`db_query`、`db_backup`、`db_list_backups`、`confirm_status`、`list_deployments`。
+- 需确认：`bind_domain`、`unbind_domain`、`db_restore`、`delete_app`、`db_delete`、`recover`（其中 `recover`/`db_restore`/`delete_app`/`db_delete` 需二次确认 `secondConfirm:true`）。待确认返回 `{status:"pending", confirmation:{id,title,summary,confirmUrl,expiresAt,requiresSecond}}`；仅绑定用户在 Console 确认，默认 30 分钟过期（`NEBULA_DEPLOY_CONFIRM_TTL_MIN` 可调）。
+- 永不开放：任意 shell/SSH/exec、写 SQL/DDL、读取密码/连接串明文。
+
+## 4. 发布流程
+
+`校验 bundle（bundleId / hashes / 文件哈希 / localVerify） → 变更检测（code/deps/config） → 发布前快照（data/ + 所有托管库 dump） → 绑定数据库并注入变量 → 迁移（migrations/*.sql，按顺序） → 新端口/新容器启动 → 健康检查 → 原子切换 current 与反代 → 停止旧实例并释放端口`。
+
+- 相同 bundle 再发返回 `status:"noop"`；`force:true` 可强制。
+- 健康检查失败 → 自动回滚：停止新实例、`current` 保持旧版本、返回 `status:"rolled_back"`、`error.code=ND_E_HEALTH_FAILED`（疑为环境变量错配时 `ND_E_HEALTH_CONFIG` + `details.missingEnv/hint`）。
+- 迁移失败 → 不启动新版本、返回 `ND_E_MIGRATION_FAILED` + `details.failedMigration` + `dataRecoveryAvailable:true` + `recoverHint`；数据恢复必须由用户确认 `recover`。
+- `rollback`：切到已有版本（默认 `previous`），不恢复数据。
+- `recover`：一键把**代码**回滚到发布前版本并**恢复 data/ 与托管数据库**到发布前快照（恢复前自动保存 `pre-recover` 快照）；需二次确认，执行后返回恢复结果。
+
+## 5. 数据库变量名探测与注入
+
+`nebula pack` 依次从 `.env.example/.env*`、`docker-compose*.yml`、Prisma `schema.prisma`、Spring `application.*`、.NET `appsettings*.json` 以及源码中的 `process.env/import.meta.env/os.Getenv/env(...)` 引用探测数据库环境变量名，写入 `bundle.json.databases[].env`（URL 形态 `{"url":"DATABASE_URL"}` 或分项形态 `{"host":"DB_HOST","port":"DB_PORT","database":"DB_NAME","username":"DB_USER","password":"DB_PASSWORD"}`）；找不到时默认 `DATABASE_URL`（或分项标准名）。也可在项目根 `nebula.config.json` 显式声明。服务器**严格只注入清单列出的变量名**；托管库密码随机生成、AES-256-GCM 加密存储、仅注入进程环境，不出现在任何 API/日志/审计中。
+
+## 6. 托管数据库
+
+- 托管 PostgreSQL / MySQL：Docker 容器 `nebula-db-<user>-<name>`（127.0.0.1 端口、数据卷 `databases/<db>/data`、内存/CPU 限制、非 root 运行）或 fake 模式 sqlite 驱动（测试用）；每日 03:00 自动备份（保留 `backupRetentionDays` 天，默认 7）。
+- `db_overview`：名称/引擎/状态/绑定应用/环境变量名/端口/备份摘要（无密码）。
+- `db_query`：仅单条 `SELECT/WITH/SHOW/DESCRIBE/EXPLAIN`（剥离注释与字面量后校验，拒绝写关键字、多语句、psql/mysql 元命令、`EXPLAIN ANALYZE`）；自动外层 `LIMIT`（默认 100，最大 500）；`timeoutMs` 默认 3000 最大 10000；结果按列名/值模式脱敏（`password/passwd/pwd/secret/token/api_key/...`、`$2a$`、`argon2`、`enc:v1:`）并返回 `redactedColumns`；长单元格截断。
+- `db_backup` / `db_list_backups` / `db_restore`（二次确认，恢复前自动 `pre-restore` 备份）。
+- 外部数据库：仅 Console 保存加密连接串，Agent 通过 `mode:"external"` 引用，不自动备份/迁移（`allowExternalMigrations` 默认关）。
+
+## 7. 域名与 HTTPS
+
+状态机 `pending_dns → (dns_error) → issuing → active → (renewing) → active`，解绑 → `unbound`。`bind_domain`/`unbind_domain` 需确认；`check_domain` 校验 DNS 指向服务器 IP（`serverIp` 设置）并在就绪时自动签发证书；`CertProvider` 默认真实模式使用 certbot（`NEBULA_DEPLOY_CERT_REAL=1`），fake 模式生成自签证书；`Proxy` 在真实模式写 `/etc/nginx/conf.d/nebula-deploy-*.conf` 并 `nginx -t` + reload，fake 模式维护内存路由表。未绑域名时始终有临时访问地址 `http(s)://<serverIp>:<proxyPort>/__nd/<app>/`。每日维护任务对 30 天内到期证书续期。
+
+## 8. 运行时双模式
+
+| 模式 | 选择 | 说明 |
+| --- | --- | --- |
+| Docker（优先） | `auto` 且 `docker info` 可用，或 `NEBULA_DEPLOY_RUNTIME=docker` | 每应用独立容器（`--read-only`、`--cap-drop ALL`、`--security-opt no-new-privileges`、`--memory/--cpus/--pids-limit`、私网 `nebula-deploy-<user>`、releases 只读挂载 + data 读写、`127.0.0.1:<port>` 暴露）；静态站点由代理直接服务 releases 目录 |
+| systemd + 独立 UID | 无 Docker 时 `auto`，或 `NEBULA_DEPLOY_RUNTIME=systemd`（需 root/免密 sudo） | `useradd --system` 创建 `nd-<user>-<app>`，写 `/etc/systemd/system/nebula-deploy-<user>-<app>-vN.service` 与 `/etc/nebula/deploy/apps/<user>/<app>/vN.env`（0600），`ProtectSystem=strict`、只读 releases、`MemoryMax/CPUQuota/TasksMax` |
+| fake（测试/演示） | `NEBULA_DEPLOY_RUNTIME=fake` 或 `NEBULA_DEPLOY_FAKE=1` | 以当前用户直接执行 `startCommand`，仍走完整文件布局、健康检查、蓝绿与回滚；`NEBULA_DEPLOY_ROOT` 可重定向宿主根前缀 |
+
+镜像：node/next `node:24-alpine`、java `eclipse-temurin:21-jre`、dotnet `mcr.microsoft.com/dotnet/aspnet:8.0`、go `debian:bookworm-slim`（可用 `NEBULA_DEPLOY_IMAGE_<STACK>` 覆盖）。
+
+## 9. 对外接口摘要
+
+**Agent API**（`Authorization: Bearer ndt_...`）：`GET /me`、`POST /apps/resolve`、`GET /apps`、`POST /apps/{appId}/deploy`（multipart：`bundle` + `package`；`?force=1&snapshot=1`）、`POST /apps/{appId}/rollback`、`POST /apps/{appId}/recover`、`GET /apps/{appId}/status|logs|deployments`、`POST /apps/{appId}/delete`、`GET /confirmations/{id}`、`POST /domains/bind`、`GET /domains/check`、`POST /domains/unbind`、`GET /databases`、`POST /databases/{dbId}/query|backup|restore`、`GET /databases/{dbId}/backups`、`POST /mcp`。
+
+**Console API**：`GET /overview`、`GET/POST/DELETE /apps[...]`、`POST /apps/{id}/start|stop|restart|rollback|snapshots`、`GET/POST /confirmations[...]/approve|reject`、`GET/POST/DELETE /tokens[...]`、`GET/POST/DELETE /databases[...]`、`GET/POST /domains[...]`、`GET/PATCH /settings`、`GET /audit`、`GET /health`。
+
+**MCP 工具（18 个）**：`list_apps`、`resolve_app`、`deploy`、`rollback`、`recover`、`app_status`、`app_logs`、`confirm_status`、`bind_domain`、`check_domain`、`unbind_domain`、`db_overview`、`db_query`、`db_backup`、`db_list_backups`、`db_restore`、`delete_app`、`list_deployments`。
+
+**CLI**：`nebula doctor|pack|login|link|install-ai|project|deploy|status|logs|rollback|recover|list_apps|bind_domain|check_domain|unbind_domain|db_overview|db_query|db_backup|db_list_backups|db_restore|deployments|confirm`（`--json` 机器可读）。本地配置 `~/.nebula/deploy.json`（`serverUrl`/`token`，0600）与项目绑定 `.nebula/project.json`（`appId` 为主键，首次发布自动创建并写回；`list_apps` + `link` 找回不重复；换服务器提示重新绑定）。
+
+错误码表见契约 §12（`ND_E_*`）。
+
+## 10. 安装与小白体验
+
+- `sudo scripts/install-linux.sh --binary dist/bin/nebula-linux-amd64`：默认安装完成后（`--with-deploy-ai`，可用 `--no-deploy-ai` 关闭）尽力把本地 MCP 脚本与 Skill 复制到 `/opt/nebula/deploy/`；鉴权关闭时自动生成部署令牌（`install-<hostname>`，90 天）并运行 `nebula install-ai` 写入当前用户的 Claude Code / Codex / WorkBuddy 配置；鉴权开启时打印手动指引（Console → NEBULA Deploy → 令牌）。
+- 单独配置：`scripts/install-deploy-ai.sh --server URL --token ndt_... [--targets claude,codex,workbuddy] [--dry-run]` 或 `nebula install-ai`。
+- Skill 文件写入：`~/.claude/skills/nebula-deploy/SKILL.md`、`~/.codex/skills/nebula-deploy/SKILL.md`、`~/.workbuddy/skills/nebula-deploy/SKILL.md`；MCP 配置合并进 `~/.claude.json`（`mcpServers.nebula-deploy`）、`~/.codex/config.toml`（`[mcp_servers.nebula-deploy]`）、`~/.workbuddy/mcp.json`。
+- 典型对话：用户说“帮我把这个项目发布上线” → AI 运行 `nebula doctor` → `nebula pack`（本地构建+验证+探测数据库变量名）→ `nebula deploy`（首次自动创建并写回 `.nebula/project.json`）→ 返回访问地址；域名/恢复等破坏性操作由 AI 发起并在 Console 确认页由小白确认。
+
+## 11. 安全与审计
+
+- Agent API 白名单 + 令牌哈希查找 + 过期/撤销/作用域/权限档校验 + 令牌级限流；Console API 走宿主登录态与 CSRF。
+- 解包安全：拒绝绝对路径/`..`/反斜杠/NUL/符号链接/设备文件/重复文件/未声明产物/超限（默认 60MB、20000 条目、单文件 20MB）。
+- `startCommand` 白名单首命令（node/dotnet/java 或 artifacts 内可执行文件）；迁移仅 `.sql` 通过数据库客户端 stdin 执行。
+- 机密：数据库密码与外部连接串 `enc:v1:` 加密；审计/日志/错误统一脱敏（`ndt_*`、`enc:v1:*`、带凭据 URL、`password=...`）。
+- 审计：`deps.Audit("deploy", ...)` 写入宿主审计 + `nd_audit`（保留最近 5000 条）。
+- 发布前快照保留：`pre-deploy` 默认最近 5 个或 14 天；`pre-recover` 最近 3 个；每日备份默认 7 天（设置可调）。
+
+## 12. 验证
+
+```bash
+go build ./cmd/nebula
+go test ./internal/nebulaedeploy/... ./internal/plugins/...
+node scripts/verify-deploy.mjs        # 15 项：插件注册/令牌/风险分级/发布引擎/回滚恢复/数据库/域名/审计/重启
+node scripts/verify-deploy-cli.mjs    # 13 项：doctor/pack(static,node,go,变量探测)/project.json/CLI 命令/install-ai/MCP stdio
+node scripts/verify-deploy-e2e.mjs    # Node/Go/静态 端到端 + 迁移/检索/失败回滚/recover/MCP deploy
+node scripts/verify-deploy-ui.mjs     # Playwright：Hub 卡片、6 页签、二次确认确认页、数据库只读查询、令牌
+```
+
+临时目录与进程在脚本结束时清理；`NEBULA_DEPLOY_RUNTIME=fake` 用于无 Docker/无 root 环境；真实 Docker/证书签发在契约中列为 v1。
+
+## 13. MVP 已知限制
+
+- 真实 Docker/systemd 运行路径已实现但未在本机以端到端脚本强制覆盖（默认用 fake 运行时验证引擎逻辑；Docker 需本机存在对应镜像，systemd 需 root/免密 sudo）。
+- 真实 Let's Encrypt 签发需 80 端口可达（默认 fake 自签）；DNS 检查真实模式使用系统解析器。
+- `next`/`dotnet`/`java` 的 `pack` 已实现（standalone 校验、`dotnet publish`、Maven/Gradle 构建可执行 jar；war 无 `Main-Class` 返回明确错误），自动化验证只覆盖识别与 bundle 生成逻辑（本机无 Maven/Next 依赖缓存时不会真实构建）。
+- 静态站点走代理直接 root（Docker 模式不额外起 nginx 容器），真实 nginx 配置写入路径未在无 root 环境验证。
+- 上传为单次 multipart（上限 60MB，受宿主 64MB 限制）；分段上传、SSE 实时日志、外部数据库完整管理、每日备份 UI 列为 v1。

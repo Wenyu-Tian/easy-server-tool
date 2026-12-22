@@ -23,6 +23,7 @@ import {
   PackageOpen,
   Palette,
   Puzzle,
+  Rocket,
   ScrollText,
   Server,
   Settings,
@@ -158,6 +159,7 @@ const PLUGIN_ICONS: Record<string, LucideIcon> = {
   Globe,
   Palette,
   Puzzle,
+  Rocket,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -835,7 +837,11 @@ export function ConsoleShell({ auth }: ConsoleShellProps = {}) {
     if (exists) setView(pendingDeepLinkView);
     setPendingDeepLinkView(null);
     try {
-      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      // Preserve extra query parameters (e.g. ?confirm=<id> for NEBULA Deploy
+      // approval deep links); only drop the one-shot ?view= selector.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("view");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {
       /* ignore */
     }

@@ -120,6 +120,11 @@ export const NATIVE_PANELS: NativePanelRegistry = {
       default: m.ShieldPanel as unknown as React.ComponentType<NativePanelProps>,
     })),
   ),
+  DeployPanel: lazyNative<NativePanelProps>("DeployPanel", () =>
+    import("@/components/panels/deploy/DeployPanel").then((m) => ({
+      default: ((m as { DeployPanel?: unknown; default?: unknown }).DeployPanel ?? (m as { default?: unknown }).default) as React.ComponentType<NativePanelProps>,
+    })),
+  ),
 };
 
 export function hasNativePanel(entry?: string): boolean {

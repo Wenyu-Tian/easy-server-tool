@@ -142,6 +142,10 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "bots:approve": "审批 Bot 请求",
   "bots:secrets": "管理 Bot 凭据",
   "bots:admin": "Bots 管理",
+  "deploy:apps": "发布与管理 AI 应用",
+  "deploy:databases": "管理托管数据库与备份",
+  "deploy:domains": "绑定域名与签发 HTTPS 证书",
+  "deploy:tokens": "签发/撤销 AI 部署令牌",
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {

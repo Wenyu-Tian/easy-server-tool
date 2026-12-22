@@ -334,6 +334,7 @@ node scripts/verify-all.mjs --quiet         # 仅输出汇总
 - **[docs/SECURITY.md](docs/SECURITY.md)**：威胁模型与安全边界、AES-256-GCM 与主密钥管理、凭据不出服务端、SSH 主机密钥策略（基线使用 `InsecureIgnoreHostKey`，W2 分支已计划/实现指纹记录与 TOFU 校验，合并后默认 `SSH_HOST_KEY_POLICY=accept-new`）、登录鉴权（W1 分支合并后默认开启；合并前部署到非可信网络须加反代 `auth_basic` + HTTPS 或 VPN）、插件安全、日志脱敏、漏洞报告与自检清单。
 - **[docs/manual/README.md](docs/manual/README.md)**：**软件使用手册**（20 章，370+ 张真实操作截图，覆盖主机/终端/文件/软件中心/网盘/转发/批量/Nginx/SSL/统计/应用/计划任务/Docker/数据库/监控/鉴权/系统设置/安全卫士/Bots/插件/桌面端/Linux 一键安装），使用 mkdocs-material 发布到 GitHub Pages（`mkdocs.yml`、`.github/workflows/docs.yml`）。
 - **[docs/GO-server-shield.md](docs/GO-server-shield.md)**：内置「安全卫士」插件 `server-shield`（宿主机安全防护 10 页签：防火墙 / SSH 管理 / 安全评分 / 网站安全 / 安全检测 / 违规词 / PHP / 入侵防御 / 系统加固 / 扫描感知）、架构与 `ss_*` 数据表、API 摘要、安全边界、Linux 一键安装（`scripts/install-linux.sh`、`deploy/systemd/nebula-shield.service`、`scripts/build-linux-install.sh` 产出 `.deb`/`.tar.gz`）、Windows 降级与验证/截图清单。
+- **[docs/GO-nebula-deploy.md](docs/GO-nebula-deploy.md)**：内置「NEBULA Deploy」插件 `nebula-deploy`（给 AI 用的服务器发布层）：本地构建验证 `nebula pack` → 不可变 `releases/vN` + 蓝绿切换 + 健康检查/自动回滚 + 一键恢复（代码+数据，二次确认）、托管 PostgreSQL/MySQL 与只读 `db_query`、域名 HTTPS 状态机、Docker/systemd/fake 运行时、`ndt_` 部署令牌与风险分级、本地 MCP/Skill 写入与 `install-ai`；设计契约见 `docs/designs/ai-deploy-plugin/CONTRACT.md`。
 - **[docs/CI.md](docs/CI.md)**：`.github/workflows/ci.yml`（`go`：gofmt/vet/build/test -race；`web`：tsc/build:web；`integration`：本地 sshd + nginx/tmux/jq + Playwright Chromium 运行 `verify-all.mjs`，核心套件阻塞、扩展套件非阻塞并上传报告/截图 artifacts）与 `desktop-release.yml` 三平台发布说明，以及本地复现命令。
 
 ```bash
