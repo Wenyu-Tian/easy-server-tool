@@ -1,0 +1,65 @@
+site_name: NEBULA Console 软件使用手册
+site_description: NEBULA Console（星云）SSH 终端管理控制台 — 功能操作手册与图示
+site_url: https://wenyu-tian.github.io/easy-server-tool/
+repo_url: https://github.com/Wenyu-Tian/easy-server-tool
+repo_name: Wenyu-Tian/easy-server-tool
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  designs/
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.expand
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+  palette:
+    - scheme: slate
+      primary: cyan
+      accent: cyan
+    - scheme: default
+      primary: cyan
+      accent: cyan
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - 首页: manual/README.md
+  - 快速开始: manual/01-quick-start.md
+  - 仪表盘与功能大全: manual/02-dashboard-hub.md
+  - 主机管理: manual/03-hosts.md
+  - 交互式终端: manual/04-terminal.md
+  - 文件管理: manual/05-files.md
+  - 软件中心: manual/06-software.md
+  - 网盘 / 对象存储: manual/07-storage.md
+  - 端口转发与批量执行: manual/08-forwards-batch.md
+  - 快捷命令与会话记录: manual/09-snippets-audit.md
+  - Nginx 运维 / 建站 / SSL / 统计: manual/10-nginx.md
+  - 应用管理与计划任务: manual/11-apps-cron.md
+  - Docker 与数据库: manual/12-docker-db.md
+  - 监控告警与 fail2ban: manual/13-monitor.md
+  - 登录鉴权与主机密钥: manual/14-security.md
+  - 系统设置配置中心: manual/15-settings-center.md
+  - 安全卫士（宿主机安全）: manual/16-shield.md
+  - Bots 智能体工作台: manual/17-wenyu-bots.md
+  - 插件管理: manual/18-plugins.md
+  - 桌面端与 Windows 版: manual/19-desktop.md
+  - 部署与 Linux 一键安装: manual/20-deploy.md
+
+extra:
+  generator: false
+
+copyright: Copyright (c) 2026 Wenyu-Tian · MIT License

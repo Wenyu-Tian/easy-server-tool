@@ -26,3 +26,6 @@ data/
 npm-debug.log*
 .DS_Store
 tsconfig.tsbuildinfo
+
+# mkdocs build output
+site/
