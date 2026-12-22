@@ -116,10 +116,17 @@ type RollbackInfo struct {
 
 // MigrationResult records execution of one migration script.
 type MigrationResult struct {
-	Name   string `json:"name"`
-	DBKey  string `json:"dbKey,omitempty"`
-	Status string `json:"status"`
-	Error  string `json:"error,omitempty"`
+	Name       string `json:"name"`
+	DBKey      string `json:"dbKey,omitempty"`
+	Status     string `json:"status"`
+	Error      string `json:"error,omitempty"`
+	Line       int    `json:"line,omitempty"`
+	Statements int    `json:"statements,omitempty"`
+	DurationMs int64  `json:"durationMs,omitempty"`
+	Engine     string `json:"engine,omitempty"`
+	DryRun     bool   `json:"dryRun,omitempty"`
+	SHA256     string `json:"sha256,omitempty"`
+	Reason     string `json:"reason,omitempty"`
 }
 
 // Release is an immutable version record stored under releases/vN.
@@ -134,26 +141,31 @@ type Release struct {
 	CreatedAt string           `json:"createdAt"`
 }
 
-// Snapshot is a pre-deploy/pre-recover snapshot.
+// Snapshot is a pre-deploy/pre-recover/manual snapshot.
 type Snapshot struct {
-	ID          string           `json:"id"`
-	AppID       string           `json:"appId"`
-	Kind        string           `json:"kind"`
-	FromVersion int              `json:"fromVersion"`
-	Label       string           `json:"label,omitempty"`
-	Path        string           `json:"path"`
-	DataSHA256  string           `json:"dataSha256,omitempty"`
-	DBs         []SnapshotDBInfo `json:"dbs"`
-	SizeBytes   int64            `json:"sizeBytes"`
-	CreatedAt   string           `json:"createdAt"`
-	ExpiresAt   string           `json:"expiresAt,omitempty"`
+	ID            string           `json:"id"`
+	AppID         string           `json:"appId"`
+	Kind          string           `json:"kind"`
+	FromVersion   int              `json:"fromVersion"`
+	TargetVersion int              `json:"targetVersion,omitempty"`
+	BundleID      string           `json:"bundleId,omitempty"`
+	Label         string           `json:"label,omitempty"`
+	Path          string           `json:"path"`
+	DataSHA256    string           `json:"dataSha256,omitempty"`
+	DBs           []SnapshotDBInfo `json:"dbs"`
+	SizeBytes     int64            `json:"sizeBytes"`
+	CreatedAt     string           `json:"createdAt"`
+	ExpiresAt     string           `json:"expiresAt,omitempty"`
+	Warnings      []string         `json:"warnings,omitempty"`
 }
 
 // SnapshotDBInfo describes one database dump inside a snapshot.
 type SnapshotDBInfo struct {
 	DBID     string `json:"dbId"`
 	Key      string `json:"key,omitempty"`
+	Name     string `json:"name,omitempty"`
 	Engine   string `json:"engine"`
+	Mode     string `json:"mode,omitempty"`
 	File     string `json:"file"`
 	SHA256   string `json:"sha256,omitempty"`
 	Size     int64  `json:"size,omitempty"`
@@ -265,13 +277,15 @@ type AuditRow struct {
 
 // Settings is the plugin settings document stored under nd_settings["settings"].
 type Settings struct {
-	ACMEEmail               string `json:"acmeEmail"`
-	ServerIP                string `json:"serverIp"`
-	AutoHTTPS               bool   `json:"autoHttps"`
-	ProxyPort               int    `json:"proxyPort"`
-	DNSOnline               bool   `json:"dnsOnline"`
-	SnapshotRetentionCount  int    `json:"snapshotRetentionCount"`
-	BackupRetentionDays     int    `json:"backupRetentionDays"`
-	AllowExternalMigrations bool   `json:"allowExternalMigrations"`
-	ConfirmTTLMinutes       int    `json:"confirmTTLMinutes"`
+	ACMEEmail                string `json:"acmeEmail"`
+	ServerIP                 string `json:"serverIp"`
+	AutoHTTPS                bool   `json:"autoHttps"`
+	ProxyPort                int    `json:"proxyPort"`
+	DNSOnline                bool   `json:"dnsOnline"`
+	SnapshotRetentionCount   int    `json:"snapshotRetentionCount"`
+	SnapshotRetentionDays    int    `json:"snapshotRetentionDays"`
+	PreRecoverRetentionCount int    `json:"preRecoverRetentionCount"`
+	BackupRetentionDays      int    `json:"backupRetentionDays"`
+	AllowExternalMigrations  bool   `json:"allowExternalMigrations"`
+	ConfirmTTLMinutes        int    `json:"confirmTTLMinutes"`
 }

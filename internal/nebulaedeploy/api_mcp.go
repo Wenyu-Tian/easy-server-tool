@@ -533,6 +533,10 @@ func (a *App) buildAppStatus(ctx context.Context, app *AppModel) map[string]any 
 			"health": map[string]any{"status": app.Status, "history": hist},
 		},
 		"databases": dbs, "domains": domViews, "confirmations": confViews, "lastDeploy": lastSummary,
+		"recovery": map[string]any{
+			"interruptedDeployments": a.interruptedDeploymentsForApp(ctx, app.ID),
+			"lastReconcile":          a.recoveryInfo(),
+		},
 	}
 }
 
@@ -545,6 +549,21 @@ func boolAny(m map[string]any, key string) bool {
 		return v
 	}
 	return false
+}
+
+func (a *App) interruptedDeploymentsForApp(ctx context.Context, appID string) []map[string]any {
+	out := []map[string]any{}
+	db := a.currentDB()
+	if db == nil {
+		return out
+	}
+	list, _ := a.listDeployments(ctx, appID, 50)
+	for i := range list {
+		if list[i].ErrorCode == "ND_E_INTERRUPTED" {
+			out = append(out, deploymentSummary(&list[i]))
+		}
+	}
+	return out
 }
 
 var _ = bytes.NewBuffer

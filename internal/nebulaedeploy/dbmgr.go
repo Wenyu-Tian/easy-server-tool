@@ -32,6 +32,14 @@ type DBDriver interface {
 }
 
 func newDBDriver(a *App) DBDriver {
+	// Explicit override for real-database verification while the runtime stays fake:
+	// NEBULA_DEPLOY_DB_DRIVER=docker|fake.
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("NEBULA_DEPLOY_DB_DRIVER"))) {
+	case "fake":
+		return &fakeDBDriver{app: a}
+	case "docker":
+		return &dockerDBDriver{app: a}
+	}
 	if a.fake || a.runtimeMode == "fake" || os.Getenv("NEBULA_DEPLOY_DB_FAKE") == "1" {
 		return &fakeDBDriver{app: a}
 	}
@@ -87,7 +95,9 @@ func (d *dockerDBDriver) waitReady(ctx context.Context, c *Database, password st
 				return nil
 			}
 		} else {
-			if _, _, err := d.run(ctx, 5*time.Second, nil, "exec", "-e", "MYSQL_PWD="+password, c.Container, "mysqladmin", "ping", "-u", "root", "--silent"); err == nil {
+			// Probe as the application user with a real query: during the MySQL
+			// entrypoint's temporary server phase the app user/grants do not exist yet.
+			if _, _, err := d.run(ctx, 5*time.Second, nil, "exec", "-e", "MYSQL_PWD="+password, c.Container, "mysql", "-u", c.Username, "-D", c.DBName, "-N", "-e", "SELECT 1"); err == nil {
 				return nil
 			}
 		}
@@ -157,6 +167,7 @@ func (d *dockerDBDriver) Ensure(ctx context.Context, c *Database, password strin
 			"--cpus", "1.0",
 			"--security-opt", "no-new-privileges",
 			"--user", fmt.Sprintf("%d:%d", uid, gid),
+			"--tmpfs", fmt.Sprintf("/run/mysqld:rw,uid=%d,gid=%d", uid, gid),
 			"-v", dataDir+":"+containerData,
 			"-p", fmt.Sprintf("127.0.0.1:%d:3306", port),
 			"-e", "MYSQL_ROOT_PASSWORD="+password, "-e", "MYSQL_DATABASE="+c.DBName, "-e", "MYSQL_USER="+c.Username, "-e", "MYSQL_PASSWORD="+password,
@@ -232,17 +243,52 @@ func (d *dockerDBDriver) Dump(ctx context.Context, c *Database, password, outPat
 	return writeGzip(outPath, stdout.Bytes())
 }
 
+func (d *dockerDBDriver) ResetForRestore(ctx context.Context, c *Database, password string) error {
+	if c.Engine == "postgres" {
+		_, errb, err := d.run(ctx, 60*time.Second, nil, "exec", c.Container, "psql", "-U", c.Username, "-d", c.DBName, "-X", "-q", "-c", "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;")
+		if err != nil {
+			return fmt.Errorf("重置数据库结构失败：%s", RedactString(strings.TrimSpace(errb)))
+		}
+		return nil
+	}
+	// MySQL: drop all base tables in the database (keeps database/grants intact).
+	tablesArgs := []string{"exec", "-e", "MYSQL_PWD=" + password, c.Container, "mysql", "-u", c.Username, "-N", "-B", c.DBName, "-e", "SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'"}
+	out, errb, err := d.run(ctx, 60*time.Second, nil, tablesArgs...)
+	if err != nil {
+		return fmt.Errorf("查询数据库表失败：%s", RedactString(strings.TrimSpace(errb)))
+	}
+	var sb strings.Builder
+	sb.WriteString("SET FOREIGN_KEY_CHECKS=0;\n")
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		name := strings.TrimSpace(line)
+		if name == "" {
+			continue
+		}
+		name = strings.ReplaceAll(name, "`", "``")
+		sb.WriteString("DROP TABLE IF EXISTS `" + name + "`;\n")
+	}
+	sb.WriteString("SET FOREIGN_KEY_CHECKS=1;\n")
+	args := []string{"exec", "-i", "-e", "MYSQL_PWD=" + password, c.Container, "mysql", "-u", c.Username, c.DBName}
+	if _, errb2, err2 := d.run(ctx, 120*time.Second, []byte(sb.String()), args...); err2 != nil {
+		return fmt.Errorf("重置数据库表失败：%s", RedactString(strings.TrimSpace(errb2)))
+	}
+	return nil
+}
+
 func (d *dockerDBDriver) Restore(ctx context.Context, c *Database, password, dumpPath string) error {
 	raw, err := readGzip(dumpPath)
 	if err != nil {
 		return err
 	}
+	// The restore overwrites the database, so drop existing tables/schema first;
+	// otherwise a pg_dump with CREATE TABLE fails on an already-populated DB.
+	_ = d.ResetForRestore(ctx, c, password)
 	var args []string
 	if c.Engine == "postgres" {
 		// Drop & recreate the database schema content via psql (dump has --no-owner).
 		args = []string{"exec", "-i", c.Container, "psql", "-U", c.Username, "-d", c.DBName, "-X", "-q", "-v", "ON_ERROR_STOP=1"}
 	} else {
-		args = []string{"exec", "-i", "-e", "MYSQL_PWD=" + password, c.Container, "mysql", "-u", c.Username, c.DBName}
+		args = []string{"exec", "-i", "-e", "MYSQL_PWD=" + password, c.Container, "mysql", "-u", c.Username, "--default-character-set=utf8mb4", c.DBName}
 	}
 	cctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()

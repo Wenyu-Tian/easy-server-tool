@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -396,83 +395,6 @@ func detectConfigMismatch(bundle *bundlefmt.Bundle, logs []string) map[string]an
 
 /* ---------------- snapshot ---------------- */
 
-func (a *App) createSnapshot(ctx context.Context, app *AppModel, kind, label string, fromVersion int) (*Snapshot, *apiError) {
-	if kind == "" {
-		kind = "pre-deploy"
-	}
-	settings, _ := a.loadSettings(ctx)
-	ts := time.Now().UTC().Format("20060102-150405")
-	id := newID("snp")
-	snapDir := filepath.Join(a.appDir(app.User, app.Slug), "backups", kind, fmt.Sprintf("%s_v%d", id, fromVersion))
-	if err := os.MkdirAll(snapDir, 0o700); err != nil {
-		return nil, newAPIError(500, "ND_E_INTERNAL", "创建快照目录失败", nil)
-	}
-	dataDir := filepath.Join(a.appDir(app.User, app.Slug), "data")
-	dataTar := filepath.Join(snapDir, "data.tar.gz")
-	dataSha := ""
-	var totalSize int64
-	if err := tarGzDir(dataDir, dataTar); err == nil {
-		if sum, err := fileSHA256(dataTar); err == nil {
-			dataSha = sum
-		}
-		if st, err := os.Stat(dataTar); err == nil {
-			totalSize += st.Size()
-		}
-	}
-	dbs := []SnapshotDBInfo{}
-	bindings, _ := a.listAppDatabases(ctx, app.ID)
-	for _, b := range bindings {
-		d, _ := a.getDatabase(ctx, b.DBID)
-		if d == nil {
-			continue
-		}
-		info := SnapshotDBInfo{DBID: d.ID, Key: b.DBKey, Engine: d.Engine}
-		if d.Mode == "external" {
-			info.External = true
-			dbs = append(dbs, info)
-			continue
-		}
-		pw, _, err := a.dbSecret(d)
-		if err != nil {
-			continue
-		}
-		dumpPath := filepath.Join(snapDir, "dbs", sanitizeSegment(d.Name)+".sql.gz")
-		if err := os.MkdirAll(filepath.Dir(dumpPath), 0o700); err != nil {
-			continue
-		}
-		if err := a.dbdrv.Dump(ctx, d, pw, dumpPath); err != nil {
-			return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", "发布前数据库快照失败："+RedactString(err.Error()), nil)
-		}
-		sum, _ := fileSHA256(dumpPath)
-		st, _ := os.Stat(dumpPath)
-		info.File = "dbs/" + sanitizeSegment(d.Name) + ".sql.gz"
-		info.SHA256 = sum
-		if st != nil {
-			info.Size = st.Size()
-			totalSize += st.Size()
-		}
-		dbs = append(dbs, info)
-	}
-	retention := 5
-	expires := time.Now().UTC().Add(14 * 24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
-	if settings != nil && settings.SnapshotRetentionCount > 0 {
-		retention = settings.SnapshotRetentionCount
-	}
-	_ = retention
-	s := &Snapshot{
-		ID: id, AppID: app.ID, Kind: kind, FromVersion: fromVersion, Label: label,
-		Path: snapDir, DataSHA256: dataSha, DBs: dbs, SizeBytes: totalSize,
-		CreatedAt: nowISO(), ExpiresAt: expires,
-	}
-	if err := a.insertSnapshot(ctx, s); err != nil {
-		return nil, newAPIError(500, "ND_E_INTERNAL", "保存快照记录失败", nil)
-	}
-	// meta.json for humans / debugging
-	_ = os.WriteFile(filepath.Join(snapDir, "meta.json"), []byte(marshalJSON(s)), 0o600)
-	_ = ts
-	return s, nil
-}
-
 func tarGzDir(srcDir, outPath string) error {
 	if _, err := os.Stat(srcDir); err != nil {
 		return nil // nothing to archive yet
@@ -607,6 +529,7 @@ type DeployInput struct {
 	BundleRaw []byte
 	Force     bool
 	Snapshot  bool
+	DryRun    bool
 	Actor     string
 	TokenID   string
 }
@@ -625,6 +548,10 @@ type DeployResult struct {
 	Health                HealthResult      `json:"health"`
 	Snapshot              *Snapshot         `json:"snapshot"`
 	Migrations            []MigrationResult `json:"migrations,omitempty"`
+	Plan                  *MigrationPlan    `json:"plan,omitempty"`
+	DryRun                bool              `json:"dryRun,omitempty"`
+	TargetVersion         int               `json:"targetVersion,omitempty"`
+	Warnings              []string          `json:"warnings,omitempty"`
 	Error                 map[string]any    `json:"error,omitempty"`
 	Stages                []StageInfo       `json:"stages"`
 	Rollback              *RollbackInfo     `json:"rollback,omitempty"`
@@ -696,6 +623,10 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	bundle = bundle2
 	if apiErr := verifyExtractedFiles(bundle, tmpDir); apiErr != nil {
 		return nil, apiErr
+	}
+
+	if in.DryRun {
+		return a.dryRunDeploy(ctx, app, bundle, in, tmpDir)
 	}
 
 	// Change detection against the current release.
@@ -806,7 +737,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	needSnapshot := in.Snapshot || changed.Config || len(bundle.Databases) > 0 || len(bundle.Migrations) > 0
 	if needSnapshot {
 		t0 := st.start("snapshot")
-		s, apiErr := a.createSnapshot(ctx, app, "pre-deploy", "发布 v"+strconv.Itoa(version)+" 前自动快照", app.CurrentVersion)
+		s, apiErr := a.createSnapshotEx(ctx, app, "pre-deploy", "发布 v"+strconv.Itoa(version)+" 前自动快照", app.CurrentVersion, version)
 		if apiErr != nil {
 			st.end("snapshot", t0, "failed", apiErr.Message)
 			return tFail("snapshot", apiErr.Code, apiErr.Message, apiErr.Details)
@@ -851,6 +782,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		st.end("migrate", t0, "failed", migErr.Message)
 		// Migration failure: do not start new version; code auto-stays/rolls back to current.
 		res, aerr := tFail("migrate", migErr.Code, migErr.Message, migDetails)
+		res.Migrations = migResults
 		res.DataRecoveryAvailable = snap != nil
 		res.RecoverHint = "迁移失败：可调用 recover 一键把代码与数据恢复到发布前（需确认）"
 		if dep.SnapshotID == "" && snap != nil {
@@ -1026,6 +958,8 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		OK: true, AppID: app.ID, DeployID: dep.ID, Version: version, Status: "succeeded", Changed: changed,
 		URL: dep.URL, TempURL: dep.TempURL, Health: health, Snapshot: snap, Migrations: migResults, Stages: dep.Stages,
 	}
+	// Successful deploy: enforce the per-app snapshot retention window (§5.5).
+	_ = a.runSnapshotGC(ctx, app.ID)
 	a.audit(ctx, in.Actor, in.TokenID, app.ID, "deploy", RiskAuto, true, fmt.Sprintf("发布成功 %s v%d", app.Name, version), map[string]any{"version": version, "url": dep.URL, "tempUrl": dep.TempURL, "snapshotId": dep.SnapshotID})
 	return res, nil
 }
@@ -1051,83 +985,10 @@ func (a *App) activateVersion(ctx context.Context, app *AppModel, version int) e
 	return atomicSymlink(filepath.Join("releases", fmt.Sprintf("v%d", version)), link)
 }
 
-// runMigrations executes bundle migrations in order against their bound db.
+// runMigrations executes bundle migrations in order through the transactional
+// migration runner (see migrate.go). Kept as a thin wrapper for callers/tests.
 func (a *App) runMigrations(ctx context.Context, app *AppModel, bundle *bundlefmt.Bundle, version int) ([]MigrationResult, *apiError, map[string]any) {
-	results := []MigrationResult{}
-	if len(bundle.Migrations) == 0 {
-		return results, nil, nil
-	}
-	// Load bundle databases binding map (dbKey -> database).
-	bindings, _ := a.listAppDatabases(ctx, app.ID)
-	dbByKey := map[string]*Database{}
-	for _, b := range bindings {
-		if d, _ := a.getDatabase(ctx, b.DBID); d != nil {
-			dbByKey[b.DBKey] = d
-		}
-	}
-	settings, _ := a.loadSettings(ctx)
-	migs := append([]bundlefmt.MigrationSpec(nil), bundle.Migrations...)
-	sort.SliceStable(migs, func(i, j int) bool {
-		if migs[i].Order != migs[j].Order {
-			return migs[i].Order < migs[j].Order
-		}
-		return migs[i].Name < migs[j].Name
-	})
-	for _, m := range migs {
-		dbKey := m.DBKey
-		if dbKey == "" {
-			dbKey = "main"
-			if len(bundle.Databases) == 1 {
-				dbKey = bundle.Databases[0].Key
-			}
-		}
-		d := dbByKey[dbKey]
-		if d == nil {
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "failed", Error: "没有绑定数据库 " + dbKey})
-			a.recordMigration(ctx, app.ID, version, m.Name, m.SHA256, dbKey, "failed", "no db binding")
-			detail := map[string]any{"failedMigration": map[string]any{"name": m.Name, "dbKey": dbKey, "error": "没有绑定数据库 " + dbKey}, "dataRecoveryAvailable": true}
-			return results, newAPIError(422, "ND_E_MIGRATION_FAILED", "迁移失败：没有绑定数据库 "+dbKey, detail), detail
-		}
-		if d.Mode == "external" && (settings == nil || !settings.AllowExternalMigrations) {
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "failed", Error: "外部数据库迁移未开启"})
-			return results, newAPIError(400, "ND_E_MIGRATION_UNSUPPORTED", "外部数据库默认不执行迁移脚本", map[string]any{"dbKey": dbKey}), nil
-		}
-		if m.SHA256 != "" && a.migrationApplied(ctx, app.ID, m.Name, m.SHA256) {
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "skipped"})
-			continue
-		}
-		sqlPath := filepath.Join(a.releaseDir(app, version), filepath.FromSlash(m.Path))
-		raw, err := os.ReadFile(sqlPath)
-		if err != nil {
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "failed", Error: "读取迁移脚本失败"})
-			a.recordMigration(ctx, app.ID, version, m.Name, m.SHA256, dbKey, "failed", "read error")
-			detail := map[string]any{"failedMigration": map[string]any{"name": m.Name, "dbKey": dbKey, "error": "读取迁移脚本失败"}, "dataRecoveryAvailable": true}
-			return results, newAPIError(422, "ND_E_MIGRATION_FAILED", "迁移失败：读取 "+m.Name+" 失败", detail), detail
-		}
-		pw, extURL, err := a.dbSecret(d)
-		if err != nil {
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "failed", Error: "解密数据库凭据失败"})
-			detail := map[string]any{"failedMigration": map[string]any{"name": m.Name, "dbKey": dbKey, "error": "解密数据库凭据失败"}, "dataRecoveryAvailable": true}
-			return results, newAPIError(422, "ND_E_MIGRATION_FAILED", "迁移失败：数据库凭据不可用", detail), detail
-		}
-		secret := pw
-		if d.Mode == "external" {
-			secret = extURL
-		}
-		if err := a.dbdrv.Exec(ctx, d, secret, string(raw)); err != nil {
-			emsg := RedactString(err.Error())
-			if len(emsg) > 500 {
-				emsg = emsg[:500]
-			}
-			results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "failed", Error: emsg})
-			a.recordMigration(ctx, app.ID, version, m.Name, m.SHA256, dbKey, "failed", emsg)
-			detail := map[string]any{"failedMigration": map[string]any{"name": m.Name, "dbKey": dbKey, "error": emsg}, "dataRecoveryAvailable": true}
-			return results, newAPIError(422, "ND_E_MIGRATION_FAILED", "迁移失败（"+m.Name+"）："+emsg, detail), detail
-		}
-		a.recordMigration(ctx, app.ID, version, m.Name, m.SHA256, dbKey, "applied", "")
-		results = append(results, MigrationResult{Name: m.Name, DBKey: dbKey, Status: "applied"})
-	}
-	return results, nil, nil
+	return a.runBundleMigrations(ctx, app, bundle, version)
 }
 
 /* ---------------- rollback ---------------- */
@@ -1284,21 +1145,33 @@ func (a *App) planRecover(ctx context.Context, app *AppModel, toVersion int, sna
 	if snapshotID != "" {
 		snap, _ = a.getSnapshot(ctx, snapshotID)
 		if snap == nil || snap.AppID != app.ID {
-			return nil, newAPIError(404, "ND_E_SNAPSHOT_NOT_FOUND", "快照不存在："+snapshotID, nil)
+			return nil, newAPIError(404, "ND_E_SNAPSHOT_NOT_FOUND", "快照不存在："+snapshotID, map[string]any{"snapshotId": snapshotID})
 		}
 	} else {
 		// Prefer the snapshot automatically taken before the most recent failed
-		// deployment; otherwise the newest pre-deploy snapshot.
+		// deployment; when toVersion is explicit, prefer the snapshot whose
+		// fromVersion matches that target; otherwise the newest pre-deploy snapshot.
 		if lf, _ := a.lastDeployment(ctx, app.ID); lf != nil && lf.Status != "succeeded" && lf.SnapshotID != "" {
-			if s2, _ := a.getSnapshot(ctx, lf.SnapshotID); s2 != nil && s2.AppID == app.ID {
+			if s2, _ := a.getSnapshot(ctx, lf.SnapshotID); s2 != nil && s2.AppID == app.ID && (toVersion <= 0 || s2.FromVersion == toVersion) {
 				snap = s2
 			}
 		}
-		if snap == nil {
-			snaps, _ := a.listSnapshots(ctx, app.ID, "pre-deploy")
-			if len(snaps) > 0 {
-				snap = &snaps[0]
+		snaps, _ := a.listSnapshots(ctx, app.ID, "pre-deploy")
+		if snap == nil && toVersion > 0 {
+			for i := range snaps {
+				if snaps[i].FromVersion == toVersion {
+					snap = &snaps[i]
+					break
+				}
 			}
+		}
+		if snap == nil && len(snaps) > 0 {
+			snap = &snaps[0]
+		}
+	}
+	if toVersion > 0 {
+		if rel, _ := a.getRelease(ctx, app.ID, toVersion); rel == nil {
+			return nil, newAPIError(404, "ND_E_VERSION_NOT_FOUND", fmt.Sprintf("目标版本 v%d 不存在", toVersion), map[string]any{"version": toVersion})
 		}
 	}
 	if toVersion <= 0 {
@@ -1317,7 +1190,7 @@ func (a *App) planRecover(ctx context.Context, app *AppModel, toVersion int, sna
 	}
 	snapDesc := "无数据快照（仅恢复代码）"
 	if snap != nil {
-		snapDesc = fmt.Sprintf("数据快照 %s（创建于 %s，包含应用数据目录", snap.ID, snap.CreatedAt)
+		snapDesc = fmt.Sprintf("数据快照 %s（版本 v%d 发布前，创建于 %s，包含应用数据目录", snap.ID, snap.FromVersion, snap.CreatedAt)
 		nonExt := 0
 		for _, d := range snap.DBs {
 			if !d.External {
@@ -1325,18 +1198,37 @@ func (a *App) planRecover(ctx context.Context, app *AppModel, toVersion int, sna
 			}
 		}
 		if nonExt > 0 {
-			snapDesc += fmt.Sprintf(" 与 %d 个数据库导出", nonExt)
+			snapDesc += fmt.Sprintf(" 与 %d 个托管数据库导出", nonExt)
 		}
 		snapDesc += "）"
 	}
-	summary := fmt.Sprintf("发布 v%d 出现问题。是否把应用「%s」的代码回滚到 v%d，并把数据恢复到发布前？将使用%s；发布 v%d 之后写入的数据与数据库变更会被覆盖丢失（恢复前会先自动备份当前数据）。原因：%s",
+	summary := fmt.Sprintf("发布 v%d 出现问题。是否把应用「%s」的代码回滚到 v%d，并把数据恢复到发布前？将使用%s；发布 v%d 之后写入的数据与数据库变更会被覆盖丢失（恢复前会先自动把当前数据保存为 pre-recover 快照）。原因：%s",
 		failedVersion, app.Name, toVersion, snapDesc, failedVersion, nonBlankOr(reason, "发布失败"))
+	extWarnings := snapshotExternalWarnings(snap)
+	if len(extWarnings) > 0 {
+		summary += " 注意：" + strings.Join(extWarnings, "；") + "。"
+	}
 	payload := map[string]any{"appId": app.ID, "toVersion": toVersion, "reason": reason, "snapshotId": ""}
 	if snap != nil {
 		payload["snapshotId"] = snap.ID
+		payload["snapshotVersion"] = snap.FromVersion
+	}
+	if len(extWarnings) > 0 {
+		extNames := []string{}
+		for _, d := range snap.DBs {
+			if d.External {
+				extNames = append(extNames, nonBlankOr(d.Name, d.Key))
+			}
+		}
+		payload["externalDbs"] = extNames
+		payload["warnings"] = extWarnings
+	}
+	title := fmt.Sprintf("恢复到发布前（代码 v%d + 数据）", toVersion)
+	if snap != nil {
+		title = fmt.Sprintf("恢复到快照 v%d（代码 v%d + 数据）", snap.FromVersion, toVersion)
 	}
 	c := &Confirmation{
-		AppID: app.ID, Action: "recover", Title: fmt.Sprintf("恢复到发布前（代码 v%d + 数据）", toVersion), Summary: summary, Payload: payload,
+		AppID: app.ID, Action: "recover", Title: title, Summary: summary, Payload: payload,
 	}
 	return a.createPendingConfirmation(ctx, c)
 }
@@ -1348,7 +1240,9 @@ func nonBlankOr(s, def string) string {
 	return s
 }
 
-// executeRecover performs the confirmed recover action.
+// executeRecover performs the confirmed recover action:
+// stop current -> save pre-recover snapshot -> restore DB dumps -> restore data/
+// -> reconcile migration history -> start target version -> health -> switch.
 func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]any, *apiError) {
 	appID := strAny(c.Payload, "appId", c.AppID)
 	app, apiErr := a.requireApp(ctx, appID)
@@ -1358,27 +1252,58 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 	lock := a.appLock(app.ID)
 	lock.Lock()
 	defer lock.Unlock()
+	if a.rt == nil {
+		a.mu.Lock()
+		a.rt = chooseRuntime(a, ctx)
+		a.mu.Unlock()
+	}
+	if a.rt == nil || !a.rt.Available() {
+		return nil, newAPIError(503, "ND_E_RUNTIME_UNAVAILABLE", "没有可用的运行时", nil)
+	}
 	toVersion := intAny(c.Payload, "toVersion", 0)
 	snapshotID := strAny(c.Payload, "snapshotId", "")
 	reason := strAny(c.Payload, "reason", "recover")
-	if toVersion <= 0 {
-		toVersion = app.PreviousVersion
-	}
+	_ = reason
 	var snap *Snapshot
 	if snapshotID != "" {
 		snap, _ = a.getSnapshot(ctx, snapshotID)
+		if snap == nil || snap.AppID != app.ID {
+			return nil, newAPIError(404, "ND_E_SNAPSHOT_NOT_FOUND", "快照不存在："+snapshotID, map[string]any{"snapshotId": snapshotID})
+		}
 	} else {
 		snaps, _ := a.listSnapshots(ctx, app.ID, "pre-deploy")
-		// Prefer the most recent pre-deploy snapshot taken before the target
-		// version was deployed (FromVersion == toVersion); fall back to newest.
-		for i := range snaps {
-			if snaps[i].FromVersion == toVersion {
-				snap = &snaps[i]
-				break
+		if toVersion > 0 {
+			for i := range snaps {
+				if snaps[i].FromVersion == toVersion {
+					snap = &snaps[i]
+					break
+				}
 			}
 		}
 		if snap == nil && len(snaps) > 0 {
-			snap = &snaps[0]
+			switch {
+			case app.PreviousVersion > 0 && snaps[0].FromVersion != app.CurrentVersion:
+				for i := range snaps {
+					if snaps[i].FromVersion == app.PreviousVersion {
+						snap = &snaps[i]
+						break
+					}
+				}
+			}
+			if snap == nil {
+				snap = &snaps[0]
+			}
+		}
+	}
+	if snap != nil && snap.FromVersion > 0 {
+		if toVersion <= 0 {
+			toVersion = snap.FromVersion
+		}
+	}
+	if toVersion <= 0 {
+		toVersion = app.PreviousVersion
+		if toVersion <= 0 {
+			toVersion = app.CurrentVersion
 		}
 	}
 	var targetRel *Release
@@ -1409,9 +1334,24 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 	dir := a.appDir(app.User, app.Slug)
 	now := nowISO()
 	dep := &Deployment{ID: newID("dep"), AppID: app.ID, Version: toVersion, Kind: "recover", Status: "migrating", StartedAt: now, Stages: []StageInfo{}, SnapshotID: snapshotID, RollbackTo: toVersion}
-	_ = reason
+	if snap != nil {
+		dep.SnapshotID = snap.ID
+	}
 	_ = a.insertDeployment(ctx, dep)
 	st := &stageTracker{d: dep}
+	failDep := func(stage string, t0 time.Time, code, msg string, details map[string]any) (map[string]any, *apiError) {
+		st.end(stage, t0, "failed", msg)
+		dep.Status = "failed"
+		dep.ErrorCode = code
+		dep.ErrorMessage = msg
+		dep.ErrorDetail = details
+		dep.FinishedAt = nowISO()
+		_ = a.updateDeployment(ctx, dep)
+		app.Status = "failed"
+		_ = a.updateApp(ctx, app)
+		a.audit(ctx, "console", c.TokenID, app.ID, "recover", RiskConfirm, false, fmt.Sprintf("一键恢复失败：%s（%s）", app.Name, msg), map[string]any{"toVersion": toVersion, "snapshotId": snapshotIDOr(snap), "code": code})
+		return nil, newAPIError(map[bool]int{true: 422, false: 500}[code == "ND_E_HEALTH_FAILED" || code == "ND_E_SNAPSHOT_CORRUPT"], code, msg, details)
+	}
 
 	// 1) Stop current instance.
 	t0 := st.start("stop")
@@ -1419,18 +1359,54 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		Container: fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(app.User), sanitizeSegment(app.Slug), app.CurrentVersion),
 		Unit:      unitName(app.User, app.Slug, app.CurrentVersion)}
 	_ = a.rt.Stop(ctx, curInst)
+	if app.Port > 0 {
+		a.releasePort(ctx, app.Port, app.ID)
+	}
 	st.end("stop", t0, "succeeded", fmt.Sprintf("v%d", app.CurrentVersion))
 
-	// 2) Preserve current data as a pre-recover snapshot.
+	// 2) Preserve current data as a pre-recover snapshot (strict: abort if it fails).
 	t0 = st.start("snapshot")
-	preRecover, _ := a.createSnapshot(ctx, app, "pre-recover", "恢复前自动保存当前数据", app.CurrentVersion)
-	if preRecover != nil {
-		dep.SnapshotID = preRecover.ID
+	preRecover, preErr := a.createSnapshot(ctx, app, "pre-recover", "恢复前自动保存当前数据", app.CurrentVersion)
+	if preErr != nil {
+		return failDep("snapshot", t0, preErr.Code, "恢复前保存 pre-recover 快照失败，已中止恢复："+preErr.Message, map[string]any{"stage": "snapshot", "preRecoverFailed": true})
 	}
 	st.end("snapshot", t0, "succeeded", snapshotIDOr(preRecover))
 
 	// 3) Restore data from snapshot (databases then data dir).
+	warnings := []string{}
+	databasesRestored := []map[string]any{}
+	externalDbs := []map[string]any{}
+	revertedMigrations := []string{}
+	restoredMigrations := []string{}
 	if snap != nil {
+		warnings = append(warnings, snapshotExternalWarnings(snap)...)
+		// Verify snapshot integrity before touching the live database/data dir.
+		for _, dbinfo := range snap.DBs {
+			if dbinfo.External {
+				externalDbs = append(externalDbs, map[string]any{"dbId": dbinfo.DBID, "key": dbinfo.Key, "name": dbinfo.Name, "engine": dbinfo.Engine, "skipped": true, "reason": "external_not_restored"})
+				continue
+			}
+			dumpPath := filepath.Join(snap.Path, filepath.FromSlash(dbinfo.File))
+			stInfo, statErr := os.Stat(dumpPath)
+			if statErr != nil {
+				return failDep("restore_data", time.Now(), "ND_E_SNAPSHOT_NOT_FOUND", "快照缺少数据库导出："+dbinfo.File, map[string]any{"snapshotId": snap.ID, "dbKey": dbinfo.Key, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+			}
+			_ = stInfo
+			if dbinfo.SHA256 != "" {
+				if sum, err := fileSHA256(dumpPath); err != nil || sum != dbinfo.SHA256 {
+					return failDep("restore_data", time.Now(), "ND_E_SNAPSHOT_CORRUPT", "快照数据库导出校验和不匹配："+dbinfo.File, map[string]any{"snapshotId": snap.ID, "dbKey": dbinfo.Key, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+				}
+			}
+		}
+		if snap.DataSHA256 != "" {
+			dataTar := filepath.Join(snap.Path, "data.tar.gz")
+			if _, err := os.Stat(dataTar); err != nil {
+				return failDep("restore_data", time.Now(), "ND_E_SNAPSHOT_NOT_FOUND", "快照缺少 data.tar.gz", map[string]any{"snapshotId": snap.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+			}
+			if sum, err := fileSHA256(dataTar); err != nil || sum != snap.DataSHA256 {
+				return failDep("restore_data", time.Now(), "ND_E_SNAPSHOT_CORRUPT", "快照 data.tar.gz 校验和不匹配", map[string]any{"snapshotId": snap.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+			}
+		}
 		t0 = st.start("restore_data")
 		// databases
 		for _, dbinfo := range snap.DBs {
@@ -1439,49 +1415,46 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 			}
 			d, _ := a.getDatabase(ctx, dbinfo.DBID)
 			if d == nil {
+				return failDep("restore_data", t0, "ND_E_DB_NOT_FOUND", "快照中的数据库已不存在："+nonBlankOr(dbinfo.Name, dbinfo.DBID), map[string]any{"snapshotId": snap.ID, "dbId": dbinfo.DBID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+			}
+			if d.Mode == "external" {
+				externalDbs = append(externalDbs, map[string]any{"dbId": d.ID, "key": dbinfo.Key, "name": d.Name, "engine": d.Engine, "skipped": true, "reason": "external_not_restored"})
 				continue
 			}
 			dumpPath := filepath.Join(snap.Path, filepath.FromSlash(dbinfo.File))
-			if _, err := os.Stat(dumpPath); err != nil {
-				st.end("restore_data", t0, "failed", "缺少数据库快照文件 "+dbinfo.File)
-				dep.Status = "failed"
-				dep.ErrorCode = "ND_E_SNAPSHOT_NOT_FOUND"
-				dep.ErrorMessage = "快照缺少数据库导出：" + dbinfo.File
-				dep.FinishedAt = nowISO()
-				_ = a.updateDeployment(ctx, dep)
-				return nil, newAPIError(500, "ND_E_SNAPSHOT_NOT_FOUND", "快照缺少数据库导出："+dbinfo.File, nil)
-			}
 			pw, _, err := a.dbSecret(d)
 			if err != nil {
-				continue
+				return failDep("restore_data", t0, "ND_E_INTERNAL", "解密数据库凭据失败（"+d.Name+"）", map[string]any{"snapshotId": snap.ID, "dbId": d.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 			}
 			if err := a.dbdrv.Restore(ctx, d, pw, dumpPath); err != nil {
-				st.end("restore_data", t0, "failed", err.Error())
-				dep.Status = "failed"
-				dep.ErrorCode = "ND_E_DB_UNAVAILABLE"
-				dep.ErrorMessage = RedactString(err.Error())
-				dep.FinishedAt = nowISO()
-				_ = a.updateDeployment(ctx, dep)
-				return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", "恢复数据库失败："+RedactString(err.Error()), nil)
+				return failDep("restore_data", t0, "ND_E_DB_UNAVAILABLE", "恢复数据库失败（"+d.Name+"）："+RedactString(err.Error()), map[string]any{"snapshotId": snap.ID, "dbId": d.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 			}
+			databasesRestored = append(databasesRestored, map[string]any{"dbId": d.ID, "key": dbinfo.Key, "name": d.Name, "engine": d.Engine})
 		}
-		// data dir: clear and extract
-		dataDir := filepath.Join(dir, "data")
-		dataTar := filepath.Join(snap.Path, "data.tar.gz")
-		if _, err := os.Stat(dataTar); err == nil {
-			_ = os.RemoveAll(dataDir)
-			_ = os.MkdirAll(dataDir, 0o755)
-			if err := untarGzInto(dataTar, dataDir); err != nil {
-				st.end("restore_data", t0, "failed", err.Error())
-				dep.Status = "failed"
-				dep.ErrorCode = "ND_E_INTERNAL"
-				dep.ErrorMessage = "恢复应用数据目录失败"
-				dep.FinishedAt = nowISO()
-				_ = a.updateDeployment(ctx, dep)
-				return nil, newAPIError(500, "ND_E_INTERNAL", "恢复应用数据目录失败", nil)
+		// data dir: staging extract + swap
+		if err := a.restoreDataFromSnapshot(app, snap); err != nil {
+			return failDep("restore_data", t0, "ND_E_INTERNAL", "恢复应用数据目录失败："+err.Error(), map[string]any{"snapshotId": snap.ID, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+		}
+		st.end("restore_data", t0, "succeeded", fmt.Sprintf("已恢复 %d 个数据库与 data/", len(databasesRestored)))
+
+		// 3b) Reconcile migration history with the snapshot manifest so migrations
+		// applied after this snapshot are re-run on the next deploy.
+		if meta := readSnapshotMeta(snap.Path); meta != nil && meta.Migrations != nil {
+			reverted, restored := a.revertMigrationsAfterSnapshot(ctx, app.ID, snap.ID, meta.Migrations, true)
+			revertedMigrations = reverted
+			restoredMigrations = restored
+			if len(reverted) > 0 || len(restored) > 0 {
+				a.writeMigrationManifest(ctx, app)
 			}
+			if len(reverted) > 0 {
+				warnings = append(warnings, "已将快照之后应用的迁移标记为 reverted（下次发布会重新执行）："+strings.Join(reverted, ", "))
+			}
+			if len(restored) > 0 {
+				warnings = append(warnings, "已按快照清单恢复迁移历史记录："+strings.Join(restored, ", "))
+			}
+		} else if meta == nil {
+			warnings = append(warnings, "快照缺少 meta.json：未同步回退迁移历史记录")
 		}
-		st.end("restore_data", t0, "succeeded", "已恢复数据库与 data/")
 	}
 
 	// 4) Start target code version and health check.
@@ -1496,7 +1469,7 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		}
 		port, err := a.allocPort(ctx, app.ID, "app")
 		if err != nil {
-			return nil, newAPIError(500, "ND_E_INTERNAL", "分配端口失败", nil)
+			return failDep("start", time.Now(), "ND_E_INTERNAL", "分配端口失败", map[string]any{"preRecoverSnapshotId": snapshotIDOr(preRecover)})
 		}
 		t0 = st.start("start")
 		inst, err := a.rt.Start(ctx, StartRequest{
@@ -1507,38 +1480,35 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		if err != nil {
 			st.end("start", t0, "failed", err.Error())
 			a.releasePort(ctx, port, app.ID)
-			dep.Status = "failed"
-			dep.ErrorCode = "ND_E_START_FAILED"
-			dep.ErrorMessage = RedactString(err.Error())
-			dep.FinishedAt = nowISO()
-			_ = a.updateDeployment(ctx, dep)
-			return nil, newAPIError(500, "ND_E_START_FAILED", "恢复后启动目标版本失败："+RedactString(err.Error()), nil)
+			return failDep("start", t0, "ND_E_START_FAILED", "恢复后启动目标版本失败："+RedactString(err.Error()), map[string]any{"dataRestored": snap != nil, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 		}
 		st.end("start", t0, "succeeded", fmt.Sprintf("port=%d", port))
 		t0 = st.start("health")
 		health = a.checkHealth(ctx, app, targetRel, port, inst)
 		dep.Health = health
 		if !health.OK {
-			st.end("health", t0, "failed", health.LastError)
-			dep.Status = "failed"
-			dep.ErrorCode = "ND_E_HEALTH_FAILED"
-			dep.ErrorMessage = health.LastError
-			dep.FinishedAt = nowISO()
-			_ = a.updateDeployment(ctx, dep)
-			return nil, newAPIError(422, "ND_E_HEALTH_FAILED", "恢复后健康检查失败："+health.LastError, map[string]any{"dataRestored": true, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
+			_ = a.rt.Stop(ctx, inst)
+			_ = a.rt.Remove(ctx, inst)
+			a.releasePort(ctx, port, app.ID)
+			return failDep("health", t0, "ND_E_HEALTH_FAILED", "恢复后健康检查失败："+health.LastError, map[string]any{"dataRestored": snap != nil, "preRecoverSnapshotId": snapshotIDOr(preRecover), "snapshotId": snapshotIDOr(snap)})
 		}
 		st.end("health", t0, "succeeded", fmt.Sprintf("status=%d", health.StatusCode))
 		t0 = st.start("switch")
 		oldVersion := app.CurrentVersion
 		oldPort := app.Port
-		_ = a.activateVersion(ctx, app, targetRel.Version)
+		if err := a.activateVersion(ctx, app, targetRel.Version); err != nil {
+			return failDep("switch", t0, "ND_E_INTERNAL", "切换版本失败："+err.Error(), map[string]any{"preRecoverSnapshotId": snapshotIDOr(preRecover)})
+		}
 		app.PreviousVersion = oldVersion
 		app.CurrentVersion = targetRel.Version
 		app.Port = port
 		app.Status = "running"
 		app.Stack = targetRel.Bundle.Stack
+		app.DataSizeBytes = dirSize(filepath.Join(dir, "data"))
 		_ = a.updateApp(ctx, app)
-		_ = a.syncProxy(ctx, app)
+		if err := a.syncProxy(ctx, app); err != nil {
+			warnings = append(warnings, "更新反向代理失败："+RedactString(err.Error()))
+		}
 		if oldPort > 0 && oldPort != port {
 			a.releasePort(ctx, oldPort, app.ID)
 		}
@@ -1552,26 +1522,49 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 	dep.URL = a.appURL(ctx, app)
 	dep.TempURL = a.tempURL(app)
 	_ = a.updateDeployment(ctx, dep)
-	// Mark later deployments rolled_back.
-	if list, err := a.listDeployments(ctx, app.ID, 30); err == nil {
+	// Mark deployments newer than the recovered version as rolled_back.
+	if list, err := a.listDeployments(ctx, app.ID, 50); err == nil {
 		for i := range list {
 			d := &list[i]
 			if d.ID == dep.ID {
 				continue
 			}
-			if d.Kind == "deploy" && d.Version > toVersion && d.Status != "succeeded" {
+			if d.Kind == "deploy" && d.Version > toVersion && d.Status != "rolled_back" && d.Status != "noop" {
 				d.Status = "rolled_back"
 				_ = a.updateDeployment(ctx, d)
 			}
 		}
 	}
-	a.audit(ctx, "console", c.TokenID, app.ID, "recover", RiskConfirm, true, fmt.Sprintf("一键恢复完成：%s 代码回到 v%d，数据恢复到 %s", app.Name, toVersion, snapshotIDOr(snap)), map[string]any{"toVersion": toVersion, "snapshotId": c.Payload["snapshotId"], "preRecoverSnapshotId": snapshotIDOr(preRecover)})
-	return map[string]any{
+	extNames := []string{}
+	for _, e := range externalDbs {
+		if n, ok := e["name"].(string); ok && n != "" {
+			extNames = append(extNames, n)
+		} else if n, ok := e["key"].(string); ok {
+			extNames = append(extNames, n)
+		}
+	}
+	result := map[string]any{
 		"ok": true, "appId": app.ID, "version": toVersion, "status": "succeeded",
 		"health": health, "url": dep.URL, "tempUrl": dep.TempURL,
-		"snapshotId": c.Payload["snapshotId"], "preRecoverSnapshotId": snapshotIDOr(preRecover),
-		"dataRestored": snap != nil, "deployId": dep.ID,
-	}, nil
+		"snapshotId": snapshotIDOr(snap), "snapshotVersion": func() int {
+			if snap != nil {
+				return snap.FromVersion
+			}
+			return 0
+		}(),
+		"preRecoverSnapshotId": snapshotIDOr(preRecover),
+		"dataRestored":         snap != nil, "databasesRestored": databasesRestored,
+		"externalDbs": externalDbs, "externalDbsSkipped": extNames, "warnings": warnings,
+		"revertedMigrations": revertedMigrations, "restoredMigrations": restoredMigrations,
+		"deployId": dep.ID,
+	}
+	if snap != nil {
+		if meta := readSnapshotMeta(snap.Path); meta != nil && meta.Migrations != nil {
+			result["snapshotMigrations"] = len(meta.Migrations)
+		}
+	}
+	a.audit(ctx, "console", c.TokenID, app.ID, "recover", RiskConfirm, true, fmt.Sprintf("一键恢复完成：%s 代码回到 v%d，数据恢复到快照 %s（pre-recover 快照 %s）", app.Name, toVersion, snapshotIDOr(snap), snapshotIDOr(preRecover)), map[string]any{"toVersion": toVersion, "snapshotId": snapshotIDOr(snap), "preRecoverSnapshotId": snapshotIDOr(preRecover), "externalDbsSkipped": extNames, "databasesRestored": len(databasesRestored)})
+	return result, nil
 }
 
 func snapshotIDOr(s *Snapshot) string {
@@ -1699,79 +1692,7 @@ func (a *App) deleteApp(ctx context.Context, app *AppModel, deleteData bool) *ap
 /* ---------------- GC & backups ---------------- */
 
 func (a *App) gcSnapshotsAndBackups(ctx context.Context) {
-	db := a.currentDB()
-	if db == nil {
-		return
-	}
-	settings, _ := a.loadSettings(ctx)
-	keep := 5
-	if settings != nil && settings.SnapshotRetentionCount > 0 {
-		keep = settings.SnapshotRetentionCount
-	}
-	// Per app: prune pre-deploy snapshots beyond keep or older than 14 days.
-	rows, err := db.QueryContext(ctx, `SELECT DISTINCT app_id FROM nd_snapshots WHERE kind='pre-deploy'`)
-	if err == nil {
-		var apps []string
-		for rows.Next() {
-			var id string
-			if rows.Scan(&id) == nil {
-				apps = append(apps, id)
-			}
-		}
-		rows.Close()
-		for _, appID := range apps {
-			snaps, _ := a.listSnapshots(ctx, appID, "pre-deploy")
-			for i, s := range snaps {
-				expired := false
-				if exp, ok := parseISO(s.ExpiresAt); ok && time.Now().UTC().After(exp) {
-					expired = true
-				}
-				if i >= keep || expired {
-					_ = os.RemoveAll(s.Path)
-					a.deleteSnapshot(ctx, s.ID)
-				}
-			}
-			pre, _ := a.listSnapshots(ctx, appID, "pre-recover")
-			for i, s := range pre {
-				if i >= 3 {
-					_ = os.RemoveAll(s.Path)
-					a.deleteSnapshot(ctx, s.ID)
-				}
-			}
-		}
-	}
-	// backups older than retention days
-	days := 7
-	if settings != nil && settings.BackupRetentionDays > 0 {
-		days = settings.BackupRetentionDays
-	}
-	cutoff := time.Now().UTC().Add(-time.Duration(days) * 24 * time.Hour)
-	brows, err := db.QueryContext(ctx, `SELECT id,db_id,file,kind,created_at FROM nd_backups`)
-	if err == nil {
-		type bk struct{ id, dbID, file, kind, created string }
-		var list []bk
-		for brows.Next() {
-			var b bk
-			if brows.Scan(&b.id, &b.dbID, &b.file, &b.kind, &b.created) == nil {
-				list = append(list, b)
-			}
-		}
-		brows.Close()
-		for _, b := range list {
-			if b.kind == "manual" || b.kind == "pre-restore" {
-				continue
-			}
-			created, ok := parseISO(b.created)
-			if !ok || created.After(cutoff) {
-				continue
-			}
-			d, _ := a.getDatabase(ctx, b.dbID)
-			if d != nil {
-				_ = os.Remove(filepath.Join(a.dbDumpsDir(d), filepath.Base(b.file)))
-			}
-			a.deleteBackupRow(ctx, b.id)
-		}
-	}
+	_ = a.runSnapshotGC(ctx, "")
 }
 
 func (a *App) dailyBackups(ctx context.Context) {
