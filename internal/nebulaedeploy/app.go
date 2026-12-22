@@ -87,6 +87,11 @@ type App struct {
 	settingsMu sync.Mutex
 	settings   *Settings
 
+	// crash/restart reconciliation state
+	reconcileMu   sync.Mutex
+	reconciled    bool
+	lastReconcile ReconcileSummary
+
 	muxOnce sync.Once
 	mux     *http.ServeMux
 }
@@ -198,11 +203,22 @@ func (a *App) Start(ctx context.Context) error {
 	a.dns = newDNSResolver(a)
 	a.dbdrv = newDBDriver(a)
 
+	// Converge state left by an interrupted deploy/recover before serving requests.
+	a.reconcileMu.Lock()
+	a.reconciled = false
+	a.reconcileMu.Unlock()
+	a.ensureReconciled(runCtx)
+
 	a.mu.Lock()
 	a.started = true
 	a.mu.Unlock()
 
 	go a.maintenanceLoop(runCtx)
+	// Retention cleanup runs on engine start as well as periodically.
+	go func() {
+		defer func() { _ = recover() }()
+		a.gcSnapshotsAndBackups(runCtx)
+	}()
 	return nil
 }
 
@@ -253,6 +269,7 @@ func (a *App) Health() map[string]any {
 		"ok": ok, "plugin": PluginID, "version": PluginVersion, "started": a.started,
 		"runtimeBackend": rtName, "runtimeMode": a.runtimeMode, "fake": a.fake,
 		"serverId": a.serverID, "schemaVersion": a.schemaVersion, "lastError": a.lastErr,
+		"recovery": a.recoveryInfo(),
 	}
 }
 
@@ -277,7 +294,7 @@ func (a *App) maintenanceLoop(ctx context.Context) {
 					lastDaily = day
 					a.dailyBackups(ctx)
 				}
-				if time.Since(lastGCTime) > 30*time.Minute {
+				if lastGCTime.IsZero() || time.Since(lastGCTime) > time.Hour {
 					lastGCTime = time.Now()
 					a.gcSnapshotsAndBackups(ctx)
 				}

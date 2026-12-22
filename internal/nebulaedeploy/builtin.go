@@ -108,6 +108,7 @@ func (a *App) muxRouter() *http.ServeMux {
 	mux := http.NewServeMux()
 	a.registerAgent(mux)
 	a.registerConsole(mux)
+	a.registerMigrateRoutes(mux)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"plugin": PluginID, "version": PluginVersion, "serverId": a.ServerID()})
 	})
@@ -193,5 +194,6 @@ func (a *App) lazyStart(ctx context.Context) error {
 		a.dbdrv = newDBDriver(a)
 	}
 	a.mu.Unlock()
+	a.ensureReconciled(ctx)
 	return nil
 }

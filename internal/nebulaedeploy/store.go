@@ -75,15 +75,17 @@ func defaultSettings() Settings {
 		serverIP = "127.0.0.1"
 	}
 	return Settings{
-		ACMEEmail:               "",
-		ServerIP:                serverIP,
-		AutoHTTPS:               true,
-		ProxyPort:               envInt("NEBULA_DEPLOY_PROXY_PORT", defaultProxyPort),
-		DNSOnline:               true,
-		SnapshotRetentionCount:  5,
-		BackupRetentionDays:     7,
-		AllowExternalMigrations: false,
-		ConfirmTTLMinutes:       30,
+		ACMEEmail:                "",
+		ServerIP:                 serverIP,
+		AutoHTTPS:                true,
+		ProxyPort:                envInt("NEBULA_DEPLOY_PROXY_PORT", defaultProxyPort),
+		DNSOnline:                true,
+		SnapshotRetentionCount:   5,
+		SnapshotRetentionDays:    14,
+		PreRecoverRetentionCount: 3,
+		BackupRetentionDays:      7,
+		AllowExternalMigrations:  false,
+		ConfirmTTLMinutes:        30,
 	}
 }
 
@@ -561,6 +563,7 @@ func scanSnapshot(row interface{ Scan(...any) error }) (*Snapshot, error) {
 	if s.DBs == nil {
 		s.DBs = []SnapshotDBInfo{}
 	}
+	enrichSnapshotFromMeta(&s)
 	return &s, nil
 }
 

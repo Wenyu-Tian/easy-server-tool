@@ -88,6 +88,7 @@ func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
 		},
 		"apps": appItems, "databases": dbs, "domains": domViews,
 		"pendingConfirmations": pendingCount, "snapshots": snapCount, "audit": audit,
+		"recovery": a.recoveryInfo(),
 	})
 }
 
@@ -920,6 +921,14 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 		case "snapshotRetentionCount":
 			if n, ok := v.(float64); ok && n >= 1 && n <= 100 {
 				cur.SnapshotRetentionCount = int(n)
+			}
+		case "snapshotRetentionDays":
+			if n, ok := v.(float64); ok && n >= 1 && n <= 3650 {
+				cur.SnapshotRetentionDays = int(n)
+			}
+		case "preRecoverRetentionCount":
+			if n, ok := v.(float64); ok && n >= 1 && n <= 100 {
+				cur.PreRecoverRetentionCount = int(n)
 			}
 		case "backupRetentionDays":
 			if n, ok := v.(float64); ok && n >= 1 && n <= 365 {

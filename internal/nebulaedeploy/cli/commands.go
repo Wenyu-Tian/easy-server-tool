@@ -133,6 +133,10 @@ func Usage() string {
   rollback [--app APP_ID] [--to N] [--reason TEXT]
   recover [--app APP_ID] [--to N] [--snapshot ID] [--reason TEXT]
                                        一键恢复代码+数据到发布前（需小白在 Console 二次确认）
+  migrate [--plan|--dry-run] [--to VERSION] [--history] [--app APP_ID]
+                                       查看/模拟当前版本的 SQL 迁移（plan 列出影响；dry-run 在事务中执行后回滚）
+  snapshots [--kind pre-deploy|pre-recover|manual] [--app APP_ID]
+                                       列出可用快照（配合 recover --snapshot 恢复到指定快照）
   list_apps                            列出可见应用（换机/丢失本地绑定时找回）
   bind_domain --domain D [--app APP_ID] [--www]
   check_domain [--domain D] [--app APP_ID]
@@ -543,6 +547,10 @@ func runServerCommand(g globals, cmd string, args []string, exit func(error) int
 		return 0
 	}
 	switch cmd {
+	case "migrate":
+		return cmdMigrate(c, g, appID, args, exit)
+	case "snapshots":
+		return cmdSnapshots(c, g, appID, args, exit)
 	case "deploy":
 		return cmdDeploy(c, g, dir, proj, args, exit)
 	case "status":

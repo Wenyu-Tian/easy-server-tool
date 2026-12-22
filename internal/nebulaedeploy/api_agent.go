@@ -215,9 +215,10 @@ func (a *App) handleAgentDeploy(w http.ResponseWriter, r *http.Request, ac *Agen
 	}
 	force := r.URL.Query().Get("force") == "1" || r.URL.Query().Get("force") == "true"
 	snapshot := r.URL.Query().Get("snapshot") == "1" || r.URL.Query().Get("snapshot") == "true"
+	dryRun := r.URL.Query().Get("dryRun") == "1" || r.URL.Query().Get("dryRun") == "true" || r.URL.Query().Get("plan") == "1"
 	// Verify bundle field matches package bundle.json when provided.
 	res, apiErr2 := a.Deploy(r.Context(), DeployInput{
-		AppID: app.ID, PkgPath: pkgPath, BundleRaw: bundleRaw, Force: force, Snapshot: snapshot,
+		AppID: app.ID, PkgPath: pkgPath, BundleRaw: bundleRaw, Force: force, Snapshot: snapshot, DryRun: dryRun,
 		Actor: "agent", TokenID: ac.Token.ID,
 	})
 	if apiErr2 != nil {
@@ -353,7 +354,7 @@ func deploymentSummary(d *Deployment) map[string]any {
 		"changed": d.Changed, "snapshotId": d.SnapshotID, "errorCode": d.ErrorCode, "errorMessage": d.ErrorMessage,
 		"errorDetail": d.ErrorDetail, "health": d.Health, "startedAt": d.StartedAt, "finishedAt": d.FinishedAt,
 		"rollback": d.Rollback, "dataRecoveryAvailable": d.DataRecoveryAvailable, "recoverHint": d.RecoverHint,
-		"stages": d.Stages,
+		"stages": d.Stages, "interrupted": d.ErrorCode == "ND_E_INTERRUPTED",
 	}
 }
 
