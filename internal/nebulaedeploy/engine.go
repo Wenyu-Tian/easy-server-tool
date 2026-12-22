@@ -26,12 +26,16 @@ const (
 )
 
 type stageTracker struct {
-	d *Deployment
+	d   *Deployment
+	app *App
 }
 
 func (s *stageTracker) start(name string) time.Time {
 	now := time.Now().UTC()
 	s.d.Stages = append(s.d.Stages, StageInfo{Name: name, Status: "running", StartedAt: now.Format("2006-01-02T15:04:05.000Z")})
+	if s.app != nil {
+		s.app.emitDeploy(context.Background(), s.d, "step_start", name, "开始步骤："+name, map[string]any{"status": "running", "version": s.d.Version, "kind": s.d.Kind})
+	}
 	return now
 }
 
@@ -42,7 +46,19 @@ func (s *stageTracker) end(name string, t0 time.Time, status, detail string) {
 			s.d.Stages[i].FinishedAt = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 			s.d.Stages[i].DurationMs = time.Since(t0).Milliseconds()
 			s.d.Stages[i].Detail = detail
-			return
+			break
+		}
+	}
+	if s.app != nil {
+		msg := "步骤 " + name + " 结束：" + status
+		if strings.TrimSpace(detail) != "" {
+			msg += "（" + detail + "）"
+		}
+		s.app.emitDeploy(context.Background(), s.d, "step_end", name, msg, map[string]any{
+			"status": status, "detail": detail, "durationMs": time.Since(t0).Milliseconds(), "version": s.d.Version, "kind": s.d.Kind,
+		})
+		if s.app.currentDB() != nil {
+			_ = s.app.updateDeployment(context.Background(), s.d)
 		}
 	}
 }
@@ -530,6 +546,7 @@ type DeployInput struct {
 	Force       bool
 	Snapshot    bool
 	DryRun      bool
+	Wait        bool
 	Actor       string
 	TokenID     string
 	ArtifactSHA string // content hash when deploying a stored artifact (optional)
@@ -559,6 +576,7 @@ type DeployResult struct {
 	DataRecoveryAvailable bool              `json:"dataRecoveryAvailable,omitempty"`
 	RecoverHint           string            `json:"recoverHint,omitempty"`
 	Message               string            `json:"message,omitempty"`
+	Cleanup               map[string]any    `json:"cleanup,omitempty"`
 }
 
 // Deploy executes the full deploy state machine for an app.
@@ -571,7 +589,13 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		return nil, newAPIError(404, "ND_E_APP_NOT_FOUND", "应用不存在："+in.AppID, map[string]any{"hint": "如已更换服务器，请运行 nebula list_apps 后 nebula link <appId> 重新绑定", "action": "rebind"})
 	}
 	lock := a.appLock(app.ID)
-	lock.Lock()
+	if !lock.TryLock() {
+		if in.Wait {
+			lock.Lock()
+		} else {
+			return nil, appBusyError(app.ID, "deploy")
+		}
+	}
 	defer lock.Unlock()
 
 	// Validate bundle.json.
@@ -674,7 +698,9 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		BundleID: bundle.BundleID, Changed: changed, StartedAt: now, Stages: []StageInfo{},
 	}
 	_ = a.insertDeployment(ctx, dep)
-	st := &stageTracker{d: dep}
+	a.emitDeploy(ctx, dep, "status", "", "部署开始（状态：validating）", map[string]any{"status": "validating", "version": version, "kind": "deploy", "bundleId": bundle.BundleID})
+	defer a.finishDeployEvents(dep)()
+	st := &stageTracker{d: dep, app: a}
 	stagesStarted := time.Now()
 	_ = stagesStarted
 	a.audit(ctx, in.Actor, in.TokenID, app.ID, "deploy", RiskAuto, true, fmt.Sprintf("开始发布 %s v%d（stack=%s）", app.Name, version, bundle.Stack), map[string]any{"version": version, "bundleId": bundle.BundleID})
@@ -721,6 +747,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		dep.ErrorDetail = details
 		dep.FinishedAt = nowISO()
 		_ = a.updateDeployment(ctx, dep)
+		a.emitDeploy(ctx, dep, "log", stage, "ERROR "+code+"："+msg, map[string]any{"level": "error", "stage": stage, "code": code})
 		a.setReleaseStatus(ctx, app.ID, version, "failed")
 		if app.CurrentVersion > 0 && app.Status == "running" {
 			_ = a.activateVersion(ctx, app, app.CurrentVersion)
@@ -852,6 +879,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		return res, aerr
 	}
 	st.end("start", t0, "succeeded", fmt.Sprintf("port=%d", port))
+	a.emitRuntimeLogTail(ctx, dep, filepath.Join(dir, "logs", fmt.Sprintf("runtime-v%d.log", version)), 5)
 
 	// Stage: health check.
 	t0 = st.start("health")
@@ -859,6 +887,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	dep.Health = health
 	if !health.OK {
 		logs, _ := a.rt.Logs(ctx, inst, 200)
+		a.emitLogLines(ctx, dep, tailStrings(logs, 10))
 		joined := strings.Join(logs, "\n")
 		configDetails := detectConfigMismatch(bundle, logs)
 		code := "ND_E_HEALTH_FAILED"
@@ -907,6 +936,8 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		return res, aerr
 	}
 	st.end("health", t0, "succeeded", fmt.Sprintf("status=%d", health.StatusCode))
+	a.emitRuntimeLogTail(ctx, dep, filepath.Join(dir, "logs", fmt.Sprintf("runtime-v%d.log", version)), 5)
+	a.emitDeploy(ctx, dep, "log", "health", fmt.Sprintf("健康检查通过：HTTP %d（尝试 %d 次，耗时 %dms）", health.StatusCode, health.Attempts, health.DurationMs), map[string]any{"level": "info", "stage": "health", "statusCode": health.StatusCode})
 
 	// Stage: switch (atomic current symlink + proxy + stop old).
 	t0 = st.start("switch")
@@ -1022,7 +1053,9 @@ func (a *App) RollbackTo(ctx context.Context, appID string, toVersion int, reaso
 		return nil, apiErr
 	}
 	lock := a.appLock(app.ID)
-	lock.Lock()
+	if !lock.TryLock() {
+		return nil, appBusyError(app.ID, "rollback")
+	}
 	defer lock.Unlock()
 	if toVersion <= 0 {
 		toVersion = app.PreviousVersion
@@ -1050,7 +1083,9 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	dep := &Deployment{ID: newID("dep"), AppID: app.ID, Version: rel.Version, Kind: kind, Status: "starting",
 		BundleID: rel.BundleID, StartedAt: now, Stages: []StageInfo{}, RollbackTo: rel.Version}
 	_ = a.insertDeployment(ctx, dep)
-	st := &stageTracker{d: dep}
+	a.emitDeploy(ctx, dep, "status", "", "开始 "+kind+"（状态：starting）", map[string]any{"status": "starting", "version": rel.Version, "kind": kind, "reason": reason})
+	defer a.finishDeployEvents(dep)()
+	st := &stageTracker{d: dep, app: a}
 
 	// Ensure database bindings/env exist for this version's bundle.
 	bindings, _ := a.listAppDatabases(ctx, app.ID)
@@ -1105,10 +1140,14 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 		return nil, newAPIError(status, code, msg, details)
 	}
 	st.end("start", t0, "succeeded", fmt.Sprintf("port=%d", port))
+	a.emitRuntimeLogTail(ctx, dep, filepath.Join(dir, "logs", fmt.Sprintf("runtime-v%d.log", rel.Version)), 5)
 	t0 = st.start("health")
 	health := a.checkHealth(ctx, app, rel, port, inst)
 	dep.Health = health
 	if !health.OK {
+		if logs, lerr := a.rt.Logs(ctx, inst, 100); lerr == nil {
+			a.emitLogLines(ctx, dep, tailStrings(logs, 10))
+		}
 		st.end("health", t0, "failed", health.LastError)
 		_ = a.rt.Stop(ctx, inst)
 		_ = a.rt.Remove(ctx, inst)
@@ -1121,6 +1160,8 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 		return nil, newAPIError(422, "ND_E_HEALTH_FAILED", "目标版本健康检查失败："+health.LastError, map[string]any{"version": rel.Version})
 	}
 	st.end("health", t0, "succeeded", fmt.Sprintf("status=%d", health.StatusCode))
+	a.emitRuntimeLogTail(ctx, dep, filepath.Join(dir, "logs", fmt.Sprintf("runtime-v%d.log", rel.Version)), 5)
+	a.emitDeploy(ctx, dep, "log", "health", fmt.Sprintf("健康检查通过：HTTP %d（尝试 %d 次，耗时 %dms）", health.StatusCode, health.Attempts, health.DurationMs), map[string]any{"level": "info", "stage": "health", "statusCode": health.StatusCode})
 	t0 = st.start("switch")
 	oldVersion := app.CurrentVersion
 	oldPort := app.Port
@@ -1162,6 +1203,7 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	_ = a.updateDeployment(ctx, dep)
 
 	// Mark the failed deployment being rolled back as rolled_back.
+	var cleanup map[string]any
 	if kind == "rollback" {
 		if list, err := a.listDeployments(ctx, app.ID, 20); err == nil {
 			for i := range list {
@@ -1172,10 +1214,19 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 				}
 			}
 		}
+		// Cleanup/retention policy on rollback: stop preview instances (ports and
+		// isolated preview paths released) and prune releases beyond the retention
+		// window while preserving current/previous/previewed versions.
+		stopped := a.stopAllPreviews(ctx, app.ID, "stopped")
+		pruned, keep := a.pruneReleases(ctx, app)
+		cleanup = map[string]any{"previewsStopped": stopped, "prunedVersions": pruned, "retentionKeep": keep}
+		a.emitDeploy(ctx, dep, "log", "", fmt.Sprintf("回滚清理：停止预热实例 %d 个，清理旧版本 %d 个（保留策略 %d）", stopped, len(pruned), keep), map[string]any{"cleanup": cleanup})
+		dep.Stages = append(dep.Stages, StageInfo{Name: "cleanup", Status: "succeeded", StartedAt: nowISO(), FinishedAt: nowISO(), Detail: fmt.Sprintf("previewsStopped=%d pruned=%v", stopped, pruned)})
+		_ = a.updateDeployment(ctx, dep)
 	}
 	a.audit(ctx, actor, tokID, app.ID, kind, RiskAuto, true, fmt.Sprintf("%s：%s 切回 v%d（%s）", kind, app.Name, rel.Version, reason), map[string]any{"version": rel.Version, "reason": reason})
 	return &DeployResult{OK: true, AppID: app.ID, DeployID: dep.ID, Version: rel.Version, Status: "succeeded", URL: dep.URL, TempURL: dep.TempURL,
-		Health: health, Stages: dep.Stages, Message: fmt.Sprintf("已回滚到 v%d", rel.Version)}, nil
+		Health: health, Stages: dep.Stages, Cleanup: cleanup, Message: fmt.Sprintf("已回滚到 v%d", rel.Version)}, nil
 }
 
 /* ---------------- recover (code + data, requires confirmation) ---------------- */
@@ -1291,7 +1342,9 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		return nil, apiErr
 	}
 	lock := a.appLock(app.ID)
-	lock.Lock()
+	if !lock.TryLock() {
+		return nil, appBusyError(app.ID, "recover")
+	}
 	defer lock.Unlock()
 	if a.rt == nil {
 		a.mu.Lock()
@@ -1379,7 +1432,9 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		dep.SnapshotID = snap.ID
 	}
 	_ = a.insertDeployment(ctx, dep)
-	st := &stageTracker{d: dep}
+	a.emitDeploy(ctx, dep, "status", "", "开始一键恢复（状态：migrating）", map[string]any{"status": "migrating", "version": toVersion, "kind": "recover", "snapshotId": snapshotID})
+	defer a.finishDeployEvents(dep)()
+	st := &stageTracker{d: dep, app: a}
 	failDep := func(stage string, t0 time.Time, code, msg string, details map[string]any) (map[string]any, *apiError) {
 		st.end(stage, t0, "failed", msg)
 		dep.Status = "failed"
@@ -1499,6 +1554,7 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 		} else if meta == nil {
 			warnings = append(warnings, "快照缺少 meta.json：未同步回退迁移历史记录")
 		}
+		a.emitDeploy(ctx, dep, "log", "restore_data", fmt.Sprintf("数据恢复完成：快照 %s（%d 个数据库条目，dataSha256=%s）", snapshotIDOr(snap), len(snap.DBs), snap.DataSHA256), map[string]any{"level": "info", "stage": "restore_data", "snapshotId": snapshotIDOr(snap)})
 	}
 
 	// 4) Start target code version and health check.
@@ -1527,16 +1583,21 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 			return failDep("start", t0, "ND_E_START_FAILED", "恢复后启动目标版本失败："+RedactString(err.Error()), map[string]any{"dataRestored": snap != nil, "preRecoverSnapshotId": snapshotIDOr(preRecover)})
 		}
 		st.end("start", t0, "succeeded", fmt.Sprintf("port=%d", port))
+		a.emitRuntimeLogTail(ctx, dep, filepath.Join(dir, "logs", fmt.Sprintf("runtime-v%d.log", targetRel.Version)), 5)
 		t0 = st.start("health")
 		health = a.checkHealth(ctx, app, targetRel, port, inst)
 		dep.Health = health
 		if !health.OK {
+			if logs, lerr := a.rt.Logs(ctx, inst, 100); lerr == nil {
+				a.emitLogLines(ctx, dep, tailStrings(logs, 10))
+			}
 			_ = a.rt.Stop(ctx, inst)
 			_ = a.rt.Remove(ctx, inst)
 			a.releasePort(ctx, port, app.ID)
 			return failDep("health", t0, "ND_E_HEALTH_FAILED", "恢复后健康检查失败："+health.LastError, map[string]any{"dataRestored": snap != nil, "preRecoverSnapshotId": snapshotIDOr(preRecover), "snapshotId": snapshotIDOr(snap)})
 		}
 		st.end("health", t0, "succeeded", fmt.Sprintf("status=%d", health.StatusCode))
+		a.emitDeploy(ctx, dep, "log", "health", fmt.Sprintf("健康检查通过：HTTP %d（尝试 %d 次，耗时 %dms）", health.StatusCode, health.Attempts, health.DurationMs), map[string]any{"level": "info", "stage": "health", "statusCode": health.StatusCode})
 		t0 = st.start("switch")
 		oldVersion := app.CurrentVersion
 		oldPort := app.Port
@@ -1736,6 +1797,7 @@ func (a *App) deleteApp(ctx context.Context, app *AppModel, deleteData bool) *ap
 		}
 	}
 	_ = a.stopApp(ctx, app)
+	a.stopAllPreviews(ctx, app.ID, "stopped")
 	if a.px != nil {
 		_ = a.px.RemoveApp(ctx, app.ID, app.Slug)
 	}

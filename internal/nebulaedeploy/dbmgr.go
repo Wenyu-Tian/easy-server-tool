@@ -1240,6 +1240,7 @@ func (a *App) backupDatabase(ctx context.Context, d *Database, kind string, labe
 		return nil, newAPIError(500, "ND_E_INTERNAL", "保存备份记录失败", nil)
 	}
 	_ = a.writeDumpsManifest(ctx, d)
+	a.emitDB(ctx, d, "backup", "数据库备份 "+d.Name+"（"+b.File+"）", map[string]any{"backupId": b.ID, "kind": kind, "sizeBytes": b.SizeBytes})
 	return b, nil
 }
 
@@ -1263,6 +1264,7 @@ func (a *App) restoreDatabaseFromBackup(ctx context.Context, d *Database, b *Bac
 		apiErr.Details["dbId"] = d.ID
 		return apiErr
 	}
+	a.emitDB(ctx, d, "restore", "恢复数据库 "+d.Name+"（备份 "+b.File+"）", map[string]any{"backupId": b.ID, "file": b.File})
 	return nil
 }
 

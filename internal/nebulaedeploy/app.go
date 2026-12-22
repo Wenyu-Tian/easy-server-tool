@@ -310,6 +310,8 @@ func (a *App) maintenanceLoop(ctx context.Context) {
 			func() {
 				defer func() { _ = recover() }()
 				a.expireConfirmations(ctx)
+				a.gcExpiredPreviews(ctx)
+				_, _ = a.cleanupExpiredTokens(ctx, 30*24*time.Hour)
 				// daily backups + retention at the configured schedule (default 03:00 local).
 				a.maybeRunScheduledBackups(ctx)
 				if time.Since(lastGCTime) > 30*time.Minute {

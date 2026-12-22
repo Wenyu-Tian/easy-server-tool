@@ -162,6 +162,7 @@ func (a *App) executeBindDomain(ctx context.Context, app *AppModel, domain strin
 		return nil, newAPIError(500, "ND_E_INTERNAL", "保存域名失败", nil)
 	}
 	a.audit(ctx, "agent", "", app.ID, "bind_domain", RiskAuto, true, "绑定域名 "+domain+" 到应用 "+app.Name, map[string]any{"domain": domain, "www": d.WWW})
+	a.emitDomain(ctx, d, app, "bound", "绑定域名 "+domain+"（"+d.Status+"）")
 	return d, nil
 }
 
@@ -273,6 +274,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 			// Existing active cert keeps serving even if DNS flaps.
 			d.DNSOK = false
 			_ = a.updateDomain(ctx, d)
+			a.emitDomain(ctx, d, app, "dns_error", "域名 "+d.Domain+" DNS 未就绪："+d.LastError)
 			return d, nil
 		}
 		d.DNSOK = false
@@ -280,6 +282,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 		msg := dnsCheckFailureMessage(names, missing, d.ResolvedIPs, expectedIP)
 		d.LastError = msg
 		_ = a.updateDomain(ctx, d)
+		a.emitDomain(ctx, d, app, "dns_error", "域名 "+d.Domain+" DNS 未就绪："+d.LastError)
 		return d, nil
 	}
 	d.DNSOK = true
@@ -309,6 +312,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 	if needCert && settings != nil && settings.AutoHTTPS {
 		d.Status = "issuing"
 		_ = a.updateDomain(ctx, d)
+		a.emitDomain(ctx, d, app, "issuing", "DNS 已就绪，正在为 "+d.Domain+" 签发证书")
 		// Webroot: install the HTTP ACME challenge server block before asking
 		// certbot to validate. Standalone certbot needs port 80 free, so the
 		// domain block is written only after issuance.
@@ -318,6 +322,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 				d.LastError = RedactString(err.Error())
 				_ = a.updateDomain(ctx, d)
 				a.emitCertFailure("issue", app, d, err)
+				a.emitDomain(ctx, d, app, "issue_error", "证书签发失败："+d.LastError)
 				return d, proxyErrorToAPI(err)
 			}
 		}
@@ -327,6 +332,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 			d.LastError = RedactString(err.Error())
 			_ = a.updateDomain(ctx, d)
 			a.emitCertFailure("issue", app, d, err)
+			a.emitDomain(ctx, d, app, "issue_error", "证书签发失败："+d.LastError)
 			return d, nil
 		}
 		a.applyCertResult(d, res, names)
@@ -341,6 +347,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 
 	// Persist the active domain (with cert paths) before syncing the proxy so
 	// the renderer sees the fresh certificate.
+	wasActive := d.Status == "active"
 	d.Status = "active"
 	d.LastError = ""
 	_ = a.updateDomain(ctx, d)
@@ -351,6 +358,9 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 		_ = a.updateDomain(ctx, d)
 		a.emitCertFailure("proxy", app, d, err)
 		return d, proxyErrorToAPI(err)
+	}
+	if !wasActive {
+		a.emitDomain(ctx, d, app, "active", "域名 "+d.Domain+" HTTPS 已就绪（到期 "+d.CertExpiresAt+"）")
 	}
 	// Ensure primary domain flag.
 	if !d.IsPrimary {
@@ -471,6 +481,7 @@ func (a *App) unbindDomain(ctx context.Context, app *AppModel, domainName string
 		_ = a.updateDomain(ctx, &list[0])
 	}
 	a.audit(ctx, "agent", "", app.ID, "unbind_domain", RiskAuto, true, "解绑域名 "+domainName, map[string]any{"domain": domainName})
+	a.emitDomain(ctx, d, app, "unbound", "解绑域名 "+domainName)
 	return nil
 }
 
@@ -541,6 +552,7 @@ func (a *App) renewExpiringDomainsFiltered(ctx context.Context, onlyDomain strin
 			summary.Failed = append(summary.Failed, d.Domain)
 			summary.Errors[d.Domain] = d.LastError
 			a.emitCertFailure("renew", app, d, rerr)
+			a.emitDomain(ctx, d, app, "issue_error", "证书续期失败："+d.LastError)
 			continue
 		}
 		oldSerial := d.CertSerial
@@ -570,6 +582,7 @@ func (a *App) renewExpiringDomainsFiltered(ctx context.Context, onlyDomain strin
 			}
 		}
 		summary.Renewed = append(summary.Renewed, d.Domain)
+		a.emitDomain(ctx, d, app, "active", "域名 "+d.Domain+" 证书已续期（到期 "+d.CertExpiresAt+"）")
 		a.event("deploy.cert.renewed", map[string]any{
 			"appId": app.ID, "domain": d.Domain, "expiresAt": d.CertExpiresAt,
 			"previousSerial": oldSerial, "serial": d.CertSerial, "previousStatus": prevStatus,

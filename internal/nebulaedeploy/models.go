@@ -13,14 +13,18 @@ type Token struct {
 	TokenHash  string      `json:"-"`
 	ExpiresAt  string      `json:"expiresAt,omitempty"`
 	RevokedAt  string      `json:"revokedAt,omitempty"`
+	Revoked    bool        `json:"revoked,omitempty"`
 	LastUsedAt string      `json:"lastUsedAt,omitempty"`
 	CreatedAt  string      `json:"createdAt"`
 	Expired    bool        `json:"expired,omitempty"`
 }
 
-// TokenScopes restricts which applications a token may touch ("*" = all).
+// TokenScopes restricts which applications a token may touch ("*" = all) and,
+// when Actions is non-empty, which action categories (read/deploy/db/domain/admin)
+// are allowed.
 type TokenScopes struct {
 	Applications []string `json:"applications"`
+	Actions      []string `json:"actions,omitempty"`
 }
 
 // AppModel is a deployed application (server-side record).
@@ -297,6 +301,7 @@ type Settings struct {
 	ExternalDailyBackups     bool   `json:"externalDailyBackups"`
 	PostgresImage            string `json:"postgresImage"`
 	MysqlImage               string `json:"mysqlImage"`
+	VersionRetentionCount    int    `json:"versionRetentionCount"`
 	// Images overrides the default runtime base image per stack
 	// (keys: static, node, next, go, java, dotnet). Empty = use default table.
 	Images map[string]string `json:"images,omitempty"`

@@ -120,6 +120,11 @@ func (a *App) handleAgentMCP(w http.ResponseWriter, r *http.Request, ac *AgentCo
 			respondErr(-32602, "Invalid params")
 			return
 		}
+		if scopeErr := a.requireScope(ac, params.Name); scopeErr != nil {
+			b, _ := json.Marshal(map[string]any{"ok": false, "error": scopeErr.Message, "code": scopeErr.Code, "details": scopeErr.Details})
+			respond(map[string]any{"content": []map[string]any{{"type": "text", "text": string(b)}}, "isError": true})
+			return
+		}
 		text, isErr := a.callMCPTool(r.Context(), ac, params.Name, params.Arguments)
 		result := map[string]any{
 			"content": []map[string]any{{"type": "text", "text": text}},

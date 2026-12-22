@@ -270,6 +270,18 @@ func domainDNSNames(d Domain) []string {
 
 /* ---------------- nginx proxy adapter ---------------- */
 
+// SetPreviewRoute: in real nginx mode previews are reached via their isolated
+// loopback port (the returned directUrl); no shared-path vhost is modified so
+// production routing is never touched by preheat.
+func (p *nginxProxy) SetPreviewRoute(ctx context.Context, appID, slug, previewID string, upstreamPort int, staticRoot string) error {
+	return nil
+}
+
+func (p *nginxProxy) RemovePreview(ctx context.Context, appID, slug, previewID string) error {
+	return nil
+}
+
+
 type nginxFileChange struct {
 	Path    string
 	Content string

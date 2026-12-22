@@ -39,6 +39,9 @@ type StartRequest struct {
 	Resources  Resources
 	UID        int
 	GID        int
+	// PreviewID isolates a preheated instance (distinct process/container/unit
+	// name) so it never collides with a production instance of the same version.
+	PreviewID string
 }
 
 // Instance identifies a running version instance.
@@ -311,6 +314,9 @@ func (r *fakeRuntime) Start(ctx context.Context, req StartRequest) (Instance, er
 		close(p.done)
 	}()
 	id := fmt.Sprintf("%s-v%d", req.AppSlug, req.Version)
+	if req.PreviewID != "" {
+		id = fmt.Sprintf("%s-v%d-preview-%s", req.AppSlug, req.Version, sanitizeSegment(req.PreviewID))
+	}
 	r.mu.Lock()
 	r.procs[id] = p
 	r.mu.Unlock()

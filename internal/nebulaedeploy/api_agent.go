@@ -59,6 +59,12 @@ func (a *App) handleAgent(h http.HandlerFunc) http.HandlerFunc {
 			writeAPIError(w, apiErr)
 			return
 		}
+		if act := scopeActionForPattern(r.Pattern); act != "" {
+			if scopeErr := a.requireScope(ac, act); scopeErr != nil {
+				writeAPIError(w, scopeErr)
+				return
+			}
+		}
 		r = r.WithContext(context.WithValue(r.Context(), agentCtxKey{}, ac))
 		h(w, r)
 	}
@@ -223,10 +229,11 @@ func (a *App) handleAgentDeploy(w http.ResponseWriter, r *http.Request, ac *Agen
 	force := r.URL.Query().Get("force") == "1" || r.URL.Query().Get("force") == "true"
 	snapshot := r.URL.Query().Get("snapshot") == "1" || r.URL.Query().Get("snapshot") == "true"
 	dryRun := r.URL.Query().Get("dryRun") == "1" || r.URL.Query().Get("dryRun") == "true" || r.URL.Query().Get("plan") == "1"
+	waitBusy := r.URL.Query().Get("wait") == "1" || r.URL.Query().Get("wait") == "true"
 	// Verify bundle field matches package bundle.json when provided.
 	res, apiErr2 := a.Deploy(r.Context(), DeployInput{
 		AppID: app.ID, PkgPath: pkgPath, BundleRaw: bundleRaw, Force: force, Snapshot: snapshot, DryRun: dryRun,
-		Actor: "agent", TokenID: ac.Token.ID,
+		Actor: "agent", TokenID: ac.Token.ID, Wait: waitBusy,
 	})
 	if apiErr2 != nil {
 		writeAPIError(w, apiErr2)
@@ -356,12 +363,26 @@ func (a *App) handleAgentListDeployments(w http.ResponseWriter, r *http.Request,
 }
 
 func deploymentSummary(d *Deployment) map[string]any {
+	succeeded, failed, running := 0, 0, 0
+	names := []string{}
+	for _, s := range d.Stages {
+		names = append(names, s.Name)
+		switch s.Status {
+		case "succeeded":
+			succeeded++
+		case "failed":
+			failed++
+		case "running":
+			running++
+		}
+	}
 	return map[string]any{
 		"deployId": d.ID, "appId": d.AppID, "version": d.Version, "kind": d.Kind, "status": d.Status,
 		"changed": d.Changed, "snapshotId": d.SnapshotID, "errorCode": d.ErrorCode, "errorMessage": d.ErrorMessage,
 		"errorDetail": d.ErrorDetail, "health": d.Health, "startedAt": d.StartedAt, "finishedAt": d.FinishedAt,
 		"rollback": d.Rollback, "dataRecoveryAvailable": d.DataRecoveryAvailable, "recoverHint": d.RecoverHint,
 		"stages": d.Stages, "interrupted": d.ErrorCode == "ND_E_INTERRUPTED",
+		"stepSummary": map[string]any{"total": len(d.Stages), "succeeded": succeeded, "failed": failed, "running": running, "names": names},
 	}
 }
 
@@ -391,7 +412,9 @@ func (a *App) handleAgentConfirmStatus(w http.ResponseWriter, r *http.Request, a
 	if c.Status == "pending" {
 		if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 			c.Status = "expired"
+			c.DecidedAt = nowISO()
 			_ = a.updateConfirmation(r.Context(), c)
+			a.emitConfirmation(r.Context(), c, "expired", "待确认请求已过期："+c.Title)
 		}
 	}
 	writeJSON(w, 200, map[string]any{"confirmation": confirmationAgentView(c)})

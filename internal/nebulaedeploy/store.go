@@ -91,6 +91,7 @@ func defaultSettings() Settings {
 		BackupRetentionDays:      7,
 		AllowExternalMigrations:  false,
 		ConfirmTTLMinutes:        30,
+		VersionRetentionCount:    10,
 		Images:                   defaultImagesMap(),
 	}
 }
@@ -183,6 +184,7 @@ func scanToken(row interface{ Scan(...any) error }) (*Token, error) {
 			t.Expired = true
 		}
 	}
+	t.Revoked = t.RevokedAt != ""
 	return &t, nil
 }
 
@@ -1098,7 +1100,30 @@ func (a *App) expireConfirmations(ctx context.Context) {
 		return
 	}
 	now := nowISO()
-	_, _ = db.ExecContext(ctx, `UPDATE nd_confirmations SET status='expired', decided_at=? WHERE status='pending' AND expires_at<>'' AND expires_at < ?`, now, now)
+	var expired []Confirmation
+	if rows, err := db.QueryContext(ctx, `SELECT id,app_id,action,title,user,confirm_url,requires_second FROM nd_confirmations WHERE status='pending' AND expires_at<>'' AND expires_at < ?`, now); err == nil {
+		for rows.Next() {
+			var c Confirmation
+			var reqSecond int
+			if rows.Scan(&c.ID, &c.AppID, &c.Action, &c.Title, &c.User, &c.ConfirmURL, &reqSecond) == nil {
+				c.RequiresSecond = reqSecond != 0
+				c.Status = "expired"
+				c.DecidedAt = now
+				expired = append(expired, c)
+			}
+		}
+		rows.Close()
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE nd_confirmations SET status='expired', decided_at=? WHERE status='pending' AND expires_at<>'' AND expires_at < ?`, now, now); err != nil {
+		return
+	}
+	for i := range expired {
+		c := &expired[i]
+		a.emitConfirmation(ctx, c, "expired", "待确认请求已过期："+c.Title)
+		if c.User != "" {
+			a.audit(ctx, "system", "", c.AppID, "confirm_expired", RiskConfirm, true, "待确认请求过期："+c.Action+"（"+c.Title+"）", map[string]any{"confirmationId": c.ID})
+		}
+	}
 }
 
 /* ---------------- audit ---------------- */
