@@ -40,6 +40,7 @@ func (a *App) registerAgent(mux *http.ServeMux) {
 	mux.HandleFunc("POST /agent/databases/{dbId}/restore", a.agentHandlerWith(a.handleAgentDBRestore))
 	mux.HandleFunc("POST /agent/apps/{appId}/delete", a.agentHandlerWith(a.handleAgentDeleteApp))
 	mux.HandleFunc("POST /agent/mcp", a.agentHandlerWith(a.handleAgentMCP))
+	a.registerAgentDBRoutes(mux)
 	// Explicitly deny never-allowed paths.
 	mux.HandleFunc("/agent/exec", func(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(403, "ND_E_FORBIDDEN", "任意命令执行永不开放给 AI", nil))
@@ -605,7 +606,7 @@ func (a *App) handleAgentDBBackup(w http.ResponseWriter, r *http.Request, ac *Ag
 		Label string `json:"label"`
 	}
 	_ = decodeJSON(r, &body)
-	b, apiErr2 := a.backupDatabase(r.Context(), d, "manual")
+	b, apiErr2 := a.backupDatabase(r.Context(), d, "manual", body.Label)
 	if apiErr2 != nil {
 		writeAPIError(w, apiErr2)
 		return

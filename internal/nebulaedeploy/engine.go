@@ -440,7 +440,7 @@ func (a *App) createSnapshot(ctx context.Context, app *AppModel, kind, label str
 		if err := os.MkdirAll(filepath.Dir(dumpPath), 0o700); err != nil {
 			continue
 		}
-		if err := a.dbdrv.Dump(ctx, d, pw, dumpPath); err != nil {
+		if err := a.driverFor(d).Dump(ctx, d, pw, dumpPath); err != nil {
 			return nil, newAPIError(503, "ND_E_DB_UNAVAILABLE", "发布前数据库快照失败："+RedactString(err.Error()), nil)
 		}
 		sum, _ := fileSHA256(dumpPath)
@@ -987,6 +987,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 	app.Status = "running"
 	app.DataSizeBytes = dirSize(filepath.Join(dir, "data"))
 	_ = a.updateApp(ctx, app)
+	a.writeAppManifest(ctx, app, bundle)
 	if err := a.syncProxy(ctx, app); err != nil {
 		st.end("switch", t0, "failed", err.Error())
 		dep.Rollback = &RollbackInfo{Automatic: true, ToVersion: oldVersion, Reason: "更新反向代理失败"}
@@ -1114,7 +1115,7 @@ func (a *App) runMigrations(ctx context.Context, app *AppModel, bundle *bundlefm
 		if d.Mode == "external" {
 			secret = extURL
 		}
-		if err := a.dbdrv.Exec(ctx, d, secret, string(raw)); err != nil {
+		if err := a.driverFor(d).Exec(ctx, d, secret, string(raw)); err != nil {
 			emsg := RedactString(err.Error())
 			if len(emsg) > 500 {
 				emsg = emsg[:500]
@@ -1242,6 +1243,7 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	app.Stack = rel.Bundle.Stack
 	_ = a.updateApp(ctx, app)
 	_ = a.syncProxy(ctx, app)
+	a.writeAppManifest(ctx, app, &rel.Bundle)
 	// stop old instance
 	if oldVersion > 0 && oldVersion != rel.Version {
 		oldInst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, oldVersion), AppID: app.ID, Version: oldVersion, Port: oldPort,
@@ -1455,7 +1457,7 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 			if err != nil {
 				continue
 			}
-			if err := a.dbdrv.Restore(ctx, d, pw, dumpPath); err != nil {
+			if err := a.driverFor(d).Restore(ctx, d, pw, dumpPath); err != nil {
 				st.end("restore_data", t0, "failed", err.Error())
 				dep.Status = "failed"
 				dep.ErrorCode = "ND_E_DB_UNAVAILABLE"
@@ -1740,67 +1742,13 @@ func (a *App) gcSnapshotsAndBackups(ctx context.Context) {
 			}
 		}
 	}
-	// backups older than retention days
-	days := 7
-	if settings != nil && settings.BackupRetentionDays > 0 {
-		days = settings.BackupRetentionDays
-	}
-	cutoff := time.Now().UTC().Add(-time.Duration(days) * 24 * time.Hour)
-	brows, err := db.QueryContext(ctx, `SELECT id,db_id,file,kind,created_at FROM nd_backups`)
-	if err == nil {
-		type bk struct{ id, dbID, file, kind, created string }
-		var list []bk
-		for brows.Next() {
-			var b bk
-			if brows.Scan(&b.id, &b.dbID, &b.file, &b.kind, &b.created) == nil {
-				list = append(list, b)
-			}
-		}
-		brows.Close()
-		for _, b := range list {
-			if b.kind == "manual" || b.kind == "pre-restore" {
-				continue
-			}
-			created, ok := parseISO(b.created)
-			if !ok || created.After(cutoff) {
-				continue
-			}
-			d, _ := a.getDatabase(ctx, b.dbID)
-			if d != nil {
-				_ = os.Remove(filepath.Join(a.dbDumpsDir(d), filepath.Base(b.file)))
-			}
-			a.deleteBackupRow(ctx, b.id)
-		}
-	}
+	// expire automatic backups per database retention policy (also alerts)
+	a.pruneBackupsByRetention(ctx, time.Now().UTC())
+
 }
 
 func (a *App) dailyBackups(ctx context.Context) {
-	dbs, err := a.listDatabases(ctx, "admin")
-	if err != nil {
-		return
-	}
-	for i := range dbs {
-		d := &dbs[i]
-		if d.Mode != "managed" || d.Status != "running" || d.DeletedAt != "" {
-			continue
-		}
-		// skip if a daily backup already exists today
-		rows, _ := a.listBackups(ctx, d.ID)
-		today := time.Now().UTC().Format("2006-01-02")
-		skip := false
-		for _, b := range rows {
-			if b.Kind == "daily" && strings.HasPrefix(b.CreatedAt, today) {
-				skip = true
-				break
-			}
-		}
-		if skip {
-			continue
-		}
-		if b, apiErr := a.backupDatabase(ctx, d, "daily"); apiErr == nil {
-			a.audit(ctx, "system", "", "", "db_backup", RiskAuto, true, "每日备份数据库 "+d.Name+"（"+b.File+"）", map[string]any{"dbId": d.ID, "backupId": b.ID, "kind": "daily"})
-		}
-	}
+	a.executeDailyBackups(ctx, false)
 	a.renewExpiringDomains(ctx)
 }
 

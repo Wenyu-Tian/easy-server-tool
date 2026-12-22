@@ -798,6 +798,10 @@ func (a *App) insertBackup(ctx context.Context, b *Backup) error {
 	}
 	_, err := db.ExecContext(ctx, `INSERT INTO nd_backups(id,db_id,file,size_bytes,sha256,kind,status,created_at) VALUES(?,?,?,?,?,?,?,?)`,
 		b.ID, b.DBID, b.File, b.SizeBytes, b.SHA256, b.Kind, b.Status, b.CreatedAt)
+	if err == nil && b.Label != "" {
+		_, _ = db.ExecContext(ctx, `INSERT INTO nd_backup_meta(backup_id,label,expires_at,updated_at) VALUES(?,?,?,?)
+ON CONFLICT(backup_id) DO UPDATE SET label=excluded.label, updated_at=excluded.updated_at`, b.ID, b.Label, "", nowISO())
+	}
 	return err
 }
 
@@ -807,8 +811,8 @@ func (a *App) getBackup(ctx context.Context, id string) (*Backup, error) {
 		return nil, errDBNotReady
 	}
 	var b Backup
-	err := queryRowContext(ctx, db, `SELECT id,db_id,file,size_bytes,sha256,kind,status,created_at FROM nd_backups WHERE id=?`, id).
-		Scan(&b.ID, &b.DBID, &b.File, &b.SizeBytes, &b.SHA256, &b.Kind, &b.Status, &b.CreatedAt)
+	err := queryRowContext(ctx, db, `SELECT id,db_id,file,size_bytes,sha256,kind,status,created_at,COALESCE((SELECT label FROM nd_backup_meta m WHERE m.backup_id=nd_backups.id),'') FROM nd_backups WHERE id=?`, id).
+		Scan(&b.ID, &b.DBID, &b.File, &b.SizeBytes, &b.SHA256, &b.Kind, &b.Status, &b.CreatedAt, &b.Label)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -823,7 +827,7 @@ func (a *App) listBackups(ctx context.Context, dbID string) ([]Backup, error) {
 	if db == nil {
 		return nil, errDBNotReady
 	}
-	rows, err := db.QueryContext(ctx, `SELECT id,db_id,file,size_bytes,sha256,kind,status,created_at FROM nd_backups WHERE db_id=? ORDER BY created_at DESC`, dbID)
+	rows, err := db.QueryContext(ctx, `SELECT id,db_id,file,size_bytes,sha256,kind,status,created_at,COALESCE((SELECT label FROM nd_backup_meta m WHERE m.backup_id=nd_backups.id),'') FROM nd_backups WHERE db_id=? ORDER BY created_at DESC`, dbID)
 	if err != nil {
 		return nil, err
 	}
@@ -831,7 +835,7 @@ func (a *App) listBackups(ctx context.Context, dbID string) ([]Backup, error) {
 	out := []Backup{}
 	for rows.Next() {
 		var b Backup
-		if err := rows.Scan(&b.ID, &b.DBID, &b.File, &b.SizeBytes, &b.SHA256, &b.Kind, &b.Status, &b.CreatedAt); err != nil {
+		if err := rows.Scan(&b.ID, &b.DBID, &b.File, &b.SizeBytes, &b.SHA256, &b.Kind, &b.Status, &b.CreatedAt, &b.Label); err != nil {
 			continue
 		}
 		out = append(out, b)
@@ -845,6 +849,7 @@ func (a *App) deleteBackupRow(ctx context.Context, id string) {
 		return
 	}
 	_, _ = db.ExecContext(ctx, `DELETE FROM nd_backups WHERE id=?`, id)
+	_, _ = db.ExecContext(ctx, `DELETE FROM nd_backup_meta WHERE backup_id=?`, id)
 }
 
 /* ---------------- domains ---------------- */

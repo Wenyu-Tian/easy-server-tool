@@ -265,6 +265,9 @@ func (a *App) ensureSchema(ctx context.Context) error {
 			return fmt.Errorf("初始化部署数据表失败: %w", err)
 		}
 	}
+	if err := a.ensureDBSchema(ctx, db); err != nil {
+		return fmt.Errorf("初始化数据库扩展表失败: %w", err)
+	}
 	if _, err := db.ExecContext(ctx, `INSERT INTO nd_schema_meta(key,value) VALUES('version',?)
 ON CONFLICT(key) DO UPDATE SET value=excluded.value`, strconv.Itoa(schemaVersion)); err != nil {
 		return err

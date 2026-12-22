@@ -86,6 +86,7 @@ type App struct {
 
 	settingsMu sync.Mutex
 	settings   *Settings
+	maintMu    sync.Mutex
 
 	muxOnce sync.Once
 	mux     *http.ServeMux
@@ -258,9 +259,12 @@ func (a *App) Health() map[string]any {
 
 // maintenanceLoop runs periodic tasks: confirm expiry, daily DB backups, cert renewal, snapshot/backup GC.
 func (a *App) maintenanceLoop(ctx context.Context) {
-	ticker := time.NewTicker(60 * time.Second)
+	tickSec := envInt("NEBULA_DEPLOY_MAINT_TICK_SEC", 60)
+	if tickSec < 1 {
+		tickSec = 60
+	}
+	ticker := time.NewTicker(time.Duration(tickSec) * time.Second)
 	defer ticker.Stop()
-	var lastDaily string
 	var lastGCTime time.Time
 	for {
 		select {
@@ -270,13 +274,8 @@ func (a *App) maintenanceLoop(ctx context.Context) {
 			func() {
 				defer func() { _ = recover() }()
 				a.expireConfirmations(ctx)
-				// daily backup between 03:00 and 03:59 local time
-				now := time.Now()
-				day := now.Format("2006-01-02")
-				if now.Hour() == 3 && lastDaily != day {
-					lastDaily = day
-					a.dailyBackups(ctx)
-				}
+				// daily backups + retention at the configured schedule (default 03:00 local).
+				a.maybeRunScheduledBackups(ctx)
 				if time.Since(lastGCTime) > 30*time.Minute {
 					lastGCTime = time.Now()
 					a.gcSnapshotsAndBackups(ctx)

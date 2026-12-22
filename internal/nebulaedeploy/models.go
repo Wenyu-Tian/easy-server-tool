@@ -201,6 +201,7 @@ type Backup struct {
 	SHA256    string `json:"sha256"`
 	Kind      string `json:"kind"`
 	Status    string `json:"status"`
+	Label     string `json:"label,omitempty"`
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -274,4 +275,8 @@ type Settings struct {
 	BackupRetentionDays     int    `json:"backupRetentionDays"`
 	AllowExternalMigrations bool   `json:"allowExternalMigrations"`
 	ConfirmTTLMinutes       int    `json:"confirmTTLMinutes"`
+	BackupSchedule          string `json:"backupSchedule"`
+	ExternalDailyBackups    bool   `json:"externalDailyBackups"`
+	PostgresImage           string `json:"postgresImage"`
+	MysqlImage              string `json:"mysqlImage"`
 }
