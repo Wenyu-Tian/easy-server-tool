@@ -72,13 +72,18 @@ func (a *App) ServerID() string {
 func defaultSettings() Settings {
 	serverIP := strings.TrimSpace(envVar("NEBULA_DEPLOY_SERVER_IP", ""))
 	if serverIP == "" {
-		serverIP = "127.0.0.1"
+		serverIP = detectServerIPFn()
+	}
+	dnsMode := defaultDNSMode()
+	if strings.TrimSpace(envVar("NEBULA_DEPLOY_DNS_MODE", "")) != "" {
+		dnsMode = strings.ToLower(strings.TrimSpace(envVar("NEBULA_DEPLOY_DNS_MODE", "")))
 	}
 	return Settings{
 		ACMEEmail:               "",
 		ServerIP:                serverIP,
 		AutoHTTPS:               true,
 		ProxyPort:               envInt("NEBULA_DEPLOY_PROXY_PORT", defaultProxyPort),
+		DNSCheckMode:            dnsMode,
 		DNSOnline:               true,
 		SnapshotRetentionCount:  5,
 		BackupRetentionDays:     7,
@@ -110,6 +115,12 @@ func (a *App) loadSettings(ctx context.Context) (*Settings, error) {
 	}
 	if s.ProxyPort <= 0 {
 		s.ProxyPort = defaultProxyPort
+	}
+	if strings.TrimSpace(s.ServerIP) == "" {
+		s.ServerIP = detectServerIPFn()
+	}
+	if strings.TrimSpace(s.DNSCheckMode) == "" {
+		s.DNSCheckMode = defaultDNSMode()
 	}
 	a.settings = &s
 	cp := s
@@ -849,19 +860,20 @@ func (a *App) deleteBackupRow(ctx context.Context, id string) {
 
 /* ---------------- domains ---------------- */
 
-const domainCols = `id,app_id,domain,is_primary,status,dns_ok,resolved_ips_json,cert_path,key_path,cert_expires_at,last_error,last_check_at,created_at,updated_at,unbound_at`
+const domainCols = `id,app_id,domain,is_primary,status,dns_ok,resolved_ips_json,cert_path,key_path,cert_expires_at,last_error,last_check_at,created_at,updated_at,unbound_at,www,cert_serial,cert_issuer`
 
 func scanDomain(row interface{ Scan(...any) error }) (*Domain, error) {
 	var d Domain
 	var ips string
-	var primary, dnsok int
+	var primary, dnsok, www int
 	err := row.Scan(&d.ID, &d.AppID, &d.Domain, &primary, &d.Status, &dnsok, &ips, &d.CertPath, &d.KeyPath, &d.CertExpiresAt,
-		&d.LastError, &d.LastCheckAt, &d.CreatedAt, &d.UpdatedAt, &d.UnboundAt)
+		&d.LastError, &d.LastCheckAt, &d.CreatedAt, &d.UpdatedAt, &d.UnboundAt, &www, &d.CertSerial, &d.CertIssuer)
 	if err != nil {
 		return nil, err
 	}
 	d.IsPrimary = primary != 0
 	d.DNSOK = dnsok != 0
+	d.WWW = www != 0
 	unmarshalJSON(ips, &d.ResolvedIPs)
 	if d.ResolvedIPs == nil {
 		d.ResolvedIPs = []string{}
@@ -926,9 +938,9 @@ func (a *App) insertDomain(ctx context.Context, d *Domain) error {
 	if db == nil {
 		return errDBNotReady
 	}
-	_, err := db.ExecContext(ctx, `INSERT INTO nd_domains(`+domainCols+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+	_, err := db.ExecContext(ctx, `INSERT INTO nd_domains(`+domainCols+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		d.ID, d.AppID, d.Domain, boolInt(d.IsPrimary), d.Status, boolInt(d.DNSOK), marshalJSON(d.ResolvedIPs), d.CertPath, d.KeyPath,
-		d.CertExpiresAt, d.LastError, d.LastCheckAt, d.CreatedAt, d.UpdatedAt, d.UnboundAt)
+		d.CertExpiresAt, d.LastError, d.LastCheckAt, d.CreatedAt, d.UpdatedAt, d.UnboundAt, boolInt(d.WWW), d.CertSerial, d.CertIssuer)
 	return err
 }
 
@@ -938,8 +950,8 @@ func (a *App) updateDomain(ctx context.Context, d *Domain) error {
 		return errDBNotReady
 	}
 	d.UpdatedAt = nowISO()
-	_, err := db.ExecContext(ctx, `UPDATE nd_domains SET is_primary=?,status=?,dns_ok=?,resolved_ips_json=?,cert_path=?,key_path=?,cert_expires_at=?,last_error=?,last_check_at=?,updated_at=?,unbound_at=? WHERE id=?`,
-		boolInt(d.IsPrimary), d.Status, boolInt(d.DNSOK), marshalJSON(d.ResolvedIPs), d.CertPath, d.KeyPath, d.CertExpiresAt, d.LastError, d.LastCheckAt, d.UpdatedAt, d.UnboundAt, d.ID)
+	_, err := db.ExecContext(ctx, `UPDATE nd_domains SET is_primary=?,status=?,dns_ok=?,resolved_ips_json=?,cert_path=?,key_path=?,cert_expires_at=?,cert_serial=?,cert_issuer=?,last_error=?,last_check_at=?,updated_at=?,unbound_at=?,www=? WHERE id=?`,
+		boolInt(d.IsPrimary), d.Status, boolInt(d.DNSOK), marshalJSON(d.ResolvedIPs), d.CertPath, d.KeyPath, d.CertExpiresAt, d.CertSerial, d.CertIssuer, d.LastError, d.LastCheckAt, d.UpdatedAt, d.UnboundAt, boolInt(d.WWW), d.ID)
 	return err
 }
 

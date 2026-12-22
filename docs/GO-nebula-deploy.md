@@ -76,7 +76,7 @@
 
 ## 7. 域名与 HTTPS
 
-状态机 `pending_dns → (dns_error) → issuing → active → (renewing) → active`，解绑 → `unbound`。`bind_domain`/`unbind_domain` 需确认；`check_domain` 校验 DNS 指向服务器 IP（`serverIp` 设置）并在就绪时自动签发证书；`CertProvider` 默认真实模式使用 certbot（`NEBULA_DEPLOY_CERT_REAL=1`），fake 模式生成自签证书；`Proxy` 在真实模式写 `/etc/nginx/conf.d/nebula-deploy-*.conf` 并 `nginx -t` + reload，fake 模式维护内存路由表。未绑域名时始终有临时访问地址 `http(s)://<serverIp>:<proxyPort>/__nd/<app>/`。每日维护任务对 30 天内到期证书续期。
+状态机 `pending_dns → verifying → (dns_error) → issuing → active → (renewing) → active / issue_error`，解绑 → `unbound`。`bind_domain`/`unbind_domain` 需确认；`bind_domain {www:true}` 让主域与 `www.<domain>` 共用一张证书（SAN 含两个名字、DNS 校验要求两者都指向服务器 IP）；`check_domain` 校验 DNS 并重新读取证书文件到期/序列号后推进状态。`CertProvider`：真实模式调用 certbot（默认 webroot，`NEBULA_DEPLOY_CERTBOT_MODE=standalone` 可切换；`NEBULA_DEPLOY_CERTBOT_TEST=1` 加 `--test-cert`；`NEBULA_DEPLOY_CERTBOT_CONFIG_DIR/WORK_DIR/LOGS_DIR/BIN` 可配；`NEBULA_DEPLOY_CERT_REAL=0/1` 强制回退/启用），fake 模式生成自签证书（`NEBULA_DEPLOY_CERT_FAKE_FAIL=renew|issue` 为测试注入钩子）。`Proxy` 真实模式生成 nginx 站点配置写 `/etc/nginx/conf.d/nebula-deploy-*.conf`（`NEBULA_DEPLOY_NGINX_CONF_DIR` 可配；`NEBULA_DEPLOY_NGINX_MAIN_CONF/PREFIX/HTTP_PORT/HTTPS_PORT/LISTEN_IP`、`NEBULA_DEPLOY_ACME_ROOT` 用于自定义/临时 prefix）：`nebula-deploy-00-common.conf`（WebSocket/SSE `map`）、`nebula-deploy-00-temp.conf`（共享临时网关 `/__nd/<app>/`，静态站 alias 到 `releases/vN/artifacts/dist`、进程类反代到应用端口并剥离前缀、gzip、Upgrade/Connection、X-Forwarded-*、`proxy_buffering off`）、`nebula-deploy-<app>.conf`（每个域名 HTTP ACME challenge + 80→443 跳转、HTTPS `ssl_certificate`/`server_name`，多域名同文件、主域+www 同 server_name）、无证书签发前仅 HTTP ACME + 503。每次变更先 `nginx -t` 校验，失败或 reload/首次启动失败自动回滚磁盘旧配置并返回结构化 `ND_E_NGINX_TEST`/`ND_E_NGINX_RELOAD`（`details:{stage,path,exitCode,stderr,rolledBack}`）；nginx 未运行则首次启动，运行中则 reload；解绑域名仅移除该域名 server block，删除应用清理其站点与临时路由。fake 模式维护内存路由表（`GET /console/proxy/routes` 可查询），`GET /console/proxy/preview?appId=` 返回将生成的 nginx 配置。DNS：真实模式系统解析器（`NEBULA_DEPLOY_DNS_SERVERS` 可指定上游，`NEBULA_DEPLOY_DNS_TIMEOUT_MS` 超时），`dnsCheckMode` 设置可在 `real|fake` 间切换；`serverIp` 未设置时自动探测本机出口/网卡 IP（`NEBULA_DEPLOY_SERVER_IP` 优先，`PATCH /console/settings {serverIp:"auto"|autoDetectServerIp:true}` 重新探测）。每日维护任务（及手动 `POST /console/domains/renew`）对 30 天内到期证书续期并 reload nginx，失败标记 `issue_error` 并发送 `deploy.cert.renew_failed` 告警事件 + 失败审计；续期成功发 `deploy.cert.renewed`。未绑域名时始终有临时访问地址 `http(s)://<serverIp>:<proxyPort>/__nd/<app>/`。
 
 ## 8. 运行时双模式
 
@@ -124,6 +124,7 @@ go test ./internal/nebulaedeploy/... ./internal/plugins/...
 node scripts/verify-deploy.mjs        # 15 项：插件注册/令牌/风险分级/发布引擎/回滚恢复/数据库/域名/审计/重启
 node scripts/verify-deploy-cli.mjs    # 13 项：doctor/pack(static,node,go,变量探测)/project.json/CLI 命令/install-ai/MCP stdio
 node scripts/verify-deploy-e2e.mjs    # Node/Go/静态 端到端 + 迁移/检索/失败回滚/recover/MCP deploy
+NEBULA_DEPLOY_PROXY_REAL=1 node scripts/verify-deploy-proxy.mjs  # 真实 nginx 临时 prefix：配置校验、首次启动/reload、本地代理转发、HTTPS/ACME/WS/SSE、nginx -t 失败回滚（默认 fake 模式 13 项）
 node scripts/verify-deploy-ui.mjs     # Playwright：Hub 卡片、6 页签、二次确认确认页、数据库只读查询、令牌
 ```
 
@@ -132,7 +133,7 @@ node scripts/verify-deploy-ui.mjs     # Playwright：Hub 卡片、6 页签、二
 ## 13. MVP 已知限制
 
 - 真实 Docker/systemd 运行路径已实现但未在本机以端到端脚本强制覆盖（默认用 fake 运行时验证引擎逻辑；Docker 需本机存在对应镜像，systemd 需 root/免密 sudo）。
-- 真实 Let's Encrypt 签发需 80 端口可达（默认 fake 自签）；DNS 检查真实模式使用系统解析器。
+- 真实 Let's Encrypt 签发需公网 80 端口与已解析到本机的域名（本机宿主 nginx 占用 80 且无公网域名，v1 仅以 fake certbot 可执行文件单测真实命令拼接与文件读取；`NEBULA_DEPLOY_CERTBOT_TEST=1` 可切 staging）。
 - `next`/`dotnet`/`java` 的 `pack` 已实现（standalone 校验、`dotnet publish`、Maven/Gradle 构建可执行 jar；war 无 `Main-Class` 返回明确错误），自动化验证只覆盖识别与 bundle 生成逻辑（本机无 Maven/Next 依赖缓存时不会真实构建）。
-- 静态站点走代理直接 root（Docker 模式不额外起 nginx 容器），真实 nginx 配置写入路径未在无 root 环境验证。
+- 静态站点走代理直接 root（Docker 模式不额外起 nginx 容器）；真实 nginx 已用临时 prefix 实测（`verify-deploy-proxy.mjs` REAL 模式），未在宿主机 `/etc/nginx` 默认配置下改动测试。
 - 上传为单次 multipart（上限 60MB，受宿主 64MB 限制）；分段上传、SSE 实时日志、外部数据库完整管理、每日备份 UI 列为 v1。

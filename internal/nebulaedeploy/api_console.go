@@ -44,6 +44,12 @@ func (a *App) registerConsole(mux *http.ServeMux) {
 	mux.HandleFunc("POST /console/domains/check", a.handleConsoleCheckDomain)
 	mux.HandleFunc("POST /console/domains/unbind", a.handleConsoleUnbindDomain)
 	mux.HandleFunc("POST /console/domains/fake-dns", a.handleConsoleFakeDNS)
+	mux.HandleFunc("POST /console/domains/renew", a.handleConsoleDomainsRenew)
+	mux.HandleFunc("POST /console/domains/recheck", a.handleConsoleDomainsRecheck)
+	mux.HandleFunc("POST /console/domain/recheck", a.handleConsoleDomainsRecheck)
+	mux.HandleFunc("GET /console/proxy/routes", a.handleConsoleProxyRoutes)
+	mux.HandleFunc("GET /console/proxy/preview", a.handleConsoleProxyPreview)
+	mux.HandleFunc("GET /console/events", a.handleConsoleEvents)
 	mux.HandleFunc("GET /console/settings", a.handleConsoleGetSettings)
 	mux.HandleFunc("PATCH /console/settings", a.handleConsolePatchSettings)
 	mux.HandleFunc("GET /console/audit", a.handleConsoleAudit)
@@ -84,7 +90,8 @@ func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
 		"server": map[string]any{
 			"serverId": a.ServerID(), "version": PluginVersion, "runtimeMode": a.runtimeMode, "runtimeBackend": rtName,
 			"dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(),
-			"serverIp": serverIPOf(settings), "proxyPort": settings.ProxyPort,
+			"serverIp": serverIPOf(settings), "serverIpSource": serverIPSource(settings), "proxyPort": settings.ProxyPort,
+			"proxyBackend": proxyNameOf(a), "certProvider": certNameOf(a), "dnsMode": dnsModeOf(settings),
 		},
 		"apps": appItems, "databases": dbs, "domains": domViews,
 		"pendingConfirmations": pendingCount, "snapshots": snapCount, "audit": audit,
@@ -889,7 +896,7 @@ func (a *App) handleConsoleUnbindDomain(w http.ResponseWriter, r *http.Request) 
 
 func (a *App) handleConsoleGetSettings(w http.ResponseWriter, r *http.Request) {
 	s, _ := a.loadSettings(r.Context())
-	writeJSON(w, 200, map[string]any{"settings": s, "runtime": map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable()}})
+	writeJSON(w, 200, map[string]any{"settings": s, "serverIpSource": serverIPSource(s), "serverIpDetected": detectServerIPFn(), "runtime": map[string]any{"mode": a.runtimeMode, "backend": a.RuntimeName(), "fake": a.fake, "dockerAvailable": dockerAvailable(), "systemdAvailable": systemdAvailable(), "proxyBackend": proxyNameOf(a), "certProvider": certNameOf(a), "dnsResolver": dnsBackendName(a)}})
 }
 
 func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request) {
@@ -906,8 +913,17 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 				cur.ACMEEmail = strings.TrimSpace(s)
 			}
 		case "serverIp":
-			if s, ok := v.(string); ok && strings.TrimSpace(s) != "" {
-				cur.ServerIP = strings.TrimSpace(s)
+			if s, ok := v.(string); ok {
+				s = strings.TrimSpace(s)
+				if s == "" || strings.EqualFold(s, "auto") {
+					cur.ServerIP = detectServerIPFn()
+				} else {
+					cur.ServerIP = s
+				}
+			}
+		case "autoDetectServerIp":
+			if b, ok := v.(bool); ok && b {
+				cur.ServerIP = detectServerIPFn()
 			}
 		case "autoHttps":
 			if b, ok := v.(bool); ok {
@@ -934,7 +950,14 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 				cur.ConfirmTTLMinutes = int(n)
 			}
 		case "dnsCheckMode":
-			// accepted for compatibility; actual mode is env-driven
+			if s, ok := v.(string); ok {
+				s = strings.ToLower(strings.TrimSpace(s))
+				if s != "real" && s != "fake" {
+					writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "dnsCheckMode 只能是 real 或 fake", map[string]any{"field": "dnsCheckMode"}))
+					return
+				}
+				cur.DNSCheckMode = s
+			}
 		default:
 			writeAPIError(w, newAPIError(400, "ND_E_VALIDATION", "未知设置字段："+k, map[string]any{"field": k}))
 			return
@@ -944,7 +967,13 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 		writeAPIError(w, newAPIError(500, "ND_E_INTERNAL", "保存设置失败", nil))
 		return
 	}
-	a.audit(r.Context(), "console", "", "", "update_settings", RiskAuto, true, "更新 NEBULA Deploy 设置", map[string]any{"keys": mapKeys(patch)})
+	// Refresh the DNS resolver when dnsCheckMode changed.
+	a.mu.Lock()
+	if _, ok := patch["dnsCheckMode"]; ok {
+		a.dns = newDNSResolver(a)
+	}
+	a.mu.Unlock()
+	a.audit(r.Context(), "console", "", "", "update_settings", RiskAuto, true, "更新 NEBULA Deploy 设置", map[string]any{"keys": mapKeys(patch), "dnsCheckMode": cur.DNSCheckMode, "serverIp": cur.ServerIP})
 	writeJSON(w, 200, map[string]any{"ok": true, "settings": cur})
 }
 
@@ -993,4 +1022,35 @@ func (a *App) handleConsoleFakeDNS(w http.ResponseWriter, r *http.Request) {
 	}
 	globalFakeDNS.Set(strings.ToLower(strings.TrimSpace(body.Domain)), body.IPs)
 	writeJSON(w, 200, map[string]any{"ok": true, "domain": body.Domain, "ips": body.IPs})
+}
+
+func proxyNameOf(a *App) string {
+	if a.px == nil {
+		return ""
+	}
+	return a.px.Name()
+}
+
+func certNameOf(a *App) string {
+	if a.cert == nil {
+		return ""
+	}
+	return a.cert.Name()
+}
+
+func dnsBackendName(a *App) string {
+	if a.dns == nil {
+		return ""
+	}
+	if _, ok := a.dns.(*fakeDNSResolver); ok {
+		return "fake"
+	}
+	return "system"
+}
+
+func dnsModeOf(s *Settings) string {
+	if s == nil {
+		return defaultDNSMode()
+	}
+	return s.DNSCheckMode
 }

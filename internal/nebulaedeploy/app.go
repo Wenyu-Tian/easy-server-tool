@@ -87,6 +87,9 @@ type App struct {
 	settingsMu sync.Mutex
 	settings   *Settings
 
+	eventMu      sync.Mutex
+	recentEvents []map[string]any
+
 	muxOnce sync.Once
 	mux     *http.ServeMux
 }
@@ -197,6 +200,7 @@ func (a *App) Start(ctx context.Context) error {
 	a.cert = newCertProvider(a)
 	a.dns = newDNSResolver(a)
 	a.dbdrv = newDBDriver(a)
+	a.resyncProxy(runCtx)
 
 	a.mu.Lock()
 	a.started = true
@@ -249,9 +253,24 @@ func (a *App) Health() map[string]any {
 		rtName = a.rt.Name()
 	}
 	ok := a.started && a.lastErr == ""
+	pxName, certName, dnsName := "", "", ""
+	if a.px != nil {
+		pxName = a.px.Name()
+	}
+	if a.cert != nil {
+		certName = a.cert.Name()
+	}
+	if a.dns != nil {
+		if _, ok := a.dns.(*fakeDNSResolver); ok {
+			dnsName = "fake"
+		} else {
+			dnsName = "system"
+		}
+	}
 	return map[string]any{
 		"ok": ok, "plugin": PluginID, "version": PluginVersion, "started": a.started,
 		"runtimeBackend": rtName, "runtimeMode": a.runtimeMode, "fake": a.fake,
+		"proxyBackend": pxName, "certProvider": certName, "dnsResolver": dnsName,
 		"serverId": a.serverID, "schemaVersion": a.schemaVersion, "lastError": a.lastErr,
 	}
 }
@@ -480,13 +499,40 @@ func (a *App) audit(ctx context.Context, actor, tokenID, appID, action, risk str
 }
 
 func (a *App) event(kind string, payload map[string]any) {
-	if a == nil || a.deps.Events == nil {
+	if a == nil {
+		return
+	}
+	clean := RedactMap(payload)
+	rec := map[string]any{"kind": kind, "ts": nowISO(), "payload": clean}
+	a.eventMu.Lock()
+	a.recentEvents = append(a.recentEvents, rec)
+	if len(a.recentEvents) > 100 {
+		a.recentEvents = a.recentEvents[len(a.recentEvents)-100:]
+	}
+	a.eventMu.Unlock()
+	if a.deps.Events == nil {
 		return
 	}
 	func() {
 		defer func() { _ = recover() }()
-		a.deps.Events(kind, RedactMap(payload))
+		a.deps.Events(kind, clean)
 	}()
+}
+
+// recentEventsSnapshot returns the latest plugin events (oldest first), most
+// recent `limit` entries.
+func (a *App) recentEventsSnapshot(limit int) []map[string]any {
+	a.eventMu.Lock()
+	defer a.eventMu.Unlock()
+	n := len(a.recentEvents)
+	if limit <= 0 || limit > n {
+		limit = n
+	}
+	out := make([]map[string]any, 0, limit)
+	for _, ev := range a.recentEvents[n-limit:] {
+		out = append(out, ev)
+	}
+	return out
 }
 
 /* ---------------- crypto & secret helpers ---------------- */
