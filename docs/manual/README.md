@@ -30,6 +30,7 @@
 | [18 插件管理](18-plugins.md) | 内置/外部插件、示例插件、sidecar、主题与命令贡献 |
 | [19 桌面端与 Windows 版](19-desktop.md) | Windows 原生 WebView2 桌面端、安装包与便携版 |
 | [20 部署与 Linux 一键安装](20-deploy.md) | systemd、deb/tar.gz、Docker、环境变量、备份恢复 |
+| [21 NEBULA Deploy 使用指南](21-nebula-deploy.md) | 让 AI 帮你发布应用：令牌、发布/回滚/预热、一键恢复、数据库、域名 HTTPS、运维（用量/批量/Webhook/维护任务） |
 
 ## 截图约定
 

@@ -2,7 +2,7 @@
 
 > NEBULA Console（星云）是一个 Go 单二进制（内嵌 Web 界面 + 内嵌 SQLite）的服务器运维控制台：
 > SSH 终端、SFTP 文件、软件一键安装、网盘、端口转发、批量执行、Nginx/站点/SSL/统计、Docker、数据库、
-> 监控告警、**系统设置中心**、**安全卫士（宿主机安全防护）**、**Bots 智能体工作台**，以及 Windows/Linux/macOS 桌面端。
+> 监控告警、**系统设置中心**、**安全卫士（宿主机安全防护）**、**Bots 智能体工作台**、**NEBULA Deploy（AI 应用发布）**，以及 Windows/Linux/macOS 桌面端。
 
 本手册按功能逐项说明**怎么操作**，每一步都配有程序真实运行时的截图（由 Playwright 真实浏览器操作生成，位于 `docs/screenshots/`）。
 
@@ -30,6 +30,7 @@
 | [18 插件管理](manual/18-plugins.md) | 内置/外部插件、示例插件、sidecar、主题与命令贡献 |
 | [19 桌面端与 Windows 版](manual/19-desktop.md) | Windows 原生 WebView2 桌面端、安装包与便携版 |
 | [20 部署与 Linux 一键安装](manual/20-deploy.md) | systemd、deb/tar.gz、Docker、环境变量、备份恢复 |
+| [21 NEBULA Deploy 使用指南](manual/21-nebula-deploy.md) | 让 AI 帮你发布应用：令牌、发布/回滚/预热、一键恢复、数据库、域名 HTTPS、运维（用量/批量/Webhook/维护任务） |
 
 ## 截图约定
 

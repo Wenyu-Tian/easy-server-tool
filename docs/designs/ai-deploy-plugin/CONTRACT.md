@@ -733,3 +733,126 @@ type Instance struct { ID string; AppID string; Version, Port int; Container, Un
 5. 迁移失败时 MVP 自动回滚代码但不自动恢复数据（需用户确认 `recover`），是否符合“一键恢复需二次确认”的 owner 预期。
 6. 静态站点在 Docker 模式下是否允许直接用宿主机 nginx 服务 `releases/vN/artifacts/dist`（MVP 采用代理直接 root，容器仅用于进程类应用）——更省内存，v1 可改为 nginx 容器。
 7. Next.js standalone 需项目 next.config 支持 `output: 'standalone'`；MVP 若检测不到则在 pack 阶段给出修改建议/自动临时注入，是否接受自动修改 next.config.js（默认：不修改仓库文件，pack 失败并给出明确指引，除非配置 `"next": {"autoStandalone": true}`）。
+
+---
+
+## 16. v1 实现状态与增量接口清单（追加说明，不改写上文原契约）
+
+> 本节由 `dp-qa-docs` 包在 v1 完成后追加，仅记录 **v1 实际落地状态**、与上文 MVP 契约相比的**增量接口/字段/环境变量/错误码**，以及仍然存在的限制。上文 §0–§15 的命名、字段、错误码与约定保持不变；如增量与原文有冲突，以经 owner 确认的主线合并结果为准，并在 `V1-INTEGRATION.md` 记录消解方式。
+> 各能力由并行工作包实现，合并顺序与共用文件冲突见 [`V1-INTEGRATION.md`](./V1-INTEGRATION.md)。
+
+### 16.1 §14 v1 清单实现状态
+
+| v1 能力（§14） | 状态 | 实现位置（`internal/nebulaedeploy/` 除注明外） | 验证 |
+| --- | --- | --- | --- |
+| 真实 Docker 端到端全栈镜像拉取与缓存 | ✅ 已实现（本机有 docker 时可真实运行；无镜像时结构化错误/本地镜像兜底） | `runtime_docker.go`、`runtime_images.go`、`api_images.go`；镜像表/缓存/拉取/离线 `docker load` | `verify-deploy-docker.mjs`（fake 默认；`NEBULA_DEPLOY_DOCKER_REAL=1` 真实） |
+| 真实 certbot/nginx 线上签发与续期 | ✅ 已实现（真实 nginx 以临时 prefix 实测；真实 Let's Encrypt 需公网 80 与域名，本机以 fake certbot + 命令拼接单测覆盖） | `proxy_nginx.go`、`certs.go`、`dns.go`、`api_proxy.go`、`domain.go` | `verify-deploy-proxy.mjs`（fake + `NEBULA_DEPLOY_PROXY_REAL=1`） |
+| 外部数据库完整管理 | ✅ 已实现（注册加密、连接测试、只读查询脱敏、外部库注入、manifest、手动备份/恢复 fake/真实驱动） | `db_api.go`、`db_ext.go`、`db_stats.go`、`db_sqlite.go`、`db_manifest.go` | `verify-deploy-db.mjs`（fake + `NEBULA_DEPLOY_DB_REAL=1`） |
+| 分段/断点上传与大包 | ✅ 已实现（init/chunk/resume/complete/abort/去重/产物仓库/按 uploadId 发布/CLI 分段） | `upload.go`、`diskspace_*.go`、`cli/upload.go` | `verify-deploy-upload.mjs` |
+| 迁移 `.sql` 事务包装与 dry-run | ✅ 已实现（每迁移事务、失败回滚+行号、dry-run/plan、历史/manifest、崩溃收敛、完整 recover） | `migrate.go`、`migrate_db.go`、`api_migrate.go`、`deploy_plan.go`、`recovery.go`、`snapshot.go` | `verify-deploy-migrate.mjs` |
+| 应用配额与磁盘监控 | ✅ 已实现（用量分项/历史采样/发布前拦截/告警事件） | `ops_usage.go`、`ops_settings.go`、`ops_disk_*.go` | `verify-deploy-ops.mjs` |
+| 每日备份 + 保留策略 UI/API | ✅ 后端已实现（调度、保留、下载、告警；前端页签由 frontend 包提供） | `db_policy.go`、`db_api.go`、`ops_maintenance.go` | `verify-deploy-db.mjs`、`verify-deploy-ops.mjs` |
+| 批量应用/项目 | ✅ 已实现（项目模型、按项目筛选、批量发布/状态/回滚） | `ops_projects.go` | `verify-deploy-ops.mjs` |
+| SSE 实时部署日志与待确认推送 | ✅ 已实现（持久化事件 + Last-Event-ID 续传 + 心跳；console/agent SSE + 长轮询 + 确认/域名/库事件） | `events.go`、`realtime_routes.go`、`engine.go`（step/log 事件） | `verify-deploy-realtime.mjs` |
+| Webhook 事件 | ✅ 已实现（订阅/secret 加密、HMAC 签名、指数退避重试、投递日志、SSRF 防护、事件钩子） | `ops_webhooks.go` | `verify-deploy-ops.mjs` |
+| 版本列表与多版本并存预热 | ✅ 已实现（版本列表增强、preheat 隔离端口/数据目录/路径、停止/TTL GC、指定版本回滚、并发互斥 409） | `versions.go`、`realtime_routes.go`、`engine.go` | `verify-deploy-realtime.mjs` |
+| Token 轮换/作用域细化 | ✅ 已实现（`actions` 子集、Console 轮换/宽限期、Agent 自查轮换、清理） | `token_v2.go`、`auth.go`、`api_console.go` | `verify-deploy-realtime.mjs` |
+| CLI/MCP/Skill/安装脚本 v1 | ✅ 已实现（子命令补全、分段上传客户端、本地/服务端 MCP 工具、Skill 更新、安装脚本） | `cli/*`、`packaging/deploy/**`、`scripts/install-deploy-ai.sh`、`scripts/install-linux.sh` | `verify-deploy-cli*.mjs` |
+| 前端面板 v1 | ✅ 已实现（8 页签 v1 增强：版本/预热/实时日志/运维/Webhook/外部库/轮换/安装引导） | `components/panels/deploy/*`、`lib/panels/deploy/*`、`docs/screenshots/deploy/v1/` | `verify-deploy-ui-v1.mjs` |
+| 总验收 | ✅ | `scripts/verify-deploy-v1.mjs`（fake 模式 24 项，未合入能力自动 SKIP） | 本文 §16.6 |
+
+### 16.2 增量 Agent API（前缀 `/api/plugins/nebula-deploy/api/agent`）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/apps/{appId}/versions` | 版本列表（`items:[{version,bundleId,stack,createdAt,status,current,previous,rollbackable,summary,preview?}]`，见 §20.2 文档） |
+| POST | `/apps/{appId}/preheat` | `{version, ttlSec?}` 预热（隔离端口/路径/数据目录，不切流量）；返回 `previewId:"prv_..."`、`port`、`previewUrl`、`directUrl`、`health` |
+| GET | `/apps/{appId}/previews?status=` | 预热实例列表 |
+| POST | `/apps/{appId}/previews/{previewId}/stop` | 停止预热并释放端口 |
+| GET | `/deployments/{deployId}` | 部署详情：`{deployment, steps, stages, stepSummary, logs, events}` |
+| GET | `/deployments/{deployId}/events` | 部署 SSE 事件流（`text/event-stream`，支持 `Last-Event-ID`，终态回放后发送 `done` 关闭） |
+| POST | `/apps/{appId}/deploy?dryRun=1`（或 `?plan=1`、`?wait=1`） | 迁移 dry-run（不创建版本/快照/历史，返回 `status:"dry_run"`、`plan`、`migrations`）；`wait=1` 在应用忙碌时排队 |
+| GET | `/apps/{appId}/migrations[?includePlan=1]` | 迁移历史（`nd_migrations` + manifest） |
+| POST | `/apps/{appId}/migrations/plan` | `{version?, dryRun?}` 迁移计划（影响分析） |
+| POST | `/apps/{appId}/migrations/dry-run` | `{version?}` 事务内执行后回滚（`status:"dry_run_ok|dry_run_failed"`、`rolledBack:true`） |
+| GET | `/apps/{appId}/snapshots` | 快照列表 |
+| POST | `/uploads/init` | 分段上传初始化 `{appId?, fileName?, size, sha256, chunkSize?, bundleId?, forceUpload?}` → `{uploadId, chunkSize, totalChunks}`；已存在同哈希产物返回 `{alreadyExists:true, dedupe:true, artifactId}`；未完成同内容会话返回 `{resumed:true, uploadId, receivedChunks}` |
+| PUT/POST | `/uploads/{uploadId}/chunks/{index}` | 上传分块（原始二进制，可选 `X-Chunk-Sha256`；幂等返回 `deduplicated:true`） |
+| GET | `/uploads/{uploadId}` | 会话状态 `{status, receivedChunks, missing, received}` |
+| POST | `/uploads/{uploadId}/complete` | 合并 + 整体 sha256 + 解包校验 → 写入产物仓库，返回 `{artifactId, bundleId, verified, deduplicated}`（幂等 `idempotent:true`） |
+| POST | `/uploads/{uploadId}/abort` | 中止会话（`status:"aborted"`；后续分块 409 `ND_E_UPLOAD_ABORTED`） |
+| GET | `/artifacts/{sha256}` | 产物是否存在 `{exists, artifactId, bundleId, sizeBytes, ...}` |
+| POST | `/apps/{appId}/deploy`（`Content-Type: application/json`） | 以 `{uploadId}` 或 `{artifactId|sha256}` 发布已上传产物（替代 multipart） |
+| GET | `/apps/{appId}/usage`、`/apps/{appId}/quota`、`/usage` | 用量/配额只读（受令牌作用域约束） |
+| POST | `/me/token/rotate`（别名 `/me/rotate`、`/token/rotate`） | Agent 自查轮换 `{expiresInDays?, graceSeconds?}`；不得提权（403）；默认立即吊销旧令牌，返回新明文一次 |
+| POST | `/databases/{dbId}/delete` | 删除数据库（confirm + second，绑定中 409 `ND_E_DB_IN_USE`） |
+| GET | `/images` / POST `/images/warm` / POST `/images/load` | 运行镜像列表（reader）/ 预热 / 离线导入（admin） |
+
+> 既有接口增量字段：`GET /apps/{appId}/status` 顶层新增 `usage`、`app.quota` 保留、`health.history` 项新增 `stepSummary` 相关；`DeployResult` 新增 `dryRun`、`targetVersion`、`plan`、`warnings`、`cleanup:{previewsStopped, prunedVersions, retentionKeep}`、`migrations[].{line,statements,durationMs,engine,dryRun,sha256,reason}`；`GET /apps/{appId}/deployments` 项新增 `stepSummary`；`POST /apps/resolve` 支持 `projectId`（不存在 404 `ND_E_NOT_FOUND`）；`GET /apps` 支持 `?projectId=`；`POST /apps/{appId}/rollback` 支持任意已有 `toVersion` 并返回 `cleanup`（进行中并发返回 409 `ND_E_DEPLOY_BUSY`）；`POST /apps/{appId}/recover` 的确认结果含 `version/dataRestored/preRecoverSnapshotId`。
+> MCP 工具名保持契约 §8.1 的 18 个（不新增），但内部映射覆盖 `rollback toVersion`、`recover` 指定快照、`app_status` 含 `usage` 等新字段。
+
+### 16.3 增量 Console API（前缀 `/api/plugins/nebula-deploy/api/console`）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/deployments/{deployId}`、`/deployments/{deployId}/events`（SSE）、`/deployments/{deployId}/log` | 部署步骤/日志查询与 SSE 事件流 |
+| GET | `/events`（SSE）、`/events/poll` | 全局事件流（按 `types=deploy,confirmation,domain,db` 与用户过滤；`Last-Event-ID`/`since` 游标；`timeoutSec`）与长轮询 |
+| GET | `/apps/{appId}/events` | 应用级部署事件 SSE |
+| GET | `/apps/{appId}/versions` | 增强版版本列表（原路径，返回结构扩展为 §16.2 版本视图） |
+| POST | `/apps/{appId}/preheat`、`/apps/{appId}/previews/{previewId}/stop`、`GET /apps/{appId}/previews` | 预热管理 |
+| GET | `/apps/{appId}/migrations`、`POST /apps/{appId}/migrations/plan|dry-run`、`GET /apps/{appId}/snapshots`、`POST /snapshots/cleanup`、`GET /recovery` | 迁移/快照/崩溃收敛 |
+| POST | `/tokens/{id}/rotate`、`POST /tokens/cleanup`、`GET /tokens?includeRevoked=1` | 令牌轮换/清理/列表字段（`actions/revoked/expired/active`）；`POST /tokens` 接受 `actions` |
+| GET | `/usage`、`/usage/history`、`/usage/apps/{appId}`、`/apps/{appId}/usage`、`GET/PUT|PATCH /apps/{appId}/quota` | 用量/配额 |
+| GET/PATCH | `/ops-settings` | 运维阈值/默认配额/webhook/调度设置 |
+| GET/POST | `/projects`、`GET/PATCH/DELETE /projects/{projectId}`、`GET /projects/{projectId}/apps`、`POST /projects/{projectId}/deploy|status|rollback`、`GET /projects/{projectId}/status`、`GET /apps?projectId=` | 项目与批量 |
+| GET/POST | `/webhooks`、`GET/PATCH/DELETE /webhooks/{id}`、`POST /webhooks/{id}/test`、`GET /webhooks/{id}/deliveries`、`GET /webhooks/deliveries` | Webhook 管理/测试/投递日志 |
+| GET | `/maintenance`、`POST /maintenance/run`、`GET /maintenance/runs` | 维护任务注册表、立即运行、历史（`POST /maintenance/run` 与 db-real 同名路由已消解为统一调度器实现） |
+| GET | `/images`、`POST /images/warm`、`POST /images/load` | 运行镜像缓存管理 |
+| GET | `/databases/{id}/overview`、`POST /databases/test`、`POST /databases/{id}/test`、`PATCH /databases/{id}`、`POST /databases/{id}/start|stop|restart`、`GET /databases/{id}/dumps/{backupId}/download`、`GET /backups`、`GET/PATCH /backup-policy`、`GET /alerts`、`POST /alerts/{id}/ack`、`POST /alerts/ack-all` | 数据库 v1（外部库/备份策略/告警/下载） |
+| POST | `/domains/renew`、`/domains/recheck`（别名 `/domain/recheck`）、`GET /proxy/routes`、`GET /proxy/preview` | 证书续期/重检、代理路由/配置预览 |
+| GET | `/artifacts`、`/uploads`、`POST /uploads/cleanup` | 产物仓库与会话管理 |
+| — | `POST /domains/fake-dns`、`GET /console/events`（见 `V1-INTEGRATION.md` §3.5） | fake 测试钩子；`/console/events` 同时被 ops 事件日志与 realtime SSE 使用，合并时以 SSE 为主路径、日志迁至 `/console/events/history`（或 proxy 端点改名） |
+
+> 既有接口增量：`GET /console/overview` 增加 `pendingConfirmations`、`snapshots`、`usage` 等摘要字段；`POST /console/apps` 支持 `projectId/projectName`；`POST /console/databases/external` 支持 `test:true` 并返回 `endpoint`（脱敏 `host:port/db`）与 `test`；`PATCH /console/settings` 新增 `versionRetentionCount`、`images`、`backupSchedule`、`externalDailyBackups`、`postgresImage`、`mysqlImage`、`dnsCheckMode`、`serverIp:"auto"`/`autoDetectServerIp:true`；`POST /console/confirmations/{id}/approve` 行为不变（`secondConfirm:true` 强制用于 `recover/delete_app/db_delete/db_restore`）。
+
+### 16.4 新增数据表（除 §9.3 原表外，全部 `CREATE TABLE IF NOT EXISTS`，schemaVersion 仍为 1）
+
+- `nd_events(id,type,app_id,payload_json,created_at)`、`nd_webhooks(...)`、`nd_webhook_deliveries(...)`、`nd_projects(id,user,name,description,created_at,updated_at,deleted_at)`、`nd_usage_samples(...)`、`nd_maintenance_runs(...)`（ops）
+- `nd_previews(id,app_id,version,port,instance_json,data_dir,log_path,status,health_json,created_at,expires_at,stopped_at)`（realtime）
+- `nd_realtime_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, deploy_id, app_id, user, type, kind, stage, message, data_json, ts)`（realtime）
+- `nd_uploads(...)`、`nd_upload_chunks(...)`、`nd_artifacts(sha256,bundle_id,app_name,stack,size_bytes,artifact_count,migration_count,created_at,last_used_at,dedupe_hits)`（upload）
+- `nd_migrations` 增量列 `line_no/duration_ms/statements/detail_json`；`nd_domains` 增量列 `www/cert_serial/cert_issuer`；`nd_backups` 增量列 `label`；`nd_databases` 增量列 `quota_mb` 已有，备份策略存设置；`nd_tokens.scopes_json` 扩展 `{applications, actions}`。
+
+### 16.5 新增错误码（原 §12 之外的 v1 增量）
+
+| code | HTTP | 含义 |
+| --- | --- | --- |
+| `ND_E_DEPLOY_BUSY` | 409 | 同一应用正在发布/回滚/恢复（原表已列，v1 实装于并发互斥） |
+| `ND_E_IMAGE_PULL` | 503 | 运行镜像缺失且拉取失败/被禁；`details:{image,stack,pullEnabled,reason,hint}` |
+| `ND_E_INTERRUPTED` | 部署记录内 | 服务重启/中断后崩溃收敛把未完成部署标记 failed |
+| `ND_E_UPLOAD_NOT_FOUND` | 404 | 上传会话不存在/已清理 |
+| `ND_E_UPLOAD_EXPIRED` | 410 | 上传会话过期（重新 init） |
+| `ND_E_UPLOAD_ABORTED` | 409 | 上传会话已中止 |
+| `ND_E_UPLOAD_INCOMPLETE` | 409 | complete 时分块缺失（`details.missing`） |
+| `ND_E_UPLOAD_CHUNK_HASH` / `ND_E_UPLOAD_CORRUPT` | 422 | 分块哈希不符 / 合并校验失败 |
+| `ND_E_UPLOAD_CHUNK_SIZE` | 400 | 分块大小与预期不符 |
+| `ND_E_UPLOAD_STATUS` | 409 | 会话状态不允许该操作 |
+| `ND_E_ARTIFACT_NOT_FOUND` | 404 | 产物仓库不存在该 sha256 |
+| `ND_E_NGINX_TEST` / `ND_E_NGINX_RELOAD` | 500/503 | nginx 配置校验/重载失败（已回滚旧配置，`details.rolledBack:true`） |
+| `ND_E_PROJECT_NAME_TAKEN` | 409 | 项目名称重复 |
+| `ND_E_UPLOAD_*` 之外：`ND_E_MIGRATION_FAILED` 的 `details.failedMigration` 扩展 `line/code/reason/rolledBack/transactionalDdl/dryRun`；`ND_E_QUOTA` 实装为 422，`details.resource=memory|cpu|pids|disk|systemDisk`（另 upload 的产物仓库配额为 413） |
+
+### 16.6 v1 总验收脚本
+
+`scripts/verify-deploy-v1.mjs`（fake 模式，端口 3240，端口池默认 25200–25399，临时根 `/tmp/nebula-deploy-v1-*`）：
+
+- 覆盖 24 个用例：服务/令牌基础；Node（CLI pack+deploy v1/v2/v3 真实进程）、Go（交叉编译 v1/v2）、Static（v1/v2 不可变）真实技术栈发布；版本列表；默认/指定版本回滚；预热；SSE 事件回放+Last-Event-ID 续传；SSE 实时事件流；迁移 dry-run/plan；迁移失败事务回滚+快照；recover 二次确认（拒绝→再发起→缺 secondConfirm 400→执行→重复确认 409）；外部库注册/脱敏/注入；分段上传（init/幂等/断点/complete/去重/发布/哈希不符 422/abort 409）；配额超限拦截与调大后发布；项目与批量发布；Webhook（HMAC 签名/测试发送/重试/deploy.succeeded）；待确认事件轮询；令牌应用作用域/权限档；令牌 actions 作用域；令牌轮换（含宽限期/Agent 自查/防提权）；维护任务立即运行与历史；域名 bind/check/unbind 状态机；审计与脱敏。
+- 宽松探测：接口返回 404/405 时该用例记 SKIP 并列出原因（如「migrate 包未集成」「db-real 包未集成」），其余用例继续；退出码 0 = 无 FAIL，1 = 有 FAIL。所有 v1 路径集中在脚本顶部 `API` 常量表。
+- 在仅含 MVP 基线时预期 PASS 8 / SKIP 16 / FAIL 0；合并全部 v1 分支后预期 PASS 24 / SKIP 0 / FAIL 0（主线合并后请以实际结果为准）。
+
+### 16.7 v1 仍存在的限制 / 说明
+
+- 真实 Let's Encrypt 签发需公网 80 端口与已解析域名；本机以 fake certbot + 真实 nginx 临时 prefix 验证配置生成、转发与失败回滚。
+- 真实 Docker 端到端依赖本机 docker 与可达镜像；离线环境需 `docker load` 预置镜像；fake 模式（默认验证路径）不依赖 docker/root。
+- 部分 v1 包的验证脚本需要在合并后补齐 `scripts/verify-all.mjs` 的 `KNOWN`/`ORDER` 条目（见 `V1-INTEGRATION.md` §3.12）。
+- 并行包之间存在共用文件冲突（最显著：`proxy.go`/`domain.go`/`app.go maintenanceLoop`/`engine.go`/`dbmgr.go`/`/console/events`/`/console/maintenance/run`），主线需按 `V1-INTEGRATION.md` §3 逐项消解；本脚本的路径常量表与宽松探测可在合并过程中持续回归。
