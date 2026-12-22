@@ -829,6 +829,7 @@ func (a *App) backupDatabase(ctx context.Context, d *Database, kind string) (*Ba
 	if err := a.insertBackup(ctx, b); err != nil {
 		return nil, newAPIError(500, "ND_E_INTERNAL", "保存备份记录失败", nil)
 	}
+	a.emitDB(ctx, d, "backup", "数据库备份 "+d.Name+"（"+b.File+"）", map[string]any{"backupId": b.ID, "kind": kind, "sizeBytes": b.SizeBytes})
 	return b, nil
 }
 
@@ -850,6 +851,7 @@ func (a *App) restoreDatabaseFromBackup(ctx context.Context, d *Database, b *Bac
 	if err := a.dbdrv.Restore(ctx, d, pw, path); err != nil {
 		return newAPIError(503, "ND_E_DB_UNAVAILABLE", RedactString(err.Error()), nil)
 	}
+	a.emitDB(ctx, d, "restore", "恢复数据库 "+d.Name+"（备份 "+b.File+"）", map[string]any{"backupId": b.ID, "file": b.File})
 	return nil
 }
 

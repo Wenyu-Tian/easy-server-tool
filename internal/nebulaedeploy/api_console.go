@@ -301,12 +301,7 @@ func (a *App) handleConsoleAppVersions(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, apiErr)
 		return
 	}
-	rels, _ := a.listReleases(r.Context(), app.ID)
-	items := []map[string]any{}
-	for _, rel := range rels {
-		items = append(items, map[string]any{"version": rel.Version, "bundleId": rel.BundleID, "stack": rel.Bundle.Stack, "status": rel.Status, "createdAt": rel.CreatedAt, "path": rel.Path})
-	}
-	writeJSON(w, 200, map[string]any{"items": items, "total": len(items)})
+	writeJSON(w, 200, a.buildVersionsView(r.Context(), app))
 }
 
 func (a *App) handleConsoleListConfirmations(w http.ResponseWriter, r *http.Request) {
@@ -328,7 +323,9 @@ func (a *App) handleConsoleGetConfirmation(w http.ResponseWriter, r *http.Reques
 	if c.Status == "pending" {
 		if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 			c.Status = "expired"
+			c.DecidedAt = nowISO()
 			_ = a.updateConfirmation(r.Context(), c)
+			a.emitConfirmation(r.Context(), c, "expired", "待确认请求已过期："+c.Title)
 		}
 	}
 	writeJSON(w, 200, map[string]any{"confirmation": c})
@@ -344,6 +341,7 @@ func (a *App) handleConsoleApproveConfirmation(w http.ResponseWriter, r *http.Re
 	}
 	if c.Status != "pending" {
 		if c.Status == "expired" {
+			a.emitConfirmation(ctx, c, "expired", "待确认请求已过期："+c.Title)
 			writeAPIError(w, newAPIError(410, "ND_E_CONFIRM_EXPIRED", "确认请求已过期", map[string]any{"id": c.ID}))
 			return
 		}
@@ -352,14 +350,10 @@ func (a *App) handleConsoleApproveConfirmation(w http.ResponseWriter, r *http.Re
 	}
 	if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
 		c.Status = "expired"
+		c.DecidedAt = nowISO()
 		_ = a.updateConfirmation(ctx, c)
-		writeAPIError(w, newAPIError(410, "ND_E_CONFIRM_EXPIRED", "确认请求已过期", map[string]any{"id": c.ID}))
-		return
-	}
-	// Double-check the expiry race after status check: if expired just now.
-	if exp, ok := parseISO(c.ExpiresAt); ok && time.Now().UTC().After(exp) {
-		c.Status = "expired"
-		_ = a.updateConfirmation(ctx, c)
+		a.audit(ctx, "system", "", c.AppID, "confirm_expired", RiskConfirm, true, "待确认请求过期："+c.Action+"（"+c.Title+"）", map[string]any{"confirmationId": c.ID})
+		a.emitConfirmation(ctx, c, "expired", "待确认请求已过期："+c.Title)
 		writeAPIError(w, newAPIError(410, "ND_E_CONFIRM_EXPIRED", "确认请求已过期", map[string]any{"id": c.ID}))
 		return
 	}
@@ -386,18 +380,21 @@ func (a *App) handleConsoleApproveConfirmation(w http.ResponseWriter, r *http.Re
 	c.Status = "executing"
 	_ = a.updateConfirmation(ctx, c)
 	_ = body
+	a.emitConfirmation(ctx, c, "approved", "已确认："+c.Title)
 	res, apiErr := a.executeConfirmation(ctx, c)
 	if apiErr != nil {
 		c.Status = "failed"
 		c.ErrorCode = apiErr.Code
 		c.ErrorDetail = apiErr.Message
 		_ = a.updateConfirmation(ctx, c)
+		a.emitConfirmation(ctx, c, "failed", "执行失败："+c.Title+"（"+apiErr.Message+"）")
 		writeAPIError(w, apiErr)
 		return
 	}
 	c.Status = "executed"
 	c.Result = res
 	_ = a.updateConfirmation(ctx, c)
+	a.emitConfirmation(ctx, c, "executed", "已执行："+c.Title)
 	writeJSON(w, 200, map[string]any{"ok": true, "confirmation": c})
 }
 
@@ -505,14 +502,35 @@ func (a *App) handleConsoleRejectConfirmation(w http.ResponseWriter, r *http.Req
 	c.DecidedBy = user
 	_ = a.updateConfirmation(ctx, c)
 	a.audit(ctx, "console", c.TokenID, c.AppID, "reject", RiskConfirm, true, "拒绝待确认操作："+c.Action+"（"+c.Title+"）", map[string]any{"confirmationId": c.ID})
+	a.emitConfirmation(ctx, c, "rejected", "已拒绝："+c.Title)
 	writeJSON(w, 200, map[string]any{"ok": true, "status": "rejected", "confirmation": c})
 }
 
 /* ---------------- tokens ---------------- */
 
 func (a *App) handleConsoleListTokens(w http.ResponseWriter, r *http.Request) {
-	list, _ := a.listTokens(r.Context())
-	writeJSON(w, 200, map[string]any{"tokens": list, "items": list, "total": len(list)})
+	includeRevoked := r.URL.Query().Get("includeRevoked") == "1" || r.URL.Query().Get("includeRevoked") == "true"
+	var list []Token
+	if includeRevoked {
+		list, _ = a.listTokensAll(r.Context())
+	} else {
+		list, _ = a.listTokens(r.Context())
+	}
+	if list == nil {
+		list = []Token{}
+	}
+	items := make([]map[string]any, 0, len(list))
+	for i := range list {
+		t := &list[i]
+		items = append(items, map[string]any{
+			"id": t.ID, "user": t.User, "name": t.Name, "tier": t.Tier, "scopes": t.Scopes,
+			"applications": t.Scopes.Applications, "actions": t.Scopes.Actions,
+			"prefix": t.Prefix, "expiresAt": t.ExpiresAt, "revokedAt": t.RevokedAt,
+			"lastUsedAt": t.LastUsedAt, "createdAt": t.CreatedAt, "expired": t.Expired, "revoked": t.RevokedAt != "",
+			"active": t.RevokedAt == "" && !t.Expired,
+		})
+	}
+	writeJSON(w, 200, map[string]any{"tokens": items, "items": items, "total": len(items)})
 }
 
 func (a *App) handleConsoleCreateToken(w http.ResponseWriter, r *http.Request) {
@@ -571,6 +589,7 @@ func (a *App) handleConsoleCreateDatabase(w http.ResponseWriter, r *http.Request
 		_ = a.updateDatabase(r.Context(), d)
 	}
 	a.audit(r.Context(), "console", "", d.AppID, "create_database", RiskAuto, true, "创建托管数据库 "+d.Name+"（"+d.Engine+"）", map[string]any{"dbId": d.ID, "engine": d.Engine})
+	a.emitDB(r.Context(), d, "created", "创建托管数据库 "+d.Name+"（"+d.Engine+"）", map[string]any{"engine": d.Engine})
 	writeJSON(w, 201, map[string]any{"ok": true, "database": publicDBView(d)})
 }
 
@@ -625,6 +644,7 @@ func (a *App) handleConsoleCreateExternalDB(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	a.audit(r.Context(), "console", "", d.AppID, "create_external_db", RiskAuto, true, "保存外部数据库连接 "+d.Name, map[string]any{"dbId": d.ID})
+	a.emitDB(r.Context(), d, "created", "保存外部数据库 "+d.Name, map[string]any{"external": true})
 	writeJSON(w, 201, map[string]any{"ok": true, "database": publicDBView(d)})
 }
 
@@ -674,6 +694,7 @@ func (a *App) removeDatabase(ctx context.Context, d *Database, purge bool) *apiE
 		a.releasePort(ctx, d.Port, d.ID)
 	}
 	a.audit(ctx, "console", "", d.AppID, "db_delete", RiskConfirm, true, "删除数据库 "+d.Name+"（purge="+strconv.FormatBool(purge)+"）", map[string]any{"dbId": d.ID})
+	a.emitDB(ctx, d, "deleted", "删除数据库 "+d.Name+"（purge="+strconv.FormatBool(purge)+"）", map[string]any{"purge": purge})
 	return nil
 }
 
@@ -932,6 +953,10 @@ func (a *App) handleConsolePatchSettings(w http.ResponseWriter, r *http.Request)
 		case "confirmTtlMinutes":
 			if n, ok := v.(float64); ok && n >= 1 && n <= 1440 {
 				cur.ConfirmTTLMinutes = int(n)
+			}
+		case "versionRetentionCount":
+			if n, ok := v.(float64); ok && n >= 0 && n <= 100 {
+				cur.VersionRetentionCount = int(n)
 			}
 		case "dnsCheckMode":
 			// accepted for compatibility; actual mode is env-driven

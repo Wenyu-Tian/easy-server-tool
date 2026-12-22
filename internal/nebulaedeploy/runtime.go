@@ -39,6 +39,9 @@ type StartRequest struct {
 	Resources  Resources
 	UID        int
 	GID        int
+	// PreviewID isolates a preheated instance (distinct process/container/unit
+	// name) so it never collides with a production instance of the same version.
+	PreviewID string
 }
 
 // Instance identifies a running version instance.
@@ -311,6 +314,9 @@ func (r *fakeRuntime) Start(ctx context.Context, req StartRequest) (Instance, er
 		close(p.done)
 	}()
 	id := fmt.Sprintf("%s-v%d", req.AppSlug, req.Version)
+	if req.PreviewID != "" {
+		id = fmt.Sprintf("%s-v%d-preview-%s", req.AppSlug, req.Version, sanitizeSegment(req.PreviewID))
+	}
 	r.mu.Lock()
 	r.procs[id] = p
 	r.mu.Unlock()
@@ -493,6 +499,9 @@ func (r *dockerRuntime) Start(ctx context.Context, req StartRequest) (Instance, 
 		return Instance{}, err
 	}
 	name := fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(req.User), sanitizeSegment(req.AppSlug), req.Version)
+	if req.PreviewID != "" {
+		name = fmt.Sprintf("nebula-deploy-%s-%s-v%d-preview-%s", sanitizeSegment(req.User), sanitizeSegment(req.AppSlug), req.Version, sanitizeSegment(req.PreviewID))
+	}
 	_, _, _ = r.run(ctx, 15*time.Second, "rm", "-f", name)
 
 	// env file for secrets (0600, deleted right after container start)
@@ -689,6 +698,11 @@ func (r *systemdRuntime) Start(ctx context.Context, req StartRequest) (Instance,
 		return Instance{}, err
 	}
 	envFile := filepath.Join(envDir, fmt.Sprintf("v%d.env", req.Version))
+	if req.PreviewID != "" {
+		psuf := sanitizeSegment(req.PreviewID)
+		unit = fmt.Sprintf("nebula-deploy-%s-%s-v%d-preview-%s.service", sanitizeSegment(req.User), sanitizeSegment(req.AppSlug), req.Version, psuf)
+		envFile = filepath.Join(envDir, fmt.Sprintf("v%d-preview-%s.env", req.Version, psuf))
+	}
 	var envBuf strings.Builder
 	for _, kv := range buildStartEnv(req) {
 		if strings.HasPrefix(kv, "PATH=") || strings.HasPrefix(kv, "LANG=") {

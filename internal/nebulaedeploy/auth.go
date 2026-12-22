@@ -52,6 +52,7 @@ type CreateTokenInput struct {
 	Name          string   `json:"name"`
 	Tier          string   `json:"tier"`
 	Apps          []string `json:"apps"`
+	Actions       []string `json:"actions"`
 	ExpiresInDays int      `json:"expiresInDays"`
 	NoExpiry      bool     `json:"noExpiry"`
 }
@@ -87,13 +88,17 @@ func (a *App) CreateToken(ctx context.Context, user string, in CreateTokenInput)
 	if days < 0 || days > 3650 {
 		return "", nil, newAPIError(400, "ND_E_VALIDATION", "有效期必须在 0 到 3650 天之间", map[string]any{"field": "expiresInDays"})
 	}
+	actions, actionErr := normalizeTokenActions(in.Actions)
+	if actionErr != nil {
+		return "", nil, actionErr
+	}
 	raw, prefix, hash, err := generateDeployToken()
 	if err != nil {
 		return "", nil, newAPIError(500, "ND_E_INTERNAL", "生成令牌失败", nil)
 	}
 	t := &Token{
 		ID: newID("tok"), User: user, Name: strings.TrimSpace(in.Name), Tier: tier,
-		Scopes: TokenScopes{Applications: apps}, Prefix: prefix, TokenHash: hash,
+		Scopes: TokenScopes{Applications: apps, Actions: actions}, Prefix: prefix, TokenHash: hash,
 		CreatedAt: nowISO(),
 	}
 	if days > 0 {
@@ -302,6 +307,7 @@ func (a *App) createPendingConfirmation(ctx context.Context, c *Confirmation) (*
 		"id": c.ID, "action": c.Action, "title": c.Title, "summary": c.Summary, "confirmUrl": c.ConfirmURL,
 		"appId": c.AppID, "requiresSecond": c.RequiresSecond, "expiresAt": c.ExpiresAt,
 	})
+	a.emitConfirmation(ctx, c, "pending", "待确认："+c.Title)
 	return c, nil
 }
 

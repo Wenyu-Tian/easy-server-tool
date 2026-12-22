@@ -270,6 +270,8 @@ func (a *App) maintenanceLoop(ctx context.Context) {
 			func() {
 				defer func() { _ = recover() }()
 				a.expireConfirmations(ctx)
+				a.gcExpiredPreviews(ctx)
+				_, _ = a.cleanupExpiredTokens(ctx, 30*24*time.Hour)
 				// daily backup between 03:00 and 03:59 local time
 				now := time.Now()
 				day := now.Format("2006-01-02")

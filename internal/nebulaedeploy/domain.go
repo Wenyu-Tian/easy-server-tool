@@ -117,6 +117,7 @@ func (a *App) executeBindDomain(ctx context.Context, app *AppModel, domain strin
 	}
 	a.audit(ctx, "agent", "", app.ID, "bind_domain", RiskAuto, true, "绑定域名 "+domain+" 到应用 "+app.Name, map[string]any{"domain": domain})
 	_ = settings
+	a.emitDomain(ctx, d, app, "bound", "绑定域名 "+domain+"（"+d.Status+"）")
 	return d, nil
 }
 
@@ -186,6 +187,7 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 			d.Status = "dns_error"
 			d.LastError = "域名 " + d.Domain + " 当前解析为 [" + strings.Join(ips, ",") + "]，未指向本服务器 IP " + expectedIP
 			_ = a.updateDomain(ctx, d)
+			a.emitDomain(ctx, d, app, "dns_error", "域名 "+d.Domain+" DNS 未就绪："+d.LastError)
 			return d, nil
 		}
 	} else {
@@ -197,11 +199,13 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 	if needCert && settings != nil && settings.AutoHTTPS {
 		d.Status = "issuing"
 		_ = a.updateDomain(ctx, d)
+		a.emitDomain(ctx, d, app, "issuing", "DNS 已就绪，正在为 "+d.Domain+" 签发证书")
 		res, err := a.cert.Issue(ctx, d.Domain)
 		if err != nil {
 			d.Status = "issue_error"
 			d.LastError = RedactString(err.Error())
 			_ = a.updateDomain(ctx, d)
+			a.emitDomain(ctx, d, app, "issue_error", "证书签发失败："+d.LastError)
 			return d, nil
 		}
 		d.CertPath = res.CertPath
@@ -210,17 +214,26 @@ func (a *App) advanceDomain(ctx context.Context, app *AppModel, d *Domain) (*Dom
 		d.Status = "active"
 		d.LastError = ""
 		_ = a.updateDomain(ctx, d)
+		a.emitDomain(ctx, d, app, "active", "域名 "+d.Domain+" HTTPS 已就绪（到期 "+d.CertExpiresAt+"）")
 	} else if !needCert {
+		was := d.Status
 		if d.Status != "active" {
 			d.Status = "active"
 		}
 		_ = a.updateDomain(ctx, d)
+		if was != "active" {
+			a.emitDomain(ctx, d, app, "active", "域名 "+d.Domain+" 已启用")
+		}
 	} else {
 		// autoHttps disabled: keep pending_dns until enabled, but DNS is ok.
+		was := d.Status
 		if d.Status == "pending_dns" || d.Status == "dns_error" {
 			d.Status = "pending_dns"
 		}
 		_ = a.updateDomain(ctx, d)
+		if was != d.Status {
+			a.emitDomain(ctx, d, app, "status", "域名 "+d.Domain+" 状态变为 "+d.Status)
+		}
 	}
 	// Program proxy (temp route + domain vhost).
 	if err := a.syncProxy(ctx, app); err != nil {
@@ -263,6 +276,7 @@ func (a *App) unbindDomain(ctx context.Context, app *AppModel, domainName string
 		_ = a.updateDomain(ctx, &list[0])
 	}
 	a.audit(ctx, "agent", "", app.ID, "unbind_domain", RiskAuto, true, "解绑域名 "+domainName, map[string]any{"domain": domainName})
+	a.emitDomain(ctx, d, app, "unbound", "解绑域名 "+domainName)
 	return nil
 }
 

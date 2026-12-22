@@ -26,9 +26,10 @@ type Proxy interface {
 
 // fakeProxy keeps an in-memory route table (used in fake mode / tests).
 type fakeProxy struct {
-	mu      sync.Mutex
-	apps    map[string]fakeRoute
-	domains map[string]fakeRoute
+	mu       sync.Mutex
+	apps     map[string]fakeRoute
+	domains  map[string]fakeRoute
+	previews map[string]fakeRoute
 }
 
 type fakeRoute struct {
@@ -43,7 +44,7 @@ type fakeRoute struct {
 }
 
 func newFakeProxy() *fakeProxy {
-	return &fakeProxy{apps: map[string]fakeRoute{}, domains: map[string]fakeRoute{}}
+	return &fakeProxy{apps: map[string]fakeRoute{}, domains: map[string]fakeRoute{}, previews: map[string]fakeRoute{}}
 }
 
 func (p *fakeProxy) Name() string { return "fake" }
@@ -72,7 +73,35 @@ func (p *fakeProxy) RemoveApp(ctx context.Context, appID, slug string) error {
 			delete(p.domains, k)
 		}
 	}
+	for k, v := range p.previews {
+		if v.AppID == appID {
+			delete(p.previews, k)
+		}
+	}
 	return nil
+}
+
+// SetPreviewRoute registers an isolated preview path
+// /__nd/<slug>/__preview/<previewId>/ -> preview port (never touches the app route).
+func (p *fakeProxy) SetPreviewRoute(ctx context.Context, appID, slug, previewID string, upstreamPort int, staticRoot string) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.previews[appID+"/"+previewID] = fakeRoute{AppID: appID, Slug: slug, Port: upstreamPort, Static: staticRoot, Domain: "/__nd/" + slug + "/__preview/" + previewID + "/"}
+	return nil
+}
+
+func (p *fakeProxy) RemovePreview(ctx context.Context, appID, slug, previewID string) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	delete(p.previews, appID+"/"+previewID)
+	return nil
+}
+
+// PreviewPort returns the registered preview upstream port (test helper).
+func (p *fakeProxy) PreviewPort(appID, previewID string) int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.previews[appID+"/"+previewID].Port
 }
 func (p *fakeProxy) Reload(ctx context.Context) error { return nil }
 
@@ -236,6 +265,17 @@ func (p *nginxProxy) RemoveApp(ctx context.Context, appID, slug string) error {
 }
 
 func (p *nginxProxy) Reload(ctx context.Context) error { return p.testAndReload(ctx) }
+
+// SetPreviewRoute: in real nginx mode previews are reached via their isolated
+// loopback port (the returned directUrl); no shared-path vhost is modified so
+// production routing is never touched by preheat.
+func (p *nginxProxy) SetPreviewRoute(ctx context.Context, appID, slug, previewID string, upstreamPort int, staticRoot string) error {
+	return nil
+}
+
+func (p *nginxProxy) RemovePreview(ctx context.Context, appID, slug, previewID string) error {
+	return nil
+}
 
 /* ---------------- cert provider ---------------- */
 
