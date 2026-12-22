@@ -59,6 +59,7 @@ nav:
   - 插件管理: manual/18-plugins.md
   - 桌面端与 Windows 版: manual/19-desktop.md
   - 部署与 Linux 一键安装: manual/20-deploy.md
+  - NEBULA Deploy 使用指南: manual/21-nebula-deploy.md
 
 extra:
   generator: false
