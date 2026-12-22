@@ -1,8 +1,8 @@
 name: docs
 
-# 构建软件使用手册（MkDocs Material）并发布到 GitHub Pages。
+# 构建软件使用手册（MkDocs Material）并发布到 GitHub Pages（gh-pages 分支）。
 # 触发：push 到 main（docs/、mkdocs.yml 变更）或手动 workflow_dispatch。
-# 首次使用需在仓库 Settings → Pages 中将 Source 设为 "GitHub Actions"。
+# GitHub Pages 的 Source 已指向 gh-pages 分支，本工作流构建后强制推送到 gh-pages。
 
 on:
   push:
@@ -16,21 +16,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: docs-pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,16 +34,12 @@ jobs:
         run: pip install mkdocs-material
       - name: Build site
         run: mkdocs build -d site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish to gh-pages
+        run: |
+          touch site/.nojekyll
+          cd site
+          git init -q
+          git checkout -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "docs: build manual site"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
