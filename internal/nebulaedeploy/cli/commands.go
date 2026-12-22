@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -80,7 +81,7 @@ func hasFlag(args []string, name string) bool {
 func positional(args []string) []string {
 	out := []string{}
 	skipNext := false
-	valueFlags := map[string]bool{"--server": true, "--token": true, "--dir": true, "--app": true, "--name": true, "--to": true, "--db": true, "--backup": true, "--environment": true, "--stack": true, "--reason": true, "--domain": true, "--sql": true, "--limit": true, "--lines": true, "--timeout-ms": true, "--snapshot": true, "--wait": true, "--label": true, "--project-id": true, "--targets": true, "--tier": true, "--expires-days": true, "--apps": true, "--out": true, "--url": true}
+	valueFlags := map[string]bool{"--server": true, "--token": true, "--dir": true, "--app": true, "--name": true, "--to": true, "--db": true, "--backup": true, "--environment": true, "--stack": true, "--reason": true, "--domain": true, "--sql": true, "--limit": true, "--lines": true, "--timeout-ms": true, "--snapshot": true, "--wait": true, "--label": true, "--project-id": true, "--targets": true, "--tier": true, "--expires-days": true, "--apps": true, "--out": true, "--url": true, "--package": true, "--chunk-size": true, "--chunk-threshold-mb": true}
 	for _, a := range args {
 		if skipNext {
 			skipNext = false
@@ -126,8 +127,9 @@ func Usage() string {
   link <appId> [--dir DIR]             把本地项目绑定到已有应用（写回 .nebula/project.json）
 
 发布命令（经 Agent API，需 login 或 --server/--token）：
-  deploy [--dir DIR] [--force] [--snapshot] [--environment prod|staging] [--json]
+  deploy [--dir DIR] [--force] [--snapshot] [--environment prod|staging] [--package FILE] [--json]
                                        打包并发布；首次发布自动创建应用并写回 .nebula/project.json
+                                       大产物自动分段/断点续传（--chunked 强制分段，--chunk-size 字节，--chunk-threshold-mb 阈值）
   status [--app APP_ID]                查看应用状态（版本、健康、数据库、域名、待确认）
   logs [--app APP_ID] [--lines N] [--version vN]
   rollback [--app APP_ID] [--to N] [--reason TEXT]
@@ -970,13 +972,38 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 			}
 		}
 	}
-	// 2) Pack locally
-	log("本地构建与验证中…")
-	bundlePath, packPath, bundle, err := packProject(dir, "", false, log)
-	if err != nil {
-		return exit(err)
+	// 2) Pack locally (or reuse an existing .ndpack with --package)
+	var bundlePath, packPath string
+	var bundle *bundlefmtBundle
+	var bundleRaw []byte
+	if pkgArg := flagVal(args, "--package", ""); pkgArg != "" {
+		p := pkgArg
+		if !filepath.IsAbs(p) {
+			if abs, aerr := filepath.Abs(filepath.Join(g.dir, p)); aerr == nil && fileExistsAt(abs) {
+				p = abs
+			} else if abs2, aerr2 := filepath.Abs(p); aerr2 == nil {
+				p = abs2
+			}
+		}
+		st, serr := os.Stat(p)
+		if serr != nil || st.IsDir() {
+			return exit(fmt.Errorf("找不到产物包：%s", pkgArg))
+		}
+		b, raw, lerr := loadBundleFromPackage(p)
+		if lerr != nil {
+			return exit(lerr)
+		}
+		packPath, bundle, bundleRaw = p, b, raw
+		log("使用已有产物包：" + packPath)
+	} else {
+		log("本地构建与验证中…")
+		bp, pp, b, perr := packProject(dir, "", false, log)
+		if perr != nil {
+			return exit(perr)
+		}
+		bundlePath, packPath, bundle = bp, pp, b
+		bundleRaw, _ = os.ReadFile(bundlePath)
 	}
-	bundleRaw, _ := os.ReadFile(bundlePath)
 	// 3) Resolve app (first deploy creates + writes back)
 	appID := ""
 	if proj != nil && proj.AppID != "" {
@@ -1019,11 +1046,28 @@ func cmdDeploy(c *Client, g globals, dir string, proj *bundlefmtProjectFile, arg
 			// Recompute is not necessary: app.appId is optional and name check accepts staging suffix.
 		}
 	}
-	// 4) Upload & deploy
+	// 4) Upload & deploy (small packages: single multipart request; large: chunked + resumable)
 	log("上传产物并发布…")
-	res, err := c.deploy(appID, string(bundleRaw), packPath, hasFlag(args, "--force"), hasFlag(args, "--snapshot"))
+	// Upload progress/retry notices go to stderr even in --json mode (stdout stays machine-readable).
+	uploadLog := log
+	if g.jsonOut {
+		uploadLog = func(msg string) { fmt.Fprintln(os.Stderr, "[nebula deploy] "+msg) }
+	}
+	opts := uploadOptionsFromArgs(args, uploadLog)
+	res, upInfo, err := c.deployAuto(appID, string(bundleRaw), packPath, hasFlag(args, "--force"), hasFlag(args, "--snapshot"), opts)
 	if err != nil {
+		if upInfo != nil {
+			if uid, _ := upInfo["uploadId"].(string); uid != "" {
+				log("上传未完成，服务器端会话 " + uid + " 已保留；重新运行相同命令会自动断点续传")
+			}
+			if serr, ok := err.(*APIError); ok && serr.Code == "ND_E_UPLOAD_HASH" {
+				_ = c.uploadAbort(str(upInfo, "uploadId"))
+			}
+		}
 		return exit(err)
+	}
+	if res != nil && upInfo != nil {
+		res["upload"] = upInfo
 	}
 	if g.jsonOut {
 		output(g, res, "")

@@ -103,6 +103,7 @@ const KNOWN = {
   "deploy-e2e": { mode: "self", timeoutSec: 480 },
   "deploy-db": { mode: "self", timeoutSec: 600 },
   "deploy-migrate": { mode: "self", timeoutSec: 720 },
+  "deploy-upload": { mode: "self", timeoutSec: 720 },
   "deploy-ui": { mode: "self", timeoutSec: 720 },
   desktop: { category: "desktop", timeoutSec: 1200 },
 };
@@ -140,6 +141,7 @@ const ORDER = [
   "deploy-e2e",
   "deploy-db",
   "deploy-migrate",
+  "deploy-upload",
   "deploy-ui",
   "web",
   "ui-verify",

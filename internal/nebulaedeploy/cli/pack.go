@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -1352,6 +1353,20 @@ func localVerify(dir string, bundle *bundlefmt.Bundle, br *buildResult, cfg *Con
 
 func sha256Hex(b []byte) string { return bundlefmt.SHA256Hex(b) }
 
+// sha256FileLocal streams a file through sha256 (large artifacts never loaded fully into memory).
+func sha256FileLocal(p string) (string, error) {
+	f, err := os.Open(p)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // prepareLocalDBEnv creates disposable local databases (Docker if available,
 // SQLite otherwise) and returns env values for the local verification process.
 // Online database URLs in .env are never used.
@@ -1630,15 +1645,15 @@ func packProject(dir string, outDir string, skipVerify bool, log func(string)) (
 		}
 		rel, _ := filepath.Rel(artifactsDir, p)
 		relSlash := "artifacts/" + filepath.ToSlash(rel)
-		raw, rerr := os.ReadFile(p)
-		if rerr != nil {
-			return rerr
+		sum, serr := sha256FileLocal(p)
+		if serr != nil {
+			return serr
 		}
 		mode := "0644"
 		if info.Mode()&0o111 != 0 {
 			mode = "0755"
 		}
-		artifacts = append(artifacts, bundlefmt.ArtifactSpec{Path: relSlash, SHA256: sha256Hex(raw), Size: int64(len(raw)), Mode: mode})
+		artifacts = append(artifacts, bundlefmt.ArtifactSpec{Path: relSlash, SHA256: sum, Size: info.Size(), Mode: mode})
 		return nil
 	})
 	if err != nil {
@@ -1770,6 +1785,25 @@ func writePack(packPath string, bundleRaw []byte, artifactsDir, projectDir, cfgM
 		_, err := tw.Write(data)
 		return err
 	}
+	addFileStream := func(name, src string, size int64, mode int64) error {
+		hdr := &tar.Header{Name: name, Mode: mode, Size: size, ModTime: time.Now(), Typeflag: tar.TypeReg}
+		if err := tw.WriteHeader(hdr); err != nil {
+			return err
+		}
+		in, err := os.Open(src)
+		if err != nil {
+			return err
+		}
+		defer in.Close()
+		n, err := io.Copy(tw, in)
+		if err != nil {
+			return err
+		}
+		if n != size {
+			return fmt.Errorf("读取产物文件时大小变化：%s", name)
+		}
+		return nil
+	}
 	if err := addFile("bundle.json", bundleRaw, 0o644); err != nil {
 		f.Close()
 		return err
@@ -1783,16 +1817,11 @@ func writePack(packPath string, bundleRaw []byte, artifactsDir, projectDir, cfgM
 			return nil
 		}
 		rel, _ := filepath.Rel(artifactsDir, p)
-		data, err := os.ReadFile(p)
-		if err != nil {
-			walkErr = err
-			return nil
-		}
 		mode := int64(0o644)
 		if info.Mode()&0o111 != 0 {
 			mode = 0o755
 		}
-		if err := addFile("artifacts/"+filepath.ToSlash(rel), data, mode); err != nil {
+		if err := addFileStream("artifacts/"+filepath.ToSlash(rel), p, info.Size(), mode); err != nil {
 			walkErr = err
 		}
 		return nil

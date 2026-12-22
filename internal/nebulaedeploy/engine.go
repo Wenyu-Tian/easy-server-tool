@@ -524,14 +524,15 @@ func resolveResources(app *AppModel, b *bundlefmt.Bundle) Resources {
 
 // DeployInput carries a validated package on disk.
 type DeployInput struct {
-	AppID     string
-	PkgPath   string
-	BundleRaw []byte
-	Force     bool
-	Snapshot  bool
-	DryRun    bool
-	Actor     string
-	TokenID   string
+	AppID       string
+	PkgPath     string
+	BundleRaw   []byte
+	Force       bool
+	Snapshot    bool
+	DryRun      bool
+	Actor       string
+	TokenID     string
+	ArtifactSHA string // content hash when deploying a stored artifact (optional)
 }
 
 // DeployResult is returned to callers (agent & console).
@@ -646,6 +647,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 					URL: a.appURL(ctx, app), TempURL: a.tempURL(app), Health: HealthResult{OK: app.Status == "running"},
 					Stages: []StageInfo{}, Message: "与当前版本完全一致，无需发布",
 				}
+				a.recordArtifactUse(ctx, in.ArtifactSHA, app.ID, app.CurrentVersion, false)
 				a.audit(ctx, in.Actor, in.TokenID, app.ID, "deploy", RiskAuto, true, "发布跳过（无变更）", map[string]any{"version": app.CurrentVersion, "noop": true})
 				return res, nil
 			}
@@ -706,6 +708,7 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		_ = os.RemoveAll(finalDir)
 		return nil, newAPIError(500, "ND_E_INTERNAL", "保存版本记录失败", nil)
 	}
+	a.recordArtifactUse(ctx, in.ArtifactSHA, app.ID, version, true)
 	app.Stack = bundle.Stack
 	app.Runtime = a.rt.Name()
 	_ = a.updateApp(ctx, app)

@@ -48,6 +48,7 @@ func (a *App) registerAgent(mux *http.ServeMux) {
 	mux.HandleFunc("/agent/shell", func(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(403, "ND_E_FORBIDDEN", "任意命令执行永不开放给 AI", nil))
 	})
+	a.registerUploadAgent(mux)
 }
 
 func (a *App) handleAgent(h http.HandlerFunc) http.HandlerFunc {
@@ -160,8 +161,12 @@ func (a *App) handleAgentDeploy(w http.ResponseWriter, r *http.Request, ac *Agen
 		writeAPIError(w, apiErr)
 		return
 	}
-	// Accept multipart (bundle + package) or raw application/octet-stream with ?bundle=... not supported.
+	// Accept multipart (bundle + package) or JSON referencing a stored artifact.
 	ct := strings.ToLower(r.Header.Get("Content-Type"))
+	if strings.HasPrefix(ct, "application/json") {
+		a.handleAgentDeployArtifact(w, r, ac, app)
+		return
+	}
 	if !strings.HasPrefix(ct, "multipart/form-data") {
 		// JSON body with base64 is not supported; return helpful error.
 		writeAPIError(w, newAPIError(400, "ND_E_BAD_REQUEST", "deploy 请求必须为 multipart/form-data（字段 bundle 与 package）", nil))

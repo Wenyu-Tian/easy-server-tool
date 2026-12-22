@@ -49,6 +49,7 @@ func (a *App) registerConsole(mux *http.ServeMux) {
 	mux.HandleFunc("GET /console/audit", a.handleConsoleAudit)
 	mux.HandleFunc("GET /console/health", a.handleConsoleHealth)
 	a.registerDBRoutes(mux)
+	a.registerUploadConsole(mux)
 }
 
 func (a *App) handleConsoleOverview(w http.ResponseWriter, r *http.Request) {
