@@ -230,7 +230,7 @@ func statusExpected(code int, expect []int) bool {
 func (a *App) checkHealth(ctx context.Context, app *AppModel, rel *Release, port int, inst Instance) HealthResult {
 	start := time.Now()
 	path, timeoutSec, intervalMs, wantChecks, expect := healthSpecOf(&rel.Bundle)
-	if rel.Bundle.Stack == bundlefmt.StackStatic {
+	if rel.Bundle.Stack == bundlefmt.StackStatic && inst.Engine != "docker" {
 		root := a.staticRootFor(app, rel)
 		hp := strings.TrimPrefix(path, "/")
 		ok := false
@@ -832,7 +832,17 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 			app.Status = "failed"
 		}
 		_ = a.updateApp(ctx, app)
-		res, aerr := tFail("start", "ND_E_START_FAILED", "新版本启动失败："+RedactString(err.Error()), map[string]any{"rollback": dep.Rollback})
+		startCode := "ND_E_START_FAILED"
+		startMsg := "新版本启动失败：" + RedactString(err.Error())
+		details := map[string]any{"rollback": dep.Rollback}
+		if re, ok := err.(*RuntimeError); ok && re.Code != "" {
+			startCode = re.Code
+			startMsg = RedactString(re.Message)
+			for k, v := range re.Details {
+				details[k] = v
+			}
+		}
+		res, aerr := tFail("start", startCode, startMsg, details)
 		res.Rollback = dep.Rollback
 		if app.CurrentVersion > 0 {
 			res.Status = "rolled_back"
@@ -944,7 +954,15 @@ func (a *App) Deploy(ctx context.Context, in DeployInput) (*DeployResult, *apiEr
 		// reconstruct container/unit names for stop
 		oldInst.Container = fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(app.User), sanitizeSegment(app.Slug), oldVersion)
 		oldInst.Unit = unitName(app.User, app.Slug, oldVersion)
+		if a.rt.Name() == "docker" {
+			oldInst.Engine = "docker"
+		}
 		_ = a.rt.Stop(ctx, oldInst)
+		// Docker: drop the stopped old container so stale containers don't pile
+		// up; rollback recreates it from the immutable release on demand.
+		if a.rt.Name() == "docker" {
+			_ = a.rt.Remove(ctx, oldInst)
+		}
 		if oldPort > 0 && oldPort != port {
 			a.releasePort(ctx, oldPort, app.ID)
 		}
@@ -1067,12 +1085,24 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 	if err != nil {
 		st.end("start", t0, "failed", err.Error())
 		a.releasePort(ctx, port, app.ID)
+		code := "ND_E_START_FAILED"
+		msg := "启动目标版本失败：" + RedactString(err.Error())
+		details := map[string]any{"version": rel.Version}
+		status := 500
+		if re, ok := err.(*RuntimeError); ok && re.Code != "" {
+			code = re.Code
+			msg = RedactString(re.Message)
+			status = 503
+			for k, v := range re.Details {
+				details[k] = v
+			}
+		}
 		dep.Status = "failed"
-		dep.ErrorCode = "ND_E_START_FAILED"
-		dep.ErrorMessage = RedactString(err.Error())
+		dep.ErrorCode = code
+		dep.ErrorMessage = RedactString(strings.TrimPrefix(msg, "启动目标版本失败："))
 		dep.FinishedAt = nowISO()
 		_ = a.updateDeployment(ctx, dep)
-		return nil, newAPIError(500, "ND_E_START_FAILED", "启动目标版本失败："+RedactString(err.Error()), nil)
+		return nil, newAPIError(status, code, msg, details)
 	}
 	st.end("start", t0, "succeeded", fmt.Sprintf("port=%d", port))
 	t0 = st.start("health")
@@ -1113,7 +1143,13 @@ func (a *App) activateExisting(ctx context.Context, app *AppModel, rel *Release,
 		oldInst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, oldVersion), AppID: app.ID, Version: oldVersion, Port: oldPort,
 			Container: fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(app.User), sanitizeSegment(app.Slug), oldVersion),
 			Unit:      unitName(app.User, app.Slug, oldVersion)}
+		if a.rt.Name() == "docker" {
+			oldInst.Engine = "docker"
+		}
 		_ = a.rt.Stop(ctx, oldInst)
+		if a.rt.Name() == "docker" {
+			_ = a.rt.Remove(ctx, oldInst)
+		}
 		if oldPort > 0 && oldPort != port {
 			a.releasePort(ctx, oldPort, app.ID)
 		}
@@ -1363,6 +1399,9 @@ func (a *App) executeRecover(ctx context.Context, c *Confirmation) (map[string]a
 	curInst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, app.CurrentVersion), AppID: app.ID, Version: app.CurrentVersion, Port: app.Port,
 		Container: fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(app.User), sanitizeSegment(app.Slug), app.CurrentVersion),
 		Unit:      unitName(app.User, app.Slug, app.CurrentVersion)}
+	if a.rt != nil && a.rt.Name() == "docker" {
+		curInst.Engine = "docker"
+	}
 	_ = a.rt.Stop(ctx, curInst)
 	if app.Port > 0 {
 		a.releasePort(ctx, app.Port, app.ID)
@@ -1643,6 +1682,9 @@ func (a *App) stopApp(ctx context.Context, app *AppModel) error {
 	inst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, app.CurrentVersion), AppID: app.ID, Version: app.CurrentVersion, Port: app.Port,
 		Container: fmt.Sprintf("nebula-deploy-%s-%s-v%d", sanitizeSegment(app.User), sanitizeSegment(app.Slug), app.CurrentVersion),
 		Unit:      unitName(app.User, app.Slug, app.CurrentVersion)}
+	if a.rt.Name() == "docker" || app.Runtime == "docker" {
+		inst.Engine = "docker"
+	}
 	if err := a.rt.Stop(ctx, inst); err != nil {
 		return err
 	}
@@ -1675,6 +1717,24 @@ func (a *App) deleteApp(ctx context.Context, app *AppModel, deleteData bool) *ap
 	lock := a.appLock(app.ID)
 	lock.Lock()
 	defer lock.Unlock()
+	// Remove the running container/unit before deleting data or files (the
+	// container bind-mounts releases/data). Best effort when runtime is absent.
+	if a.rt != nil && a.rt.Name() == "docker" {
+		if rels, _ := a.listReleases(ctx, app.ID); len(rels) > 0 || app.CurrentVersion > 0 {
+			vers := map[int]bool{}
+			if app.CurrentVersion > 0 {
+				vers[app.CurrentVersion] = true
+			}
+			for _, r := range rels {
+				vers[r.Version] = true
+			}
+			for v := range vers {
+				inst := Instance{ID: fmt.Sprintf("%s-v%d", app.Slug, v), AppID: app.ID, Version: v, Engine: "docker",
+					Container: containerName(app.User, app.Slug, v)}
+				_ = a.rt.Remove(ctx, inst)
+			}
+		}
+	}
 	_ = a.stopApp(ctx, app)
 	if a.px != nil {
 		_ = a.px.RemoveApp(ctx, app.ID, app.Slug)

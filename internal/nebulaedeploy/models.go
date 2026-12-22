@@ -293,4 +293,7 @@ type Settings struct {
 	ExternalDailyBackups     bool   `json:"externalDailyBackups"`
 	PostgresImage            string `json:"postgresImage"`
 	MysqlImage               string `json:"mysqlImage"`
+	// Images overrides the default runtime base image per stack
+	// (keys: static, node, next, go, java, dotnet). Empty = use default table.
+	Images map[string]string `json:"images,omitempty"`
 }

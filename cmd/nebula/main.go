@@ -73,7 +73,7 @@ var deployCLISubcommands = map[string]bool{
 	"check_domain": true, "unbind_domain": true, "db_overview": true, "db_query": true,
 	"db_backup": true, "db_list_backups": true, "db_restore": true, "login": true,
 	"link": true, "install-ai": true, "project": true, "deployments": true, "confirm": true,
-	"apps": true, "migrate": true, "snapshots": true,
+	"apps": true, "migrate": true, "snapshots": true, "images": true,
 }
 
 func main() {

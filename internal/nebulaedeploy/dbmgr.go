@@ -471,13 +471,6 @@ func (d *dockerDBDriver) Ensure(ctx context.Context, c *Database, password strin
 	return d.app.updateDatabase(ctx, c)
 }
 
-func tailString(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[len(s)-n:]
-}
-
 func (d *dockerDBDriver) execSQL(ctx context.Context, c *Database, password, sqlText string, stdin bool) (string, string, error) {
 	var args []string
 	var input []byte

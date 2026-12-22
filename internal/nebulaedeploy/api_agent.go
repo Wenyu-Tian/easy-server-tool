@@ -41,6 +41,7 @@ func (a *App) registerAgent(mux *http.ServeMux) {
 	mux.HandleFunc("POST /agent/apps/{appId}/delete", a.agentHandlerWith(a.handleAgentDeleteApp))
 	mux.HandleFunc("POST /agent/mcp", a.agentHandlerWith(a.handleAgentMCP))
 	a.registerAgentDBRoutes(mux)
+	a.registerAgentImageRoutes(mux)
 	// Explicitly deny never-allowed paths.
 	mux.HandleFunc("/agent/exec", func(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, newAPIError(403, "ND_E_FORBIDDEN", "任意命令执行永不开放给 AI", nil))
